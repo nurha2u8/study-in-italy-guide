@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { bySlug } from "@/data/universities";
 import { Requirements } from "@/components/Requirements";
 import { ReportProgram } from "@/components/ProgramReports";
-import { uniFacts, cityLife, NATIONAL } from "@/data/student-life";
+import { uniFacts, cityLife, NATIONAL, FACTS_CHECKED_ON } from "@/data/student-life";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
@@ -29,6 +29,18 @@ const Sec = ({ title, children }: { title: string; children: ReactNode }) => (
     <div className="mt-3 space-y-2 text-sm leading-relaxed">{children}</div>
   </section>
 );
+const CHECKED = new Date(FACTS_CHECKED_ON + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+/** Official sources + last-verified date shown at the bottom of each fact section. */
+const Src = ({ links }: { links: (string | null | undefined)[] }) => {
+  const list = [...new Set(links.filter((l): l is string => !!l))];
+  return (
+    <div className="mt-3 border-t pt-2 text-xs text-muted-foreground">
+      {list.length ? <>Official source{list.length > 1 ? "s" : ""}: {list.map((l, i) => <span key={l}>{i ? " · " : ""}<a href={l} target="_blank" rel="noopener noreferrer" className="underline">{host(l)} ↗</a></span>)} · Last verified {CHECKED}. Rules and prices change — check the source before you rely on it.</>
+        : <>No official source verified yet for this city — check with the university's international office.</>}
+    </div>
+  );
+};
 const Unknown = () => <p className="text-muted-foreground">Not yet verified from an official source – check locally.</p>;
 
 function Page() {
@@ -60,6 +72,7 @@ function Page() {
           <p>Options: university / regional student residences (apply with the regional scholarship), shared flats, and private student halls. Never pay a deposit before seeing a contract.</p>
           {f?.housing_url ? <p><Ext href={f.housing_url}>Official housing page</Ext></p> : <p className="text-muted-foreground">Ask the university's international office for its housing service.</p>}
           <p><Link to="/scholarships" className="text-primary underline">Regional scholarship & residence calls →</Link></p>
+          <Src links={[f?.housing_url]} />
         </Sec>
 
         <Sec title="Transport / student transit card">
@@ -70,21 +83,25 @@ function Page() {
               {c.transit.how_to_get && <p>{c.transit.how_to_get}</p>}
             </>
           ) : <Unknown />}
+          <Src links={[c?.transit?.operator_url]} />
         </Sec>
 
         <Sec title="Codice fiscale (tax code)">
           <p>You usually receive it with your visa application; otherwise request it free at the Agenzia delle Entrate with passport and form AA4/8. <Ext href={NATIONAL.codiceFiscaleUrl}>Official info</Ext></p>
           {c?.agenzia_entrate?.office && <p>Office in {u.city}: {c.agenzia_entrate.office}</p>}
+          <Src links={[NATIONAL.codiceFiscaleUrl, c?.agenzia_entrate?.url]} />
         </Sec>
 
         <Sec title="Permesso di soggiorno (TRC)">
           <p>Within 8 days of arrival, collect the “kit” at a Poste Italiane Sportello Amico office, post it, then attend the fingerprint appointment at the Questura. <Ext href={NATIONAL.permessoUrl}>Portale Immigrazione</Ext></p>
           {c?.questura?.address && <p>Questura of {u.city}: {c.questura.address}{c.questura.url && <> – <Ext href={c.questura.url}>website</Ext></>}</p>}
           <p><Link to="/guides" className="text-primary underline">Step-by-step guide →</Link></p>
+          <Src links={[NATIONAL.permessoUrl, c?.questura?.url]} />
         </Sec>
 
         <Sec title="Health insurance">
           <p>You need coverage for the permit: either a private policy valid in Italy, or voluntary enrolment in the national health service (SSN) at the local ASL, which gives you a family doctor. <Ext href={NATIONAL.ssnUrl}>Ministry of Health</Ext></p>
+          <Src links={[NATIONAL.ssnUrl]} />
         </Sec>
 
         <Sec title="SIM card & mobile operators">
