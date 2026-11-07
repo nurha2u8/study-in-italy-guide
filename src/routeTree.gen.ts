@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as CitiesRouteImport } from './routes/cities'
 import { Route as DeadlinesRouteImport } from './routes/deadlines'
 import { Route as ErasmusRouteImport } from './routes/erasmus'
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChecklistRoute = ChecklistRouteImport.update({
+  id: '/checklist',
+  path: '/checklist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CitiesRoute = CitiesRouteImport.update({
@@ -116,6 +122,7 @@ const UniversitiesSlugRoute = UniversitiesSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/deadlines': typeof DeadlinesRoute
   '/erasmus': typeof ErasmusRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/deadlines': typeof DeadlinesRoute
   '/erasmus': typeof ErasmusRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/deadlines': typeof DeadlinesRoute
   '/erasmus': typeof ErasmusRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/checklist'
     | '/cities'
     | '/deadlines'
     | '/erasmus'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/checklist'
     | '/cities'
     | '/deadlines'
     | '/erasmus'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/checklist'
     | '/cities'
     | '/deadlines'
     | '/erasmus'
@@ -234,6 +246,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  ChecklistRoute: typeof ChecklistRoute
   CitiesRoute: typeof CitiesRoute
   DeadlinesRoute: typeof DeadlinesRoute
   ErasmusRoute: typeof ErasmusRoute
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checklist': {
+      id: '/checklist'
+      path: '/checklist'
+      fullPath: '/checklist'
+      preLoaderRoute: typeof ChecklistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cities': {
@@ -378,6 +398,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  ChecklistRoute: ChecklistRoute,
   CitiesRoute: CitiesRoute,
   DeadlinesRoute: DeadlinesRoute,
   ErasmusRoute: ErasmusRoute,
