@@ -75,6 +75,7 @@ const NAV = [
   { to: "/erasmus", label: "Erasmus" },
   { to: "/finder", label: "Finder" },
   { to: "/checklist", label: "Checklist" },
+  { to: "/eligibility", label: "Eligibility" },
   { to: "/guides", label: "Guides" },
   { to: "/reviews", label: "Reviews" },
   { to: "/consultation", label: "Consultation" },
