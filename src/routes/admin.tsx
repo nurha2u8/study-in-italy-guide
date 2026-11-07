@@ -6,6 +6,7 @@ import { universities, bySlug } from "@/data/universities";
 import { ScholarshipAdmin, ReviewAdmin } from "@/components/AdminExtras";
 import { ProgramVerificationAdmin } from "@/components/ProgramVerificationAdmin";
 import { ReportsAdmin } from "@/components/ProgramReports";
+import { ConsultationAdmin } from "@/components/Consultation";
 import { sortCalls, callStatus, STATUS_LABEL, type CallRow } from "@/lib/deadlines";
 
 export const Route = createFileRoute("/admin")({
@@ -135,6 +136,7 @@ function Dashboard({ userId }: { userId: string }) {
       </div>
       <ScholarshipAdmin />
       <ReviewAdmin />
+      <ConsultationAdmin />
       <ReportsAdmin />
       <ProgramVerificationAdmin />
     </div>

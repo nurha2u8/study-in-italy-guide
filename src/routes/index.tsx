@@ -1,3 +1,4 @@
+import { ConsultationForm } from "@/components/Consultation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import hero from "@/assets/hero-italy.jpg";
@@ -10,9 +11,9 @@ import { CallCard } from "@/components/CallCard";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "StudiaItalia – Study in Italy: universities, deadlines & guides" },
+      { title: "Euro-Bangla Student Helpline – Study in Italy: universities, deadlines & guides" },
       { name: "description", content: "Compare 45+ Italian public universities, track open admission calls and follow step-by-step guides for CIMEA, visa, codice fiscale and permit of stay." },
-      { property: "og:title", content: "StudiaItalia – Study in Italy" },
+      { property: "og:title", content: "Euro-Bangla Student Helpline – Study in Italy" },
       { property: "og:description", content: "Universities, live deadlines, cities and step-by-step guides for international students." },
     ],
   }),
@@ -77,6 +78,7 @@ function Index() {
           ))}
         </div>
       </section>
+      <ConsultationForm />
     </>
   );
 }

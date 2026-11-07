@@ -9,7 +9,7 @@ export const Route = createFileRoute("/guides/$slug")({
   },
   head: ({ loaderData }) => {
     const g = loaderData?.g;
-    const t = g ? `${g.title} – StudiaItalia` : "Guide not found";
+    const t = g ? `${g.title} – Euro-Bangla Student Helpline` : "Guide not found";
     const d = g?.summary ?? "Unavailable";
     return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }] };
   },

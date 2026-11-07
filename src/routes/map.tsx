@@ -6,7 +6,7 @@ import { ItalyMap } from "@/components/ItalyMap";
 export const Route = createFileRoute("/map")({
   head: () => ({
     meta: [
-      { title: "Map of Italian universities – StudiaItalia" },
+      { title: "Map of Italian universities – Euro-Bangla Student Helpline" },
       { name: "description", content: "Interactive map of Italian universities for international students." },
       { property: "og:title", content: "Map of Italian universities" },
       { property: "og:description", content: "Find every university on the map of Italy." },
