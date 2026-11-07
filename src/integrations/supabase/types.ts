@@ -53,6 +53,48 @@ export type Database = {
         }
         Relationships: []
       }
+      program_reports: {
+        Row: {
+          admin_note: string | null
+          contact: string | null
+          created_at: string
+          details: string
+          id: string
+          issue_type: string
+          level: string
+          programme: string | null
+          resolved_at: string | null
+          status: string
+          university_slug: string
+        }
+        Insert: {
+          admin_note?: string | null
+          contact?: string | null
+          created_at?: string
+          details: string
+          id?: string
+          issue_type?: string
+          level?: string
+          programme?: string | null
+          resolved_at?: string | null
+          status?: string
+          university_slug: string
+        }
+        Update: {
+          admin_note?: string | null
+          contact?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+          issue_type?: string
+          level?: string
+          programme?: string | null
+          resolved_at?: string | null
+          status?: string
+          university_slug?: string
+        }
+        Relationships: []
+      }
       program_verifications: {
         Row: {
           checked_on: string | null
