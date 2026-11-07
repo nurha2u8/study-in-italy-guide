@@ -44,7 +44,7 @@ function Page() {
         {g.links.length > 0 && (
           <section>
             <h2>Official links</h2>
-            <ul>{g.links.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a></li>)}</ul>
+            <ul>{g.links.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}</ul>
           </section>
         )}
       </div>

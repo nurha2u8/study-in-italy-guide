@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { universities, bySlug } from "@/data/universities";
+import { ScholarshipAdmin, ReviewAdmin } from "@/components/AdminExtras";
 import { sortCalls, callStatus, STATUS_LABEL, type CallRow } from "@/lib/deadlines";
 
 export const Route = createFileRoute("/admin")({
@@ -130,6 +131,8 @@ function Dashboard({ userId }: { userId: string }) {
           </tbody>
         </table>
       </div>
+      <ScholarshipAdmin />
+      <ReviewAdmin />
     </div>
   );
 }
