@@ -43,6 +43,13 @@
       "when": 1794082725838,
       "tag": "0005_calls_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794083087188,
+      "tag": "0006_consultation_requests",
+      "breakpoints": true
     }
   ]
 }

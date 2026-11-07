@@ -62,6 +62,54 @@ export type Database = {
         }
         Relationships: []
       }
+      consultation_requests: {
+        Row: {
+          cgpa: string | null
+          city: string | null
+          created_at: string
+          email: string | null
+          english_test: string | null
+          id: string
+          intake: string | null
+          last_degree: string | null
+          level: string | null
+          message: string | null
+          name: string
+          phone: string
+          status: string
+        }
+        Insert: {
+          cgpa?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          english_test?: string | null
+          id?: string
+          intake?: string | null
+          last_degree?: string | null
+          level?: string | null
+          message?: string | null
+          name: string
+          phone: string
+          status?: string
+        }
+        Update: {
+          cgpa?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          english_test?: string | null
+          id?: string
+          intake?: string | null
+          last_degree?: string | null
+          level?: string | null
+          message?: string | null
+          name?: string
+          phone?: string
+          status?: string
+        }
+        Relationships: []
+      }
       program_reports: {
         Row: {
           admin_note: string | null
