@@ -10,6 +10,9 @@ export interface CallRow {
   fee: string | null;
   portal_url: string | null;
   notes: string | null;
+  verified?: boolean;
+  source_url?: string | null;
+  checked_on?: string | null;
 }
 
 /** Days before opening during which a call counts as "Opening soon". */
