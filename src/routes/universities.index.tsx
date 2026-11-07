@@ -5,7 +5,7 @@ import { universities, byRegion } from "@/data/universities";
 export const Route = createFileRoute("/universities/")({
   head: () => ({
     meta: [
-      { title: "Italian public universities list – StudiaItalia" },
+      { title: "Italian public universities list – Euro-Bangla Student Helpline" },
       { name: "description", content: "All Italian universities with English-taught programmes: city, region, fees, CGPA and English requirements." },
       { property: "og:title", content: "Italian universities list" },
       { property: "og:description", content: "Compare Italian universities by city, region, fees and requirements." },

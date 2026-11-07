@@ -7,10 +7,10 @@ import { reviewsQuery } from "@/lib/scholarships";
 export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
-      { title: "Student reviews – StudiaItalia" },
-      { name: "description", content: "Read and write reviews from students using StudiaItalia to study in Italy." },
+      { title: "Student reviews – Euro-Bangla Student Helpline" },
+      { name: "description", content: "Read and write reviews from students using Euro-Bangla Student Helpline to study in Italy." },
       { property: "og:title", content: "Student reviews" },
-      { property: "og:description", content: "What students say about StudiaItalia." },
+      { property: "og:description", content: "What students say about Euro-Bangla Student Helpline." },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(reviewsQuery),
