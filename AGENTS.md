@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- University static data lives in src/data/universities.json (generated from the user's spreadsheet); application calls live in the `application_calls` table so admins can edit them without code changes.
+- Deadline status/order logic is centralised in src/lib/deadlines.ts (covered by deadlines.test.ts); UI must not re-implement it.

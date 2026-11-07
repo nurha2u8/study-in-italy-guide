@@ -10,33 +10,167 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CitiesRouteImport } from './routes/cities'
+import { Route as DeadlinesRouteImport } from './routes/deadlines'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as RegionsRouteImport } from './routes/regions'
+import { Route as SubjectsRouteImport } from './routes/subjects'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
+import { Route as UniversitiesIndexRouteImport } from './routes/universities.index'
+import { Route as UniversitiesSlugRouteImport } from './routes/universities.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitiesRoute = CitiesRouteImport.update({
+  id: '/cities',
+  path: '/cities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeadlinesRoute = DeadlinesRouteImport.update({
+  id: '/deadlines',
+  path: '/deadlines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegionsRoute = RegionsRouteImport.update({
+  id: '/regions',
+  path: '/regions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubjectsRoute = SubjectsRouteImport.update({
+  id: '/subjects',
+  path: '/subjects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UniversitiesIndexRoute = UniversitiesIndexRouteImport.update({
+  id: '/universities/',
+  path: '/universities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UniversitiesSlugRoute = UniversitiesSlugRouteImport.update({
+  id: '/universities/$slug',
+  path: '/universities/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/cities': typeof CitiesRoute
+  '/deadlines': typeof DeadlinesRoute
+  '/map': typeof MapRoute
+  '/regions': typeof RegionsRoute
+  '/subjects': typeof SubjectsRoute
+  '/guides/$slug': typeof GuidesSlugRoute
+  '/universities/$slug': typeof UniversitiesSlugRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/universities/': typeof UniversitiesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/cities': typeof CitiesRoute
+  '/deadlines': typeof DeadlinesRoute
+  '/map': typeof MapRoute
+  '/regions': typeof RegionsRoute
+  '/subjects': typeof SubjectsRoute
+  '/guides/$slug': typeof GuidesSlugRoute
+  '/universities/$slug': typeof UniversitiesSlugRoute
+  '/guides': typeof GuidesIndexRoute
+  '/universities': typeof UniversitiesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/cities': typeof CitiesRoute
+  '/deadlines': typeof DeadlinesRoute
+  '/map': typeof MapRoute
+  '/regions': typeof RegionsRoute
+  '/subjects': typeof SubjectsRoute
+  '/guides/$slug': typeof GuidesSlugRoute
+  '/universities/$slug': typeof UniversitiesSlugRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/universities/': typeof UniversitiesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/cities'
+    | '/deadlines'
+    | '/map'
+    | '/regions'
+    | '/subjects'
+    | '/guides/$slug'
+    | '/universities/$slug'
+    | '/guides/'
+    | '/universities/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/cities'
+    | '/deadlines'
+    | '/map'
+    | '/regions'
+    | '/subjects'
+    | '/guides/$slug'
+    | '/universities/$slug'
+    | '/guides'
+    | '/universities'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/cities'
+    | '/deadlines'
+    | '/map'
+    | '/regions'
+    | '/subjects'
+    | '/guides/$slug'
+    | '/universities/$slug'
+    | '/guides/'
+    | '/universities/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  CitiesRoute: typeof CitiesRoute
+  DeadlinesRoute: typeof DeadlinesRoute
+  MapRoute: typeof MapRoute
+  RegionsRoute: typeof RegionsRoute
+  SubjectsRoute: typeof SubjectsRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
+  UniversitiesSlugRoute: typeof UniversitiesSlugRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
+  UniversitiesIndexRoute: typeof UniversitiesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +182,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cities': {
+      id: '/cities'
+      path: '/cities'
+      fullPath: '/cities'
+      preLoaderRoute: typeof CitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deadlines': {
+      id: '/deadlines'
+      path: '/deadlines'
+      fullPath: '/deadlines'
+      preLoaderRoute: typeof DeadlinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regions': {
+      id: '/regions'
+      path: '/regions'
+      fullPath: '/regions'
+      preLoaderRoute: typeof RegionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subjects': {
+      id: '/subjects'
+      path: '/subjects'
+      fullPath: '/subjects'
+      preLoaderRoute: typeof SubjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/universities/': {
+      id: '/universities/'
+      path: '/universities'
+      fullPath: '/universities/'
+      preLoaderRoute: typeof UniversitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/universities/$slug': {
+      id: '/universities/$slug'
+      path: '/universities/$slug'
+      fullPath: '/universities/$slug'
+      preLoaderRoute: typeof UniversitiesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  CitiesRoute: CitiesRoute,
+  DeadlinesRoute: DeadlinesRoute,
+  MapRoute: MapRoute,
+  RegionsRoute: RegionsRoute,
+  SubjectsRoute: SubjectsRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
+  UniversitiesSlugRoute: UniversitiesSlugRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
+  UniversitiesIndexRoute: UniversitiesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
