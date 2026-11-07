@@ -19,6 +19,8 @@ import { Route as RegionsRouteImport } from './routes/regions'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ScholarshipsRouteImport } from './routes/scholarships'
 import { Route as SubjectsRouteImport } from './routes/subjects'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as UniversitiesIndexRouteImport } from './routes/universities.index'
@@ -74,6 +76,16 @@ const SubjectsRoute = SubjectsRouteImport.update({
   path: '/subjects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
   id: '/guides/',
   path: '/guides/',
@@ -106,8 +118,10 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof ReviewsRoute
   '/scholarships': typeof ScholarshipsRoute
   '/subjects': typeof SubjectsRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/universities/$slug': typeof UniversitiesSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/universities/': typeof UniversitiesIndexRoute
 }
@@ -122,8 +136,10 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/scholarships': typeof ScholarshipsRoute
   '/subjects': typeof SubjectsRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/universities/$slug': typeof UniversitiesSlugRoute
+  '/blog': typeof BlogIndexRoute
   '/guides': typeof GuidesIndexRoute
   '/universities': typeof UniversitiesIndexRoute
 }
@@ -139,8 +155,10 @@ export interface FileRoutesById {
   '/reviews': typeof ReviewsRoute
   '/scholarships': typeof ScholarshipsRoute
   '/subjects': typeof SubjectsRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/universities/$slug': typeof UniversitiesSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/universities/': typeof UniversitiesIndexRoute
 }
@@ -157,8 +175,10 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/scholarships'
     | '/subjects'
+    | '/blog/$slug'
     | '/guides/$slug'
     | '/universities/$slug'
+    | '/blog/'
     | '/guides/'
     | '/universities/'
   fileRoutesByTo: FileRoutesByTo
@@ -173,8 +193,10 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/scholarships'
     | '/subjects'
+    | '/blog/$slug'
     | '/guides/$slug'
     | '/universities/$slug'
+    | '/blog'
     | '/guides'
     | '/universities'
   id:
@@ -189,8 +211,10 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/scholarships'
     | '/subjects'
+    | '/blog/$slug'
     | '/guides/$slug'
     | '/universities/$slug'
+    | '/blog/'
     | '/guides/'
     | '/universities/'
   fileRoutesById: FileRoutesById
@@ -206,8 +230,10 @@ export interface RootRouteChildren {
   ReviewsRoute: typeof ReviewsRoute
   ScholarshipsRoute: typeof ScholarshipsRoute
   SubjectsRoute: typeof SubjectsRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   UniversitiesSlugRoute: typeof UniversitiesSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
   UniversitiesIndexRoute: typeof UniversitiesIndexRoute
 }
@@ -284,6 +310,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/': {
       id: '/guides/'
       path: '/guides'
@@ -326,8 +366,10 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewsRoute: ReviewsRoute,
   ScholarshipsRoute: ScholarshipsRoute,
   SubjectsRoute: SubjectsRoute,
+  BlogSlugRoute: BlogSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   UniversitiesSlugRoute: UniversitiesSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
   UniversitiesIndexRoute: UniversitiesIndexRoute,
 }
