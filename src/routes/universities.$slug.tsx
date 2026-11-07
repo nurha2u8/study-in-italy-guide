@@ -6,6 +6,7 @@ import { sortCalls } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
 import { ItalyMap } from "@/components/ItalyMap";
 import { Requirements } from "@/components/Requirements";
+import { ReportProgram } from "@/components/ProgramReports";
 
 export const Route = createFileRoute("/universities/$slug")({
   loader: async ({ params, context }) => {
@@ -66,6 +67,7 @@ function Page() {
       </div>
 
       <Requirements slug={u.slug} cgpa={u.cgpa} english={u.english} />
+      <ReportProgram slug={u.slug} />
 
       <h2 className="mt-12 text-2xl font-bold">Location</h2>
       <div className="mt-4"><ItalyMap items={[u]} height={360} /></div>
