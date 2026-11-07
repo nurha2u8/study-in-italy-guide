@@ -70,6 +70,28 @@ export const guides: Guide[] = [
     links: [{ label: "Visa for Italy (Ministry of Foreign Affairs)", url: "https://vistoperitalia.esteri.it/" }, { label: "Study in Italy", url: "https://studyinitaly.esteri.it/" }],
   },
   {
+    slug: "dummy-air-ticket", title: "How to get a flight reservation (dummy ticket) for the visa", category: "Visa & documents",
+    summary: "A legitimate, verifiable flight reservation for your visa file — without buying the full ticket.",
+    sections: [
+      { h: "What it is", p: ["Embassies usually ask for a flight itinerary, not a paid ticket. A 'dummy ticket' is a real, temporary reservation (with a PNR / booking code) in the airline's system, which you can show at the visa appointment and buy properly after the visa is issued.", "Never use an edited or fake PDF. Embassies verify the PNR on the airline website — a fake ticket can lead to visa refusal and a ban."] },
+      { h: "Legitimate ways to get one", list: [
+        "Airline 'hold' / 'pay later' option: many airlines (e.g. Emirates, Qatar Airways, Turkish Airlines, Etihad) let you hold a fare for 24–72 hours or longer for a small fee.",
+        "Your travel agency: ask for a 'visa itinerary / booking for visa purpose' with a valid PNR (common and cheap in Bangladesh, India, Pakistan, Nepal).",
+        "Refundable / flexible ticket: buy a fully refundable fare and cancel if the visa is delayed (check the cancellation fee).",
+        "Online reservation services that issue a real PNR for a fee — check reviews and confirm the booking on the airline's 'Manage booking' page before using it.",
+      ] },
+      { h: "Step by step", steps: [
+        "Choose a date about 1–2 weeks before your course start date (after the expected visa decision).",
+        "Book a one-way flight from your city to the Italian airport closest to your university (see the airport guide).",
+        "Make sure the reservation shows your full name exactly as in the passport, flight numbers, dates and the PNR / booking reference.",
+        "Check that the PNR opens on the airline website ('Manage booking').",
+        "Print it and add it to your visa file together with the visa cover letter.",
+        "Check how long the reservation stays valid — it should still be active on your appointment day.",
+      ] },
+    ],
+    links: [{ label: "Visa for Italy – required documents", url: "https://vistoperitalia.esteri.it/" }],
+  },
+  {
     slug: "student-visa", title: "Italian student visa (Type D) checklist", category: "Visa & documents",
     summary: "The documents most embassies ask for and how the appointment works.",
     sections: [

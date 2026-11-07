@@ -13,6 +13,9 @@ export interface University {
   cgpa: string;
   bachelors: string[];
   masters: string[];
+  phd?: string[];
+  source_url?: string;
+  verified?: string;
 }
 
 export const universities = raw as University[];
