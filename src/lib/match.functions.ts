@@ -101,15 +101,31 @@ export const matchProgrammes = createServerFn({ method: "POST" })
     let ids: { id: number; reason: string }[] = [];
     try { ids = JSON.parse(text).matches ?? []; } catch { return { matches: [], note: null, error: "Could not read the AI response. Please try again." }; }
 
+    // Admin verification records (per university + level) override static flags.
+    type PV = { university_slug: string; level: string; verified: boolean; source_url: string | null; checked_on: string | null };
+    let pv: PV[] = [];
+    try {
+      const url = process.env["SUPABASE_URL"], pk = process.env["SUPABASE_PUBLISHABLE_KEY"];
+      if (url && pk) {
+        const r = await fetch(`${url}/rest/v1/program_verifications?select=university_slug,level,verified,source_url,checked_on`, { headers: { apikey: pk } });
+        if (r.ok) pv = await r.json();
+      }
+    } catch { /* fall back to static flags */ }
+    const pvMap = new Map(pv.map((r) => [`${r.university_slug}:${r.level}`, r]));
+
     const seen = new Set<number>();
     const matches: Match[] = [];
     for (const m of ids) {
       const c = out[m.id];
       if (!c || seen.has(m.id)) continue;
       seen.add(m.id);
+      const rec = pvMap.get(`${c.u.slug}:${c.level}`);
       matches.push({
         programme: c.programme, level: c.level, university: c.u.name, slug: c.u.slug, city: c.u.city, region: c.u.region,
-        sourceUrl: c.u.source_url || c.u.website, verified: isVerified(c.u), verifiedNote: c.u.verified ?? null, reason: m.reason,
+        sourceUrl: rec?.source_url || c.u.source_url || c.u.website,
+        verified: rec ? rec.verified : isVerified(c.u),
+        verifiedNote: rec ? (rec.verified ? `Verified by admin on ${rec.checked_on}` : "Marked not yet verified by admin") : (c.u.verified ?? null),
+        reason: m.reason,
       });
     }
     return { matches, note: locationMatched ? null : "No university matched that location, so all of Italy was searched.", error: null };
