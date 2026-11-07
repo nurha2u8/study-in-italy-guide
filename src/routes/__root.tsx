@@ -69,7 +69,10 @@ const NAV = [
   { to: "/cities", label: "Cities" },
   { to: "/regions", label: "Regions" },
   { to: "/subjects", label: "Subjects" },
+  { to: "/scholarships", label: "Scholarships" },
+  { to: "/erasmus", label: "Erasmus" },
   { to: "/guides", label: "Guides" },
+  { to: "/reviews", label: "Reviews" },
 ] as const;
 
 function RootComponent() {
@@ -80,15 +83,15 @@ function RootComponent() {
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/" className="font-display text-xl font-bold text-primary">Studia<span className="text-olive">Italia</span></Link>
-          <nav className="hidden gap-5 text-sm font-medium md:flex">
+          <nav className="hidden gap-4 text-sm font-medium lg:flex">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} className="text-muted-foreground hover:text-primary" activeProps={{ className: "text-primary" }}>{n.label}</Link>
             ))}
           </nav>
-          <button className="rounded-md border px-3 py-1 text-sm md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
+          <button className="rounded-md border px-3 py-1 text-sm lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
         </div>
         {open && (
-          <nav className="grid gap-1 border-t px-4 py-3 md:hidden">
+          <nav className="grid gap-1 border-t px-4 py-3 lg:hidden">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-md px-2 py-2 hover:bg-muted">{n.label}</Link>
             ))}
