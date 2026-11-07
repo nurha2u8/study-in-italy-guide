@@ -2,20 +2,24 @@
   {
     "slug": "padova",
     "bachelor": {
-      "gpa": null,
+      "gpa": "IB Diploma: at least 24 points, including 12 at Higher Level; other qualifications have country-specific requirements.",
       "ielts": null,
       "other_english": "At least CEFR B2; accepted certificates and exemptions are listed in linked university documents.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
+      "ielts": "6.0 (e.g. ICT for Internet and Multimedia Engineering)",
       "other_english": "At least CEFR B2; accepted certificates and exemptions are listed in linked university documents.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unipd.it/en/requisito-linguistico-ammissione-corsi-studio-ateneo"
+      "https://www.unipd.it/en/requisito-linguistico-ammissione-corsi-studio-ateneo",
+      "https://www.dei.unipd.it/system/files/ICTMIME_WebVersion_2024.pdf",
+      "https://wwwassets.unipd.it/sites/default/files/pdf_imported_files/Entry%20requirements%20per%20Country_26-27%20.docx_0.pdf"
     ]
   },
   {
@@ -24,18 +28,22 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "International Relations: CEFR B2, including TOEFL 87 or Cambridge B2; not a university-wide score.",
-      "tests": null
+      "tests": "Curricular credit assessment; International Tourism and Destination Management requires additional preparatory courses where assigned.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://www.unimc.it/en/international/international-students/f-a-q-1",
-      "https://corsi.unimc.it/en/international-relations/how-to-enroll/admission-requirements"
+      "https://corsi.unimc.it/en/international-relations/how-to-enroll/admission-requirements",
+      "https://corsi.unimc.it/en/international-tourism-destination-management/how-to-enroll",
+      "https://apply.unimc.it/en_GB/courses/course/11-itourdem-international-tourism-and-destination-management"
     ]
   },
   {
@@ -44,17 +52,22 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "B2 (e.g. Data Science); exemption for a degree entirely taught in English or native English.",
+      "tests": "Data Science: curricular assessment and interview in computer science and statistics; International Economics may also require an interview.",
+      "ielts_nblt": null
     },
-    "notes": "Admission requirements vary by programme and country of qualification, with country-specific rules announced for 2027/28.",
+    "notes": "Admission requirements vary by programme and country of qualification, with country-specific rules announced for 2027/28. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://en.unimib.it/study/information-international-students/access-students-international-qualification"
+      "https://en.unimib.it/study/information-international-students/access-students-international-qualification",
+      "https://apply.unimib.it/en_GB/courses/course/75-data-science",
+      "https://www.unimib.it/sites/default/files/2026-04/DATA%20SCIENCE_ENG_26_27_0.pdf",
+      "https://www.unimib.it/sites/default/files/2026-03/INTECO_call_26_27-def.pdf"
     ]
   },
   {
@@ -63,38 +76,47 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
+      "ielts": "5.5 (B2 certificate range 5.5–6.5; e.g. International Management and Marketing, Management Engineering)",
       "other_english": "Management Engineering: CEFR B2 certificate obtained within two years; native-English exemption.",
-      "tests": "Management Engineering: curriculum evaluation and possibly an interview."
+      "tests": "Management Engineering: curriculum evaluation and possibly an interview.",
+      "ielts_nblt": null
     },
-    "notes": "The reviewed international route lists English-taught masters rather than bachelors, and programme-specific requirements apply.",
+    "notes": "The reviewed international route lists English-taught masters rather than bachelors, and programme-specific requirements apply. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://en.unibg.it/study/enrollment/foreign-students-join-us",
-      "https://ls-me.unibg.it/en/course/admission-and-entry-requirements"
+      "https://ls-me.unibg.it/en/course/admission-and-entry-requirements",
+      "https://apply.unibg.it/courses/course/18-ma-international-management-and-marketing",
+      "https://apply.unibg.it/courses/course/20-ma-management-engineering"
     ]
   },
   {
     "slug": "pavia",
     "bachelor": {
       "gpa": null,
-      "ielts": null,
-      "other_english": null,
-      "tests": null
+      "ielts": "5.5 (Social Sciences for Global Challenges)",
+      "other_english": "Social Sciences for Global Challenges: TOEFL iBT 72, Cambridge certificates or Trinity ISE II.",
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": "Electrical Engineering: India minimum 65/100; other country-specific minima apply, not a university-wide GPA.",
       "ielts": null,
       "other_english": "Computer Engineering: CEFR B2.",
-      "tests": null
+      "tests": "Bio- and Nanomaterials chemistry curriculum: oral admission interview in English after curricular assessment.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://apply.unipv.eu/en_GB/courses/course/109-masters-degree-electrical-engineering",
-      "https://mpce.unipv.eu/requirements/"
+      "https://mpce.unipv.eu/requirements/",
+      "https://socialsciences.cdl.unipv.it/en/enroll/enrollment-instructions/outside-italy",
+      "https://apply.unipv.eu/en_GB/courses/course/217-masters-degree-chimica---curriculum-bio--and-nanomaterials",
+      "https://apply.unipv.eu/en_GB/courses/course/91-masters-degree-neurobiology"
     ]
   },
   {
@@ -103,19 +125,24 @@
       "gpa": null,
       "ielts": "5.5 for courses requiring B2; master applicants must also check the course handbook.",
       "other_english": "B2 or medium-of-instruction certificate accepted; CLAT lists Cambridge FCE, Trinity ISE II and TOEFL iBT 22 in each skill for B2.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": "5.5 for courses requiring B2; master applicants must also check the course handbook.",
       "other_english": "B2 or medium-of-instruction certificate accepted; CLAT lists Cambridge FCE, Trinity ISE II and TOEFL iBT 22 in each skill for B2.",
-      "tests": null
+      "tests": "Computer Engineering: assessment of preparation; Internet and Multimedia Engineering: interview for all foreign applicants.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://unige.it/en/non-eu-students-residence-abroad-foreign-diploma/imperia",
       "https://unige.it/en/internazionale/procedura-prevalutazione-lauree-magistrali-inglese-solo-studenti-non-eu-residenti-all",
-      "https://clat.unige.it/en/CertificazioniRiconosciute"
+      "https://clat.unige.it/en/CertificazioniRiconosciute",
+      "https://corsi.unige.it/en/corsi/11965/prospective-students-requisites-assessment",
+      "https://corsi.unige.it/en/corsi/11962/prospective-students-requisites-assessment",
+      "https://corsi.unige.it/en/corsi/11917/prospective-students-admission-criteria-procedure"
     ]
   },
   {
@@ -124,15 +151,17 @@
       "gpa": "IB diploma: minimum 26 points; not a general GPA minimum.",
       "ielts": null,
       "other_english": "Pre-admission: Cambridge, TOEFL or IELTS B2 recommended, not mandatory; MOI certificates must not be uploaded.",
-      "tests": null
+      "tests": "Certificate of academic eligibility required if compulsory in the home country.",
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "Pre-admission: Cambridge, TOEFL or IELTS B2 recommended, not mandatory; MOI certificates must not be uploaded.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Requirements vary by programme and country; optional certification at pre-admission must not be confused with final enrolment requirements.",
+    "notes": "Requirements vary by programme and country; optional certification at pre-admission must not be confused with final enrolment requirements. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://international.unicam.it/admissions/faq",
       "https://international.unicam.it/admissions/pre-admissions-2026-2027",
@@ -143,19 +172,23 @@
     "slug": "turin",
     "bachelor": {
       "gpa": null,
-      "ielts": null,
-      "other_english": null,
-      "tests": null
+      "ielts": "5.0 (Global Law and Transnational Legal Studies; programme-specific)",
+      "other_english": "Global Law and Transnational Legal Studies: TOEFL iBT 62 or PTE Academic 51, among listed alternatives.",
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "Some postgraduate programmes require B2 or C1 certification; some accept university confirmation that the bachelor was taught in English.",
-      "tests": null
+      "tests": "Economics: academic background evaluation; at least one tenth of undergraduate credits each in economics and mathematics/statistics.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.en.unito.it/studying-unito/international-degree-seeking-students/faqs/language-requirements"
+      "https://www.en.unito.it/studying-unito/international-degree-seeking-students/faqs/language-requirements",
+      "https://www.globallaw.unito.it/do/documenti.pl/ShowFile?_id=q4sp&field=file&key=lT2EQgbwrQEec3oqjxIxHS0Ei6KzcmK1ZYRqe6MYKKU6Gn7SMs8vJaSZT70U&t=7548",
+      "https://apply.unito.it/it_IT/courses/course/282-economics"
     ]
   },
   {
@@ -164,17 +197,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "Computer Science, Data Science and Business Informatics, and Informatics for Digital Health: B2 in all four skills via recognized certificate or CLI test.",
-      "tests": null
+      "tests": "Digital Intelligence and Change Management: written test/oral interview if grade or mandatory-course preparation requirements are not met.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://didattica.di.unipi.it/en/internazionale/degrees-offered-in-english/"
+      "https://didattica.di.unipi.it/en/internazionale/degrees-offered-in-english/",
+      "https://dicm.ec.unipi.it/requirements-for-admission/",
+      "https://mse.ec.unipi.it/admission/requirements-for-admission/"
     ]
   },
   {
@@ -183,36 +220,43 @@
       "gpa": null,
       "ielts": null,
       "other_english": "Minimum B2 for English-taught programmes; recognized certification required unless an exemption applies; committees may request an interview.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "Minimum B2 for English-taught programmes; recognized certification required unless an exemption applies; committees may request an interview.",
-      "tests": null
+      "tests": "Economics and Artificial Intelligence and Automation Engineering: document assessment, with possible remote test and/or interview.",
+      "ielts_nblt": null
     },
-    "notes": "English requirements can vary by programme; citizenship-based and education-based exemptions have specific conditions.",
+    "notes": "English requirements can vary by programme; citizenship-based and education-based exemptions have specific conditions. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://admission.unisi.it/?p=1944"
+      "https://admission.unisi.it/?p=1944",
+      "https://apply.unisi.it/courses/course/38-m-economics",
+      "https://apply.unisi.it/courses/course/31-m-artificial-intelligence-and-automation-engineering"
     ]
   },
   {
     "slug": "marche",
     "bachelor": {
       "gpa": null,
-      "ielts": null,
+      "ielts": "5.5 (B2 English prerequisite)",
       "other_english": "B2 through a recognized certificate or accepted alternative documentation.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
+      "ielts": "5.5 (B2 English prerequisite)",
       "other_english": "B2; accepted certification or MOI, with CSAL English testing available for listed programmes without either.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.international.univpm.it/english-language-requirement/"
+      "https://www.international.univpm.it/english-language-requirement/",
+      "https://www.univpm.it/Entra/Engine/RAServeFile.php/f/All._1_TABELLA_PREREQUISITO_INGLESE_%281%29.pdf"
     ]
   },
   {
@@ -221,17 +265,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": "Sustainable Business and Society: certified B2.",
-      "tests": "Sustainable Business and Society 2026/27: university online Mathematics and Reasoning on texts and data test; TOLC-E no longer accepted."
+      "tests": "Sustainable Business and Society 2026/27: university online Mathematics and Reasoning on texts and data test; TOLC-E no longer accepted.",
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
-      "other_english": null,
-      "tests": null
+      "ielts": "6.0 (Design of Sustainable Tourism Systems)",
+      "other_english": "Design of Sustainable Tourism Systems: TOEFL iBT 72; Duolingo >105; MOI letters not accepted.",
+      "tests": "Economics and Development: interview may be requested if academic requirements are not fully met.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.susbus.unifi.it/vp-144-how-to-enroll.html"
+      "https://www.susbus.unifi.it/vp-144-how-to-enroll.html",
+      "https://www.dsts.unifi.it/upload/sub/1-master-program/how%20to%20enrol/english%20language_requirement.pdf",
+      "https://www.development-lm.unifi.it/vp-117-enrollment.html"
     ]
   },
   {
@@ -240,17 +288,22 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "European and International Studies: B2; TOEFL minimum 21 per skill or Cambridge B2 First 165 per skill; English-taught degree exemption.",
+      "tests": "European and International Studies and International Security Studies: selection on qualifications and, where appropriate, interview.",
+      "ielts_nblt": "5.5 (European and International Studies)"
     },
-    "notes": "The reviewed source is a refugee-specific UNICORE scholarship call, so its conditions cannot be generalized to ordinary international admission.",
+    "notes": "Ordinary admissions sources added; UNICORE scholarship conditions must not be generalized. European and International Studies explicitly specifies minimum IELTS skill level 5.5, rather than a separate overall score.",
     "sources": [
-      "https://www.unitn.it/sites/default/files/2026-03/Call_for_applications_UNICORE_8.0.pdf"
+      "https://www.unitn.it/sites/default/files/2026-03/Call_for_applications_UNICORE_8.0.pdf",
+      "https://corsi.unitn.it/en/european-and-international-studies/enrollment/admission-europeans-and-equivalents",
+      "https://corsi.unitn.it/sites/cds/files/2025-12/admission-call-master-meis-26-27.pdf",
+      "https://corsi.unitn.it/sites/cds/files/2026-04/admission-call-master-miss-26-27-1.pdf"
     ]
   },
   {
@@ -259,17 +312,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
+      "ielts": "5.5 (B2 certificate threshold)",
       "other_english": "Minimum B2 through recognized certificate, CLA/university language school certificate, CLA test/course, or a qualifying exemption.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Master programmes require B2, but whether proof is due before enrolment or during study depends on the programme.",
+    "notes": "Master programmes require B2, but whether proof is due before enrolment or during study depends on the programme. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unive.it/pag/40605/"
+      "https://www.unive.it/pag/40605/",
+      "https://www.unive.it/pag/40609/",
+      "https://www.unive.it/pag/16428"
     ]
   },
   {
@@ -278,17 +335,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": "Limited-access programmes require a competitive examination; consult the programme call.",
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "B2 for listed English-taught masters; university CLA B2 test available without certification (e.g. Artificial Intelligence Engineering and Advanced Automotive Engineering).",
+      "tests": "Programme commission assesses previous qualification and complementary skills.",
+      "ielts_nblt": null
     },
-    "notes": "Admission tests and qualification assessment depend on the programme and whether access is restricted.",
+    "notes": "Admission tests and qualification assessment depend on the programme and whether access is restricted. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://international.unimore.it/entryrequirements.html"
+      "https://international.unimore.it/entryrequirements.html",
+      "https://www.cla.unimore.it/en/language-tests/english-b2-test-for-masters-degree-courses-taught-in-english/",
+      "https://international.unimore.it/admission.html"
     ]
   },
   {
@@ -297,17 +358,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
-      "gpa": null,
+      "gpa": "77/100 (equivalent to 85/110; e.g. Analytics and Data Science for Economics and Management, Civil and Environmental Engineering; foreign qualifications).",
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "B2; Analytics and Data Science also accepts English-taught undergraduate degree, at least 3 ECTS of English exams, or 60 ECTS taught in English.",
+      "tests": "Analytics and Data Science: compulsory oral interview in English covering computer science, mathematics and statistics.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unibs.it/en/international/degree-seeking-students/admission/non-eu-candidates-living-abroad/non-eu-candidates-living-abroad-masters-degrees"
+      "https://www.unibs.it/en/international/degree-seeking-students/admission/non-eu-candidates-living-abroad/non-eu-candidates-living-abroad-masters-degrees",
+      "https://www.unibs.it/sites/default/files/2026-01/Requirements%20postgraduate%20degrees%20Eng_%2026_27.pdf"
     ]
   },
   {
@@ -316,15 +380,17 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": "Foreign-degree applicants undergo programme-specific selection under the English-taught masters admission call.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://www.univaq.it/en/section.php?id=2062"
     ]
@@ -334,18 +400,23 @@
     "bachelor": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "Global Studies for Sustainable Development and Cooperation: B2 certification mandatory; committee evaluates language evidence.",
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "B2 required for English-taught masters; exemptions are programme-specific.",
+      "tests": "Communication Engineering: curricular assessment including higher-than-average grades in probability, signals, communications and electromagnetism.",
+      "ielts_nblt": null
     },
-    "notes": "The reviewed page primarily covers Italian-language requirements and does not establish English-taught programme score minima.",
+    "notes": "The reviewed page primarily covers Italian-language requirements and does not establish English-taught programme score minima. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unipr.it/en/node/107129"
+      "https://www.unipr.it/en/node/107129",
+      "https://www.unipr.it/sites/default/files/2026-03/Guidelines_En.pdf",
+      "https://admissions.unipr.it/courses/course/13-masters-degree-communication-engineering",
+      "https://www.unipr.it/sites/default/files/2024-04/SECOND-CYCLE%20DEGREE%20COURSES%20IN%20ENGLISH_2.pdf"
     ]
   },
   {
@@ -354,17 +425,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": "Recognized B2 certificate or official proof of English-medium previous studies; otherwise university online written and oral English exam.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
+      "ielts": "6.0 (ICT and Internet Engineering)",
       "other_english": "Recognized B2 certificate or official proof of English-medium previous studies; otherwise university online written and oral English exam.",
-      "tests": null
+      "tests": "ICT and Internet Engineering: curricular skills assessment; exceptional Skype English interview if certificate unavailable.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://web.uniroma2.it/en/contenuto/online-english-language-exam"
+      "https://web.uniroma2.it/en/contenuto/online-english-language-exam",
+      "https://web.uniroma2.it/en/contenuto/ict_and_internet_engineering-60574",
+      "https://economia.uniroma2.it/master-science/ba/test/734-1297/english-language-knowledge"
     ]
   },
   {
@@ -373,17 +448,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "B2 written and spoken English (e.g. Business Strategy, Consulting, and Logistics).",
+      "tests": "Computer Engineering and Business Strategy, Consulting, and Logistics: non-competitive admission with academic preparation assessment before enrolment.",
+      "ielts_nblt": null
     },
-    "notes": "English proficiency verification methods differ by programme and are additional to any programme admission tests.",
+    "notes": "English proficiency verification methods differ by programme and are additional to any programme admission tests. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://portale.units.it/it/internazionale/destinazione-units/degree-seeker/verifica-della-preparazione-linguistica"
+      "https://portale.units.it/it/internazionale/destinazione-units/degree-seeker/verifica-della-preparazione-linguistica",
+      "https://degree.units.it/en/0320107303300001/how-apply",
+      "https://degree.units.it/en/0320107307800001/how-apply"
     ]
   },
   {
@@ -392,17 +471,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": "Automation Engineering and Control of Complex Systems: 5.5 overall; not a university-wide minimum.",
       "other_english": "Automation Engineering and Control of Complex Systems: TOEFL 72 or Cambridge FCE or higher; programme-specific exemptions apply.",
-      "tests": null
+      "tests": "English-taught masters non-EU selection based on qualifications and, if appropriate, interview.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unict.it/sites/default/files/documenti_sito/academic_curricular_and_language_requirements_26-27.pdf"
+      "https://www.unict.it/sites/default/files/documenti_sito/academic_curricular_and_language_requirements_26-27.pdf",
+      "https://www.unict.it/sites/default/files/ds_altri_documenti/bando_eng_con_allegati_signed_signed_0.pdf"
     ]
   },
   {
@@ -411,17 +493,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "Economic Data Analysis curriculum: B2 English certification; programme not entirely English-taught and Italian knowledge also required.",
+      "tests": "DiSea masters: preparation interview, English multiple-choice test and motivational interview.",
+      "ielts_nblt": null
     },
-    "notes": "The reviewed certification equivalence table does not establish an English-taught programme admission threshold.",
+    "notes": "The reviewed certification equivalence table does not establish an English-taught programme admission threshold. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.uniss.it/sites/default/files/bandi/allegato_4_certificazioni_linguistiche.pdf"
+      "https://www.uniss.it/sites/default/files/bandi/allegato_4_certificazioni_linguistiche.pdf",
+      "https://disea.uniss.it/en/courses/corsi-di-laurea-magistrale-economia-dm-27004-attivato-nellaa-20252026",
+      "https://disea.uniss.it/it/i-nostri-corsi/accesso-ai-corsi-di-studio/modalita-di-accesso-laurea-magistrale"
     ]
   },
   {
@@ -430,17 +516,21 @@
       "gpa": "Economics and Business: high-school average at least 70% and mathematics at least 70%; country-specific requirements may differ.",
       "ielts": "Economics and Business: 5.5.",
       "other_english": "Economics and Business: B2; TOEFL iBT 72, Duolingo 100, PTE 46, Oxford Test of English >110; MOI not accepted.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
-      "gpa": null,
+      "gpa": "Economics and Entrepreneurship: country/subject-specific; e.g. Ghana, Kenya, Nigeria 50% for Economics or Statistics/Mathematics, 60% for specified other disciplines.",
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "B2 (Economics and Entrepreneurship; Civil and Environmental Engineering).",
+      "tests": "Academic records and preparation assessment; Economics and Entrepreneurship also evaluates motivation, CV and English.",
+      "ielts_nblt": null
     },
-    "notes": "The cited bachelor requirements apply to Economics and Business and include additional diploma-age and applicant-age restrictions.",
+    "notes": "The cited bachelor requirements apply to Economics and Business and include additional diploma-age and applicant-age restrictions. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unicas.it/international-unicas/international-bachelor-master-and-phd-programs-enrollment-26-27-now-open/bachelors-degree-programs/economics-and-business/pre-admission/admission-requirement/"
+      "https://www.unicas.it/international-unicas/international-bachelor-master-and-phd-programs-enrollment-26-27-now-open/bachelors-degree-programs/economics-and-business/pre-admission/admission-requirement/",
+      "https://www.unicas.it/international-unicas/international-bachelor-master-and-phd-programs/masters-degree-programs/economics-and-entrepreneurship/pre-admission/admission-requirements/",
+      "https://www.civil-environmental-engineering.unicas.it/home/master-degree/enrollment"
     ]
   },
   {
@@ -449,17 +539,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "Security and Human Rights: B2 English.",
+      "tests": "Security and Human Rights: oral admission interview in English.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unitus.it/en/international/faqs-for-international-students/"
+      "https://www.unitus.it/en/international/faqs-for-international-students/",
+      "https://www.unitus.it/en/courses/second-cycle-degree/security-and-human-rights/",
+      "https://www.unitus.it/en/courses/second-cycle-degree/management-finance-and-controlling/"
     ]
   },
   {
@@ -468,17 +562,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "MATHS-DISC joint master requires proof of English proficiency.",
-      "tests": null
+      "tests": "International masters: programme-specific academic and language requirements assessed for pre-admission.",
+      "ielts_nblt": null
     },
-    "notes": "The reviewed source is the 2025/26 MATHS-DISC joint-master call, not a university-wide admissions policy.",
+    "notes": "The reviewed source is the 2025/26 MATHS-DISC joint-master call, not a university-wide admissions policy. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://cdn.docs.univr.it/documenti/Concorso/bando/bando847622.pdf"
+      "https://cdn.docs.univr.it/documenti/Concorso/bando/bando847622.pdf",
+      "https://cdn.docs.univr.it/documenti/Concorso/bando/bando992939.pdf"
     ]
   },
   {
@@ -487,17 +584,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
-      "gpa": null,
+      "gpa": "No CGPA threshold for MSc Artificial Intelligence and Computer Science; CGPA may be used for ranking, not a university-wide waiver.",
       "ielts": null,
       "other_english": "English certificate may be uploaded if held; this application checklist does not establish a universal language waiver.",
-      "tests": "2026/27 UnicalAdmission early master selection based on qualifications only."
+      "tests": "2026/27 UnicalAdmission early master selection based on qualifications only.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unical.it/media/medias/2026/UNICALADMISSION_-_HOW_TO_APPLY.pdf"
+      "https://www.unical.it/media/medias/2026/UNICALADMISSION_-_HOW_TO_APPLY.pdf",
+      "https://corsi.unical.it/lm/artificial-intelligence-and-computer-science/admissioninfo/"
     ]
   },
   {
@@ -506,17 +606,20 @@
       "gpa": null,
       "ielts": "5.5 overall.",
       "other_english": "TOEFL iBT 72, Cambridge B2 First or higher, PTE General Level 3 or PTE Academic 59; exemptions restricted to listed categories.",
-      "tests": null
+      "tests": "Mandatory basic knowledge assessment: TOLC, CEnT-S or Test-HUM depending on programme; non-selective for open-access courses, with OFA for deficiencies.",
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": "5.5 overall.",
       "other_english": "TOEFL iBT 72, Cambridge B2 First or higher, PTE General Level 3 or PTE Academic 59; exemptions restricted to listed categories.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://international.unime.it/study-us/application-and-admission/english-language-requirements"
+      "https://international.unime.it/study-us/application-and-admission/english-language-requirements",
+      "https://international.unime.it/study-us/prior-learning-assessment/basic-knowledge-assessment"
     ]
   },
   {
@@ -525,17 +628,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": "Open-access courses have an assessment test; restricted-access courses have a selective admission test, as specified in each call."
+      "tests": "Open-access courses have an assessment test; restricted-access courses have a selective admission test, as specified in each call.",
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
-      "other_english": null,
-      "tests": null
+      "ielts": "5.5 (Legal Sciences; accepted B2 range 5.5–6.5)",
+      "other_english": "Legal Sciences: B2; Cambridge First, TOEFL iBT 46–93 or Oxford OTE 111; exemption for studies solely in English.",
+      "tests": "Legal Sciences: online preparation and motivation interview following CV assessment.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.uniroma3.it/int/wp-content/uploads/file_locked/2026/06/GUIDE-HOW-TO-APPLY-ENG-2026-27.pdf"
+      "https://www.uniroma3.it/int/wp-content/uploads/file_locked/2026/06/GUIDE-HOW-TO-APPLY-ENG-2026-27.pdf",
+      "https://giurisprudenza.uniroma3.it/en/study/educational-offer/master-in-legal-sciences/how-to-enroll/"
     ]
   },
   {
@@ -544,17 +650,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": "Data Analytics 2026/27 non-EU call specifies CENT-S testing."
+      "tests": "Data Analytics 2026/27 non-EU call specifies CENT-S testing.",
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "International Relations and Organisations: B2 certificate, previous B2 university exam, English-taught degree or native status; otherwise interview.",
+      "tests": "International Relations and Organisations: non-selective preliminary assessment for Italian/EU/non-EU residents in Italy; possible follow-up interview.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://unicampania.it/RPP/RGCSS/Concorso_DISTABIF_2026_2027/Data_Analytics/Bando_Data_Analytics_non_UE_26_27_EN.pdf"
+      "https://unicampania.it/RPP/RGCSS/Concorso_DISTABIF_2026_2027/Data_Analytics/Bando_Data_Analytics_non_UE_26_27_EN.pdf",
+      "https://www.scienzepolitiche.unicampania.it/didattica/corsi-di-studio/international-relations-and-organizations/2-non-categorizzato/385-preliminary-assessment-test-details"
     ]
   },
   {
@@ -563,17 +672,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": "Foreign academic qualification subject to preliminary evaluation for international enrolment.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unifg.it/en/study/degree-courses/enrollment-guide/enrollment-international-students"
+      "https://www.unifg.it/en/study/degree-courses/enrollment-guide/enrollment-international-students",
+      "https://www.unifg.it/en/study/degree-courses/masters-degrees"
     ]
   },
   {
@@ -582,17 +694,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
+      "ielts": "6.0 (SEAS 4.0 joint programme; not a general university threshold)",
       "other_english": "Electrical Engineering and Information Technology: B2 or higher; recognized certificates including TOEFL, Cambridge and Duolingo; MOI no longer accepted.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": "5.0 (SEAS 4.0 joint programme)"
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://eeit.dieti.unina.it/index.php/admission/language-requisites"
+      "https://eeit.dieti.unina.it/index.php/admission/language-requisites",
+      "https://www.master-seas40.unina.it/application-and-admission/admission-requirements/"
     ]
   },
   {
@@ -601,17 +716,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": "International applicants screened by the admission committee; course-specific deadlines and procedures.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://international.uniparthenope.it/how-to-enrol/"
+      "https://international.uniparthenope.it/how-to-enrol/",
+      "https://international.uniparthenope.it/all-courses/fashion-art-food-management/"
     ]
   },
   {
@@ -620,15 +738,17 @@
       "gpa": null,
       "ielts": "IELTS Academic 5.5.",
       "other_english": "TOEFL iBT 72; PTE General/Academic 46; Trinity ISE II–IV, British Institutes and Cambridge qualifications accepted; explicitly recognized standardized English admission tests may exempt applicants.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": "IELTS Academic 5.5.",
       "other_english": "TOEFL iBT 72; PTE General/Academic 46; Trinity ISE II–IV, British Institutes and Cambridge qualifications accepted; explicitly recognized standardized English admission tests may exempt applicants.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://www.unipa.it/mobilita/en/new-students/admission-requirements/"
     ]
@@ -639,17 +759,20 @@
       "gpa": null,
       "ielts": "5.5 (accepted B2 range 5.5–6.5).",
       "other_english": "TOEFL iBT 72–94 for B2, PTE General Level 3, Trinity ISE II, Oxford Test of English B2, LanguageCert B2 and other listed certificates; MOI and Duolingo not accepted.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": "5.5 (accepted B2 range 5.5–6.5).",
       "other_english": "TOEFL iBT 72–94 for B2, PTE General Level 3, Trinity ISE II, Oxford Test of English B2, LanguageCert B2 and other listed certificates; MOI and Duolingo not accepted.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unipg.it/en/international-students/becoming-a-unipg-student/language-requirements"
+      "https://www.unipg.it/en/international-students/becoming-a-unipg-student/language-requirements",
+      "https://dsa3.unipg.it/en/students/graduate-students/agricultural-and-environmental-biotechnology/how-to-apply"
     ]
   },
   {
@@ -658,17 +781,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": "Business Management: B2 certificate (including Cambridge, Trinity, TOEFL, PTE or EF SET), entirely English-taught secondary diploma/MOI, or native English speaker status.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "English-taught programmes: B2 through recognised qualification or MOI letter.",
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unite.it/UniTE/Corsi_di_studio/Business_Management_L18/Business_Management_Admission_requirements"
+      "https://www.unite.it/UniTE/Corsi_di_studio/Business_Management_L18/Business_Management_Admission_requirements",
+      "https://www.unite.it/English/Studying_at_UniTe/How_to_apply"
     ]
   },
   {
@@ -677,18 +803,21 @@
       "gpa": null,
       "ielts": "5.0 overall (Academic or General Training).",
       "other_english": "TOEFL iBT 59; Cambridge B2 First Grade C; Trinity ISE II; OTE 111; English-medium upper-secondary qualification or qualifying citizenship may satisfy requirement.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": "6.0 overall (Academic or General Training).",
       "other_english": "TOEFL iBT 78; PTE Academic 59; Cambridge B2 First Grade B or C1 Advanced Grade C; Trinity ISE II; LanguageCert B2 Communicator.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "2026/27 language thresholds differ by degree level; architecture bachelor applicants may receive an English OFA instead of proving proficiency before enrolment.",
+    "notes": "2026/27 language thresholds differ by degree level; architecture bachelor applicants may receive an English OFA instead of proving proficiency before enrolment. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://www.polimi.it/en/students/language-requirements/students-of-an-english-language-laurea-study-programme",
-      "https://www.polimi.it/en/students/language-requirements/students-of-laurea-magistrale-study-programmes"
+      "https://www.polimi.it/en/students/language-requirements/students-of-laurea-magistrale-study-programmes",
+      "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/requirements"
     ]
   },
   {
@@ -697,17 +826,20 @@
       "gpa": null,
       "ielts": "5.5 for B2.",
       "other_english": "B2 equivalence: TOEFL iBT 72 (pre-21 January 2026 scale) or 4 on new scale; PTE Academic 59; Cambridge 160.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": "5.5 for B2.",
       "other_english": "B2 equivalence: TOEFL iBT 72 (pre-21 January 2026 scale) or 4 on new scale; PTE Academic 59; Cambridge 160.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "The source establishes B2 certificate equivalences, while programme calls determine admission tests and academic requirements.",
+    "notes": "The source establishes B2 certificate equivalences, while programme calls determine admission tests and academic requirements. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.polito.it/sites/default/files/2026-01/Tabella_23_09_2019_agg_gen26_eng_0.pdf"
+      "https://www.polito.it/sites/default/files/2026-01/Tabella_23_09_2019_agg_gen26_eng_0.pdf",
+      "https://www.polito.it/sites/default/files/2026-03/Annex%201_TABELLA%20REQUISITI%20LM%202627.pdf"
     ]
   },
   {
@@ -715,18 +847,21 @@
     "bachelor": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "Trilingual programmes: B2 in at least two teaching languages (Italian, German, English); English-only masters generally require English B2.",
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "B2 English required for most English-only master programmes.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Bachelor programmes are trilingual and require B2 in at least two of Italian, German and English, rather than offering an English-only bachelor route.",
+    "notes": "Bachelor programmes are trilingual and require B2 in at least two of Italian, German and English, rather than offering an English-only bachelor route. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unibz.it/en/applicants/studying-at-unibz"
+      "https://www.unibz.it/en/applicants/studying-at-unibz",
+      "https://www.unibz.it/en/applicants/international/international-degree-seeking-applicants"
     ]
   },
   {
@@ -735,17 +870,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "Economics, Management and Policies for Global Challenges: B2 via certificate or interview; prior English-taught bachelor/master study, native English, or 30 CFU in English may exempt.",
-      "tests": "Economics, Management and Policies for Global Challenges: curriculum assessment and interview if necessary."
+      "tests": "Economics, Management and Policies for Global Challenges: curriculum assessment and interview if necessary.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://corsi.unife.it/en/lm-economics/enrolling/admission-and-enrolment/international-students-admission"
+      "https://corsi.unife.it/en/lm-economics/enrolling/admission-and-enrolment/international-students-admission",
+      "https://corsi.unife.it/en/lm-economics/enrolling/admission-and-enrolment/admissions-it/entry-requirements",
+      "https://www.unife.it/economia/lm.economics/future-student/AdmissionrequirementsLM_Economics.docx1trad.pdf/at_download/file"
     ]
   },
   {
@@ -754,17 +893,21 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": "Communications Engineering: committee verifies curricular requirements and adequacy of preparation.",
+      "ielts_nblt": null
     },
-    "notes": "For English-taught first- and second-cycle programmes, the university explicitly directs applicants to each programme call for language requirements.",
+    "notes": "For English-taught first- and second-cycle programmes, the university explicitly directs applicants to each programme call for language requirements. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/language-requirement-for-programme-enrolment"
+      "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/language-requirement-for-programme-enrolment",
+      "https://corsi.unibo.it/2cycle/TelecommunicationsEngineering/how-to-enrol",
+      "https://corsi.unibo.it/2cycle/InternationalPoliticsEconomics/how-to-enrol"
     ]
   },
   {
@@ -773,15 +916,17 @@
       "gpa": null,
       "ielts": null,
       "other_english": "B2; FCE, CAE, CPE, IELTS Academic, TOEFL iBT and PTE accepted, with scores specified by programme; IB/GCE and specified English-taught qualifications or country-based MOI exemptions apply.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "B2; FCE, CAE, CPE, IELTS Academic, TOEFL iBT and PTE accepted, with scores specified by programme; IB/GCE and specified English-taught qualifications or country-based MOI exemptions apply.",
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://www.uniroma1.it/sites/default/files/field_file_allegati/language_requirements_sapienza_2026.pdf"
     ]
@@ -792,17 +937,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
-      "gpa": null,
+      "gpa": "75% of maximum grade, e.g. 3.0/4.0 (Hospitality for Sustainable Tourism Development only).",
       "ielts": null,
       "other_english": "Computer Science: at least CEFR B2.",
-      "tests": "Computer Science: mandatory personal-preparation interview after curricular eligibility verification."
+      "tests": "Computer Science: mandatory personal-preparation interview after curricular eligibility verification.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.uninsubria.eu/services/uninsubria-living/enrollment-and-applications/enrollment-procedures/assessment-personal"
+      "https://www.uninsubria.eu/services/uninsubria-living/enrollment-and-applications/enrollment-procedures/assessment-personal",
+      "https://www.uninsubria.eu/sites/sten/files/2025-03/Presentazione%20foreign%20students%20%281%29.pdf"
     ]
   },
   {
@@ -811,17 +959,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
-      "ielts": null,
-      "other_english": null,
-      "tests": null
+      "ielts": "5.5 (programmes requiring B2; university certificate table)",
+      "other_english": "B2 TOEFL iBT 72 or PTE Academic 59; recognised certificate or SLAM entry test; required level varies by programme.",
+      "tests": null,
+      "ielts_nblt": null
     },
-    "notes": "The reviewed university certificate table maps B2 to IELTS 5.5–6.5 and TOEFL 72–94 but does not itself establish programme admission levels.",
+    "notes": "The reviewed university certificate table maps B2 to IELTS 5.5–6.5 and TOEFL 72–94 but does not itself establish programme admission levels. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.unimi.it/sites/default/files/2025-06/NEW_certificazioniENG_June2025ENG.pdf"
+      "https://www.unimi.it/sites/default/files/2025-06/NEW_certificazioniENG_June2025ENG.pdf",
+      "https://www.unimi.it/en/study/language-proficiency/placement-tests-and-english-courses/english-requirements-masters-degree-courses"
     ]
   },
   {
@@ -830,17 +981,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "Listed engineering/design masters: B2; university assessment available (30 questions in 15 minutes, pass 21/30).",
-      "tests": null
+      "tests": "University B2 assessment where applicable: 30 questions in 15 minutes, pass at least 21/30.",
+      "ielts_nblt": null
     },
-    "notes": "The reviewed source covers B2 assessment for listed masters, not a university-wide IELTS threshold.",
+    "notes": "The reviewed source covers B2 assessment for listed masters, not a university-wide IELTS threshold. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.poliba.it/en/inglese-b2-lauree-magistrali"
+      "https://www.poliba.it/en/inglese-b2-lauree-magistrali",
+      "https://www.poliba.it/sites/default/files/regolamenti/regolamentodidattico/LM/Reg.LM32.ComputerScienceEng.A.Y.2026-27.pdf"
     ]
   },
   {
@@ -849,15 +1003,17 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
       "other_english": "Decision Science: minimum B2 international certificate, or committee interview if no certificate.",
-      "tests": "Decision Science: no admission test if curricular and language requirements are met."
+      "tests": "Decision Science: no admission test if curricular and language requirements are met.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
       "https://www.uniba.it/en/courses/decision-science/the-course/foreign-students-1"
     ]
@@ -868,17 +1024,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "Economics and Management (Italian-taught): B1 English certificate or equivalent; not an English-programme B2 standard.",
+      "tests": "Economics and Management: personal-preparation interview, with exemptions specified by the course.",
+      "ielts_nblt": null
     },
-    "notes": "The reviewed page concerns Italian language verification and does not establish English-taught programme score minima.",
+    "notes": "The reviewed page concerns Italian language verification and does not establish English-taught programme score minima. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://portale.unibas.it/site/home/studenti/ammissione-studenti-stranieri/articolo13355.html"
+      "https://portale.unibas.it/site/home/studenti/ammissione-studenti-stranieri/articolo13355.html",
+      "https://diuss.unibas.it/site/home/didattica/offerta-didattica/articolo31013428.html"
     ]
   },
   {
@@ -887,17 +1046,20 @@
       "gpa": null,
       "ielts": null,
       "other_english": null,
-      "tests": null
+      "tests": null,
+      "ielts_nblt": null
     },
     "master": {
       "gpa": null,
       "ielts": null,
-      "other_english": null,
-      "tests": null
+      "other_english": "Management and Finance, Finance curriculum: B2 English; internal language test if no certified B2.",
+      "tests": "Management and Finance: admission test plus English-language requirement; positive pre-application alone does not guarantee enrolment.",
+      "ielts_nblt": null
     },
-    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source. Numeric IELTS component minima are not inferred from CEFR levels; null means no verified numeric requirement found, not a waiver.",
     "sources": [
-      "https://www.uniupo.it/en/international/degree-seeking/you-want-come-upo/how-enrol-upo/italian-and-english-language-requirements-international-students-%E2%80%93-aa-2026%E2%80%932027"
+      "https://www.uniupo.it/en/international/degree-seeking/you-want-come-upo/how-enrol-upo/italian-and-english-language-requirements-international-students-%E2%80%93-aa-2026%E2%80%932027",
+      "https://disei.uniupo.it/it/didattica/programmi/international-students-mef"
     ]
   }
 ]

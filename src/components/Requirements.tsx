@@ -1,8 +1,8 @@
 import reqs from "@/data/requirements.json";
 
-type Level = { gpa: string | null; ielts: string | null; other_english: string | null; tests: string | null };
+type Level = { gpa: string | null; ielts: string | null; ielts_nblt?: string | null; other_english: string | null; tests: string | null };
 type Req = { slug: string; bachelor: Level | null; master: Level | null; notes: string | null; sources: string[] };
-const ROWS: [keyof Level, string][] = [["gpa", "CGPA / GPA"], ["ielts", "IELTS"], ["other_english", "Other English proof (TOEFL, MOI…)"], ["tests", "Entrance tests"]];
+const ROWS: [keyof Level, string][] = [["gpa", "CGPA / GPA"], ["ielts", "IELTS overall"], ["ielts_nblt", "IELTS no band less than"], ["other_english", "Other English proof (TOEFL, MOI…)"], ["tests", "Entrance tests"]];
 
 export function Requirements({ slug, cgpa, english }: { slug: string; cgpa: string; english: string }) {
   const r = (reqs as Req[]).find((x) => x.slug === slug);
