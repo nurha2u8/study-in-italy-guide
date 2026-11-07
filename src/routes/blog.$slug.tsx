@@ -35,7 +35,7 @@ function Page() {
   const c = cityLife(u.city);
   return (
     <article className="mx-auto max-w-4xl px-4 py-12">
-      <Link to="/blog" className="text-sm text-primary">← All university guides</Link>
+      <Link to="/universities" className="text-sm text-primary">← All universities</Link>
       <p className="mt-4 text-sm font-bold uppercase tracking-wider text-olive">{u.city} · {u.region}</p>
       <h1 className="mt-1 text-4xl font-bold md:text-5xl">Studying at {u.name}</h1>
       {f?.founded && <p className="mt-2 text-muted-foreground">Founded {f.founded}</p>}

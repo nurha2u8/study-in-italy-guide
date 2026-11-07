@@ -33,7 +33,7 @@ function Page() {
       </div>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {list.map((u) => (
-          <Link key={u.slug} to="/universities/$slug" params={{ slug: u.slug }} className="rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft">
+          <Link key={u.slug} to="/blog/$slug" params={{ slug: u.slug }} className="rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft">
             <p className="text-xs font-bold uppercase tracking-wider text-olive">{u.city} · {u.region}</p>
             <h2 className="mt-2 text-lg font-semibold">{u.name}</h2>
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
