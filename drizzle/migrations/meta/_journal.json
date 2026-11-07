@@ -15,6 +15,13 @@
       "when": 1794077054488,
       "tag": "0001_seed_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794077789668,
+      "tag": "0002_scholarships_reviews",
+      "breakpoints": true
     }
   ]
 }

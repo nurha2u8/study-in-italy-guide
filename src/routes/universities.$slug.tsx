@@ -35,7 +35,7 @@ function Page() {
         {[["Application fee", /\d/.test(u.fee) ? `€${u.fee}` : u.fee], ["English", u.english], ["CGPA", u.cgpa], ["Website", "Official portal ↗"]].map(([k, v], i) => (
           <div key={k} className="rounded-xl border bg-card p-4">
             <p className="text-xs text-muted-foreground">{k}</p>
-            {i === 3 ? <a href={u.website} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">{v}</a> : <p className="font-semibold">{v}</p>}
+            {i === 3 ? <a href={u.website} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">{v}</a> : <p className="font-semibold">{v}</p>}
           </div>
         ))}
       </div>

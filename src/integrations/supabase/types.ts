@@ -53,6 +53,69 @@ export type Database = {
         }
         Relationships: []
       }
+      regional_scholarships: {
+        Row: {
+          agency: string
+          close_date: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          open_date: string | null
+          portal_url: string | null
+          region: string
+          university_slugs: string[]
+        }
+        Insert: {
+          agency: string
+          close_date?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          open_date?: string | null
+          portal_url?: string | null
+          region: string
+          university_slugs?: string[]
+        }
+        Update: {
+          agency?: string
+          close_date?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          open_date?: string | null
+          portal_url?: string | null
+          region?: string
+          university_slugs?: string[]
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          comment: string
+          country: string | null
+          created_at: string
+          id: string
+          name: string
+          rating: number
+        }
+        Insert: {
+          comment: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          rating: number
+        }
+        Update: {
+          comment?: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          rating?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

@@ -58,7 +58,7 @@ export const guides: Guide[] = [
       { h: "Steps", steps: ["Register on cimea-diplome.it and verify your email.", "Fill in your personal data exactly as in your passport.", "Add your qualification: SSC/HSC for bachelor, Bachelor's degree for master.", "Upload clear colour scans: degree certificate, transcripts, passport. Add English translations if originals are not in English.", "If your university has a CIMEA agreement, select it and enter the code given by the university (often reduced or free).", "Choose services: Statement of Comparability + Statement of Verification.", "Pay online by card (fees depend on service and urgency – check the current price list).", "Track the request; the statements arrive in your Diplome wallet as PDFs with QR verification.", "Upload them to your university portal / Universitaly and bring them to the visa appointment."] },
       { h: "Timing", p: ["Standard processing can take several weeks. Apply as soon as you have your final documents – do not wait for the offer letter."] },
     ],
-    links: [{ label: "CIMEA Diplome", url: "https://www.cimea-diplome.it/" }, { label: "CIMEA services & fees", url: "https://www.cimea.it/EN/pagina-attestati-di-comparabilita-e-verifica-dei-titoli" }],
+    links: [{ label: "CIMEA Diplome", url: "https://www.cimea-diplome.it/" }, { label: "CIMEA services & fees", url: "https://www.cimea.it/EN/" }],
   },
   {
     slug: "cover-letter-visa", title: "Cover letter for the Italian study visa", category: "Visa & documents",
@@ -67,7 +67,7 @@ export const guides: Guide[] = [
       { h: "What to include", list: ["Purpose: enrolment in [programme] at [university] for A.Y. 2027/28.", "Academic background and why the programme fits.", "Financial means: sponsor, bank statement amount (minimum set yearly by the Ministry), scholarship (DSU) if any.", "Accommodation in Italy (booking / university residence / declaration).", "Health insurance and return intention after studies.", "List of attached documents."] },
       { h: "Template", template: "To\nThe Visa Officer\nEmbassy of Italy, [City]\n\nSubject: Application for National (D) Study Visa – [Full name], Passport no. [xxxx]\n\nDear Sir/Madam,\n\nI respectfully submit my application for a long-stay study visa to enrol in the [Programme] at the [University], [City], for the academic year 2027/28, as confirmed by my admission letter and Universitaly pre-enrolment summary (attached).\n\nI completed my [Degree] at [University] with a CGPA of [x.xx]. The programme directly builds on my background in [field] and will help me pursue a career as [goal] in my home country.\n\nMy studies will be financed by [sponsor/relation], whose bank statement and sponsorship letter are attached, showing sufficient funds for tuition and living costs. I have arranged accommodation at [address/residence] and hold valid health insurance.\n\nAttached documents:\n1. Visa application form  2. Passport  3. Admission letter  4. Universitaly summary  5. CIMEA / DOV  6. Financial documents  7. Accommodation proof  8. Insurance  9. Flight reservation\n\nI kindly request you to consider my application favourably.\n\nYours faithfully,\n[Full name]\n[Date]" },
     ],
-    links: [{ label: "Visa for Italy (Ministry of Foreign Affairs)", url: "https://vistoperitalia.esteri.it/home/en" }, { label: "Study in Italy", url: "https://studyinitaly.esteri.it/" }],
+    links: [{ label: "Visa for Italy (Ministry of Foreign Affairs)", url: "https://vistoperitalia.esteri.it/" }, { label: "Study in Italy", url: "https://studyinitaly.esteri.it/" }],
   },
   {
     slug: "student-visa", title: "Italian student visa (Type D) checklist", category: "Visa & documents",
@@ -76,7 +76,7 @@ export const guides: Guide[] = [
       { h: "Typical documents", list: ["Valid passport (+ copies)", "Visa application form and photos", "Admission letter + validated Universitaly summary", "CIMEA statements or Declaration of Value", "Proof of financial means (yearly minimum published by the Ministry)", "Accommodation proof", "Health insurance", "Flight reservation", "Visa cover letter"] },
       { h: "Process", steps: ["Book appointment with the embassy or its visa centre (VFS / BLS depending on country).", "Submit documents & biometrics, pay the visa fee.", "Track the passport; visa is valid for entry and you must request the permit of stay within 8 days of arrival."] },
     ],
-    links: [{ label: "Visa for Italy", url: "https://vistoperitalia.esteri.it/home/en" }],
+    links: [{ label: "Visa for Italy", url: "https://vistoperitalia.esteri.it/" }],
   },
   {
     slug: "codice-fiscale", title: "How to get your Codice Fiscale", category: "Arriving",
@@ -85,7 +85,7 @@ export const guides: Guide[] = [
       { h: "Ways to get it", list: ["Before arrival: at the Italian embassy/consulate in your country (some offer it with the visa).", "Through the university: many universities generate it during enrolment or via the Welcome Office.", "In Italy: at any Agenzia delle Entrate office – bring passport with visa and the AA4/8 form. It is free and usually issued the same day."] },
       { h: "Steps at Agenzia delle Entrate", steps: ["Book an appointment online (or go early in the morning).", "Fill in form AA4/8 with your passport data and Italian address.", "Show passport + visa.", "Receive the certificate with your codice fiscale. The plastic card (tessera sanitaria) arrives later by post."] },
     ],
-    links: [{ label: "Agenzia delle Entrate – codice fiscale", url: "https://www.agenziaentrate.gov.it/portale/web/english/information-for-foreigners" }],
+    links: [{ label: "Agenzia delle Entrate – codice fiscale", url: "https://www.agenziaentrate.gov.it/portale/web/english" }],
   },
   {
     slug: "permesso-di-soggiorno", title: "How to apply for the Permit of Stay (TRC / Permesso di Soggiorno)", category: "Arriving",
@@ -130,9 +130,19 @@ export const guides: Guide[] = [
     links: [{ label: "HousingAnywhere", url: "https://housinganywhere.com/" }, { label: "Idealista", url: "https://www.idealista.it/en/" }],
   },
   {
-    slug: "scholarship-dsu", title: "Regional scholarships (DSU) & tuition reduction", category: "Living in Italy",
-    summary: "Most non-EU students can apply for a need-based regional scholarship and free housing/meals.",
+    slug: "scholarship-dsu", title: "How to apply for the regional scholarship (DSU)", category: "Applying",
+    summary: "Step-by-step application for the need-based regional scholarship, tuition waiver, free housing and meals.",
     sections: [
+      { h: "Step by step", steps: [
+        "Find your agency: each region (sometimes each university) has its own DSU agency – see the Scholarships page.",
+        "Collect family documents from your home country (previous calendar year): income of each family member, property / land ownership (or 'no property' certificate), family composition certificate.",
+        "Get them translated into Italian and legalised / apostilled at the Italian embassy, or as the agency's call (bando) specifies. Some agencies accept English.",
+        "Register on the agency portal once the call opens (usually July) and get your login (often via the university credentials or SPID once in Italy).",
+        "Get an 'ISEE parificato' from an authorised CAF if your agency asks for it (many CAFs work online for students abroad).",
+        "Fill in the online application: choose scholarship + accommodation + canteen, upload documents, submit before the deadline.",
+        "Check the provisional ranking (graduatoria), usually published in September–October, and accept the accommodation if offered.",
+        "Keep your enrolment, permit of stay and required credits (e.g. 20 CFU by 10 August for 1st year) to receive the 2nd instalment.",
+      ] },
       { h: "What you get", list: ["Yearly grant (amount depends on region and income).", "Tuition fee waiver.", "Free or discounted canteen meals and housing in DSU residences."] },
       { h: "Documents", list: ["Family income and property certificates from your home country, translated and legalised (or 'ISEE parificato' through a CAF).", "Family composition certificate.", "Passport and admission letter."] },
       { h: "Main agencies", list: ["Lombardy: each university (e.g. PoliMi, UniMi, Pavia EDiSU)", "Veneto: ESU Padova / Venezia / Verona", "Emilia-Romagna: ER.GO", "Tuscany: DSU Toscana", "Lazio: DiSCo", "Piedmont: EDISU Piemonte", "Campania: ADISURC", "Sicily: ERSU Palermo / Catania / Messina"] },

@@ -39,7 +39,7 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
       {s === "open" && left !== null && <p className="mt-2 text-xs font-semibold text-status-open">{left} days left</p>}
       {call.notes && <p className="mt-2 text-xs text-muted-foreground">{call.notes}</p>}
       {(call.portal_url || u) && (
-        <a href={call.portal_url || u!.website} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-semibold text-primary underline">Official portal ↗</a>
+        <a href={call.portal_url || u!.website} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-semibold text-primary underline">Official portal ↗</a>
       )}
     </div>
   );
