@@ -43,6 +43,27 @@ export const guides: Guide[] = [
     links: [{ label: "Universitaly pre-enrolment", url: "https://www.universitaly.it/" }],
   },
   {
+    slug: "apply-through-portal", title: "How to apply for a Bachelor's or Master's through the university portal", category: "Applying",
+    summary: "Account, form, uploads, fee and submission – how online application portals (DreamApply, Apply@Unipd, Unito, etc.) work.",
+    sections: [
+      { h: "Before you start", list: ["Pick 3–6 programmes and open each one's call (bando) – it states the windows (1st/2nd/3rd call), fee, documents and minimum requirements.", "Check your status: 'non-EU citizen living abroad' (needs a visa) – choose this category in every portal.", "Scan every document as a clear colour PDF, one file per document, named like 'Surname_Transcript.pdf'.", "Use a personal email you check daily – all results and interview invites come there."] },
+      { h: "Step by step", steps: ["Open the university's international application portal (link on each university page) and create an account with your name exactly as in your passport.", "Verify your email and log in.", "Choose the programme and intake (A.Y. 2027/28). Some portals let you add several programmes in one application, ranked by priority.", "Fill in personal data, contact details and passport number.", "Enter your education: SSC/HSC for Bachelor's, Bachelor's degree for Master's – institution, dates, grading scale, CGPA and (for Master's) the list of courses/credits if asked.", "Enter English proficiency: test name, date and scores, or select 'Medium of Instruction' if the university accepts it.", "Upload the required documents (see the checklist guide).", "Pay the application fee if any (often €0–€100, by card or PagoPA) and upload the receipt if asked.", "Review everything, then press Submit before the deadline (Italian time, CET/CEST). A saved draft is NOT an application.", "Watch your email and portal for: request of extra documents, an online interview, or the result (admitted / conditionally admitted / not admitted).", "If admitted: accept the offer in the portal, then pre-enrol on Universitaly for the visa."] },
+      { h: "Tips", list: ["Apply in the first call when you can – non-EU places are limited and visa appointments fill quickly.", "If your final degree isn't finished yet, most portals let you apply with your latest transcript and a 'expected graduation' letter.", "Keep a screenshot/PDF of the submitted application.", "Never pay an agent to 'guarantee' admission – only the university decides."] },
+    ],
+    links: [{ label: "Universitaly", url: "https://www.universitaly.it/" }, { label: "Study in Italy (Ministry)", url: "https://studyinitaly.esteri.it/" }],
+  },
+  {
+    slug: "application-requirements-documents", title: "Requirements & document checklist for Bachelor's and Master's", category: "Applying",
+    summary: "What universities usually ask for – academic, English and documents – with a printable checklist.",
+    sections: [
+      { h: "Bachelor's – usual requirements", list: ["12 years of schooling (SSC + HSC or equivalent A-levels).", "Minimum grades if the call sets one (check the programme).", "English: IELTS (often 5.5–6.0), TOEFL, Duolingo if accepted, or MOI where allowed.", "Entrance test for many programmes: SAT, TOLC/English TOLC, IMAT (medicine) or the university's own test."] },
+      { h: "Master's – usual requirements", list: ["A 3 or 4-year Bachelor's degree in a related field (some programmes ask for a minimum number of credits in specific subjects).", "CGPA – some programmes publish a minimum, others rank you on your full profile.", "English: IELTS (often 6.0–6.5, sometimes 'no band less than' 5.5/6.0), TOEFL, or MOI where accepted.", "Sometimes GRE/GMAT, a portfolio or an interview."] },
+      { h: "Document checklist", list: ["☐ Valid passport (bio page)", "☐ SSC & HSC certificates and mark sheets", "☐ Bachelor's degree certificate & full transcript (for Master's)", "☐ Provisional certificate / expected-graduation letter if not finished", "☐ Course descriptions / syllabus (some Master's programmes)", "☐ English certificate (IELTS/TOEFL) or Medium of Instruction letter", "☐ Europass CV", "☐ Motivation letter / statement of purpose", "☐ 1–2 recommendation letters (if required)", "☐ Entrance test score (SAT/TOLC/GRE) if required", "☐ Passport-size photo", "☐ Application fee receipt (if any)", "☐ Later for enrolment & visa: CIMEA Statement of Comparability + Verification (or Declaration of Value), Universitaly summary, offer letter"] },
+      { h: "Translations & attestation", p: ["Documents not in English or Italian need certified translations. Some universities and the embassy also want attested copies – in Bangladesh this usually means Education Board / university and Ministry of Foreign Affairs attestation. Always follow the specific call and the embassy's current list."] },
+    ],
+    links: [{ label: "Universitaly", url: "https://www.universitaly.it/" }, { label: "CIMEA", url: "https://www.cimea.it/EN/" }, { label: "Visa – Visto per l'Italia", url: "https://vistoperitalia.esteri.it/" }],
+  },
+  {
     slug: "what-is-cimea", title: "What is CIMEA and why you need it", category: "Applying",
     summary: "CIMEA is Italy's official centre for recognition of foreign qualifications.",
     sections: [
