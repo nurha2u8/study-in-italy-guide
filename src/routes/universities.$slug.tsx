@@ -31,6 +31,7 @@ function Page() {
       <Link to="/universities" className="text-sm text-primary">← All universities</Link>
       <p className="mt-4 text-sm font-bold uppercase tracking-wider text-olive">{u.city} · {u.region}</p>
       <h1 className="mt-1 text-4xl font-bold md:text-5xl">{u.name}</h1>
+      <Link to="/blog/$slug" params={{ slug: u.slug }} className="mt-2 inline-block text-sm text-primary underline">Student life in {u.city}: housing, transport, jobs →</Link>
       <div className="mt-6 grid gap-3 md:grid-cols-4">
         {[["Application fee", /\d/.test(u.fee) ? `€${u.fee}` : u.fee], ["English", u.english], ["CGPA", u.cgpa], ["Website", "Official portal ↗"]].map(([k, v], i) => (
           <div key={k} className="rounded-xl border bg-card p-4">
