@@ -25,7 +25,7 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           {showUni && u && (
-            <Link to="/universities/$slug" params={{ slug: u.slug }} className="font-display text-lg font-semibold hover:text-primary">{u.name}</Link>
+            <Link to="/blog/$slug" params={{ slug: u.slug }} className="font-display text-lg font-semibold hover:text-primary">{u.name}</Link>
           )}
           <p className="text-sm text-muted-foreground">{call.call_name} · {call.level}{u ? ` · ${u.city}` : ""}</p>
         </div>
