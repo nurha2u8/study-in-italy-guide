@@ -17,6 +17,7 @@ export type Database = {
       application_calls: {
         Row: {
           call_name: string
+          checked_on: string | null
           close_date: string | null
           created_at: string
           fee: string | null
@@ -25,10 +26,13 @@ export type Database = {
           notes: string | null
           open_date: string | null
           portal_url: string | null
+          source_url: string | null
           university_slug: string
+          verified: boolean
         }
         Insert: {
           call_name?: string
+          checked_on?: string | null
           close_date?: string | null
           created_at?: string
           fee?: string | null
@@ -37,10 +41,13 @@ export type Database = {
           notes?: string | null
           open_date?: string | null
           portal_url?: string | null
+          source_url?: string | null
           university_slug: string
+          verified?: boolean
         }
         Update: {
           call_name?: string
+          checked_on?: string | null
           close_date?: string | null
           created_at?: string
           fee?: string | null
@@ -49,7 +56,9 @@ export type Database = {
           notes?: string | null
           open_date?: string | null
           portal_url?: string | null
+          source_url?: string | null
           university_slug?: string
+          verified?: boolean
         }
         Relationships: []
       }
