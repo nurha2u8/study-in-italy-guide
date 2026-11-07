@@ -22,6 +22,9 @@ export interface CityLife {
 export const uniFacts = (slug: string) => (facts as UniFacts[]).find((f) => f.slug === slug);
 export const cityLife = (city: string) => (cities as CityLife[]).find((c) => c.city === city);
 
+/** Date the student-life research (uni-facts.json, city-life.json, NATIONAL) was last checked against official sources. Update when re-verified. */
+export const FACTS_CHECKED_ON = "2026-11-07";
+
 /** Nationwide facts that apply in every city (official sources linked). */
 export const NATIONAL = {
   sim: [
