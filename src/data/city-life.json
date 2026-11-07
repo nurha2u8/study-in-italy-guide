@@ -1,0 +1,968 @@
+[
+  {
+    "city": "Ancona",
+    "transit": {
+      "operator": "Conerobus",
+      "operator_url": "https://www.conerobus.it/tariffe/abbonamenti/abbonamenti-on-line/",
+      "student_pass": null,
+      "how_to_get": "Buy online or through the ATMA sales network. Online student purchases require personal details and the student-status self-certification; delivery is available in the ATMA app."
+    },
+    "agenzia_entrate": {
+      "office": "VIA PALESTRO 15, 60122 Ancona (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via G. Gervasoni, 19 - 60129 Ancona",
+      "url": "https://questure.poliziadistato.it/it/Ancona"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.conerobus.it/tariffe/abbonamenti/abbonamenti-on-line/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Ancona"
+    ]
+  },
+  {
+    "city": "Bari",
+    "transit": {
+      "operator": "AMTAB",
+      "operator_url": "https://www.amtab.it/it/117-prova/servizi-di-trasporti/329-studenti",
+      "student_pass": "Abbonamento studenti: €20/30 days or €180/12 months (published student category 2026–2027).",
+      "how_to_get": "Register in MUVT Card, associate your card and request the student category, uploading ID and the appropriate attendance self-certification. After validation, buy through MUVT Card or authorized MUVT retailers."
+    },
+    "agenzia_entrate": {
+      "office": "VIA AMENDOLA 164/A, 70126 Bari (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via G. Palatucci Nr. 4 - 70100 Bari",
+      "url": "https://questure.poliziadistato.it/it/Bari"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.amtab.it/it/117-prova/servizi-di-trasporti/329-studenti",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Bari"
+    ]
+  },
+  {
+    "city": "Bergamo",
+    "transit": {
+      "operator": "ATB",
+      "operator_url": "https://www.atb.bergamo.it/trasporti-pubblici/abbonamenti/tipologie-di-abbonamento",
+      "student_pass": null,
+      "how_to_get": "Purchase online or at ATB Point; appointments can be booked using ATB Mobile. Exact first-issue document requirements were not verified."
+    },
+    "agenzia_entrate": {
+      "office": "LARGO BELOTTI,3, 24121 Bergamo (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Noli n.26 - 24100 Bergamo",
+      "url": "https://questure.poliziadistato.it/it/Bergamo"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.atb.bergamo.it/trasporti-pubblici/abbonamenti/tipologie-di-abbonamento",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Bergamo"
+    ]
+  },
+  {
+    "city": "Bologna",
+    "transit": {
+      "operator": "TPER",
+      "operator_url": "https://www.tper.it/tariffe",
+      "student_pass": null,
+      "how_to_get": "Consult the Bologna urban fare section and TPER sales points for the appropriate youth pass. Discount eligibility must be demonstrated before purchase; exact first-issue documents were not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA MARCO POLO 60, 40131 Bologna (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Piazza Galileo Galilei, 7 - 40123 Bologna",
+      "url": "https://questure.poliziadistato.it/it/Bologna"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.tper.it/tariffe",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Bologna"
+    ]
+  },
+  {
+    "city": "Bolzano",
+    "transit": {
+      "operator": "altoadigemobilità / südtirolmobil",
+      "operator_url": "https://www.suedtirolmobil.info/de/news/details/suedtirolmobilnews-die-neuen-paesse",
+      "student_pass": "Under-26 pass (formerly abo+), ages 19–25: €20/30 days or €150/year under the tariff introduced in 2025; no university-enrolment requirement.",
+      "how_to_get": "Apply online through the operator portal. Check age and other eligibility requirements in the application; the exact document checklist was not verified."
+    },
+    "agenzia_entrate": {
+      "office": "Direzione Provinciale: Piazza Tribunale 2, 39100 Bolzano",
+      "url": "https://www.agenziaentrate.gov.it/portale/direzioni-regionali"
+    },
+    "questura": {
+      "address": "Largo Giovanni Palatucci, 1 - Palatucci Platz, 1 - 39100 Bolzano",
+      "url": "https://questure.poliziadistato.it/it/Bolzano"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.suedtirolmobil.info/de/news/details/suedtirolmobilnews-die-neuen-paesse",
+      "https://www.agenziaentrate.gov.it/portale/direzioni-regionali",
+      "https://questure.poliziadistato.it/it/Bolzano"
+    ]
+  },
+  {
+    "city": "Brescia",
+    "transit": {
+      "operator": "Brescia Mobilità",
+      "operator_url": "https://www.bresciamobilita.it/news/abbonamento-universitari-sconto-del-50-per-lanno-accademico-20262027",
+      "student_pass": "University annual pass 2026–2027: €140 for Zone 1 or €215 for Zones 1+2, for students of the participating institutions.",
+      "how_to_get": "Apply through the Brescia Mobilità online shop or at an Infopoint Turismo e Mobilità. Proof of eligibility is required; the article does not enumerate the full document checklist."
+    },
+    "agenzia_entrate": {
+      "office": "VIA MARSALA N. 29, 25122 Brescia (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Botticelli n.2 - 25124 Brescia",
+      "url": "https://questure.poliziadistato.it/it/Brescia"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.bresciamobilita.it/news/abbonamento-universitari-sconto-del-50-per-lanno-accademico-20262027",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Brescia"
+    ]
+  },
+  {
+    "city": "Camerino",
+    "transit": {
+      "operator": "Contram Mobilità",
+      "operator_url": "https://www.contrammobilita.it/index.php/abbonamenti-contram-mobilita-2026-2027/",
+      "student_pass": null,
+      "how_to_get": "New subscribers register at a sales office with a recent passport-style photograph. Existing cardholders can purchase through the website or Contram Mobilità app; income-related concessions require an office visit."
+    },
+    "agenzia_entrate": {
+      "office": null,
+      "url": "https://www.agenziaentrate.gov.it/portale/trova-ufficio"
+    },
+    "questura": {
+      "address": "Provincial headquarters in Macerata (not Camerino): Piazza della Libertà, 15 - 62100 Macerata",
+      "url": "https://questure.poliziadistato.it/it/Macerata"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.contrammobilita.it/index.php/abbonamenti-contram-mobilita-2026-2027/",
+      "https://www.agenziaentrate.gov.it/portale/trova-ufficio",
+      "https://questure.poliziadistato.it/it/Macerata"
+    ]
+  },
+  {
+    "city": "Caserta / Naples",
+    "transit": {
+      "operator": "AIR Campania (Caserta); ANM (Naples)",
+      "operator_url": "https://aircampania.it/abbonamenti-gratuiti-studenti/",
+      "student_pass": null,
+      "how_to_get": "Student applications are managed online by Unico Campania, with the digital pass in its app. For Naples, the published 2025–2026 scheme requires Campania residence, age 11–26, qualifying enrolment and ISEE up to €35,000; verify the relevant academic-year rules before applying."
+    },
+    "agenzia_entrate": {
+      "office": "Caserta: VIA SANTA CHIARA 44, 81100 Caserta (listed in official directory dated 13 January 2020; current location not independently confirmed); Naples: VIA GUGLIELMO OBERDAN 1-3, 80134 Napoli (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Caserta: Piazza della Prefettura, 5 - 81100 Caserta; Naples: Via Medina, 75 - 80133 Napoli",
+      "url": "https://questure.poliziadistato.it/it/Caserta"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://aircampania.it/abbonamenti-gratuiti-studenti/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Caserta",
+      "https://www.anm.it/s/abbonamento-gratuito-studenti?language=it",
+      "https://questure.poliziadistato.it/it/Napoli"
+    ]
+  },
+  {
+    "city": "Cassino",
+    "transit": {
+      "operator": "Mastrantoni Autolinee",
+      "operator_url": "https://mastrantonibus.com/",
+      "student_pass": null,
+      "how_to_get": "Contact Mastrantoni for current urban-pass purchase arrangements and required documents. A verified student-pass price and document checklist were not found."
+    },
+    "agenzia_entrate": {
+      "office": "VIA AUSONIA VECCHIA SNC, 03043 Cassino (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Provincial headquarters in Frosinone (not Cassino): Via Vado del Tufo 67/A - 03100 Frosinone",
+      "url": "https://questure.poliziadistato.it/it/Frosinone"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://mastrantonibus.com/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Frosinone"
+    ]
+  },
+  {
+    "city": "Catania",
+    "transit": {
+      "operator": "AMTS",
+      "operator_url": "https://www.amts.ct.it/biglietti-e-abbonamenti",
+      "student_pass": null,
+      "how_to_get": "Contact the subscription office at Via Plebiscito 747 or abbonamentibus@amts.ct.it. Current student eligibility and first-issue documents were not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA MONSIGNOR DOMENICO ORLANDO N.1, 95126 Catania (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Viale Ulisse n.8 - 95124 Catania",
+      "url": "https://questure.poliziadistato.it/it/Catania"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.amts.ct.it/biglietti-e-abbonamenti",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Catania"
+    ]
+  },
+  {
+    "city": "Ferrara",
+    "transit": {
+      "operator": "TPER",
+      "operator_url": "https://www.tper.it/tariffe",
+      "student_pass": null,
+      "how_to_get": "Select Ferrara in the official fare directory and confirm the appropriate youth or student product with a TPER sales point. Exact first-issue documents were not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA MONSIGNOR LUIGI MAVERNA 8/10, 44122 Ferrara (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Corso Ercole I d'Este n.26 - 44121 Ferrara",
+      "url": "https://questure.poliziadistato.it/it/Ferrara"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.tper.it/tariffe",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Ferrara"
+    ]
+  },
+  {
+    "city": "Florence",
+    "transit": {
+      "operator": "Autolinee Toscane",
+      "operator_url": "https://www.at-bus.it/it/ticket/abbonamenti-urbani/abbonamento-urbano-capoluogo-annuale-studente",
+      "student_pass": "Abbonamento urbano capoluogo annuale studente: €278.70/year; university-specific agreements may differ.",
+      "how_to_get": "Register a profile in the operator e-shop and request the student concession before purchase. Carry your health card or codice fiscale for checks; on covered regional trains also carry the purchase receipt."
+    },
+    "agenzia_entrate": {
+      "office": "VIA SANTA CATERINA D'ALESSANDRIA, 23, 50129 Firenze (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Zara, 2 - 50129 Firenze",
+      "url": "https://questure.poliziadistato.it/it/Firenze"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.at-bus.it/it/ticket/abbonamenti-urbani/abbonamento-urbano-capoluogo-annuale-studente",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Firenze"
+    ]
+  },
+  {
+    "city": "Foggia",
+    "transit": {
+      "operator": "ATAF Foggia",
+      "operator_url": "https://www.ataf.fg.it/wp-content/uploads/2026/09/Richiesta-abbonameto-studenti.pdf",
+      "student_pass": null,
+      "how_to_get": "The published student application requests an ID copy, student-status declaration and a recent passport-style photo for a new badge. University eligibility was not established from this school-oriented form; confirm with ATAF before buying."
+    },
+    "agenzia_entrate": {
+      "office": "VIA FRANCESCO MARCONE N. 9, 71100 Foggia (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Antonio Gramsci n. 1 - 71122 Foggia",
+      "url": "https://questure.poliziadistato.it/it/Foggia"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.ataf.fg.it/wp-content/uploads/2026/09/Richiesta-abbonameto-studenti.pdf",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Foggia"
+    ]
+  },
+  {
+    "city": "Genoa",
+    "transit": {
+      "operator": "AMT Genova",
+      "operator_url": "https://www.amt.genova.it/amt/biglietti-e-abbonamenti-2/annuale-integrato-urbano-ed-extraurbano-under-26-a-e-220/",
+      "student_pass": "Annuale Integrato Urbano ed Extraurbano Under 26: €220/year.",
+      "how_to_get": "Request a new CityPass online or at an AMT ticket office; renew online, in the AMT app for dematerialized passes, or at a ticket office. Confirm the first-issue identity/photo requirements with AMT."
+    },
+    "agenzia_entrate": {
+      "office": "VIA FIUME, 2, 16121 Genova (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Armando Diaz n.2 - 16121 Genova",
+      "url": "https://questure.poliziadistato.it/it/Genova"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.amt.genova.it/amt/biglietti-e-abbonamenti-2/annuale-integrato-urbano-ed-extraurbano-under-26-a-e-220/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Genova"
+    ]
+  },
+  {
+    "city": "L'Aquila",
+    "transit": {
+      "operator": "AMA",
+      "operator_url": "https://www.ama.laquila.it/abbonamenti-e-biglietti/i-titoli-di-viaggio/",
+      "student_pass": null,
+      "how_to_get": "Apply for the recognition card at an authorized agency using the printed application form and a passport-style photo. The card must be validated annually by 15 January before use with a subscription."
+    },
+    "agenzia_entrate": {
+      "office": "VIA FILOMUSI GUELFI - PALAZZO UFFICI FINANZIARI E DEL TESORO, 67100 L'Aquila (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": null,
+      "url": "https://questure.poliziadistato.it/it/servizio/uffici/5730dc9d13155540706764"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.ama.laquila.it/abbonamenti-e-biglietti/i-titoli-di-viaggio/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/servizio/uffici/5730dc9d13155540706764"
+    ]
+  },
+  {
+    "city": "Macerata",
+    "transit": {
+      "operator": "APM",
+      "operator_url": "https://www.apmgroup.it/servizio-trasporti-abbonamenti-speciali-studenti-anno-scolastico-2026-2027/",
+      "student_pass": "Abbonamento speciale annuale studenti 2026–2027: €225/year; ordinary monthly alternative €30/month.",
+      "how_to_get": "Buy in ApMobilità, through the online counter, or at Viale Don Bosco 34. A recognition card is required for app purchases; otherwise carry a valid ID with the pass."
+    },
+    "agenzia_entrate": {
+      "office": "VIA PANNELLI N. 1, 62100 Macerata (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Piazza della Libertà, 15 - 62100 Macerata",
+      "url": "https://questure.poliziadistato.it/it/Macerata"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.apmgroup.it/servizio-trasporti-abbonamenti-speciali-studenti-anno-scolastico-2026-2027/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Macerata"
+    ]
+  },
+  {
+    "city": "Messina",
+    "transit": {
+      "operator": "ATM Messina",
+      "operator_url": "https://www.atmmessinaspa.it/",
+      "student_pass": null,
+      "how_to_get": "Ask an ATM ticket office or info@atmmessinaspa.it about current student products and purchase documents. A current operator-issued student tariff and document checklist were not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA SANTA CECILIA IS.104 N.45/C, 98123 Messina (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Placida, 2 - 98121 Messina",
+      "url": "https://questure.poliziadistato.it/it/Messina"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.atmmessinaspa.it/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Messina"
+    ]
+  },
+  {
+    "city": "Milan",
+    "transit": {
+      "operator": "ATM Milano",
+      "operator_url": "https://www.atm.it/it/ViaggiaConNoi/Documents/ATM%20PER%20I%20GIOVANI.pdf",
+      "student_pass": null,
+      "how_to_get": "Youth passes are loaded onto a digital card created in the ATM Milano app or a physical travel card. Consult the official youth guide for age/ISEE eligibility and the applicable card-issue documents."
+    },
+    "agenzia_entrate": {
+      "office": "VIA DEI MISSAGLIA, 97, 20142 Milano (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Fatebenefratelli, 11 - 20121 Milano",
+      "url": "https://questure.poliziadistato.it/it/Milano"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.atm.it/it/ViaggiaConNoi/Documents/ATM%20PER%20I%20GIOVANI.pdf",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Milano"
+    ]
+  },
+  {
+    "city": "Modena",
+    "transit": {
+      "operator": "SETA",
+      "operator_url": "https://www.setaweb.it/mo/abbonamenti",
+      "student_pass": null,
+      "how_to_get": "For first issue, apply at a Modena-basin ticket office with the completed application, valid ID, codice fiscale and a recent passport-style photo. Renewals are available at SETA offices, online and through supported apps."
+    },
+    "agenzia_entrate": {
+      "office": "VIA DELLE COSTELLAZIONI 190, 41126 Modena (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Giovanni Palatucci, 15 - 41122 Modena",
+      "url": "https://questure.poliziadistato.it/it/Modena"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.setaweb.it/mo/abbonamenti",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Modena"
+    ]
+  },
+  {
+    "city": "Naples",
+    "transit": {
+      "operator": "ANM",
+      "operator_url": "https://www.anm.it/s/abbonamento-gratuito-studenti?language=it",
+      "student_pass": "Abbonamento gratuito studenti, published 2025–2026 scheme: fare €0 for eligible Campania residents aged 11–26 with ISEE ≤€35,000; ancillary charges not verified.",
+      "how_to_get": "Apply exclusively through the Unico Campania online platform and use the digital pass in its app. The published scheme requires current qualifying enrolment and a valid ordinary ISEE without annotations; confirm the academic-year-specific document checklist."
+    },
+    "agenzia_entrate": {
+      "office": "VIA GUGLIELMO OBERDAN 1-3, 80134 Napoli (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Medina, 75 - 80133 Napoli",
+      "url": "https://questure.poliziadistato.it/it/Napoli"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.anm.it/s/abbonamento-gratuito-studenti?language=it",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Napoli"
+    ]
+  },
+  {
+    "city": "Padua",
+    "transit": {
+      "operator": "Busitalia Veneto",
+      "operator_url": "https://www.fsbusitalia.it/it/veneto/abbonamenti-studenti-annuali-veneto.html",
+      "student_pass": null,
+      "how_to_get": "Purchase the card and student annual pass through the Busitalia Veneto subscription portal. Select the correct Padova urban zone; the exact identity/photo and student-document checklist was not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA TURAZZA 37, 35128 Padova (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Piazzetta G. Palatucci, 5 - 35123 Padova",
+      "url": "https://questure.poliziadistato.it/it/Padova"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.fsbusitalia.it/it/veneto/abbonamenti-studenti-annuali-veneto.html",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Padova"
+    ]
+  },
+  {
+    "city": "Palermo",
+    "transit": {
+      "operator": "AMAT Palermo",
+      "operator_url": "https://www.amat.pa.it/abbonamentiamat/",
+      "student_pass": "Giovani e studenti Under 27, four chosen lines: €15/30 days or €150/360 days.",
+      "how_to_get": "Apply with valid ID and a recent passport-style photo. Erasmus applicants also need an approved study plan or student self-certification; confirm the issuing sales point with AMAT."
+    },
+    "agenzia_entrate": {
+      "office": "VIA TOSCANA N.20, 90144 Palermo (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Salita Antonio Manganelli in piazza Vittoria n.8 - 90134 Palermo",
+      "url": "https://questure.poliziadistato.it/it/Palermo"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.amat.pa.it/abbonamentiamat/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Palermo"
+    ]
+  },
+  {
+    "city": "Parma",
+    "transit": {
+      "operator": "TEP",
+      "operator_url": "https://www.tep.pr.it/biglietti-e-abbonamenti/cosa-serve-per-sottoscrivere-e-rinnovare-un-abbonamento/",
+      "student_pass": null,
+      "how_to_get": "Request a Mi Muovo card with a completed application and passport-style photograph; card issue costs €5. For an urban university-student pass also provide university-enrolment certification, downloadable from ESSE3 for University of Parma students."
+    },
+    "agenzia_entrate": {
+      "office": "STRADA QUARTA 6/1 A, 43123 Parma (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Borgo della Posta, 14 - 43121 Parma",
+      "url": "https://questure.poliziadistato.it/it/Parma"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.tep.pr.it/biglietti-e-abbonamenti/cosa-serve-per-sottoscrivere-e-rinnovare-un-abbonamento/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Parma"
+    ]
+  },
+  {
+    "city": "Pavia",
+    "transit": {
+      "operator": "Autoguidovie",
+      "operator_url": "https://pavia.autoguidovie.it/it/unipass",
+      "student_pass": "UNIPASS annual university pass: €27 for eligible students, doctoral and Erasmus students; published 2026 allocation limited to 11,000 passes.",
+      "how_to_get": "Be enrolled at the University of Pavia and have paid university fees. Create the Unipass card and buy the pass through the Autoguidovie app; availability is funding-limited and alternative categories have different prices."
+    },
+    "agenzia_entrate": {
+      "office": "CORSO MAZZINI, 18, 27100 Pavia (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "via Rismondo n.68 - 27100 Pavia",
+      "url": "https://questure.poliziadistato.it/it/Pavia"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://pavia.autoguidovie.it/it/unipass",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Pavia"
+    ]
+  },
+  {
+    "city": "Perugia",
+    "transit": {
+      "operator": "Busitalia Umbria",
+      "operator_url": "https://www.fsbusitalia.it/it/umbria/portale-abbonamenti-umbria.html",
+      "student_pass": null,
+      "how_to_get": "Create a TPLWEB account, using your SALGO credentials if already registered, and enter the student phone number when purchasing a qualifying school subscription. The pass must be displayed in SALGO on the student phone; paper receipts are not valid for travel, and university eligibility should be checked separately."
+    },
+    "agenzia_entrate": {
+      "office": "VIA CANALI 12, 06124 Perugia (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Emanuele Petri - 06100 Perugia",
+      "url": "https://questure.poliziadistato.it/it/Perugia"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.fsbusitalia.it/it/umbria/portale-abbonamenti-umbria.html",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Perugia"
+    ]
+  },
+  {
+    "city": "Pisa",
+    "transit": {
+      "operator": "Autolinee Toscane",
+      "operator_url": "https://www.at-bus.it/it/ticket/abbonamenti-urbani/abbonamento-urbano-capoluogo-annuale-studente",
+      "student_pass": "Abbonamento urbano capoluogo annuale studente: €278.70/year; university-specific agreements may differ.",
+      "how_to_get": "Register a profile in the operator e-shop and request the student concession before purchase. Carry your health card or codice fiscale for checks; on covered regional trains also carry the purchase receipt."
+    },
+    "agenzia_entrate": {
+      "office": "GALLERIA G.B. GERACE, 7/15, 56124 Pisa (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": null,
+      "url": "https://questure.poliziadistato.it/it/Pisa"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.at-bus.it/it/ticket/abbonamenti-urbani/abbonamento-urbano-capoluogo-annuale-studente",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Pisa"
+    ]
+  },
+  {
+    "city": "Potenza",
+    "transit": {
+      "operator": "Miccolis",
+      "operator_url": "https://www.busmiccolis.it/tariffe-tpl-potenza/",
+      "student_pass": "Mensile studenti bus + scale mobili: €16/month (operator published tariff; reconfirm current applicability).",
+      "how_to_get": "Ask Miccolis for the current student-pass issuing point and eligibility documentation. The fare page does not specify a student document checklist."
+    },
+    "agenzia_entrate": {
+      "office": "VIA DEI MILLE SNC, 85100 Potenza (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Viale Guglielmo Marconi, 78/A - 85100 Potenza",
+      "url": "https://questure.poliziadistato.it/it/Potenza"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.busmiccolis.it/tariffe-tpl-potenza/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Potenza"
+    ]
+  },
+  {
+    "city": "Rende (Cosenza)",
+    "transit": {
+      "operator": "Consorzio Autolinee Cosenza",
+      "operator_url": "https://www.consorzioautolinee.it/le-nostre-sedi/",
+      "student_pass": null,
+      "how_to_get": "Ask the university front-office ticket office on Via P. Bucci for the appropriate Rende/Unical route pass. A verified current student tariff and required-document checklist were not found."
+    },
+    "agenzia_entrate": {
+      "office": null,
+      "url": "https://www.agenziaentrate.gov.it/portale/trova-ufficio"
+    },
+    "questura": {
+      "address": "Provincial headquarters in Cosenza (not Rende): Via Giovanni Palatucci, 8 - 87100 Cosenza",
+      "url": "https://questure.poliziadistato.it/it/Cosenza"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.consorzioautolinee.it/le-nostre-sedi/",
+      "https://www.agenziaentrate.gov.it/portale/trova-ufficio",
+      "https://questure.poliziadistato.it/it/Cosenza"
+    ]
+  },
+  {
+    "city": "Rome",
+    "transit": {
+      "operator": "ATAC",
+      "operator_url": "https://www.atac.roma.it/biglietti-e-abbonamenti/giovani-e-studenti",
+      "student_pass": null,
+      "how_to_get": "Check the ATAC youth/student page for the appropriate annual concession and MyAtac availability. The subsidized Rome annual product requires qualifying residence or specified non-resident scholarship/housing status and ordinary ISEE up to €20,000; confirm the supporting documents before applying."
+    },
+    "agenzia_entrate": {
+      "office": "VIA IPPOLITO NIEVO 48 - 50, 00153 Roma (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via San Vitale 15 - 00184 Roma",
+      "url": "https://questure.poliziadistato.it/it/Roma"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.atac.roma.it/biglietti-e-abbonamenti/giovani-e-studenti",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Roma"
+    ]
+  },
+  {
+    "city": "Sassari",
+    "transit": {
+      "operator": "ATP Sassari",
+      "operator_url": "https://www.atpsassari.it/utilita/modulistica.html",
+      "student_pass": null,
+      "how_to_get": "Use the relevant adult-student or ERSU CARD UNO application from the operator forms page. Confirm the issuing office, required attachments and current student eligibility with ATP."
+    },
+    "agenzia_entrate": {
+      "office": "PIAZZALE GIOVANNI FALCONE N. 5/E, 07100 Sassari (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "via Giovanni Palatucci, 1 - 07100 Sassari",
+      "url": "https://questure.poliziadistato.it/it/Sassari"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.atpsassari.it/utilita/modulistica.html",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Sassari"
+    ]
+  },
+  {
+    "city": "Siena",
+    "transit": {
+      "operator": "Autolinee Toscane",
+      "operator_url": "https://www.at-bus.it/it/ticket/abbonamenti-urbani/abbonamento-urbano-capoluogo-annuale-studente",
+      "student_pass": "Abbonamento urbano capoluogo annuale studente: €278.70/year; university-specific agreements may differ.",
+      "how_to_get": "Register a profile in the operator e-shop and request the student concession before purchase. Carry your health card or codice fiscale for checks; on covered regional trains also carry the purchase receipt."
+    },
+    "agenzia_entrate": {
+      "office": "VIALE EUROPA, 69 - LOC. DUE PONTI, 53100 Siena (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via del Castoro n.6 - 53100 Siena",
+      "url": "https://questure.poliziadistato.it/it/Siena"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.at-bus.it/it/ticket/abbonamenti-urbani/abbonamento-urbano-capoluogo-annuale-studente",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Siena"
+    ]
+  },
+  {
+    "city": "Teramo",
+    "transit": {
+      "operator": "Baltour",
+      "operator_url": "https://trasportourbanoteramo.it/abbonamenti-urbani/",
+      "student_pass": "Abbonamento scolastico: €278.40 for the school period, not a full 12-month annual pass; university eligibility unverified.",
+      "how_to_get": "Contact tplteramo@baltourbus.it for the issuing point and supporting documents. Confirm university eligibility and the exact school-period validity before buying."
+    },
+    "agenzia_entrate": {
+      "office": "LARGO MADONNA DELLE GRAZIE, 64100 Teramo (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": null,
+      "url": "https://questure.poliziadistato.it/it/Teramo"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://trasportourbanoteramo.it/abbonamenti-urbani/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Teramo"
+    ]
+  },
+  {
+    "city": "Trento",
+    "transit": {
+      "operator": "Trentino Trasporti",
+      "operator_url": "https://www.trentinotrasporti.it/it/tariffe/abbonamenti/abbonamenti-studenti",
+      "student_pass": null,
+      "how_to_get": "Contact a Trentino Trasporti ticket office to identify the university-specific product and card application. The school smart-card procedure should not be assumed to apply to university students; its university document checklist was not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA BRENNERO 133, 38121 Trento (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": null,
+      "url": "https://questure.poliziadistato.it/it/Trento"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.trentinotrasporti.it/it/tariffe/abbonamenti/abbonamenti-studenti",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Trento"
+    ]
+  },
+  {
+    "city": "Trieste",
+    "transit": {
+      "operator": "Trieste Trasporti / TPL FVG",
+      "operator_url": "https://tplfvg.it/it/abbonamenti/scolastici/",
+      "student_pass": null,
+      "how_to_get": "Purchase via TPL FVG webticketing. Resident students under 27 seeking the published 50% concession must submit the relevant application/self-certification; the school pass lasts ten months rather than twelve."
+    },
+    "agenzia_entrate": {
+      "office": "VIA L.STOCK 2/3, 34135 Trieste (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Via Matteo Demenego e Pierluigi Rotta 2 - 34121 Trieste",
+      "url": "https://questure.poliziadistato.it/it/Trieste"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://tplfvg.it/it/abbonamenti/scolastici/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Trieste"
+    ]
+  },
+  {
+    "city": "Turin",
+    "transit": {
+      "operator": "GTT",
+      "operator_url": "https://www.gtt.to.it/cms/biglietti-abbonamenti/7326-abbonamenti-under-26",
+      "student_pass": "Under 26 annual urban/suburban pass: €258/year at the ordinary youth tariff; other concessions may apply.",
+      "how_to_get": "Purchase online and load the personal pass onto a BIP card; renewals are also available at authorized retailers and metro vending machines. If you have no BIP card, follow the linked card-application document requirements."
+    },
+    "agenzia_entrate": {
+      "office": "CORSO BOLZANO, 30, 10121 Torino (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Corso Vinzaglio n.10, Via Severino Grattoni n.3 - 10121 Torino",
+      "url": "https://questure.poliziadistato.it/it/Torino"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.gtt.to.it/cms/biglietti-abbonamenti/7326-abbonamenti-under-26",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Torino"
+    ]
+  },
+  {
+    "city": "Varese",
+    "transit": {
+      "operator": "Autolinee Varesine",
+      "operator_url": "https://www.varesine.it/it/Servizi-urbani/Tariffe-urbane.htm",
+      "student_pass": "Student monthly €30.50; school-year pass €232 (14 September 2026–8 June 2027); under-26 full-year pass €317. These fares exclude lines D, L and M.",
+      "how_to_get": "Obtain an Io Viaggio or Muoversi a Varese card before purchasing a subscription. Follow the card-request link for the application; the document checklist was not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA FRATTINI, 1, 21100 Varese (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Piazza della Libertà, 2 - 21100 Varese",
+      "url": "https://questure.poliziadistato.it/it/Varese"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.varesine.it/it/Servizi-urbani/Tariffe-urbane.htm",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Varese"
+    ]
+  },
+  {
+    "city": "Venice",
+    "transit": {
+      "operator": "ACTV / AVM",
+      "operator_url": "https://actv.avmspa.it/en/content/annual-subscriptions-0",
+      "student_pass": null,
+      "how_to_get": "Consult ACTV for the relevant student annual pass and Venezia Unica travel card. The verified annual-pass overview does not establish the full first-issue document checklist."
+    },
+    "agenzia_entrate": {
+      "office": "VIA DE MARCHI. 16 - MARGHERA, 30175 Venezia (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Sestiere di Santa Croce, 500 - 30100 Venezia",
+      "url": "https://questure.poliziadistato.it/it/Venezia"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://actv.avmspa.it/en/content/annual-subscriptions-0",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Venezia"
+    ]
+  },
+  {
+    "city": "Vercelli / Novara / Alessandria",
+    "transit": {
+      "operator": "ATAP (Vercelli); SUN (Novara); AMAG Mobilità (Alessandria)",
+      "operator_url": "https://atapspa.it/wp-content/uploads/2024/10/Tariffe-Urbane-Vercelli.pdf",
+      "student_pass": null,
+      "how_to_get": "For Vercelli concessions, obtain municipal authorization before applying; ordinary subscriptions require a BIP smartcard. For Novara contact SUN ticketing at Corso Garibaldi, and for Alessandria consult AMAG Mobilità; requirements and student products differ by city."
+    },
+    "agenzia_entrate": {
+      "office": "Vercelli: CORSO A. DE GASPERI, 14, 13100 Vercelli (listed in official directory dated 13 January 2020; current location not independently confirmed); Novara: C.SO RISORGIMENTO N. 26, 28100 Novara (listed in official directory dated 13 January 2020; current location not independently confirmed); Alessandria: PIAZZA TURATI N. 4, 15121 Alessandria (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Vercelli: Via San Cristoforo 11 - 13100 Vercelli; Novara: Piazza del Popolo, 1 - 28100 Novara; Alessandria: Corso Lamarmora n. 71 - 15121 Alessandria",
+      "url": "https://questure.poliziadistato.it/it/Vercelli"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://atapspa.it/wp-content/uploads/2024/10/Tariffe-Urbane-Vercelli.pdf",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Vercelli",
+      "https://www.sun.novara.it/it",
+      "https://www.amagmobilita.it/",
+      "https://questure.poliziadistato.it/it/Novara",
+      "https://questure.poliziadistato.it/it/Alessandria"
+    ]
+  },
+  {
+    "city": "Verona",
+    "transit": {
+      "operator": "ATV",
+      "operator_url": "https://www.atv.verona.it/biglietti-abbonamenti/urbano-verona",
+      "student_pass": null,
+      "how_to_get": "Consult an ATV ticket office or the official urban-fare page to select the student subscription. A verified first-issue student document checklist was not obtained."
+    },
+    "agenzia_entrate": {
+      "office": "VIA FERMI, 63, 37136 Verona (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": "Lungadige Antonio Galtarossa, 11 - 37133 Verona",
+      "url": "https://questure.poliziadistato.it/it/Verona"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.atv.verona.it/biglietti-abbonamenti/urbano-verona",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Verona"
+    ]
+  },
+  {
+    "city": "Viterbo",
+    "transit": {
+      "operator": "Francigena",
+      "operator_url": "https://www.francigena.vt.it/it/servizi_29/trasporto-pubblico_49/biglietti-e-abbonamenti_47/",
+      "student_pass": null,
+      "how_to_get": "Check the official fare page or contact Francigena for the student subscription and its issuing arrangements. Required student documents were not verified."
+    },
+    "agenzia_entrate": {
+      "office": "VIA U. FERRONI 5, 01100 Viterbo (listed in official directory dated 13 January 2020; current location not independently confirmed)",
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41"
+    },
+    "questura": {
+      "address": null,
+      "url": "https://questure.poliziadistato.it/it/Viterbo"
+    },
+    "rent_range": null,
+    "part_time_jobs": null,
+    "sources": [
+      "https://www.francigena.vt.it/it/servizi_29/trasporto-pubblico_49/biglietti-e-abbonamenti_47/",
+      "https://www.agenziaentrate.gov.it/portale/documents/20143/2269503/App.+1AdE+-+Elenco+Uffici+di+Agenzia+delle+Entrate+.pdf/c69a2c7c-1c3a-9bff-fd6c-c1a8d7309c41",
+      "https://questure.poliziadistato.it/it/Viterbo"
+    ]
+  }
+]
