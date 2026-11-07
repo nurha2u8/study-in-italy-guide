@@ -19,7 +19,7 @@ export const Route = createFileRoute("/guides/$slug")({
 function Page() {
   const { g } = Route.useLoaderData();
   const idx = guides.findIndex((x) => x.slug === g.slug);
-  const next = guides[(idx + 1) % guides.length];
+  const next = guides[(idx + 1) % guides.length]!;
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
       <Link to="/guides" className="text-sm text-primary">← All guides</Link>

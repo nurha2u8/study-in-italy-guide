@@ -11,7 +11,7 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-const empty = { university_slug: universities[0].slug, call_name: "First Call", level: "Bachelor & Master", open_date: "", close_date: "", fee: "", portal_url: "", notes: "" };
+const empty = { university_slug: universities[0]?.slug ?? "", call_name: "First Call", level: "Bachelor & Master", open_date: "", close_date: "", fee: "", portal_url: "", notes: "" };
 
 function Admin() {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);

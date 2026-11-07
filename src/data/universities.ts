@@ -36,5 +36,5 @@ export function allSubjects() {
         m.get(k)!.unis.add(u.slug);
       }
   }
-  return [...m.entries()].map(([k, v]) => ({ name: k.split("|")[1], level: v.level, unis: [...v.unis] }));
+  return [...m.entries()].map(([k, v]) => ({ name: k.split("|")[1] ?? k, level: v.level, unis: [...v.unis] }));
 }

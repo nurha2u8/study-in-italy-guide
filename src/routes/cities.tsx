@@ -26,7 +26,7 @@ function Page() {
               <h2 className="text-xl font-semibold">{city}</h2>
               <span className="font-display text-2xl font-bold text-primary">{list.length}</span>
             </div>
-            <p className="text-xs text-muted-foreground">{list[0].region}</p>
+            <p className="text-xs text-muted-foreground">{list[0]?.region}</p>
             <ul className="mt-3 grid gap-1 text-sm">
               {list.map((u) => <li key={u.slug}><Link to="/universities/$slug" params={{ slug: u.slug }} className="hover:text-primary">{u.name}</Link></li>)}
             </ul>

@@ -32,7 +32,7 @@ export function ItalyMap({ items, height = 560 }: { items: University[]; height?
       if (cancelled || !ref.current) return;
       const g = window.google.maps;
       const map = new g.Map(ref.current, {
-        center: items.length === 1 ? { lat: items[0].lat, lng: items[0].lng } : { lat: 42.3, lng: 12.6 },
+        center: items.length === 1 && items[0] ? { lat: items[0].lat, lng: items[0].lng } : { lat: 42.3, lng: 12.6 },
         zoom: items.length === 1 ? 12 : 6,
         clickableIcons: false,
         mapTypeControl: false,
