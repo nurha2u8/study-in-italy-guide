@@ -39,7 +39,7 @@ export function ProgramVerificationAdmin() {
   );
 }
 
-function LevelRow({ uni, level, label, count, row, onSaved }: { uni: Uni; level: string; label: string; count: number; row?: Row; onSaved: () => void }) {
+function LevelRow({ uni, level, label, count, row, onSaved }: { uni: Uni; level: string; label: string; count: number; row: Row | undefined; onSaved: () => void }) {
   const [verified, setVerified] = useState(row?.verified ?? false);
   const [source, setSource] = useState(row?.source_url ?? uni.source_url ?? "");
   const [date, setDate] = useState(row?.checked_on ?? "");
