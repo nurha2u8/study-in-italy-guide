@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { bySlug } from "@/data/universities";
+import { Requirements } from "@/components/Requirements";
 import { uniFacts, cityLife, NATIONAL } from "@/data/student-life";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -49,6 +50,8 @@ function Page() {
             {" · "}<Link to="/universities/$slug" params={{ slug: u.slug }} className="text-primary underline">Programmes & deadlines</Link>
           </p>
         </Sec>
+
+        <Requirements slug={u.slug} cgpa={u.cgpa} english={u.english} />
 
         <Sec title={`Accommodation in ${u.city}`}>
           {c?.rent_range && <p>Typical single room: {c.rent_range}</p>}

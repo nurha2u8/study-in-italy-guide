@@ -1,0 +1,903 @@
+[
+  {
+    "slug": "padova",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "At least CEFR B2; accepted certificates and exemptions are listed in linked university documents.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "At least CEFR B2; accepted certificates and exemptions are listed in linked university documents.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unipd.it/en/requisito-linguistico-ammissione-corsi-studio-ateneo"
+    ]
+  },
+  {
+    "slug": "macerata",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "International Relations: CEFR B2, including TOEFL 87 or Cambridge B2; not a university-wide score.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unimc.it/en/international/international-students/f-a-q-1",
+      "https://corsi.unimc.it/en/international-relations/how-to-enroll/admission-requirements"
+    ]
+  },
+  {
+    "slug": "milano-bicocca",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Admission requirements vary by programme and country of qualification, with country-specific rules announced for 2027/28.",
+    "sources": [
+      "https://en.unimib.it/study/information-international-students/access-students-international-qualification"
+    ]
+  },
+  {
+    "slug": "bergamo",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Management Engineering: CEFR B2 certificate obtained within two years; native-English exemption.",
+      "tests": "Management Engineering: curriculum evaluation and possibly an interview."
+    },
+    "notes": "The reviewed international route lists English-taught masters rather than bachelors, and programme-specific requirements apply.",
+    "sources": [
+      "https://en.unibg.it/study/enrollment/foreign-students-join-us",
+      "https://ls-me.unibg.it/en/course/admission-and-entry-requirements"
+    ]
+  },
+  {
+    "slug": "pavia",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": "Electrical Engineering: India minimum 65/100; other country-specific minima apply, not a university-wide GPA.",
+      "ielts": null,
+      "other_english": "Computer Engineering: CEFR B2.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://apply.unipv.eu/en_GB/courses/course/109-masters-degree-electrical-engineering",
+      "https://mpce.unipv.eu/requirements/"
+    ]
+  },
+  {
+    "slug": "genoa",
+    "bachelor": {
+      "gpa": null,
+      "ielts": "5.5 for courses requiring B2; master applicants must also check the course handbook.",
+      "other_english": "B2 or medium-of-instruction certificate accepted; CLAT lists Cambridge FCE, Trinity ISE II and TOEFL iBT 22 in each skill for B2.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": "5.5 for courses requiring B2; master applicants must also check the course handbook.",
+      "other_english": "B2 or medium-of-instruction certificate accepted; CLAT lists Cambridge FCE, Trinity ISE II and TOEFL iBT 22 in each skill for B2.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://unige.it/en/non-eu-students-residence-abroad-foreign-diploma/imperia",
+      "https://unige.it/en/internazionale/procedura-prevalutazione-lauree-magistrali-inglese-solo-studenti-non-eu-residenti-all",
+      "https://clat.unige.it/en/CertificazioniRiconosciute"
+    ]
+  },
+  {
+    "slug": "camerino",
+    "bachelor": {
+      "gpa": "IB diploma: minimum 26 points; not a general GPA minimum.",
+      "ielts": null,
+      "other_english": "Pre-admission: Cambridge, TOEFL or IELTS B2 recommended, not mandatory; MOI certificates must not be uploaded.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Pre-admission: Cambridge, TOEFL or IELTS B2 recommended, not mandatory; MOI certificates must not be uploaded.",
+      "tests": null
+    },
+    "notes": "Requirements vary by programme and country; optional certification at pre-admission must not be confused with final enrolment requirements.",
+    "sources": [
+      "https://international.unicam.it/admissions/faq",
+      "https://international.unicam.it/admissions/pre-admissions-2026-2027",
+      "https://international.unicam.it/how-to-prepare-enrolment/bsc-degree-and-one-tier-master-degree"
+    ]
+  },
+  {
+    "slug": "turin",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Some postgraduate programmes require B2 or C1 certification; some accept university confirmation that the bachelor was taught in English.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.en.unito.it/studying-unito/international-degree-seeking-students/faqs/language-requirements"
+    ]
+  },
+  {
+    "slug": "pisa",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Computer Science, Data Science and Business Informatics, and Informatics for Digital Health: B2 in all four skills via recognized certificate or CLI test.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://didattica.di.unipi.it/en/internazionale/degrees-offered-in-english/"
+    ]
+  },
+  {
+    "slug": "siena",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Minimum B2 for English-taught programmes; recognized certification required unless an exemption applies; committees may request an interview.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Minimum B2 for English-taught programmes; recognized certification required unless an exemption applies; committees may request an interview.",
+      "tests": null
+    },
+    "notes": "English requirements can vary by programme; citizenship-based and education-based exemptions have specific conditions.",
+    "sources": [
+      "https://admission.unisi.it/?p=1944"
+    ]
+  },
+  {
+    "slug": "marche",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "B2 through a recognized certificate or accepted alternative documentation.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "B2; accepted certification or MOI, with CSAL English testing available for listed programmes without either.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.international.univpm.it/english-language-requirement/"
+    ]
+  },
+  {
+    "slug": "florence",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Sustainable Business and Society: certified B2.",
+      "tests": "Sustainable Business and Society 2026/27: university online Mathematics and Reasoning on texts and data test; TOLC-E no longer accepted."
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.susbus.unifi.it/vp-144-how-to-enroll.html"
+    ]
+  },
+  {
+    "slug": "trento",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "The reviewed source is a refugee-specific UNICORE scholarship call, so its conditions cannot be generalized to ordinary international admission.",
+    "sources": [
+      "https://www.unitn.it/sites/default/files/2026-03/Call_for_applications_UNICORE_8.0.pdf"
+    ]
+  },
+  {
+    "slug": "ca-foscari",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Minimum B2 through recognized certificate, CLA/university language school certificate, CLA test/course, or a qualifying exemption.",
+      "tests": null
+    },
+    "notes": "Master programmes require B2, but whether proof is due before enrolment or during study depends on the programme.",
+    "sources": [
+      "https://www.unive.it/pag/40605/"
+    ]
+  },
+  {
+    "slug": "modena",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Admission tests and qualification assessment depend on the programme and whether access is restricted.",
+    "sources": [
+      "https://international.unimore.it/entryrequirements.html"
+    ]
+  },
+  {
+    "slug": "brescia",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unibs.it/en/international/degree-seeking-students/admission/non-eu-candidates-living-abroad/non-eu-candidates-living-abroad-masters-degrees"
+    ]
+  },
+  {
+    "slug": "laquila",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.univaq.it/en/section.php?id=2062"
+    ]
+  },
+  {
+    "slug": "parma",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "The reviewed page primarily covers Italian-language requirements and does not establish English-taught programme score minima.",
+    "sources": [
+      "https://www.unipr.it/en/node/107129"
+    ]
+  },
+  {
+    "slug": "tor-vergata",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Recognized B2 certificate or official proof of English-medium previous studies; otherwise university online written and oral English exam.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Recognized B2 certificate or official proof of English-medium previous studies; otherwise university online written and oral English exam.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://web.uniroma2.it/en/contenuto/online-english-language-exam"
+    ]
+  },
+  {
+    "slug": "trieste",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "English proficiency verification methods differ by programme and are additional to any programme admission tests.",
+    "sources": [
+      "https://portale.units.it/it/internazionale/destinazione-units/degree-seeker/verifica-della-preparazione-linguistica"
+    ]
+  },
+  {
+    "slug": "catania",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": "Automation Engineering and Control of Complex Systems: 5.5 overall; not a university-wide minimum.",
+      "other_english": "Automation Engineering and Control of Complex Systems: TOEFL 72 or Cambridge FCE or higher; programme-specific exemptions apply.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unict.it/sites/default/files/documenti_sito/academic_curricular_and_language_requirements_26-27.pdf"
+    ]
+  },
+  {
+    "slug": "sassari",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "The reviewed certification equivalence table does not establish an English-taught programme admission threshold.",
+    "sources": [
+      "https://www.uniss.it/sites/default/files/bandi/allegato_4_certificazioni_linguistiche.pdf"
+    ]
+  },
+  {
+    "slug": "cassino",
+    "bachelor": {
+      "gpa": "Economics and Business: high-school average at least 70% and mathematics at least 70%; country-specific requirements may differ.",
+      "ielts": "Economics and Business: 5.5.",
+      "other_english": "Economics and Business: B2; TOEFL iBT 72, Duolingo 100, PTE 46, Oxford Test of English >110; MOI not accepted.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "The cited bachelor requirements apply to Economics and Business and include additional diploma-age and applicant-age restrictions.",
+    "sources": [
+      "https://www.unicas.it/international-unicas/international-bachelor-master-and-phd-programs-enrollment-26-27-now-open/bachelors-degree-programs/economics-and-business/pre-admission/admission-requirement/"
+    ]
+  },
+  {
+    "slug": "tuscia",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unitus.it/en/international/faqs-for-international-students/"
+    ]
+  },
+  {
+    "slug": "verona",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "MATHS-DISC joint master requires proof of English proficiency.",
+      "tests": null
+    },
+    "notes": "The reviewed source is the 2025/26 MATHS-DISC joint-master call, not a university-wide admissions policy.",
+    "sources": [
+      "https://cdn.docs.univr.it/documenti/Concorso/bando/bando847622.pdf"
+    ]
+  },
+  {
+    "slug": "calabria",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "English certificate may be uploaded if held; this application checklist does not establish a universal language waiver.",
+      "tests": "2026/27 UnicalAdmission early master selection based on qualifications only."
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unical.it/media/medias/2026/UNICALADMISSION_-_HOW_TO_APPLY.pdf"
+    ]
+  },
+  {
+    "slug": "messina",
+    "bachelor": {
+      "gpa": null,
+      "ielts": "5.5 overall.",
+      "other_english": "TOEFL iBT 72, Cambridge B2 First or higher, PTE General Level 3 or PTE Academic 59; exemptions restricted to listed categories.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": "5.5 overall.",
+      "other_english": "TOEFL iBT 72, Cambridge B2 First or higher, PTE General Level 3 or PTE Academic 59; exemptions restricted to listed categories.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://international.unime.it/study-us/application-and-admission/english-language-requirements"
+    ]
+  },
+  {
+    "slug": "roma-tre",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": "Open-access courses have an assessment test; restricted-access courses have a selective admission test, as specified in each call."
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.uniroma3.it/int/wp-content/uploads/file_locked/2026/06/GUIDE-HOW-TO-APPLY-ENG-2026-27.pdf"
+    ]
+  },
+  {
+    "slug": "campania",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": "Data Analytics 2026/27 non-EU call specifies CENT-S testing."
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://unicampania.it/RPP/RGCSS/Concorso_DISTABIF_2026_2027/Data_Analytics/Bando_Data_Analytics_non_UE_26_27_EN.pdf"
+    ]
+  },
+  {
+    "slug": "foggia",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unifg.it/en/study/degree-courses/enrollment-guide/enrollment-international-students"
+    ]
+  },
+  {
+    "slug": "federico-ii",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Electrical Engineering and Information Technology: B2 or higher; recognized certificates including TOEFL, Cambridge and Duolingo; MOI no longer accepted.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://eeit.dieti.unina.it/index.php/admission/language-requisites"
+    ]
+  },
+  {
+    "slug": "parthenope",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://international.uniparthenope.it/how-to-enrol/"
+    ]
+  },
+  {
+    "slug": "palermo",
+    "bachelor": {
+      "gpa": null,
+      "ielts": "IELTS Academic 5.5.",
+      "other_english": "TOEFL iBT 72; PTE General/Academic 46; Trinity ISE II–IV, British Institutes and Cambridge qualifications accepted; explicitly recognized standardized English admission tests may exempt applicants.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": "IELTS Academic 5.5.",
+      "other_english": "TOEFL iBT 72; PTE General/Academic 46; Trinity ISE II–IV, British Institutes and Cambridge qualifications accepted; explicitly recognized standardized English admission tests may exempt applicants.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unipa.it/mobilita/en/new-students/admission-requirements/"
+    ]
+  },
+  {
+    "slug": "perugia",
+    "bachelor": {
+      "gpa": null,
+      "ielts": "5.5 (accepted B2 range 5.5–6.5).",
+      "other_english": "TOEFL iBT 72–94 for B2, PTE General Level 3, Trinity ISE II, Oxford Test of English B2, LanguageCert B2 and other listed certificates; MOI and Duolingo not accepted.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": "5.5 (accepted B2 range 5.5–6.5).",
+      "other_english": "TOEFL iBT 72–94 for B2, PTE General Level 3, Trinity ISE II, Oxford Test of English B2, LanguageCert B2 and other listed certificates; MOI and Duolingo not accepted.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unipg.it/en/international-students/becoming-a-unipg-student/language-requirements"
+    ]
+  },
+  {
+    "slug": "teramo",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Business Management: B2 certificate (including Cambridge, Trinity, TOEFL, PTE or EF SET), entirely English-taught secondary diploma/MOI, or native English speaker status.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.unite.it/UniTE/Corsi_di_studio/Business_Management_L18/Business_Management_Admission_requirements"
+    ]
+  },
+  {
+    "slug": "polimi",
+    "bachelor": {
+      "gpa": null,
+      "ielts": "5.0 overall (Academic or General Training).",
+      "other_english": "TOEFL iBT 59; Cambridge B2 First Grade C; Trinity ISE II; OTE 111; English-medium upper-secondary qualification or qualifying citizenship may satisfy requirement.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": "6.0 overall (Academic or General Training).",
+      "other_english": "TOEFL iBT 78; PTE Academic 59; Cambridge B2 First Grade B or C1 Advanced Grade C; Trinity ISE II; LanguageCert B2 Communicator.",
+      "tests": null
+    },
+    "notes": "2026/27 language thresholds differ by degree level; architecture bachelor applicants may receive an English OFA instead of proving proficiency before enrolment.",
+    "sources": [
+      "https://www.polimi.it/en/students/language-requirements/students-of-an-english-language-laurea-study-programme",
+      "https://www.polimi.it/en/students/language-requirements/students-of-laurea-magistrale-study-programmes"
+    ]
+  },
+  {
+    "slug": "polito",
+    "bachelor": {
+      "gpa": null,
+      "ielts": "5.5 for B2.",
+      "other_english": "B2 equivalence: TOEFL iBT 72 (pre-21 January 2026 scale) or 4 on new scale; PTE Academic 59; Cambridge 160.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": "5.5 for B2.",
+      "other_english": "B2 equivalence: TOEFL iBT 72 (pre-21 January 2026 scale) or 4 on new scale; PTE Academic 59; Cambridge 160.",
+      "tests": null
+    },
+    "notes": "The source establishes B2 certificate equivalences, while programme calls determine admission tests and academic requirements.",
+    "sources": [
+      "https://www.polito.it/sites/default/files/2026-01/Tabella_23_09_2019_agg_gen26_eng_0.pdf"
+    ]
+  },
+  {
+    "slug": "bolzano",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "B2 English required for most English-only master programmes.",
+      "tests": null
+    },
+    "notes": "Bachelor programmes are trilingual and require B2 in at least two of Italian, German and English, rather than offering an English-only bachelor route.",
+    "sources": [
+      "https://www.unibz.it/en/applicants/studying-at-unibz"
+    ]
+  },
+  {
+    "slug": "ferrara",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Economics, Management and Policies for Global Challenges: B2 via certificate or interview; prior English-taught bachelor/master study, native English, or 30 CFU in English may exempt.",
+      "tests": "Economics, Management and Policies for Global Challenges: curriculum assessment and interview if necessary."
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://corsi.unife.it/en/lm-economics/enrolling/admission-and-enrolment/international-students-admission"
+    ]
+  },
+  {
+    "slug": "bologna",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "For English-taught first- and second-cycle programmes, the university explicitly directs applicants to each programme call for language requirements.",
+    "sources": [
+      "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/language-requirement-for-programme-enrolment"
+    ]
+  },
+  {
+    "slug": "sapienza",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "B2; FCE, CAE, CPE, IELTS Academic, TOEFL iBT and PTE accepted, with scores specified by programme; IB/GCE and specified English-taught qualifications or country-based MOI exemptions apply.",
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "B2; FCE, CAE, CPE, IELTS Academic, TOEFL iBT and PTE accepted, with scores specified by programme; IB/GCE and specified English-taught qualifications or country-based MOI exemptions apply.",
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.uniroma1.it/sites/default/files/field_file_allegati/language_requirements_sapienza_2026.pdf"
+    ]
+  },
+  {
+    "slug": "insubria",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Computer Science: at least CEFR B2.",
+      "tests": "Computer Science: mandatory personal-preparation interview after curricular eligibility verification."
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.uninsubria.eu/services/uninsubria-living/enrollment-and-applications/enrollment-procedures/assessment-personal"
+    ]
+  },
+  {
+    "slug": "milan",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "The reviewed university certificate table maps B2 to IELTS 5.5–6.5 and TOEFL 72–94 but does not itself establish programme admission levels.",
+    "sources": [
+      "https://www.unimi.it/sites/default/files/2025-06/NEW_certificazioniENG_June2025ENG.pdf"
+    ]
+  },
+  {
+    "slug": "poliba",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Listed engineering/design masters: B2; university assessment available (30 questions in 15 minutes, pass 21/30).",
+      "tests": null
+    },
+    "notes": "The reviewed source covers B2 assessment for listed masters, not a university-wide IELTS threshold.",
+    "sources": [
+      "https://www.poliba.it/en/inglese-b2-lauree-magistrali"
+    ]
+  },
+  {
+    "slug": "bari",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": "Decision Science: minimum B2 international certificate, or committee interview if no certificate.",
+      "tests": "Decision Science: no admission test if curricular and language requirements are met."
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.uniba.it/en/courses/decision-science/the-course/foreign-students-1"
+    ]
+  },
+  {
+    "slug": "basilicata",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "The reviewed page concerns Italian language verification and does not establish English-taught programme score minima.",
+    "sources": [
+      "https://portale.unibas.it/site/home/studenti/ammissione-studenti-stranieri/articolo13355.html"
+    ]
+  },
+  {
+    "slug": "upo",
+    "bachelor": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "master": {
+      "gpa": null,
+      "ielts": null,
+      "other_english": null,
+      "tests": null
+    },
+    "notes": "Programme-specific requirements must be checked; no institution-wide numeric minimum was established from the reviewed source.",
+    "sources": [
+      "https://www.uniupo.it/en/international/degree-seeking/you-want-come-upo/how-enrol-upo/italian-and-english-language-requirements-international-students-%E2%80%93-aa-2026%E2%80%932027"
+    ]
+  }
+]
