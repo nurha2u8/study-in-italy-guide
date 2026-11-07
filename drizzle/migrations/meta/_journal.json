@@ -22,6 +22,13 @@
       "when": 1794077789668,
       "tag": "0002_scholarships_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794082328599,
+      "tag": "0003_program_verifications",
+      "breakpoints": true
     }
   ]
 }

@@ -53,6 +53,39 @@ export type Database = {
         }
         Relationships: []
       }
+      program_verifications: {
+        Row: {
+          checked_on: string | null
+          id: string
+          level: string
+          notes: string | null
+          source_url: string | null
+          university_slug: string
+          updated_at: string
+          verified: boolean
+        }
+        Insert: {
+          checked_on?: string | null
+          id?: string
+          level: string
+          notes?: string | null
+          source_url?: string | null
+          university_slug: string
+          updated_at?: string
+          verified?: boolean
+        }
+        Update: {
+          checked_on?: string | null
+          id?: string
+          level?: string
+          notes?: string | null
+          source_url?: string | null
+          university_slug?: string
+          updated_at?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
       regional_scholarships: {
         Row: {
           agency: string
