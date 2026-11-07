@@ -108,7 +108,7 @@ function RootComponent() {
           <div className="opacity-80">
             <a href="https://www.universitaly.it/" target="_blank" rel="noreferrer" className="block">Universitaly</a>
             <a href="https://www.cimea.it/EN/" target="_blank" rel="noreferrer" className="block">CIMEA</a>
-            <a href="https://vistoperitalia.esteri.it/home/en" target="_blank" rel="noreferrer" className="block">Visa for Italy</a>
+            <a href="https://vistoperitalia.esteri.it/" target="_blank" rel="noreferrer" className="block">Visa for Italy</a>
             <Link to="/admin" className="mt-3 block opacity-60">Admin</Link>
           </div>
         </div>
