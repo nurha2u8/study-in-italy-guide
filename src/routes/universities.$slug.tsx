@@ -47,8 +47,13 @@ function Page() {
         <p className="mt-3 text-muted-foreground">No calls published yet. Check the official portal.</p>
       )}
 
-      <div className="mt-12 grid gap-8 md:grid-cols-2">
-        {[["Bachelor's programmes", u.bachelors], ["Master's programmes", u.masters]].map(([t, list]) => (
+      {u.source_url && (
+        <p className="mt-12 rounded-xl bg-muted p-4 text-sm text-muted-foreground">
+          English-taught programmes checked on the <a href={u.source_url} target="_blank" rel="noopener noreferrer" className="text-primary underline">official programme list ↗</a>{u.verified ? ` (${u.verified})` : ""}. Programmes can change every year — confirm before applying.
+        </p>
+      )}
+      <div className="mt-8 grid gap-8 md:grid-cols-3">
+        {[["Bachelor's programmes", u.bachelors], ["Master's programmes", u.masters], ["PhD programmes", u.phd ?? []]].map(([t, list]) => (
           <div key={t as string}>
             <h2 className="text-2xl font-bold">{t as string}</h2>
             {(list as string[]).length ? (
