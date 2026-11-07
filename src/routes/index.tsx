@@ -7,6 +7,7 @@ import { guides } from "@/data/guides";
 import { callsQuery } from "@/lib/calls";
 import { sortCalls, callStatus } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
+import { HomeExtras, HeroCtas } from "@/components/HomeExtras";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Compare 45+ Italian public universities, track open admission calls and follow step-by-step guides for CIMEA, visa, codice fiscale and permit of stay." },
       { property: "og:title", content: "Euro-Bangla Student Helpline – Study in Italy" },
       { property: "og:description", content: "Universities, live deadlines, cities and step-by-step guides for international students." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(callsQuery),
@@ -40,10 +43,7 @@ function Index() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">Study in Italy · A.Y. 2027/28</p>
           <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">Your road to an Italian university, step by step.</h1>
           <p className="mt-5 max-w-xl text-lg opacity-90">Universities, subjects, live admission calls, CIMEA, visa, codice fiscale, permit of stay, rent and city life — in one place.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/deadlines" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{openCount} calls open now →</Link>
-            <Link to="/universities" className="rounded-full border border-cream/60 px-6 py-3 font-semibold">Browse universities</Link>
-          </div>
+          <HeroCtas openCount={openCount} />
         </div>
       </section>
 
@@ -78,6 +78,7 @@ function Index() {
           ))}
         </div>
       </section>
+      <HomeExtras />
       <ConsultationForm />
     </>
   );
