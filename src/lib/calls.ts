@@ -19,7 +19,7 @@ export const listCalls = createServerFn({ method: "GET" }).handler(async () => {
   });
   const { data, error } = await sb
     .from("application_calls")
-    .select("id,university_slug,call_name,level,open_date,close_date,fee,portal_url,notes");
+    .select("id,university_slug,call_name,level,open_date,close_date,fee,portal_url,notes,verified,source_url,checked_on");
   if (error) throw new Error(error.message);
   return (data ?? []) as CallRow[];
 });

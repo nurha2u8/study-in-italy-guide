@@ -31,6 +31,9 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
         </div>
         <StatusBadge status={s} />
       </div>
+      {call.verified
+        ? <p className="mt-2 text-xs font-semibold text-olive">✓ Verified on official portal{call.checked_on ? ` · ${fmt(call.checked_on)}` : ""}</p>
+        : <p className="mt-2 text-xs font-semibold text-muted-foreground">⚠ Estimated from last year — confirm on the portal</p>}
       <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
         <div><p className="text-xs text-muted-foreground">Opens</p><p className="font-semibold">{fmt(call.open_date)}</p></div>
         <div><p className="text-xs text-muted-foreground">Deadline</p><p className="font-semibold">{fmt(call.close_date)}</p></div>
