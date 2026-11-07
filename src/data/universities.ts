@@ -30,9 +30,9 @@ export const byCity = () => group((u) => u.city);
 export const byRegion = () => group((u) => u.region);
 
 export function allSubjects() {
-  const m = new Map<string, { level: "Bachelor" | "Master"; unis: Set<string> }>();
+  const m = new Map<string, { level: "Bachelor" | "Master" | "PhD"; unis: Set<string> }>();
   for (const u of universities) {
-    for (const [list, level] of [[u.bachelors, "Bachelor"], [u.masters, "Master"]] as const)
+    for (const [list, level] of [[u.bachelors, "Bachelor"], [u.masters, "Master"], [u.phd ?? [], "PhD"]] as const)
       for (const s of list) {
         const k = level + "|" + s;
         if (!m.has(k)) m.set(k, { level, unis: new Set() });

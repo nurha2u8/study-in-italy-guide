@@ -17,7 +17,7 @@ export const Route = createFileRoute("/subjects")({
 function Page() {
   const all = allSubjects();
   const [q, setQ] = useState("");
-  const [lvl, setLvl] = useState<"" | "Bachelor" | "Master">("");
+  const [lvl, setLvl] = useState<"" | "Bachelor" | "Master" | "PhD">("");
   const list = all.filter((s) => (!lvl || s.level === lvl) && s.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -26,7 +26,7 @@ function Page() {
       <div className="mt-6 flex flex-col gap-3 md:flex-row">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Data Science, Economics, Engineering…" className="flex-1 rounded-full border bg-card px-5 py-3" />
         <div className="flex gap-2">
-          {(["", "Bachelor", "Master"] as const).map((l) => (
+          {(["", "Bachelor", "Master", "PhD"] as const).map((l) => (
             <button key={l} onClick={() => setLvl(l)} className={`rounded-full border px-4 py-2 text-sm ${lvl === l ? "bg-primary text-primary-foreground" : "bg-card"}`}>{l || "All"}</button>
           ))}
         </div>
