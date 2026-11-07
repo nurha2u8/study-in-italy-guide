@@ -130,9 +130,19 @@ export const guides: Guide[] = [
     links: [{ label: "HousingAnywhere", url: "https://housinganywhere.com/" }, { label: "Idealista", url: "https://www.idealista.it/en/" }],
   },
   {
-    slug: "scholarship-dsu", title: "Regional scholarships (DSU) & tuition reduction", category: "Living in Italy",
-    summary: "Most non-EU students can apply for a need-based regional scholarship and free housing/meals.",
+    slug: "scholarship-dsu", title: "How to apply for the regional scholarship (DSU)", category: "Applying",
+    summary: "Step-by-step application for the need-based regional scholarship, tuition waiver, free housing and meals.",
     sections: [
+      { h: "Step by step", steps: [
+        "Find your agency: each region (sometimes each university) has its own DSU agency – see the Scholarships page.",
+        "Collect family documents from your home country (previous calendar year): income of each family member, property / land ownership (or 'no property' certificate), family composition certificate.",
+        "Get them translated into Italian and legalised / apostilled at the Italian embassy, or as the agency's call (bando) specifies. Some agencies accept English.",
+        "Register on the agency portal once the call opens (usually July) and get your login (often via the university credentials or SPID once in Italy).",
+        "Get an 'ISEE parificato' from an authorised CAF if your agency asks for it (many CAFs work online for students abroad).",
+        "Fill in the online application: choose scholarship + accommodation + canteen, upload documents, submit before the deadline.",
+        "Check the provisional ranking (graduatoria), usually published in September–October, and accept the accommodation if offered.",
+        "Keep your enrolment, permit of stay and required credits (e.g. 20 CFU by 10 August for 1st year) to receive the 2nd instalment.",
+      ] },
       { h: "What you get", list: ["Yearly grant (amount depends on region and income).", "Tuition fee waiver.", "Free or discounted canteen meals and housing in DSU residences."] },
       { h: "Documents", list: ["Family income and property certificates from your home country, translated and legalised (or 'ISEE parificato' through a CAF).", "Family composition certificate.", "Passport and admission letter."] },
       { h: "Main agencies", list: ["Lombardy: each university (e.g. PoliMi, UniMi, Pavia EDiSU)", "Veneto: ESU Padova / Venezia / Verona", "Emilia-Romagna: ER.GO", "Tuscany: DSU Toscana", "Lazio: DiSCo", "Piedmont: EDISU Piemonte", "Campania: ADISURC", "Sicily: ERSU Palermo / Catania / Messina"] },
