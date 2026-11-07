@@ -1,0 +1,173 @@
+export interface GuideSection { h: string; p?: string[]; steps?: string[]; list?: string[]; template?: string }
+export interface Guide {
+  slug: string; title: string; category: "Before you apply" | "Applying" | "Visa & documents" | "Arriving" | "Living in Italy";
+  summary: string; sections: GuideSection[]; links: { label: string; url: string }[];
+}
+
+export const guides: Guide[] = [
+  {
+    slug: "how-to-contact-universities", title: "How to contact Italian universities", category: "Before you apply",
+    summary: "Who to email, what to write and how to get a quick reply from admissions offices.",
+    sections: [
+      { h: "Who to contact", list: ["International admissions / International Office – for application, documents and offer letter questions.", "Programme coordinator (Course Secretary) – for subject-specific requirements.", "Welcome Office / Student Services – for housing, codice fiscale and permit of stay help.", "DSU / Regional scholarship office – for scholarship and accommodation questions."] },
+      { h: "Tips", list: ["Find addresses on the 'International students' or 'Admissions' page of the university website.", "Use one clear subject line: 'Admission enquiry – MSc Data Science – Applicant from Bangladesh'.", "Write in English, short paragraphs, attach your CV only if asked.", "Wait 5–7 working days before a polite follow-up. Many offices also offer online helpdesk tickets or Zoom office hours – these are usually faster than email."] },
+      { h: "Email template", template: "Subject: Admission enquiry – [Programme name] – A.Y. 2027/28\n\nDear Admissions Office,\n\nMy name is [Full name], a [degree] graduate from [University, Country] with a CGPA of [x.xx/4.00]. I am interested in applying to the [Programme] for the academic year 2027/28.\n\nCould you please confirm:\n1. The application window and deadline for non-EU students living abroad;\n2. Whether my [degree] meets the curricular requirements;\n3. Whether a CIMEA Statement of Comparability is accepted instead of a Declaration of Value.\n\nThank you for your time.\n\nKind regards,\n[Full name]\n[Passport no.] | [Phone / WhatsApp] | [Email]" },
+    ],
+    links: [{ label: "Universitaly – official portal", url: "https://www.universitaly.it/" }, { label: "Study in Italy (Ministry)", url: "https://studyinitaly.esteri.it/" }],
+  },
+  {
+    slug: "europass-cv", title: "How to build a Europass CV", category: "Before you apply",
+    summary: "Create the EU standard CV for free and export it as PDF for university applications.",
+    sections: [
+      { h: "Step by step", steps: ["Go to europa.eu/europass and create a free Europass account.", "Open 'My Library' → 'Create CV' and choose a template (the classic one is best for admissions).", "Fill in Personal information: full name as in passport, email, phone, nationality. A photo is optional.", "Add Education first (newest at top): degree, university, dates, CGPA, final thesis title.", "Add Work experience, internships and volunteering with 2–3 bullet points each.", "Language skills: use the CEFR self-assessment grid (A1–C2) and mention IELTS / MOI.", "Add digital skills, projects, publications and certificates.", "Download as PDF. Name it 'Surname_Name_CV.pdf'."] },
+      { h: "Common mistakes", list: ["More than 2 pages – keep it focused.", "Unprofessional email addresses.", "Grades not matching your transcript.", "Missing dates (month/year) in education and work."] },
+    ],
+    links: [{ label: "Europass CV builder", url: "https://europass.europa.eu/en/create-europass-cv" }],
+  },
+  {
+    slug: "cover-letter-offer-letter", title: "Standard cover letter / motivation letter for an offer letter", category: "Before you apply",
+    summary: "A proven structure for the motivation letter universities ask for in pre-evaluation.",
+    sections: [
+      { h: "Structure (1 page, 400–600 words)", steps: ["Opening: programme name, academic year, why you are writing.", "Academic background: degree, key courses, CGPA, thesis or projects linked to the programme.", "Why this programme & university: mention 2–3 specific courses, labs or professors.", "Why Italy: quality of education, research, culture, career goals in Europe.", "Career goals: short-term and long-term.", "Closing: thank them and state your availability for an interview."] },
+      { h: "Template", template: "Dear Members of the Admission Committee,\n\nI am writing to express my strong interest in the [Programme] at the [University] for the academic year 2027/28. I recently completed my [Degree] at [University] with a CGPA of [x.xx], where I developed a solid foundation in [subjects].\n\nDuring my studies, I [project / thesis / internship] which taught me [skill]. This experience motivated me to deepen my knowledge in [field].\n\nYour programme particularly attracts me because of [course 1], [course 2] and the opportunity to [lab / internship / exchange]. Studying in Italy will also allow me to experience a rich academic tradition and an international environment.\n\nAfter graduation, I aim to [career goal]. I am confident that the [Programme] will give me the knowledge and network to reach this goal.\n\nThank you for considering my application. I would be glad to attend an interview at your convenience.\n\nSincerely,\n[Full name]" },
+    ],
+    links: [{ label: "Universitaly", url: "https://www.universitaly.it/" }],
+  },
+  {
+    slug: "offer-letter", title: "How to get a university offer (admission) letter", category: "Applying",
+    summary: "From pre-evaluation to acceptance letter: the full process used by most Italian public universities.",
+    sections: [
+      { h: "Steps", steps: ["Shortlist programmes taught in English (see our Universities and Subjects pages).", "Check the call (bando) on the university portal: windows, fee, required documents and CGPA.", "Prepare documents: passport, transcripts, degree certificate, CV (Europass), motivation letter, English certificate / MOI, recommendation letters if required.", "Create an account on the university application portal and submit the pre-evaluation with the application fee.", "Attend an interview if invited (often online).", "Receive the admission / conditional acceptance letter by email or in your portal account.", "Pre-enrol on Universitaly selecting the same programme – the university validates it.", "Use the validated Universitaly summary + offer letter for your visa appointment."] },
+      { h: "Multiple calls", p: ["Most universities run 2–3 (sometimes up to 6) calls. Apply in the first call when possible: places for non-EU students are limited and visa appointments fill fast. Check the live Deadlines page for open calls."] },
+    ],
+    links: [{ label: "Universitaly pre-enrolment", url: "https://www.universitaly.it/" }],
+  },
+  {
+    slug: "what-is-cimea", title: "What is CIMEA and why you need it", category: "Applying",
+    summary: "CIMEA is Italy's official centre for recognition of foreign qualifications.",
+    sections: [
+      { h: "About", p: ["CIMEA (Centro di Informazione sulla Mobilità e le Equivalenze Accademiche) is the Italian ENIC-NARIC centre. Many universities accept a CIMEA 'Statement of Comparability' and 'Statement of Verification' instead of the Declaration of Value (DOV) from the Italian embassy.", "It confirms that your foreign degree is comparable to an Italian degree and that the documents are authentic."] },
+      { h: "Which statement?", list: ["Statement of Comparability – compares your degree to the Italian system (needed for enrolment).", "Statement of Verification – verifies authenticity of your degree.", "Many universities have an agreement and pay or simplify the process through the 'CIMEA Diplome' platform – check your university's instructions first."] },
+    ],
+    links: [{ label: "CIMEA official site", url: "https://www.cimea.it/EN/" }, { label: "Diplome platform", url: "https://www.cimea-diplome.it/" }],
+  },
+  {
+    slug: "apply-cimea", title: "How to apply for CIMEA (step by step)", category: "Applying",
+    summary: "Create a Diplome account, upload documents and order the comparability & verification statements.",
+    sections: [
+      { h: "Steps", steps: ["Register on cimea-diplome.it and verify your email.", "Fill in your personal data exactly as in your passport.", "Add your qualification: SSC/HSC for bachelor, Bachelor's degree for master.", "Upload clear colour scans: degree certificate, transcripts, passport. Add English translations if originals are not in English.", "If your university has a CIMEA agreement, select it and enter the code given by the university (often reduced or free).", "Choose services: Statement of Comparability + Statement of Verification.", "Pay online by card (fees depend on service and urgency – check the current price list).", "Track the request; the statements arrive in your Diplome wallet as PDFs with QR verification.", "Upload them to your university portal / Universitaly and bring them to the visa appointment."] },
+      { h: "Timing", p: ["Standard processing can take several weeks. Apply as soon as you have your final documents – do not wait for the offer letter."] },
+    ],
+    links: [{ label: "CIMEA Diplome", url: "https://www.cimea-diplome.it/" }, { label: "CIMEA services & fees", url: "https://www.cimea.it/EN/pagina-attestati-di-comparabilita-e-verifica-dei-titoli" }],
+  },
+  {
+    slug: "cover-letter-visa", title: "Cover letter for the Italian study visa", category: "Visa & documents",
+    summary: "A clear cover letter for your National (D) study visa application at the embassy / VFS.",
+    sections: [
+      { h: "What to include", list: ["Purpose: enrolment in [programme] at [university] for A.Y. 2027/28.", "Academic background and why the programme fits.", "Financial means: sponsor, bank statement amount (minimum set yearly by the Ministry), scholarship (DSU) if any.", "Accommodation in Italy (booking / university residence / declaration).", "Health insurance and return intention after studies.", "List of attached documents."] },
+      { h: "Template", template: "To\nThe Visa Officer\nEmbassy of Italy, [City]\n\nSubject: Application for National (D) Study Visa – [Full name], Passport no. [xxxx]\n\nDear Sir/Madam,\n\nI respectfully submit my application for a long-stay study visa to enrol in the [Programme] at the [University], [City], for the academic year 2027/28, as confirmed by my admission letter and Universitaly pre-enrolment summary (attached).\n\nI completed my [Degree] at [University] with a CGPA of [x.xx]. The programme directly builds on my background in [field] and will help me pursue a career as [goal] in my home country.\n\nMy studies will be financed by [sponsor/relation], whose bank statement and sponsorship letter are attached, showing sufficient funds for tuition and living costs. I have arranged accommodation at [address/residence] and hold valid health insurance.\n\nAttached documents:\n1. Visa application form  2. Passport  3. Admission letter  4. Universitaly summary  5. CIMEA / DOV  6. Financial documents  7. Accommodation proof  8. Insurance  9. Flight reservation\n\nI kindly request you to consider my application favourably.\n\nYours faithfully,\n[Full name]\n[Date]" },
+    ],
+    links: [{ label: "Visa for Italy (Ministry of Foreign Affairs)", url: "https://vistoperitalia.esteri.it/home/en" }, { label: "Study in Italy", url: "https://studyinitaly.esteri.it/" }],
+  },
+  {
+    slug: "student-visa", title: "Italian student visa (Type D) checklist", category: "Visa & documents",
+    summary: "The documents most embassies ask for and how the appointment works.",
+    sections: [
+      { h: "Typical documents", list: ["Valid passport (+ copies)", "Visa application form and photos", "Admission letter + validated Universitaly summary", "CIMEA statements or Declaration of Value", "Proof of financial means (yearly minimum published by the Ministry)", "Accommodation proof", "Health insurance", "Flight reservation", "Visa cover letter"] },
+      { h: "Process", steps: ["Book appointment with the embassy or its visa centre (VFS / BLS depending on country).", "Submit documents & biometrics, pay the visa fee.", "Track the passport; visa is valid for entry and you must request the permit of stay within 8 days of arrival."] },
+    ],
+    links: [{ label: "Visa for Italy", url: "https://vistoperitalia.esteri.it/home/en" }],
+  },
+  {
+    slug: "codice-fiscale", title: "How to get your Codice Fiscale", category: "Arriving",
+    summary: "Italy's tax code – needed for university enrolment, rent contracts, SIM card, bank and health service.",
+    sections: [
+      { h: "Ways to get it", list: ["Before arrival: at the Italian embassy/consulate in your country (some offer it with the visa).", "Through the university: many universities generate it during enrolment or via the Welcome Office.", "In Italy: at any Agenzia delle Entrate office – bring passport with visa and the AA4/8 form. It is free and usually issued the same day."] },
+      { h: "Steps at Agenzia delle Entrate", steps: ["Book an appointment online (or go early in the morning).", "Fill in form AA4/8 with your passport data and Italian address.", "Show passport + visa.", "Receive the certificate with your codice fiscale. The plastic card (tessera sanitaria) arrives later by post."] },
+    ],
+    links: [{ label: "Agenzia delle Entrate – codice fiscale", url: "https://www.agenziaentrate.gov.it/portale/web/english/information-for-foreigners" }],
+  },
+  {
+    slug: "permesso-di-soggiorno", title: "How to apply for the Permit of Stay (TRC / Permesso di Soggiorno)", category: "Arriving",
+    summary: "Within 8 working days of arrival you must request your residence permit for study.",
+    sections: [
+      { h: "Steps", steps: ["Collect the yellow 'kit' at a post office with a 'Sportello Amico' (many universities give it at the Welcome desk).", "Fill in Form 1 (Modulo 1) – your university helpdesk often helps.", "Attach copies: all passport pages, visa, admission letter / enrolment, insurance, financial proof, codice fiscale.", "Buy a €16 revenue stamp (marca da bollo) at a tobacco shop.", "Submit the unsealed envelope at the post office; pay the permit fee + postal fee (check current amounts).", "Keep the receipt (ricevuta) – it is your temporary permit.", "Go to the Questura appointment (date on the receipt / SMS) for fingerprints.", "Collect the electronic card (PSE) when notified – track it on the Polizia di Stato portal."] },
+      { h: "Tips", list: ["Some cities (e.g. Milan, Bologna, Padua) have a university-Questura fast track – check your Welcome Office.", "Renew the permit before it expires, showing exam credits passed."] },
+    ],
+    links: [{ label: "Polizia di Stato – permit status", url: "https://questure.poliziadistato.it/stranieri" }, { label: "Portale Immigrazione", url: "https://www.portaleimmigrazione.it/" }],
+  },
+  {
+    slug: "airport-to-city", title: "How to reach your city from the airport", category: "Arriving",
+    summary: "Main airports, trains and buses for the most popular student cities.",
+    sections: [
+      { h: "Milan (Malpensa MXP / Linate LIN / Bergamo BGY)", list: ["MXP: Malpensa Express train to Cadorna / Centrale (~40–50 min).", "LIN: Metro M4 to the city centre (~15 min).", "BGY: ATB Airport Bus to Bergamo station, or buses to Milano Centrale (~1 h)."] },
+      { h: "Rome (Fiumicino FCO / Ciampino CIA)", list: ["FCO: Leonardo Express to Roma Termini (32 min) or regional FL1 trains.", "CIA: buses to Termini or bus + train via Ciampino station."] },
+      { h: "Bologna, Padua, Venice, Florence, Pisa", list: ["Bologna BLQ: Marconi Express monorail to Bologna Centrale (7 min).", "Venice VCE: ATVO/ACTV bus to Mestre / Piazzale Roma; for Padua take bus to Mestre then train.", "Florence FLR: T2 tram to Santa Maria Novella.", "Pisa PSA: PisaMover to Pisa Centrale (5 min)."] },
+      { h: "Turin, Naples, South & Islands", list: ["Turin TRN: train or bus to Porta Susa / Porta Nuova.", "Naples NAP: Alibus to Napoli Centrale / port.", "Catania CTA, Palermo PMO: Alibus / Trinacria Express train.", "Smaller cities (Camerino, Macerata, Cassino, Sassari…): fly to the nearest hub then train or regional bus."] },
+      { h: "General tips", list: ["Validate (stamp) regional tickets before boarding if they are paper.", "Download Trenitalia, Italo and Moovit apps.", "Arrive in daylight if possible and keep cash + a power bank."] },
+    ],
+    links: [{ label: "Trenitalia", url: "https://www.trenitalia.com/en.html" }, { label: "Italo", url: "https://www.italotreno.com/en" }],
+  },
+  {
+    slug: "train-pass", title: "How to buy train & transport passes", category: "Arriving",
+    summary: "Monthly city passes, regional student subscriptions and discount cards.",
+    sections: [
+      { h: "Trenitalia options", list: ["Regional monthly/annual subscriptions (abbonamento) – buy in the Trenitalia app or ticket machines; you need ID and sometimes a photo card.", "CartaFRECCIA Young / Trenitalia 'Young' offers for under-30 on high-speed trains.", "Italo 'Young' discounts for under-30."] },
+      { h: "Local transport", list: ["Milan ATM: under-27 annual pass at reduced price.", "Rome ATAC: student annual pass (Metrebus).", "Bologna TPER, Turin GTT, Padua Busitalia: student passes via apps or offices.", "Many regions (Lombardy, Emilia-Romagna, Veneto, Piedmont) offer heavily discounted or free passes for under-26/university students – check your region each year."] },
+      { h: "How to buy", steps: ["Get your codice fiscale and university enrolment certificate.", "Create an account in the operator app (Trenitalia / ATM / ATAC…).", "Upload a passport photo and student certificate if requested.", "Pay by card and keep the digital pass on your phone."] },
+    ],
+    links: [{ label: "Trenitalia subscriptions", url: "https://www.trenitalia.com/en.html" }],
+  },
+  {
+    slug: "accommodation", title: "Accommodation: residences, shared flats & rent", category: "Living in Italy",
+    summary: "Where students live and how much rent costs in different cities.",
+    sections: [
+      { h: "Options", list: ["DSU / Regional residences – cheapest; allocated with the regional scholarship.", "University or private student residences.", "Shared flat (single or double room) – the most common choice.", "Temporary stay first (hostel / Airbnb) and search on arrival."] },
+      { h: "Approximate monthly rent for a single room", list: ["Milan: €600–900", "Rome, Bologna, Florence: €450–700", "Turin, Padua, Pavia, Pisa, Trento: €350–550", "Genoa, Parma, Verona, Siena: €300–450", "South & islands (Naples, Palermo, Catania, Messina, Cosenza): €200–350", "Small cities (Camerino, Macerata, Cassino, Teramo): €180–300"] },
+      { h: "Websites", list: ["Spotahome, HousingAnywhere, Uniplaces (verified listings).", "Idealista, Immobiliare.it, Subito.it (local listings).", "Facebook groups of your university / city – beware of scams."] },
+      { h: "Avoid scams", list: ["Never pay before seeing the room (video call at least) or signing a contract.", "Ask for a registered contract (contratto registrato) – needed for residence and permit.", "The deposit is usually 1–2 months."] },
+    ],
+    links: [{ label: "HousingAnywhere", url: "https://housinganywhere.com/" }, { label: "Idealista", url: "https://www.idealista.it/en/" }],
+  },
+  {
+    slug: "scholarship-dsu", title: "Regional scholarships (DSU) & tuition reduction", category: "Living in Italy",
+    summary: "Most non-EU students can apply for a need-based regional scholarship and free housing/meals.",
+    sections: [
+      { h: "What you get", list: ["Yearly grant (amount depends on region and income).", "Tuition fee waiver.", "Free or discounted canteen meals and housing in DSU residences."] },
+      { h: "Documents", list: ["Family income and property certificates from your home country, translated and legalised (or 'ISEE parificato' through a CAF).", "Family composition certificate.", "Passport and admission letter."] },
+      { h: "Main agencies", list: ["Lombardy: each university (e.g. PoliMi, UniMi, Pavia EDiSU)", "Veneto: ESU Padova / Venezia / Verona", "Emilia-Romagna: ER.GO", "Tuscany: DSU Toscana", "Lazio: DiSCo", "Piedmont: EDISU Piemonte", "Campania: ADISURC", "Sicily: ERSU Palermo / Catania / Messina"] },
+    ],
+    links: [{ label: "DSU Toscana", url: "https://www.dsu.toscana.it/" }, { label: "ER.GO", url: "https://www.er-go.it/" }, { label: "DiSCo Lazio", url: "https://www.laziodisco.it/" }],
+  },
+  {
+    slug: "culture", title: "Italian culture & student life", category: "Living in Italy",
+    summary: "What to expect: food, manners, weekly rhythm and making friends.",
+    sections: [
+      { h: "Everyday life", list: ["Coffee is drunk standing at the bar; cappuccino mostly in the morning.", "Lunch 12:30–14:00, dinner after 19:30. Many shops close in the early afternoon in small cities.", "Greet with 'Buongiorno' / 'Buonasera'; use 'Lei' (formal) with professors and offices.", "Sunday is quiet – supermarkets may have reduced hours."] },
+      { h: "University culture", list: ["Exams are often oral; you can choose among several exam dates (appelli).", "Grades are out of 30 (18 = pass, 30 e lode = top). Final degree out of 110.", "Join ESN (Erasmus Student Network) for trips and events."] },
+      { h: "Learn some Italian", p: ["Even in English-taught programmes, A2 Italian makes housing, offices and part-time jobs much easier. Most universities offer free Italian courses for international students."] },
+    ],
+    links: [{ label: "ESN Italy", url: "https://esnitalia.org/" }],
+  },
+  {
+    slug: "health-insurance", title: "Health insurance & SSN registration", category: "Living in Italy",
+    summary: "Private insurance for the visa, then optional voluntary enrolment in the national health service.",
+    sections: [
+      { h: "Steps", steps: ["Buy travel/health insurance valid for the visa and first months.", "After the permit receipt, you can register voluntarily with the SSN (Servizio Sanitario Nazionale) at your local ASL by paying the yearly student fee.", "Choose a family doctor (medico di base) and receive the tessera sanitaria."] },
+    ],
+    links: [{ label: "Ministry of Health", url: "https://www.salute.gov.it/" }],
+  },
+  {
+    slug: "bank-sim-jobs", title: "Bank account, SIM card & part-time jobs", category: "Living in Italy",
+    summary: "Practical setup in your first week.",
+    sections: [
+      { h: "SIM card", list: ["Iliad, Vodafone, WindTre, TIM, ho. – bring passport + codice fiscale.", "Monthly plans cost about €6–12 with 100GB+."] },
+      { h: "Bank", list: ["Online banks (e.g. N26, Revolut, Hype, BBVA) are easiest to open.", "Traditional banks (Intesa, UniCredit) may ask for permit receipt and address."] },
+      { h: "Part-time work", list: ["Student permits allow up to 20 hours/week (1,040 hours/year).", "University 150-hour collaborations (collaborazioni studentesche) are paid and flexible."] },
+    ],
+    links: [],
+  },
+];
+
+export const guideBySlug = (s: string) => guides.find((g) => g.slug === s);
+export const guideCategories = ["Before you apply", "Applying", "Visa & documents", "Arriving", "Living in Italy"] as const;
