@@ -38,7 +38,7 @@ export const matchProgrammes = createServerFn({ method: "POST" })
     return { interests, level, location: String(d.location ?? "").slice(0, 100) };
   })
   .handler(async ({ data }): Promise<{ matches: Match[]; note: string | null; error: string | null }> => {
-    const key = process.env.LOVABLE_API_KEY;
+    const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { matches: [], note: null, error: "AI matching is not configured." };
     const { out, locationMatched } = candidates(data.level, data.location);
     if (!out.length) return { matches: [], note: null, error: "No programmes listed for that degree level yet." };
