@@ -15,6 +15,7 @@ import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as CitiesRouteImport } from './routes/cities'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as DeadlinesRouteImport } from './routes/deadlines'
+import { Route as EligibilityRouteImport } from './routes/eligibility'
 import { Route as ErasmusRouteImport } from './routes/erasmus'
 import { Route as FinderRouteImport } from './routes/finder'
 import { Route as MapRouteImport } from './routes/map'
@@ -57,6 +58,11 @@ const ConsultationRoute = ConsultationRouteImport.update({
 const DeadlinesRoute = DeadlinesRouteImport.update({
   id: '/deadlines',
   path: '/deadlines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EligibilityRoute = EligibilityRouteImport.update({
+  id: '/eligibility',
+  path: '/eligibility',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ErasmusRoute = ErasmusRouteImport.update({
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/deadlines': typeof DeadlinesRoute
+  '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
   '/finder': typeof FinderRoute
   '/map': typeof MapRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/deadlines': typeof DeadlinesRoute
+  '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
   '/finder': typeof FinderRoute
   '/map': typeof MapRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/deadlines': typeof DeadlinesRoute
+  '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
   '/finder': typeof FinderRoute
   '/map': typeof MapRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/cities'
     | '/consultation'
     | '/deadlines'
+    | '/eligibility'
     | '/erasmus'
     | '/finder'
     | '/map'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/cities'
     | '/consultation'
     | '/deadlines'
+    | '/eligibility'
     | '/erasmus'
     | '/finder'
     | '/map'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/cities'
     | '/consultation'
     | '/deadlines'
+    | '/eligibility'
     | '/erasmus'
     | '/finder'
     | '/map'
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   CitiesRoute: typeof CitiesRoute
   ConsultationRoute: typeof ConsultationRoute
   DeadlinesRoute: typeof DeadlinesRoute
+  EligibilityRoute: typeof EligibilityRoute
   ErasmusRoute: typeof ErasmusRoute
   FinderRoute: typeof FinderRoute
   MapRoute: typeof MapRoute
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       path: '/deadlines'
       fullPath: '/deadlines'
       preLoaderRoute: typeof DeadlinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/eligibility': {
+      id: '/eligibility'
+      path: '/eligibility'
+      fullPath: '/eligibility'
+      preLoaderRoute: typeof EligibilityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/erasmus': {
@@ -422,6 +442,7 @@ const rootRouteChildren: RootRouteChildren = {
   CitiesRoute: CitiesRoute,
   ConsultationRoute: ConsultationRoute,
   DeadlinesRoute: DeadlinesRoute,
+  EligibilityRoute: EligibilityRoute,
   ErasmusRoute: ErasmusRoute,
   FinderRoute: FinderRoute,
   MapRoute: MapRoute,
