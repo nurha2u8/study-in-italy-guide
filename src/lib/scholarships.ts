@@ -88,5 +88,31 @@ export const listReviews = createServerFn({ method: "GET" }).handler(async () =>
   }
 });
 
-export const scholarshipsQuery = queryOptions({ queryKey: ["scholarships"], queryFn: () => listScholarships() });
-export const reviewsQuery = queryOptions({ queryKey: ["reviews"], queryFn: () => listReviews() });
+export const scholarshipsQuery = queryOptions({
+  queryKey: ["scholarships"],
+  queryFn: async () => {
+    try {
+      const res = await listScholarships();
+      return res && res.length > 0 ? res : (fallbackScholarships as ScholarshipRow[]);
+    } catch (err) {
+      console.warn("scholarshipsQuery: listScholarships failed, using fallback:", err);
+      return fallbackScholarships as ScholarshipRow[];
+    }
+  },
+  staleTime: 1000 * 60 * 15,
+  gcTime: 1000 * 60 * 60,
+});
+
+export const reviewsQuery = queryOptions({
+  queryKey: ["reviews"],
+  queryFn: async () => {
+    try {
+      return await listReviews();
+    } catch (err) {
+      console.warn("reviewsQuery: listReviews failed, returning empty:", err);
+      return [] as ReviewRow[];
+    }
+  },
+  staleTime: 1000 * 60 * 10,
+  gcTime: 1000 * 60 * 30,
+});

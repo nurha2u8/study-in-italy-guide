@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { universities, byRegion } from "@/data/universities";
+import { parseFee } from "@/lib/deadlines";
 
 export const Route = createFileRoute("/universities/")({
   head: () => ({
@@ -26,8 +27,7 @@ export function Page() {
     if (!matchText) return false;
 
     // Fee filter
-    const isFree = !u.fee || u.fee.toLowerCase() === "no fee" || u.fee === "0";
-    const numFee = parseInt(u.fee.replace(/[^\d]/g, "") || "0", 10);
+    const { isFree, numFee } = parseFee(u.fee);
     if (feeFilter === "free" && !isFree) return false;
     if (feeFilter === "low" && (isFree || numFee > 30)) return false;
     if (feeFilter === "high" && numFee < 35) return false;
@@ -40,7 +40,7 @@ export function Page() {
     return true;
   });
 
-  const freeCount = universities.filter((u) => !u.fee || u.fee.toLowerCase() === "no fee" || u.fee === "0").length;
+  const freeCount = universities.filter((u) => parseFee(u.fee).isFree).length;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -118,8 +118,7 @@ export function Page() {
       {/* Grid of Universities */}
       <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {list.map((u) => {
-          const isFree = !u.fee || u.fee.toLowerCase() === "no fee" || u.fee === "0";
-          const feeLabel = isFree ? "Free (€0)" : `€${u.fee.replace(/[^\d]/g, "") || u.fee}`;
+          const { isFree, label: feeLabel } = parseFee(u.fee);
           const totalProgs = (u.bachelors?.length || 0) + (u.masters?.length || 0);
 
           return (

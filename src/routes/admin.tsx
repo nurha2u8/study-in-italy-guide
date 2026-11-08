@@ -11,7 +11,13 @@ import { sortCalls, callStatus, STATUS_LABEL, type CallRow } from "@/lib/deadlin
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Admin – manage deadlines" }, { name: "description", content: "Manage university application calls." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [
+      { title: "Admin Portal – Euro-Bangla Student Helpline" },
+      { name: "description", content: "Administrative management portal." },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: Admin,
 });
 
@@ -30,29 +36,52 @@ function Admin() {
 }
 
 function SignIn() {
-  const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [msg, setMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setMsg("");
-    if (mode === "in") {
+    e.preventDefault();
+    setMsg("");
+    setSubmitting(true);
+    try {
       const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
       if (error) setMsg(error.message);
-    } else {
-      const { error } = await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: window.location.origin + "/admin" } });
-      setMsg(error ? error.message : "Check your email to confirm your account, then sign in.");
+    } finally {
+      setSubmitting(false);
     }
   };
+
   return (
     <form onSubmit={submit} className="mx-auto mt-16 grid max-w-sm gap-3 rounded-2xl border bg-card p-6 shadow-soft">
-      <h1 className="text-2xl font-bold">Admin {mode === "in" ? "sign in" : "sign up"}</h1>
-      <p className="text-xs text-muted-foreground">The first account created becomes the admin.</p>
-      <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="rounded-lg border bg-background px-3 py-2" />
-      <input type="password" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" className="rounded-lg border bg-background px-3 py-2" />
-      <button className="rounded-full bg-primary py-2 font-semibold text-primary-foreground">{mode === "in" ? "Sign in" : "Create account"}</button>
-      <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="text-sm text-primary">{mode === "in" ? "Create an account" : "I already have an account"}</button>
-      {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
+      <h1 className="text-2xl font-bold">Admin Sign In</h1>
+      <p className="text-xs text-muted-foreground">Authorized staff and administrators only.</p>
+      <input
+        type="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="Staff Email"
+        className="rounded-lg border bg-background px-3 py-2 text-sm"
+      />
+      <input
+        type="password"
+        required
+        minLength={6}
+        value={pw}
+        onChange={(e) => setPw(e.target.value)}
+        placeholder="Password"
+        className="rounded-lg border bg-background px-3 py-2 text-sm"
+      />
+      <button
+        type="submit"
+        disabled={submitting}
+        className="rounded-full bg-primary py-2 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+      >
+        {submitting ? "Signing in…" : "Sign In"}
+      </button>
+      {msg && <p className="text-sm font-semibold text-destructive">{msg}</p>}
     </form>
   );
 }

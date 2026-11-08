@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { callsQuery } from "@/lib/calls";
-import { sortCalls, callStatus, STATUS_LABEL, type CallStatus } from "@/lib/deadlines";
+import { sortCalls, callStatus, STATUS_LABEL, parseFee, type CallStatus } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
 import { bySlug } from "@/data/universities";
 
@@ -28,7 +28,7 @@ export function Page() {
   const [certFilter, setCertFilter] = useState<"all" | "moi" | "ielts">("all");
   const [onlyVerified, setOnlyVerified] = useState(false);
 
-  const filtered = data.filter((c) => {
+  const filtered = (data || []).filter((c) => {
     const u = bySlug(c.university_slug);
     const textMatch = (u?.name ?? c.university_slug).toLowerCase().includes(q.toLowerCase()) ||
       (u?.city ?? "").toLowerCase().includes(q.toLowerCase()) ||
@@ -38,8 +38,7 @@ export function Page() {
     if (onlyVerified && !c.verified) return false;
 
     // Fee filtering
-    const isFree = !c.fee || c.fee.toLowerCase() === "no fee" || c.fee === "0";
-    const numFee = parseInt(c.fee?.replace(/[^\d]/g, "") || "0", 10);
+    const { isFree, numFee } = parseFee(c.fee);
     if (feeFilter === "free" && !isFree) return false;
     if (feeFilter === "low" && (isFree || numFee > 30)) return false;
     if (feeFilter === "high" && numFee < 35) return false;
@@ -54,7 +53,7 @@ export function Page() {
 
   const sorted = sortCalls(filtered);
   const count = (st: CallStatus) => sorted.filter((c) => callStatus(c) === st).length;
-  const freeCount = sorted.filter((c) => !c.fee || c.fee.toLowerCase() === "no fee" || c.fee === "0").length;
+  const freeCount = sorted.filter((c) => parseFee(c.fee).isFree).length;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { bySlug } from "@/data/universities";
 import { callsQuery } from "@/lib/calls";
-import { sortCalls } from "@/lib/deadlines";
+import { sortCalls, parseFee } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
 import { Requirements } from "@/components/Requirements";
 import { ReportProgram } from "@/components/ProgramReports";
@@ -216,8 +216,8 @@ function Page() {
               <div className="mt-3 divide-y divide-border/60 text-sm">
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Application Fee</span>
-                  <span className={`font-bold ${!u.fee || u.fee.toLowerCase() === "no fee" || u.fee === "0" ? "text-olive" : "text-foreground"}`}>
-                    {!u.fee || u.fee.toLowerCase() === "no fee" || u.fee === "0" ? "Free Application (€0)" : `€${u.fee.replace(/[^\d]/g, "") || u.fee}`}
+                  <span className={`font-bold ${parseFee(u.fee).isFree ? "text-olive" : "text-foreground"}`}>
+                    {parseFee(u.fee).label}
                   </span>
                 </div>
                 <div className="flex justify-between py-2">

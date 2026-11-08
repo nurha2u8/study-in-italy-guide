@@ -56,3 +56,13 @@ export function daysLeft(close: string | null, now = new Date()) {
   if (!close) return null;
   return Math.round((day(close) - today(now)) / 86400000);
 }
+
+export function parseFee(fee: unknown): { isFree: boolean; numFee: number; label: string } {
+  const s = String(fee ?? "").trim();
+  const lower = s.toLowerCase();
+  const isFree = !s || lower === "no fee" || lower === "0" || lower === "free";
+  const numFee = parseInt(s.replace(/[^\d]/g, "") || "0", 10);
+  const label = isFree ? "Free Application (€0)" : (/\d/.test(s) ? `€${s.replace(/[^\d]/g, "")}` : s);
+  return { isFree, numFee, label };
+}
+

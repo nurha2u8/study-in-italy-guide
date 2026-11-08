@@ -1,17 +1,16 @@
-import { Link } from "@tanstack/react-router";
-import { callStatus, daysLeft, STATUS_LABEL, type CallRow, type CallStatus } from "@/lib/deadlines";
+import { callStatus, daysLeft, STATUS_LABEL, parseFee, type CallRow, type CallStatus } from "@/lib/deadlines";
 import { bySlug } from "@/data/universities";
-
-const STYLE: Record<CallStatus, string> = {
-  open: "bg-status-open text-primary-foreground",
-  soon: "bg-status-soon text-ink",
-  upcoming: "bg-secondary text-secondary-foreground",
-  tba: "bg-muted text-muted-foreground",
-  closed: "bg-status-closed/20 text-muted-foreground",
-};
+import { Link } from "@tanstack/react-router";
 
 export function StatusBadge({ status }: { status: CallStatus }) {
-  return <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${STYLE[status]}`}>{STATUS_LABEL[status]}</span>;
+  const styles: Record<CallStatus, string> = {
+    open: "bg-status-open text-cream",
+    soon: "bg-status-soon text-ink",
+    upcoming: "bg-muted text-muted-foreground",
+    tba: "bg-muted text-muted-foreground",
+    closed: "bg-status-closed text-cream",
+  };
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles[status]}`}>{STATUS_LABEL[status]}</span>;
 }
 
 const fmt = (d: string | null) => (d ? new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "TBA");
@@ -21,9 +20,7 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
   const u = bySlug(call.university_slug);
   const left = daysLeft(call.close_date);
 
-  const isFree = !call.fee || call.fee.toLowerCase() === "no fee" || call.fee === "0";
-  const feeLabel = isFree ? "Free Application (€0)" : `€${call.fee.replace(/[^\d]/g, "") || call.fee}`;
-
+  const { isFree, label: feeLabel } = parseFee(call.fee);
   const cert = call.certificate || u?.english;
 
   return (
@@ -85,7 +82,7 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
         )}
         {(call.portal_url || u) && (
           <a
-            href={call.portal_url || u!.source_url || u!.website}
+            href={call.portal_url || u?.source_url || u?.website || "https://www.universitaly.it/"}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full border border-primary/30 px-3 py-1 font-semibold text-primary hover:bg-muted"
