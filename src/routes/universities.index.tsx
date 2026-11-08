@@ -69,9 +69,9 @@ export function Page() {
           className="rounded-full border bg-card px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option value="">All Regions ({byRegion().length})</option>
-          {byRegion().map(([r, count]) => (
+          {byRegion().map(([r, unis]) => (
             <option key={r} value={r}>
-              {r} ({count})
+              {r} ({unis.length})
             </option>
           ))}
         </select>
