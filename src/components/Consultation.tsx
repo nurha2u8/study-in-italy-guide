@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND } from "@/data/brand";
-import logo from "@/assets/euro-bangla-logo.svg";
+import logo from "@/assets/euro-bangla-logo.png";
 
 const empty = { name: "", phone: "", email: "", city: "", level: "Master's", last_degree: "", cgpa: "", english_test: "", intake: "", message: "" };
 const inp = "rounded-lg border bg-background px-3 py-2 font-normal";

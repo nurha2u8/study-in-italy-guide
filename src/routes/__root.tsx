@@ -3,7 +3,7 @@ import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scrip
 import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import logo from "@/assets/euro-bangla-logo.svg";
+import logo from "@/assets/euro-bangla-logo.png";
 import { BRAND } from "@/data/brand";
 
 function NotFoundComponent() {
