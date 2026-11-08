@@ -118,7 +118,7 @@ export function ItalyMap({ items, height = 560 }: { items: University[]; height?
               font-family: inherit;
             `;
             btn.onclick = () => {
-              navigate({ to: "/universities/$slug", params: { slug: u.slug } });
+              navigate({ to: "/blog/$slug", params: { slug: u.slug } });
             };
 
             popupDiv.append(titleEl, subtitleEl, btn);

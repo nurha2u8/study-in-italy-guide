@@ -48,7 +48,7 @@ function Page() {
               {st === "open" && left !== null && <p className="mt-2 text-xs font-semibold text-status-open">{left} days left</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 {s.university_slugs.map((slug) => bySlug(slug) && (
-                  <Link key={slug} to="/universities/$slug" params={{ slug }} className="rounded-full bg-muted px-2 py-1 text-xs hover:text-primary">{bySlug(slug)!.name}</Link>
+                  <Link key={slug} to="/blog/$slug" params={{ slug }} className="rounded-full bg-muted px-2 py-1 text-xs hover:text-primary">{bySlug(slug)!.name}</Link>
                 ))}
               </div>
               {s.notes && <p className="mt-2 text-xs text-muted-foreground">{s.notes}</p>}

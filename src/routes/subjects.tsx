@@ -37,7 +37,7 @@ function Page() {
             <p className="text-xs font-bold uppercase text-olive">{s.level}</p>
             <p className="font-semibold">{s.name}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {s.unis.map((slug) => <Link key={slug} to="/universities/$slug" params={{ slug }} className="rounded-full bg-muted px-2 py-1 text-xs hover:text-primary">{bySlug(slug)?.name}</Link>)}
+              {s.unis.map((slug) => <Link key={slug} to="/blog/$slug" params={{ slug }} className="rounded-full bg-muted px-2 py-1 text-xs hover:text-primary">{bySlug(slug)?.name}</Link>)}
             </div>
           </div>
         ))}

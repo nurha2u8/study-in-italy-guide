@@ -28,7 +28,7 @@ function Page() {
             </div>
             <div className="mt-2 h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-olive" style={{ width: `${(list.length / max) * 100}%` }} /></div>
             <div className="mt-3 flex flex-wrap gap-2">
-              {list.map((u) => <Link key={u.slug} to="/universities/$slug" params={{ slug: u.slug }} className="rounded-full bg-muted px-3 py-1 text-xs hover:bg-secondary">{u.name}</Link>)}
+              {list.map((u) => <Link key={u.slug} to="/blog/$slug" params={{ slug: u.slug }} className="rounded-full bg-muted px-3 py-1 text-xs hover:bg-secondary">{u.name}</Link>)}
             </div>
           </div>
         ))}

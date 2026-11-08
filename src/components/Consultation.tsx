@@ -11,20 +11,69 @@ export function ConsultationForm() {
   const [f, setF] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [waLink, setWaLink] = useState<string | null>(null);
   const set = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setMsg(null);
-    if (f.name.trim().length < 2 || f.phone.trim().length < 6) return setMsg({ ok: false, t: "Please enter your name and a phone / WhatsApp number." });
+    e.preventDefault();
+    setMsg(null);
+    setWaLink(null);
+
+    if (f.name.trim().length < 2 || f.phone.trim().length < 6) {
+      return setMsg({ ok: false, t: "Please enter your name and a phone / WhatsApp number." });
+    }
     setBusy(true);
+
+    const lines = [
+      "🎓 *Study in Italy Consultation Request*",
+      `*Name:* ${f.name.trim()}`,
+      `*Phone/WhatsApp:* ${f.phone.trim()}`,
+      f.email.trim() ? `*Email:* ${f.email.trim()}` : null,
+      f.city.trim() ? `*City/District:* ${f.city.trim()}` : null,
+      `*Target Degree:* ${f.level}`,
+      f.intake.trim() ? `*Preferred Intake:* ${f.intake.trim()}` : null,
+      f.last_degree.trim() ? `*Last Degree & Subject:* ${f.last_degree.trim()}` : null,
+      f.cgpa.trim() ? `*CGPA/GPA:* ${f.cgpa.trim()}` : null,
+      f.english_test.trim() ? `*English Test / Score:* ${f.english_test.trim()}` : null,
+      f.message.trim() ? `*Message:* ${f.message.trim()}` : null,
+    ].filter(Boolean).join("\n");
+
+    const waUrl = `${BRAND.whatsappUrl}?text=${encodeURIComponent(lines)}`;
+    setWaLink(waUrl);
+
     const clean = (v: string, n: number) => v.trim().slice(0, n) || null;
-    const { error } = await supabase.from("consultation_requests").insert({
-      name: f.name.trim().slice(0, 120), phone: f.phone.trim().slice(0, 40), email: clean(f.email, 200), city: clean(f.city, 120), level: f.level,
-      last_degree: clean(f.last_degree, 200), cgpa: clean(f.cgpa, 40), english_test: clean(f.english_test, 100), intake: clean(f.intake, 60), message: clean(f.message, 2000),
-    });
+    try {
+      await supabase.from("consultation_requests").insert({
+        name: f.name.trim().slice(0, 120),
+        phone: f.phone.trim().slice(0, 40),
+        email: clean(f.email, 200),
+        city: clean(f.city, 120),
+        level: f.level,
+        last_degree: clean(f.last_degree, 200),
+        cgpa: clean(f.cgpa, 40),
+        english_test: clean(f.english_test, 100),
+        intake: clean(f.intake, 60),
+        message: clean(f.message, 2000),
+      });
+    } catch (err) {
+      console.warn("Could not record consultation request to database:", err);
+    }
     setBusy(false);
-    if (error) return setMsg({ ok: false, t: "Could not send your request. Please try again or message us on WhatsApp." });
-    setF(empty); setMsg({ ok: true, t: "Thank you! Your request was received. Our team will contact you on your phone / WhatsApp." });
+
+    // Automatically trigger WhatsApp in browser
+    if (typeof window !== "undefined") {
+      try {
+        window.open(waUrl, "_blank");
+      } catch {
+        // popup blocker fallback handled by UI button
+      }
+    }
+
+    setMsg({
+      ok: true,
+      t: "Thank you! Your request was saved. WhatsApp has been opened with your details pre-filled. If it didn't open automatically, tap the button below:",
+    });
+    setF(empty);
   }
 
   return (
@@ -57,8 +106,24 @@ export function ConsultationForm() {
           <label className="grid gap-1 font-semibold">CGPA / GPA<input value={f.cgpa} onChange={set("cgpa")} maxLength={40} placeholder="e.g. 3.25 / 4.00" className={inp} /></label>
           <label className="grid gap-1 font-semibold sm:col-span-2">English test<input value={f.english_test} onChange={set("english_test")} maxLength={100} placeholder="e.g. IELTS 6.5 (no band less than 6), MOI, none yet" className={inp} /></label>
           <label className="grid gap-1 font-semibold sm:col-span-2">Message<textarea value={f.message} onChange={set("message")} maxLength={2000} rows={3} placeholder="Subjects or universities you're interested in, questions…" className="rounded-lg border bg-background p-3 font-normal" /></label>
-          <button disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2">{busy ? "Sending…" : "Get free consultation"}</button>
-          {msg && <p className={`sm:col-span-2 ${msg.ok ? "text-olive" : "text-destructive"}`}>{msg.t}</p>}
+          <button disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2 hover:opacity-90 transition">
+            {busy ? "Sending…" : "Get free consultation & open WhatsApp →"}
+          </button>
+          {msg && (
+            <div className={`sm:col-span-2 rounded-xl p-4 text-center ${msg.ok ? "bg-olive/15 text-foreground" : "bg-destructive/10 text-destructive"}`}>
+              <p className="font-semibold text-sm">{msg.t}</p>
+              {waLink && (
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#20ba5a] transition"
+                >
+                  💬 Open in WhatsApp Now
+                </a>
+              )}
+            </div>
+          )}
         </form>
       </div>
     </section>

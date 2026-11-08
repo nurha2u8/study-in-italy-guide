@@ -28,7 +28,7 @@ function Page() {
             </div>
             <p className="text-xs text-muted-foreground">{list[0]?.region}</p>
             <ul className="mt-3 grid gap-1 text-sm">
-              {list.map((u) => <li key={u.slug}><Link to="/universities/$slug" params={{ slug: u.slug }} className="hover:text-primary">{u.name}</Link></li>)}
+              {list.map((u) => <li key={u.slug}><Link to="/blog/$slug" params={{ slug: u.slug }} className="hover:text-primary">{u.name}</Link></li>)}
             </ul>
           </div>
         ))}
