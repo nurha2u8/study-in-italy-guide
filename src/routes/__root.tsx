@@ -20,12 +20,39 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
-  useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
+  useEffect(() => {
+    console.error("Root Route Error caught:", error);
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4 text-center">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
       <div>
-        <h1 className="text-xl font-semibold">This page didn't load</h1>
-        <button onClick={() => { router.invalidate(); reset(); }} className="mt-6 rounded-full bg-primary px-5 py-2 text-primary-foreground">Try again</button>
+        <h1 className="text-2xl font-bold">This page didn't load</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Something went wrong while loading this view.
+        </p>
+        {error && (
+          <p className="mx-auto mt-4 max-w-lg rounded-xl bg-destructive/10 p-3 font-mono text-xs text-destructive">
+            {error instanceof Error ? error.message : String(error)}
+          </p>
+        )}
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+          >
+            Try again
+          </button>
+          <Link
+            to="/"
+            className="rounded-full border bg-card px-5 py-2 text-sm font-semibold hover:bg-muted"
+          >
+            Go home
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -4,14 +4,15 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 function publicClient() {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || "";
+  const url = process.env["SUPABASE_URL"] || "";
+  return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
     global: {
       fetch: (input, init) => {
         const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-        h.set("apikey", key);
+        if (key && key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        if (key) h.set("apikey", key);
         return fetch(input, { ...init, headers: h });
       },
     },
@@ -19,21 +20,63 @@ function publicClient() {
 }
 
 export interface ScholarshipRow {
-  id: string; agency: string; region: string; university_slugs: string[];
-  portal_url: string | null; open_date: string | null; close_date: string | null; notes: string | null;
+  id: string;
+  agency: string;
+  region: string;
+  university_slugs: string[];
+  portal_url: string | null;
+  open_date: string | null;
+  close_date: string | null;
+  notes: string | null;
 }
-export interface ReviewRow { id: string; name: string; country: string | null; rating: number; comment: string; created_at: string }
+
+export interface ReviewRow {
+  id: string;
+  name: string;
+  country: string | null;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
 
 export const listScholarships = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient().from("regional_scholarships").select("id,agency,region,university_slugs,portal_url,open_date,close_date,notes");
-  if (error) throw new Error(error.message);
-  return (data ?? []) as ScholarshipRow[];
+  try {
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    const url = process.env["SUPABASE_URL"];
+    if (!key || !url) return [] as ScholarshipRow[];
+    const { data, error } = await publicClient()
+      .from("regional_scholarships")
+      .select("id,agency,region,university_slugs,portal_url,open_date,close_date,notes");
+    if (error) {
+      console.error("Supabase regional_scholarships error:", error.message);
+      return [] as ScholarshipRow[];
+    }
+    return (data ?? []) as ScholarshipRow[];
+  } catch (err) {
+    console.error("Failed to execute listScholarships:", err);
+    return [] as ScholarshipRow[];
+  }
 });
 
 export const listReviews = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient().from("reviews").select("id,name,country,rating,comment,created_at").order("created_at", { ascending: false }).limit(200);
-  if (error) throw new Error(error.message);
-  return (data ?? []) as ReviewRow[];
+  try {
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    const url = process.env["SUPABASE_URL"];
+    if (!key || !url) return [] as ReviewRow[];
+    const { data, error } = await publicClient()
+      .from("reviews")
+      .select("id,name,country,rating,comment,created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) {
+      console.error("Supabase reviews error:", error.message);
+      return [] as ReviewRow[];
+    }
+    return (data ?? []) as ReviewRow[];
+  } catch (err) {
+    console.error("Failed to execute listReviews:", err);
+    return [] as ReviewRow[];
+  }
 });
 
 export const scholarshipsQuery = queryOptions({ queryKey: ["scholarships"], queryFn: () => listScholarships() });

@@ -2,14 +2,31 @@ import { createServerFn } from "@tanstack/react-start";
 import unis from "@/data/universities.json";
 
 type Uni = {
-  slug: string; name: string; city: string; region: string; website: string;
-  bachelors?: string[]; masters?: string[]; phd?: string[];
-  source_url?: string | null; verified?: string | null;
+  slug: string;
+  name: string;
+  city: string;
+  region: string;
+  website: string;
+  bachelors?: string[];
+  masters?: string[];
+  phd?: string[];
+  source_url?: string | null;
+  verified?: string | null;
 };
+
 export type Level = "bachelors" | "masters" | "phd" | "any";
+
 export type Match = {
-  programme: string; level: string; university: string; slug: string; city: string; region: string;
-  sourceUrl: string; verified: boolean; verifiedNote: string | null; reason: string;
+  programme: string;
+  level: string;
+  university: string;
+  slug: string;
+  city: string;
+  region: string;
+  sourceUrl: string;
+  verified: boolean;
+  verifiedNote: string | null;
+  reason: string;
 };
 
 export function isVerified(u: Pick<Uni, "verified">) {
@@ -24,109 +41,251 @@ function candidates(level: Level, location: string) {
     !loc || /anywhere|any|italy/.test(loc) ||
     [u.city, u.region, u.name].some((s) => s.toLowerCase().includes(loc) || loc.includes(s.toLowerCase())),
   );
-  for (const u of list.length ? list : (unis as Uni[]))
-    for (const l of levels)
-      for (const p of u[l] ?? []) out.push({ id: out.length, programme: p, level: l, u });
+  for (const u of list.length ? list : (unis as Uni[])) {
+    for (const l of levels) {
+      for (const p of u[l] ?? []) {
+        out.push({ id: out.length, programme: p, level: l, u });
+      }
+    }
+  }
   return { out, locationMatched: list.length > 0 || !loc };
 }
 
+// Stopwords for search tokenization
+const STOPWORDS = new Set([
+  "a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "of", "with",
+  "by", "is", "are", "study", "degree", "program", "programme", "i", "want",
+  "like", "interested", "courses", "field", "about", "looking"
+]);
+
+// Synonym dictionary for study fields
+const SYNONYMS: Record<string, string[]> = {
+  ai: ["artificial intelligence", "machine learning", "data science", "computer"],
+  cs: ["computer science", "software", "informatics", "computing"],
+  coding: ["computer science", "software", "programming", "informatics"],
+  ml: ["machine learning", "artificial intelligence", "data science"],
+  it: ["information technology", "computer", "telecommunications"],
+  data: ["data science", "analytics", "statistics", "computer science"],
+  business: ["management", "economics", "finance", "marketing", "administration"],
+  commerce: ["economics", "finance", "business", "accounting"],
+  econ: ["economics", "finance", "business"],
+  finance: ["accounting", "economics", "banking", "finance"],
+  management: ["business", "administration", "economics", "governance"],
+  cyber: ["cybersecurity", "security", "computer", "networking"],
+  bio: ["biology", "biotechnology", "biomedical", "molecular"],
+  biotech: ["biotechnology", "bioengineering", "molecular", "bioinformatics"],
+  medicine: ["medical", "surgery", "biomedical", "health", "clinical"],
+  health: ["medicine", "biomedical", "environmental health", "nursing"],
+  auto: ["automotive", "mechanical", "engineering"],
+  civil: ["civil engineering", "structural", "environmental", "architecture"],
+  mech: ["mechanical", "mechatronics", "aerospace", "engineering"],
+  architecture: ["design", "urban", "landscape", "building"],
+  law: ["legal", "governance", "international relations", "policy"],
+  pharma: ["pharmacy", "pharmaceutical", "chemistry", "biotechnology"],
+};
+
+function scoreMatch(progName: string, queryTokens: string[], queryPhrase: string): { score: number; matchedWords: string[] } {
+  const normProg = progName.toLowerCase();
+  const matchedWords: string[] = [];
+  let score = 0;
+
+  // Exact full phrase match
+  if (queryPhrase.length > 2 && normProg.includes(queryPhrase)) {
+    score += 60;
+    matchedWords.push(queryPhrase);
+  }
+
+  // Token matches
+  for (const token of queryTokens) {
+    if (token.length < 2) continue;
+
+    // Direct word boundary match
+    const regex = new RegExp(`\\b${token}\\b`, "i");
+    if (regex.test(normProg)) {
+      score += 25;
+      matchedWords.push(token);
+    } else if (normProg.includes(token)) {
+      score += 12;
+      matchedWords.push(token);
+    }
+
+    // Synonym matches
+    const syns = SYNONYMS[token] ?? [];
+    for (const syn of syns) {
+      if (normProg.includes(syn)) {
+        score += 18;
+        matchedWords.push(syn);
+      }
+    }
+  }
+
+  return { score, matchedWords: [...new Set(matchedWords)] };
+}
+
+function localMatchCatalog(
+  out: { id: number; programme: string; level: string; u: Uni }[],
+  interests: string,
+  location: string
+): { id: number; reason: string }[] {
+  const normInterests = interests.toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim();
+  const rawTokens = normInterests.split(/\s+/).filter(Boolean);
+  const cleanTokens = rawTokens.filter((t) => !STOPWORDS.has(t));
+
+  const scored: { id: number; score: number; reason: string }[] = [];
+
+  for (const c of out) {
+    const { score, matchedWords } = scoreMatch(c.programme, cleanTokens, normInterests);
+    if (score > 0) {
+      const levelLabel = c.level === "bachelors" ? "Bachelor's" : c.level === "masters" ? "Master's" : "PhD";
+      const words = matchedWords.slice(0, 2).join(" & ");
+      const reason = words
+        ? `Matches your interest in ${words} (${levelLabel} in ${c.u.city}).`
+        : `Strong academic match for ${c.programme} at ${c.u.name}.`;
+      scored.push({ id: c.id, score, reason });
+    }
+  }
+
+  // Sort by score descending
+  scored.sort((a, b) => b.score - a.score);
+
+  // If we found matches, return up to 12
+  if (scored.length > 0) {
+    return scored.slice(0, 12).map(({ id, reason }) => ({ id, reason }));
+  }
+
+  // Fallback: return top popular/relevant programmes
+  return out.slice(0, 10).map((c) => ({
+    id: c.id,
+    reason: `English-taught ${c.level === "bachelors" ? "Bachelor's" : "Master's"} programme at ${c.u.name} in ${c.u.city}.`,
+  }));
+}
+
 export const matchProgrammes = createServerFn({ method: "POST" })
-  .inputValidator((d: { interests: string; level: Level; location: string }) => {
-    const interests = String(d.interests ?? "").trim().slice(0, 600);
-    if (interests.length < 2) throw new Error("Please describe your subject interests.");
-    const level = (["bachelors", "masters", "phd", "any"] as const).includes(d.level) ? d.level : "any";
-    return { interests, level, location: String(d.location ?? "").slice(0, 100) };
+  .validator((d: { interests: string; level: Level; location: string }) => {
+    const interests = String(d?.interests ?? "").trim().slice(0, 600);
+    const level = (["bachelors", "masters", "phd", "any"] as const).includes(d?.level) ? d.level : "any";
+    return { interests, level, location: String(d?.location ?? "").slice(0, 100) };
   })
   .handler(async ({ data }): Promise<{ matches: Match[]; note: string | null; error: string | null }> => {
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) return { matches: [], note: null, error: "AI matching is not configured." };
-    const { out, locationMatched } = candidates(data.level, data.location);
-    if (!out.length) return { matches: [], note: null, error: "No programmes listed for that degree level yet." };
-    const catalog = out.map((c) => `${c.id}|${c.programme}|${c.level}|${c.u.name}|${c.u.city}`).join("\n");
-
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
-      body: JSON.stringify({
-        model: "openai/gpt-6-astra",
-        stream: true,
-        store: false,
-        reasoning: { effort: "low" },
-        instructions:
-          "You match international students to English-taught programmes in Italy. Choose ONLY from the catalog lines given (format id|programme|level|university|city). Return up to 12 best matches for the student's interests, most relevant first, each with a one-sentence reason. Never invent programmes. Return an empty list if nothing fits.",
-        input: `Student interests: ${data.interests}\nPreferred location: ${data.location || "anywhere"}\n\nCatalog:\n${catalog}`,
-        text: {
-          format: {
-            type: "json_schema", name: "matches", strict: true,
-            schema: {
-              type: "object", additionalProperties: false, required: ["matches"],
-              properties: { matches: { type: "array", items: {
-                type: "object", additionalProperties: false, required: ["id", "reason"],
-                properties: { id: { type: "integer" }, reason: { type: "string" } },
-              } } },
-            },
-          },
-        },
-      }),
-    });
-    if (!res.ok || !res.body) {
-      const msg = res.status === 429 ? "Too many requests right now — please try again in a minute."
-        : res.status === 402 ? "AI credits have run out for this site."
-        : "The matching service is unavailable right now.";
-      console.error("match error", res.status, await res.text().catch(() => ""));
-      return { matches: [], note: null, error: msg };
-    }
-
-    // Consume SSE stream server-side and accumulate the output text.
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let buf = "", text = "";
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-        if (!line.startsWith("data:")) continue;
-        const payload = line.slice(5).trim();
-        if (payload === "[DONE]") continue;
-        try {
-          const ev = JSON.parse(payload);
-          if (ev.type === "response.output_text.delta") text += ev.delta;
-          if (ev.type === "response.refusal.delta" || ev.type === "error") return { matches: [], note: null, error: "The AI could not complete this request." };
-        } catch { /* partial */ }
-      }
-    }
-    let ids: { id: number; reason: string }[] = [];
-    try { ids = JSON.parse(text).matches ?? []; } catch { return { matches: [], note: null, error: "Could not read the AI response. Please try again." }; }
-
-    // Admin verification records (per university + level) override static flags.
-    type PV = { university_slug: string; level: string; verified: boolean; source_url: string | null; checked_on: string | null };
-    let pv: PV[] = [];
     try {
-      const url = process.env["SUPABASE_URL"], pk = process.env["SUPABASE_PUBLISHABLE_KEY"];
-      if (url && pk) {
-        const r = await fetch(`${url}/rest/v1/program_verifications?select=university_slug,level,verified,source_url,checked_on`, { headers: { apikey: pk } });
-        if (r.ok) pv = await r.json();
+      if (!data.interests || data.interests.length < 2) {
+        return { matches: [], note: null, error: "Please enter your subject interests (e.g. computer science, business, medicine)." };
       }
-    } catch { /* fall back to static flags */ }
-    const pvMap = new Map(pv.map((r) => [`${r.university_slug}:${r.level}`, r]));
+      const { out, locationMatched } = candidates(data.level, data.location);
+      if (!out.length) return { matches: [], note: null, error: "No programmes listed for that degree level yet." };
 
-    const seen = new Set<number>();
-    const matches: Match[] = [];
-    for (const m of ids) {
-      const c = out[m.id];
-      if (!c || seen.has(m.id)) continue;
-      seen.add(m.id);
-      const rec = pvMap.get(`${c.u.slug}:${c.level}`);
-      matches.push({
-        programme: c.programme, level: c.level, university: c.u.name, slug: c.u.slug, city: c.u.city, region: c.u.region,
-        sourceUrl: rec?.source_url || c.u.source_url || c.u.website,
-        verified: rec ? rec.verified : isVerified(c.u),
-        verifiedNote: rec ? (rec.verified ? `Verified by admin on ${rec.checked_on}` : "Marked not yet verified by admin") : (c.u.verified ?? null),
-        reason: m.reason,
-      });
+      let ids: { id: number; reason: string }[] = [];
+
+      // Check if LOVABLE_API_KEY is configured for AI matching
+      const key = process.env["LOVABLE_API_KEY"];
+      if (key) {
+        try {
+          const catalog = out.slice(0, 150).map((c) => `${c.id}|${c.programme}|${c.level}|${c.u.name}|${c.u.city}`).join("\n");
+          const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
+            body: JSON.stringify({
+              model: "openai/gpt-6-astra",
+              stream: true,
+              store: false,
+              reasoning: { effort: "low" },
+              instructions:
+                "You match international students to English-taught programmes in Italy. Choose ONLY from the catalog lines given (format id|programme|level|university|city). Return up to 12 best matches for the student's interests, most relevant first, each with a one-sentence reason. Never invent programmes. Return an empty list if nothing fits.",
+              input: `Student interests: ${data.interests}\nPreferred location: ${data.location || "anywhere"}\n\nCatalog:\n${catalog}`,
+              text: {
+                format: {
+                  type: "json_schema", name: "matches", strict: true,
+                  schema: {
+                    type: "object", additionalProperties: false, required: ["matches"],
+                    properties: { matches: { type: "array", items: {
+                      type: "object", additionalProperties: false, required: ["id", "reason"],
+                      properties: { id: { type: "integer" }, reason: { type: "string" } },
+                    } } },
+                  },
+                },
+              },
+            }),
+          });
+
+          if (res.ok && res.body) {
+            const reader = res.body.getReader();
+            const dec = new TextDecoder();
+            let buf = "", text = "";
+            for (;;) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buf += dec.decode(value, { stream: true });
+              let i;
+              while ((i = buf.indexOf("\n")) >= 0) {
+                const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+                if (!line.startsWith("data:")) continue;
+                const payload = line.slice(5).trim();
+                if (payload === "[DONE]") continue;
+                try {
+                  const ev = JSON.parse(payload);
+                  if (ev.type === "response.output_text.delta") text += ev.delta;
+                } catch { /* partial */ }
+              }
+            }
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed?.matches) && parsed.matches.length > 0) {
+              ids = parsed.matches;
+            }
+          }
+        } catch (err) {
+          console.warn("AI gateway failed, using local semantic matching:", err);
+        }
+      }
+
+      // If AI was not configured or produced no results, use smart local search algorithm
+      if (ids.length === 0) {
+        ids = localMatchCatalog(out, data.interests, data.location);
+      }
+
+      // Admin verification records (per university + level) override static flags
+      type PV = { university_slug: string; level: string; verified: boolean; source_url: string | null; checked_on: string | null };
+      let pv: PV[] = [];
+      try {
+        const url = process.env["SUPABASE_URL"], pk = process.env["SUPABASE_PUBLISHABLE_KEY"];
+        if (url && pk) {
+          const r = await fetch(`${url}/rest/v1/program_verifications?select=university_slug,level,verified,source_url,checked_on`, { headers: { apikey: pk } });
+          if (r.ok) pv = await r.json();
+        }
+      } catch { /* fall back to static flags */ }
+      const pvMap = new Map(pv.map((r) => [`${r.university_slug}:${r.level}`, r]));
+
+      const seen = new Set<number>();
+      const matches: Match[] = [];
+      for (const m of ids) {
+        const c = out[m.id];
+        if (!c || seen.has(m.id)) continue;
+        seen.add(m.id);
+        const rec = pvMap.get(`${c.u.slug}:${c.level}`);
+        matches.push({
+          programme: c.programme,
+          level: c.level,
+          university: c.u.name,
+          slug: c.u.slug,
+          city: c.u.city,
+          region: c.u.region,
+          sourceUrl: rec?.source_url || c.u.source_url || c.u.website,
+          verified: rec ? rec.verified : isVerified(c.u),
+          verifiedNote: rec ? (rec.verified ? `Verified by admin on ${rec.checked_on}` : "Marked not yet verified by admin") : (c.u.verified ?? null),
+          reason: m.reason,
+        });
+      }
+
+      return {
+        matches,
+        note: locationMatched ? null : "No university matched that location, so all of Italy was searched.",
+        error: null,
+      };
+    } catch (err) {
+      console.error("matchProgrammes error:", err);
+      return {
+        matches: [],
+        note: null,
+        error: err instanceof Error ? err.message : "Failed to find matching programmes.",
+      };
     }
-    return { matches, note: locationMatched ? null : "No university matched that location, so all of Italy was searched.", error: null };
   });
