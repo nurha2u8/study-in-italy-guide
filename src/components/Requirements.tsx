@@ -1,4 +1,5 @@
 import reqs from "@/data/requirements.json";
+import { ProgrammeRequirements } from "@/components/ProgrammeRequirements";
 
 type Level = { gpa: string | null; ielts: string | null; ielts_nblt?: string | null; other_english: string | null; tests: string | null };
 type Req = { slug: string; bachelor: Level | null; master: Level | null; notes: string | null; sources: string[] };
@@ -29,6 +30,7 @@ export function Requirements({ slug, cgpa, english }: { slug: string; cgpa: stri
       {r?.sources?.length ? (
         <p className="mt-2 text-xs text-muted-foreground">Sources: {r.sources.map((s, i) => <span key={s}>{i ? ", " : ""}<a href={s} target="_blank" rel="noopener noreferrer" className="underline">{new URL(s).hostname}</a></span>)}</p>
       ) : null}
+      <ProgrammeRequirements slug={slug} />
     </section>
   );
 }
