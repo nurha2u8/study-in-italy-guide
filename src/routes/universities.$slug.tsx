@@ -19,7 +19,7 @@ export const Route = createFileRoute("/universities/$slug")({
     const u = loaderData?.u;
     const t = u ? `${u.name} – admissions, programmes & deadlines` : "University not found";
     const d = u ? `${u.name} in ${u.city}: English-taught programmes, application calls, fees and requirements.` : "Unavailable";
-    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, ...(u ? [] : [{ name: "robots", content: "noindex" }])] };
+    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, ...(u ? [] : [{ name: "robots", content: "noindex" }])] };
   },
   component: Page,
 });
