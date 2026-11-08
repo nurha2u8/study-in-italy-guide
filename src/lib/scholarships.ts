@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import fallbackScholarships from "@/data/scholarships.json";
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || "";
@@ -43,18 +44,26 @@ export const listScholarships = createServerFn({ method: "GET" }).handler(async 
   try {
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     const url = process.env["SUPABASE_URL"];
-    if (!key || !url) return [] as ScholarshipRow[];
+    if (!key || !url) return fallbackScholarships as ScholarshipRow[];
     const { data, error } = await publicClient()
       .from("regional_scholarships")
       .select("id,agency,region,university_slugs,portal_url,open_date,close_date,notes");
-    if (error) {
-      console.error("Supabase regional_scholarships error:", error.message);
-      return [] as ScholarshipRow[];
+    if (error || !data || data.length === 0) {
+      return fallbackScholarships as ScholarshipRow[];
     }
-    return (data ?? []) as ScholarshipRow[];
+
+    // Merge in any regional agencies from fallbackScholarships not in db
+    const dbAgencies = new Set(data.map((d) => d.agency.toLowerCase()));
+    const merged = [...data];
+    for (const fb of fallbackScholarships as ScholarshipRow[]) {
+      if (!dbAgencies.has(fb.agency.toLowerCase())) {
+        merged.push(fb);
+      }
+    }
+    return merged as ScholarshipRow[];
   } catch (err) {
     console.error("Failed to execute listScholarships:", err);
-    return [] as ScholarshipRow[];
+    return fallbackScholarships as ScholarshipRow[];
   }
 });
 

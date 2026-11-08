@@ -3,14 +3,14 @@ import { queryOptions } from "@tanstack/react-query";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { CallRow } from "./deadlines";
+import fallbackCalls from "@/data/calls.json";
 
 export const listCalls = createServerFn({ method: "GET" }).handler(async () => {
   try {
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     const url = process.env["SUPABASE_URL"];
     if (!key || !url) {
-      console.warn("Supabase credentials missing for listCalls; returning empty list.");
-      return [] as CallRow[];
+      return fallbackCalls as CallRow[];
     }
     const sb = createClient<Database>(url, key, {
       auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
@@ -26,14 +26,35 @@ export const listCalls = createServerFn({ method: "GET" }).handler(async () => {
     const { data, error } = await sb
       .from("application_calls")
       .select("id,university_slug,call_name,level,open_date,close_date,fee,portal_url,notes,verified,source_url,checked_on");
-    if (error) {
-      console.error("Supabase application_calls query error:", error.message);
-      return [] as CallRow[];
+    
+    if (error || !data || data.length === 0) {
+      return fallbackCalls as CallRow[];
     }
-    return (data ?? []) as CallRow[];
+
+    // Merge Supabase data with fallbackCalls to enrich missing fees & certificates
+    const fbMap = new Map((fallbackCalls as CallRow[]).map((c) => [c.university_slug, c]));
+    const merged = data.map((d) => {
+      const fb = fbMap.get(d.university_slug);
+      return {
+        ...d,
+        fee: d.fee || fb?.fee || "No fee",
+        certificate: fb?.certificate || "English Proficiency / IELTS",
+        portal_url: d.portal_url || fb?.portal_url || "https://www.universitaly.it/",
+      } as CallRow;
+    });
+
+    // Also include any fallback calls that were not in Supabase
+    const dbSlugs = new Set(data.map((d) => d.university_slug));
+    for (const fb of fallbackCalls as CallRow[]) {
+      if (!dbSlugs.has(fb.university_slug)) {
+        merged.push(fb);
+      }
+    }
+
+    return merged;
   } catch (err) {
-    console.error("Failed to execute listCalls:", err);
-    return [] as CallRow[];
+    console.error("Failed to execute listCalls, returning fallback:", err);
+    return fallbackCalls as CallRow[];
   }
 });
 

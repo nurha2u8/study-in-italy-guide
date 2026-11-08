@@ -10,6 +10,7 @@ import { ReportProgram } from "@/components/ProgramReports";
 import { ItalyMap } from "@/components/ItalyMap";
 import { uniFacts, cityLife, NATIONAL, FACTS_CHECKED_ON, type RentRangeObj, type PartTimeJobsObj } from "@/data/student-life";
 import { BRAND } from "@/data/brand";
+import scholarships from "@/data/scholarships.json";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params, context }) => {
@@ -99,6 +100,9 @@ function Page() {
   const calls = sortCalls(data.filter((c) => c.university_slug === u.slug));
   const f = uniFacts(u.slug);
   const c = cityLife(u.city);
+  const scholAgency = (scholarships as any[]).find(
+    (s) => s.university_slugs?.includes(u.slug) || (s.region && s.region.toLowerCase() === u.region.toLowerCase())
+  );
 
   const [activeTab, setActiveTab] = useState<"masters" | "bachelors" | "phd">("masters");
   const [filterQuery, setFilterQuery] = useState("");
@@ -212,21 +216,25 @@ function Page() {
               <div className="mt-3 divide-y divide-border/60 text-sm">
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Application Fee</span>
-                  <span className="font-bold text-foreground">
-                    {/\d/.test(u.fee) ? `€${u.fee}` : u.fee || "Free"}
+                  <span className={`font-bold ${!u.fee || u.fee.toLowerCase() === "no fee" || u.fee === "0" ? "text-olive" : "text-foreground"}`}>
+                    {!u.fee || u.fee.toLowerCase() === "no fee" || u.fee === "0" ? "Free Application (€0)" : `€${u.fee.replace(/[^\d]/g, "") || u.fee}`}
                   </span>
                 </div>
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">CGPA Requirement</span>
+                  <span className="text-muted-foreground">CGPA Cutoff</span>
                   <span className="font-bold text-primary">{u.cgpa || "No strict CGPA"}</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">English Proof</span>
-                  <span className="font-bold text-foreground">{u.english || "IELTS or MOI"}</span>
+                  <span className="font-bold text-foreground">{u.english || "MOI / IELTS B2"}</span>
+                </div>
+                <div className="flex justify-between py-2">
+                  <span className="text-muted-foreground">Scholarship</span>
+                  <span className="font-bold text-primary">{scholAgency?.agency || "Regional DSU"}</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Tuition Fee</span>
-                  <span className="font-bold text-olive">€0 - €2,800/yr (DSU 100% waiver)</span>
+                  <span className="font-bold text-olive">€0 - €2,800/yr (100% waiver via DSU)</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Intake</span>
@@ -590,23 +598,61 @@ function Page() {
             {/* Regional Scholarships */}
             <Sec title="Regional DSU Scholarships & Tuition Waivers" icon="🏆">
               <p>
-                Students enrolling at <strong>{u.name}</strong> are eligible to apply for Italy's regional student welfare scholarship (DSU / EDiSU / ALiSEO / ER.GO depending on the region).
+                Students enrolling at <strong>{u.name}</strong> are eligible to apply for Italy's regional student welfare scholarship ({scholAgency?.agency || "DSU"} for the {u.region} region).
               </p>
               <div className="mt-4 rounded-xl border bg-background p-4 text-sm">
-                <p className="font-semibold text-primary">DSU Scholarship Benefits Include:</p>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                  <div>
+                    <p className="font-bold text-foreground">Regional Agency: {scholAgency?.agency || "Regional DSU"}</p>
+                    <p className="text-xs text-muted-foreground">Region: {u.region}</p>
+                  </div>
+                  {scholAgency?.portal_url && (
+                    <a
+                      href={scholAgency.portal_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full bg-primary/10 px-3.5 py-1 text-xs font-bold text-primary hover:bg-primary/20"
+                    >
+                      Visit {scholAgency.agency} Portal ↗
+                    </a>
+                  )}
+                </div>
+
+                <p className="mt-3 font-semibold text-primary">DSU Scholarship Benefits Include:</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-foreground/90">
-                  <li><strong>100% Tuition Fee Waiver:</strong> Complete exemption from university university annual tuition fees.</li>
+                  <li><strong>100% Tuition Fee Waiver:</strong> Complete exemption from university annual tuition fees.</li>
                   <li><strong>Free Student Dormitory Accommodation:</strong> Dedicated room in university student houses.</li>
                   <li><strong>Free Daily Meals:</strong> Subsidized or completely free meals at university student canteens (<em>Mensa</em>).</li>
                   <li><strong>Cash Maintenance Grant:</strong> Up to <strong>€7,000 to €8,500 per year</strong> deposited directly into your Italian bank account.</li>
                 </ul>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Eligibility is based on <strong>ISEE Parificato</strong> (family economic certificate), typically requiring an annual income below €25,000 - €27,000.
+
+                <h4 className="mt-4 font-bold text-xs uppercase tracking-wider text-muted-foreground">Mandatory Documents Required for ISEE Parificato:</h4>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2 text-xs">
+                  <div className="rounded-lg border bg-muted/30 p-2.5">
+                    <strong className="text-foreground">1. Family Registration (FRC)</strong>
+                    <p className="text-muted-foreground mt-0.5">Composition of family household, apostilled & translated.</p>
+                  </div>
+                  <div className="rounded-lg border bg-muted/30 p-2.5">
+                    <strong className="text-foreground">2. Family Income Certificate</strong>
+                    <p className="text-muted-foreground mt-0.5">Gross annual family income for previous year.</p>
+                  </div>
+                  <div className="rounded-lg border bg-muted/30 p-2.5">
+                    <strong className="text-foreground">3. Property Deed / Rent Deed</strong>
+                    <p className="text-muted-foreground mt-0.5">Residence square footage & ownership certificate.</p>
+                  </div>
+                  <div className="rounded-lg border bg-muted/30 p-2.5">
+                    <strong className="text-foreground">4. Bank Balance (Dec 31)</strong>
+                    <p className="text-muted-foreground mt-0.5">Closing movable asset balance as of Dec 31.</p>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-xs text-muted-foreground">
+                  Eligibility is based on <strong>ISEE Parificato</strong> (family economic certificate), typically requiring an annual family income below €25,000 - €27,000.
                 </p>
               </div>
               <div className="mt-3">
                 <Link to="/scholarships" className="text-xs font-semibold text-primary underline">
-                  View complete regional scholarship deadlines & requirements →
+                  View all regional scholarship agencies & deadlines →
                 </Link>
               </div>
             </Sec>

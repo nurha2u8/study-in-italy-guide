@@ -13,6 +13,7 @@ export interface CallRow {
   verified?: boolean;
   source_url?: string | null;
   checked_on?: string | null;
+  certificate?: string | null;
 }
 
 /** Days before opening during which a call counts as "Opening soon". */

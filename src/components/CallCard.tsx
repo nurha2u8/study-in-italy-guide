@@ -20,30 +20,80 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
   const s = callStatus(call);
   const u = bySlug(call.university_slug);
   const left = daysLeft(call.close_date);
+
+  const isFree = !call.fee || call.fee.toLowerCase() === "no fee" || call.fee === "0";
+  const feeLabel = isFree ? "Free Application (€0)" : `€${call.fee.replace(/[^\d]/g, "") || call.fee}`;
+
+  const cert = call.certificate || u?.english;
+
   return (
-    <div className={`rounded-xl border bg-card p-4 shadow-soft ${s === "closed" ? "opacity-60" : ""}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          {showUni && u && (
-            <Link to="/blog/$slug" params={{ slug: u.slug }} className="font-display text-lg font-semibold hover:text-primary">{u.name}</Link>
-          )}
-          <p className="text-sm text-muted-foreground">{call.call_name} · {call.level}{u ? ` · ${u.city}` : ""}</p>
+    <div className={`flex flex-col justify-between rounded-2xl border bg-card p-5 shadow-soft transition hover:shadow-md ${s === "closed" ? "opacity-65" : ""}`}>
+      <div>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            {showUni && u && (
+              <Link to="/blog/$slug" params={{ slug: u.slug }} className="font-display text-lg font-bold text-foreground hover:text-primary">
+                {u.name}
+              </Link>
+            )}
+            <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+              {call.call_name} · {call.level}{u ? ` · ${u.city}` : ""}
+            </p>
+          </div>
+          <StatusBadge status={s} />
         </div>
-        <StatusBadge status={s} />
+
+        {/* Feature Badges */}
+        <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+          <span className={`rounded-full px-2.5 py-0.5 ${isFree ? "bg-olive/15 text-olive" : "bg-primary/10 text-primary"}`}>
+            Fee: {feeLabel}
+          </span>
+          {cert && (
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-foreground/80">
+              {cert.includes("MOI") ? "✓ MOI / Proficiency Accepted" : cert}
+            </span>
+          )}
+        </div>
+
+        {call.verified
+          ? <p className="mt-3 text-xs font-semibold text-olive">✓ Verified on official portal{call.checked_on ? ` · ${fmt(call.checked_on)}` : ""}</p>
+          : <p className="mt-3 text-xs font-semibold text-muted-foreground">⚠ Estimated from last year — confirm on portal</p>}
+
+        <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-muted/30 p-2.5 text-xs">
+          <div>
+            <p className="text-muted-foreground">Opens</p>
+            <p className="font-bold text-foreground">{fmt(call.open_date)}</p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">Deadline</p>
+            <p className="font-bold text-foreground">{fmt(call.close_date)}</p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">Status</p>
+            <p className="font-bold text-foreground">{s === "open" && left !== null ? `${left}d left` : STATUS_LABEL[s]}</p>
+          </div>
+        </div>
+
+        {call.notes && <p className="mt-3 text-xs text-muted-foreground leading-relaxed">{call.notes}</p>}
       </div>
-      {call.verified
-        ? <p className="mt-2 text-xs font-semibold text-olive">✓ Verified on official portal{call.checked_on ? ` · ${fmt(call.checked_on)}` : ""}</p>
-        : <p className="mt-2 text-xs font-semibold text-muted-foreground">⚠ Estimated from last year — confirm on the portal</p>}
-      <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
-        <div><p className="text-xs text-muted-foreground">Opens</p><p className="font-semibold">{fmt(call.open_date)}</p></div>
-        <div><p className="text-xs text-muted-foreground">Deadline</p><p className="font-semibold">{fmt(call.close_date)}</p></div>
-        <div><p className="text-xs text-muted-foreground">Fee</p><p className="font-semibold">{call.fee && /\d/.test(call.fee) ? `€${call.fee}` : call.fee ?? "—"}</p></div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs">
+        {u && (
+          <Link to="/blog/$slug" params={{ slug: u.slug }} className="font-semibold text-primary hover:underline">
+            View University Guide →
+          </Link>
+        )}
+        {(call.portal_url || u) && (
+          <a
+            href={call.portal_url || u!.source_url || u!.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-primary/30 px-3 py-1 font-semibold text-primary hover:bg-muted"
+          >
+            Apply on Portal ↗
+          </a>
+        )}
       </div>
-      {s === "open" && left !== null && <p className="mt-2 text-xs font-semibold text-status-open">{left} days left</p>}
-      {call.notes && <p className="mt-2 text-xs text-muted-foreground">{call.notes}</p>}
-      {(call.portal_url || u) && (
-        <a href={call.portal_url || u!.website} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-semibold text-primary underline">Official portal ↗</a>
-      )}
     </div>
   );
 }
