@@ -3,7 +3,7 @@ import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scrip
 import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import logo from "@/assets/euro-bangla-logo.jpg.asset.json";
+import logo from "@/assets/euro-bangla-logo.svg";
 import { BRAND } from "@/data/brand";
 
 function NotFoundComponent() {
@@ -89,7 +89,7 @@ function RootComponent() {
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold leading-tight text-primary">
-            <img src={logo.url} alt="" className="h-10 w-10 rounded-md bg-background object-contain" />
+            <img src={logo} alt="" className="h-10 w-10 rounded-md bg-background object-contain" />
             <span>Euro-<span className="text-olive">Bangla</span><span className="block text-xs font-semibold text-muted-foreground">Student Helpline</span></span>
           </Link>
           <nav className="hidden gap-4 text-sm font-medium lg:flex">

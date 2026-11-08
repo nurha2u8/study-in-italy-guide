@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND } from "@/data/brand";
-import logo from "@/assets/euro-bangla-logo.jpg.asset.json";
+import logo from "@/assets/euro-bangla-logo.svg";
 
 const empty = { name: "", phone: "", email: "", city: "", level: "Master's", last_degree: "", cgpa: "", english_test: "", intake: "", message: "" };
 const inp = "rounded-lg border bg-background px-3 py-2 font-normal";
@@ -31,7 +31,7 @@ export function ConsultationForm() {
     <section id="consultation" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16">
       <div className="grid gap-8 overflow-hidden rounded-3xl border bg-card p-6 shadow-soft md:grid-cols-[1fr_1.4fr] md:p-10">
         <div>
-          <img src={logo.url} alt={`${BRAND.name} logo`} className="h-28 w-28 rounded-2xl bg-background object-contain" />
+          <img src={logo} alt={`${BRAND.name} logo`} className="h-28 w-28 rounded-2xl bg-background object-contain" />
           <p className="mt-4 text-sm font-bold uppercase tracking-wider text-olive">Free consultation</p>
           <h2 className="mt-1 text-3xl font-bold">Apply with {BRAND.name}</h2>
           <p className="mt-2 text-muted-foreground">{BRAND.tagline}. Tell us about your studies and we'll help you choose universities, prepare documents, CIMEA and your visa file — free first consultation.</p>
