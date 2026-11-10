@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { reviewsQuery } from "@/lib/scholarships";
+import { submitReview } from "@/lib/submissions.functions";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
@@ -23,19 +23,40 @@ function Page() {
   const { data } = useSuspenseQuery(reviewsQuery);
   const qc = useQueryClient();
   const [f, setF] = useState({ name: "", country: "", rating: 5, comment: "" });
+  const [hpWebsite, setHpWebsite] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const avg = data.length ? data.reduce((a, r) => a + r.rating, 0) / data.length : 0;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true); setMsg("");
-    const { error } = await supabase.from("reviews").insert({ name: f.name.trim(), country: f.country.trim() || null, rating: f.rating, comment: f.comment.trim() });
-    setBusy(false);
-    if (error) return setMsg("Could not save your review. Please check the fields and try again.");
-    setF({ name: "", country: "", rating: 5, comment: "" });
-    setMsg("Thank you for your review!");
-    qc.invalidateQueries({ queryKey: ["reviews"] });
+    setBusy(true);
+    setMsg("");
+
+    try {
+      const res = await submitReview({
+        data: {
+          name: f.name.trim(),
+          country: f.country.trim() || undefined,
+          rating: f.rating,
+          comment: f.comment.trim(),
+          hp_website: hpWebsite,
+        },
+      });
+
+      setBusy(false);
+      if (!res.success) {
+        return setMsg(res.error || "Could not save your review. Please try again.");
+      }
+
+      setF({ name: "", country: "", rating: 5, comment: "" });
+      setHpWebsite("");
+      setMsg("Thank you for your review! It has been posted.");
+      qc.invalidateQueries({ queryKey: ["reviews"] });
+    } catch (err) {
+      setBusy(false);
+      setMsg(err instanceof Error ? err.message : "Could not post review. Please check the fields and try again.");
+    }
   };
 
   return (
@@ -46,6 +67,19 @@ function Page() {
       <form onSubmit={submit} className="mt-8 grid gap-3 rounded-2xl border bg-card p-5 shadow-soft md:grid-cols-2">
         <input required maxLength={60} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Your name" className="rounded-lg border bg-background px-3 py-2" />
         <input maxLength={60} value={f.country} onChange={(e) => setF({ ...f, country: e.target.value })} placeholder="Country (optional)" className="rounded-lg border bg-background px-3 py-2" />
+        
+        {/* Anti-bot Honeypot field (hidden from normal users) */}
+        <input
+          type="text"
+          name="hp_website"
+          value={hpWebsite}
+          onChange={(e) => setHpWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          style={{ display: "none" }}
+          aria-hidden="true"
+        />
+
         <div className="flex items-center gap-1 md:col-span-2" role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => (
             <button type="button" key={n} onClick={() => setF({ ...f, rating: n })} aria-label={`${n} stars`} className={`text-3xl ${n <= f.rating ? "text-gold" : "text-border"}`}>★</button>

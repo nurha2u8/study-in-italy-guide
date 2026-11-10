@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { submitProgramReport } from "@/lib/submissions.functions";
 import raw from "@/data/universities.json";
 
 const LEVELS: Record<string, string> = { any: "Not sure / general", bachelors: "Bachelor's", masters: "Master's", phd: "PhD" };
@@ -10,22 +11,42 @@ const uniName = (slug: string) => (raw as { slug: string; name: string }[]).find
 export function ReportProgram({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ level: "any", issue_type: "incorrect", programme: "", details: "", contact: "" });
+  const [hpWebsite, setHpWebsite] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setMsg("");
+    e.preventDefault();
+    setMsg("");
     if (f.details.trim().length < 5) return setMsg("Please describe the problem (at least 5 characters).");
     setBusy(true);
-    const { error } = await supabase.from("program_reports").insert({
-      university_slug: slug, level: f.level, issue_type: f.issue_type,
-      programme: f.programme.trim().slice(0, 200) || null, details: f.details.trim().slice(0, 2000), contact: f.contact.trim().slice(0, 200) || null,
-    });
-    setBusy(false);
-    if (error) return setMsg("Could not send your report. Please try again.");
-    setF({ level: "any", issue_type: "incorrect", programme: "", details: "", contact: "" });
-    setMsg("Thanks! An admin will review your report.");
+
+    try {
+      const res = await submitProgramReport({
+        data: {
+          slug,
+          level: f.level,
+          issue_type: f.issue_type,
+          programme: f.programme.trim() || undefined,
+          details: f.details.trim(),
+          contact: f.contact.trim() || undefined,
+          hp_website: hpWebsite,
+        },
+      });
+
+      setBusy(false);
+      if (!res.success) {
+        return setMsg(res.error || "Could not send report. Please try again.");
+      }
+
+      setF({ level: "any", issue_type: "incorrect", programme: "", details: "", contact: "" });
+      setHpWebsite("");
+      setMsg("Thanks! An admin will review your report.");
+    } catch (err) {
+      setBusy(false);
+      setMsg(err instanceof Error ? err.message : "Could not send your report. Please try again.");
+    }
   };
 
   if (!open) return (
@@ -37,6 +58,19 @@ export function ReportProgram({ slug }: { slug: string }) {
   return (
     <form onSubmit={submit} className="mt-8 grid gap-3 rounded-2xl border bg-card p-5 text-sm md:grid-cols-2">
       <h3 className="text-lg font-bold md:col-span-2">Report a programme issue</h3>
+      
+      {/* Honeypot field for bot mitigation */}
+      <input
+        type="text"
+        name="hp_website"
+        value={hpWebsite}
+        onChange={(e) => setHpWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        style={{ display: "none" }}
+        aria-hidden="true"
+      />
+
       <label className="grid gap-1">Problem<select value={f.issue_type} onChange={set("issue_type")} className="rounded-lg border bg-background px-3 py-2">
         {Object.entries(ISSUES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label className="grid gap-1">Degree level<select value={f.level} onChange={set("level")} className="rounded-lg border bg-background px-3 py-2">

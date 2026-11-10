@@ -9,6 +9,7 @@ const inp = "rounded-lg border bg-background px-3 py-2 font-normal";
 
 export function ConsultationForm() {
   const [f, setF] = useState(empty);
+  const [hpWebsite, setHpWebsite] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [waLink, setWaLink] = useState<string | null>(null);
@@ -18,6 +19,20 @@ export function ConsultationForm() {
     e.preventDefault();
     setMsg(null);
     setWaLink(null);
+
+    // Bot detection: Silent discard if honeypot filled
+    if (hpWebsite) {
+      setF(empty);
+      return setMsg({ ok: true, t: "Your request has been received!" });
+    }
+
+    if (typeof window !== "undefined") {
+      const last = Number(sessionStorage.getItem("last_consultation_time") || "0");
+      if (Date.now() - last < 10000) {
+        return setMsg({ ok: false, t: "Please wait a few seconds before submitting again." });
+      }
+      sessionStorage.setItem("last_consultation_time", String(Date.now()));
+    }
 
     if (f.name.trim().length < 2 || f.phone.trim().length < 6) {
       return setMsg({ ok: false, t: "Please enter your name and a phone / WhatsApp number." });
@@ -94,6 +109,18 @@ export function ConsultationForm() {
           </ul>
         </div>
         <form onSubmit={submit} className="grid gap-3 text-sm sm:grid-cols-2">
+          {/* Honeypot field for bot mitigation */}
+          <input
+            type="text"
+            name="hp_website"
+            value={hpWebsite}
+            onChange={(e) => setHpWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            style={{ display: "none" }}
+            aria-hidden="true"
+          />
+
           <label className="grid gap-1 font-semibold">Full name *<input required value={f.name} onChange={set("name")} maxLength={120} className={inp} /></label>
           <label className="grid gap-1 font-semibold">Phone / WhatsApp *<input required value={f.phone} onChange={set("phone")} maxLength={40} placeholder="+880…" className={inp} /></label>
           <label className="grid gap-1 font-semibold">Email<input type="email" value={f.email} onChange={set("email")} maxLength={200} className={inp} /></label>

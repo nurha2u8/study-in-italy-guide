@@ -4,6 +4,15 @@ import type { University } from "@/data/universities";
 import { getUniversityImage } from "@/data/university-images";
 import { parseFee } from "@/lib/deadlines";
 
+function escapeHtml(str: unknown): string {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function ensureLeafletCss() {
   if (typeof document === "undefined") return;
   const id = "leaflet-css-cdn";
@@ -146,22 +155,22 @@ export function ItalyMap({ items, height = 620 }: { items: University[]; height?
 
       popupDiv.innerHTML = `
         <div style="position: relative; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: #eee; height: 90px;">
-          <img src="${imgMeta.campusImage}" alt="${imgMeta.alt}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=80'" />
+          <img src="${escapeHtml(imgMeta.campusImage)}" alt="${escapeHtml(imgMeta.alt)}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=80'" />
           <div style="position: absolute; top: 6px; right: 6px; background: ${isFree ? "rgba(46,125,50,0.92)" : "rgba(255,255,255,0.92)"}; color: ${isFree ? "#fff" : "#1c1917"}; padding: 2px 7px; border-radius: 9999px; font-size: 10px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.2);">
-            ${feeLabel}
+            ${escapeHtml(feeLabel)}
           </div>
         </div>
         <p style="margin: 0 0 2px 0; font-size: 10px; font-weight: 700; color: #b5532f; text-transform: uppercase; letter-spacing: 0.5px;">
-          📍 ${u.city} · ${u.region} (Italy)
+          📍 ${escapeHtml(u.city)} · ${escapeHtml(u.region)} (Italy)
         </p>
-        <strong style="display: block; font-size: 13px; color: #1c1917; line-height: 1.3; font-weight: 800; margin-bottom: 4px;">${u.name}</strong>
+        <strong style="display: block; font-size: 13px; color: #1c1917; line-height: 1.3; font-weight: 800; margin-bottom: 4px;">${escapeHtml(u.name)}</strong>
         <p style="margin: 0 0 6px 0; font-size: 11px; color: #555;">
           🎓 <strong>${totalProgs}</strong> English Programmes
         </p>
         <p style="margin: 0 0 8px 0; font-size: 10px; color: #2e7d32; font-weight: 600;">
           ✓ DSU Scholarship Eligible (€0 Tuition)
         </p>
-        <button id="map-btn-${u.slug}" style="
+        <button id="map-btn-${escapeHtml(u.slug)}" style="
           display: block;
           width: 100%;
           text-align: center;
