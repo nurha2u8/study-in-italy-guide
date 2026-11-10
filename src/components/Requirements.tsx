@@ -1,5 +1,6 @@
 import reqs from "@/data/requirements.json";
 import { ProgrammeRequirements } from "@/components/ProgrammeRequirements";
+import { formatCgpaDisplay, formatEnglishDisplay } from "@/data/universities";
 
 type Level = { gpa: string | null; ielts: string | null; ielts_nblt?: string | null; other_english: string | null; tests: string | null };
 type Req = { slug: string; bachelor: Level | null; master: Level | null; notes: string | null; sources: string[] };
@@ -10,7 +11,7 @@ export function Requirements({ slug, cgpa, english }: { slug: string; cgpa: stri
   return (
     <section className="mt-12">
       <h2 className="text-2xl font-bold">Entry requirements</h2>
-      <p className="mt-2 text-sm text-muted-foreground">From our list: {cgpa} · {english}. Details below are from official sources where found; empty means not published centrally – it usually varies by programme.</p>
+      <p className="mt-2 text-sm text-muted-foreground">From our list: {formatCgpaDisplay(cgpa)} · {formatEnglishDisplay(english)}. Details below are from official sources where found; empty means not published centrally – it usually varies by programme.</p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {(["bachelor", "master"] as const).map((lvl) => (
           <div key={lvl} className="rounded-xl border bg-card p-5">
