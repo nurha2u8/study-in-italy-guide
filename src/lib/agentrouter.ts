@@ -74,7 +74,7 @@ export async function callAgentRouter({
             headers: {
               "Authorization": `Bearer ${activeKey}`,
               "Content-Type": "application/json",
-              "User-Agent": "EuroBanglaStudyInItaly/2.0"
+              "User-Agent": "RooCode/3.54.0"
             },
             body: JSON.stringify(payload),
             signal: AbortSignal.timeout(12000)

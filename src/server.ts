@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { handleBotApiRequest } from "./lib/bot-api";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -90,6 +91,33 @@ export default {
         status: 413,
         headers: { "Content-Type": "text/plain" },
       });
+    }
+
+    // Direct High-Speed API Route: /api/bot (Permanent, immune to Seroval/hash mismatch)
+    const url = new URL(request.url);
+    if (url.pathname === "/api/bot") {
+      if (request.method === "OPTIONS") {
+        return applySecurityHeaders(
+          new Response(null, {
+            status: 204,
+            headers: {
+              "Access-Control-Allow-Origin": "*",
+              "Access-Control-Allow-Methods": "POST, OPTIONS",
+              "Access-Control-Allow-Headers": "Content-Type",
+            },
+          })
+        );
+      }
+      if (request.method !== "POST") {
+        return applySecurityHeaders(
+          new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+            status: 405,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      }
+      const botResponse = await handleBotApiRequest(request);
+      return applySecurityHeaders(botResponse);
     }
 
     try {
