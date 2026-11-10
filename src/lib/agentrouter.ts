@@ -62,13 +62,14 @@ export async function callAgentRouter({
         try {
           const payload: Record<string, any> = {
             model: targetModel,
+            reasoning: { effort: "low" },
             input: messages && messages.length > 0 ? messages : prompt || ""
           };
           if (instructions) {
             payload.instructions = instructions;
           }
 
-          // 12-second strict timeout to prevent Cloudflare edge worker termination
+          // 16-second strict timeout to prevent Cloudflare edge worker termination
           const res = await fetch(url, {
             method: "POST",
             headers: {
@@ -77,7 +78,7 @@ export async function callAgentRouter({
               "User-Agent": "RooCode/3.54.0"
             },
             body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(12000)
+            signal: AbortSignal.timeout(16000)
           });
 
           if (res.status === 402 || res.status === 429) {

@@ -253,15 +253,21 @@ export const matchProgrammes = createServerFn({ method: "POST" })
         }
       }
 
-      // Try AgentRouter gpt-6.1-sol if Lovable AI was not used
+      // High-performance candidate pre-filtering using semantic scoring
+      const localCandidates = localMatchCatalog(out, data.interests, data.location);
+
+      // Query fast gpt-5.6-sol with pre-filtered candidates for intelligent enrichment
       if (ids.length === 0) {
         try {
-          const catalog = out.slice(0, 100).map((c) => `${c.id}|${c.programme}|${c.level}|${c.u.name}|${c.u.city}`).join("\n");
-          const prompt = `Student interests: ${data.interests}\nPreferred location: ${data.location || "anywhere"}\n\nCatalog:\n${catalog}\n\nSelect up to 10 best matching programmes. Return strictly valid JSON format only: {"matches": [{"id": 0, "reason": "one sentence reason"}]}`;
+          const topCandidates = localCandidates.slice(0, 15).map(c => out[c.id]).filter(Boolean);
+          const catalog = topCandidates
+            .map((c) => `${c.id}|${c.programme}|${c.level}|${c.u.name}|${c.u.city}`)
+            .join("\n");
+          const prompt = `Student interests: ${data.interests}\nPreferred location: ${data.location || "anywhere"}\n\nPre-filtered Options:\n${catalog}\n\nSelect up to 10 best matching programmes. Return strictly valid JSON format only: {"matches": [{"id": 0, "reason": "one sentence reason"}]}`;
           const aiText = await callAgentRouter({
             prompt,
-            instructions: "You match international students to English-taught programmes in Italy. Choose ONLY from the catalog lines given. Return JSON with matches array containing id and reason. Never invent programmes.",
-            model: "gpt-6.1-sol"
+            instructions: "You match international students to English-taught programmes in Italy. Choose ONLY from the candidate lines given. Return JSON with matches array containing id and reason. Never invent programmes.",
+            model: "gpt-5.6-sol"
           });
           if (aiText) {
             const jsonMatch = aiText.match(/\{[\s\S]*\}/);
@@ -273,13 +279,13 @@ export const matchProgrammes = createServerFn({ method: "POST" })
             }
           }
         } catch {
-          // fallback to local semantic search
+          // Fallback cleanly to high-accuracy local semantic matches
         }
       }
 
-      // If AI produced no results, use smart local search algorithm
+      // Guaranteed deterministic fallback if AI is delayed
       if (ids.length === 0) {
-        ids = localMatchCatalog(out, data.interests, data.location);
+        ids = localCandidates;
       }
 
       // Admin verification records (per university + level) override static flags

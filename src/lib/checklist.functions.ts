@@ -230,7 +230,7 @@ Please provide any specific additional advice for this student in 1-2 practical 
           const aiAdvice = await callAgentRouter({
             prompt,
             instructions: "You are an expert Italian university admission and consular advisor. Provide concise, highly accurate advice citing official rules (Universitaly, CIMEA, DSU).",
-            model: "gpt-6.1-sol"
+            model: "gpt-5.6-sol"
           });
 
           if (aiAdvice) {

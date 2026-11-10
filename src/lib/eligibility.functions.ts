@@ -239,18 +239,21 @@ export const checkEligibility = createServerFn({ method: "POST" })
         }
       }
 
-      // Try AgentRouter gpt-6.1-sol if Lovable AI was not configured
+      // Pre-evaluate with high-precision deterministic rules
+      const localMatches = evaluateLocalEligibility(data, rows, uniMap);
+
+      // Fast AI enrichment with gpt-5.6-sol using pre-filtered candidates
       try {
-        const catalog = rows.slice(0, 50).map((r, id) => {
-          const l = r[data.level];
-          return `${id}|${uniMap.get(r.slug)!.name}|GPA: ${l.gpa ?? "none"}|IELTS: ${l.ielts ?? "none"}`;
+        const topCandidates = localMatches.slice(0, 12);
+        const catalog = topCandidates.map((m, id) => {
+          return `${id}|${m.university}|GPA: ${m.published.gpa ?? "none"}|IELTS: ${m.published.ielts ?? "none"}|Fit: ${m.fit}`;
         }).join("\n");
         const student = `Target: ${data.level}\nGPA: ${data.gpa || "N/A"} / ${data.scale || "4"}\nEnglish: ${data.english} ${data.score}\nBackground: ${data.background || "N/A"}`;
-        const prompt = `Student:\n${student}\n\nRequirements:\n${catalog}\n\nEvaluate and return top 12 matches in strictly valid JSON: {"results": [{"id": 0, "fit": "strong"|"possible"|"unclear"|"unlikely", "explanation": "sentence", "gaps": "sentence"}]}`;
+        const prompt = `Student:\n${student}\n\nPre-filtered Universities:\n${catalog}\n\nRefine evaluations and return in valid JSON: {"results": [{"id": 0, "fit": "strong"|"possible"|"unclear"|"unlikely", "explanation": "one sentence", "gaps": "one sentence"}]}`;
         const aiText = await callAgentRouter({
           prompt,
           instructions: "Compare student grades with Italian university requirements. fit must be one of: strong, possible, unclear, unlikely. Return strictly JSON.",
-          model: "gpt-6.1-sol"
+          model: "gpt-5.6-sol"
         });
         if (aiText) {
           const jsonMatch = aiText.match(/\{[\s\S]*\}/);
@@ -259,37 +262,31 @@ export const checkEligibility = createServerFn({ method: "POST" })
             if (Array.isArray(parsed?.results) && parsed.results.length > 0) {
               const order: Record<Fit, number> = { strong: 0, possible: 1, unclear: 2, unlikely: 3 };
               const seen = new Set<number>();
-              const matches: EligibilityMatch[] = [];
+              const enriched: EligibilityMatch[] = [];
               for (const r of parsed.results) {
-                const row = rows[r.id];
-                if (!row || seen.has(r.id)) continue;
+                const base = topCandidates[r.id];
+                if (!base || seen.has(r.id)) continue;
                 seen.add(r.id);
-                const u = uniMap.get(row.slug)!;
-                matches.push({
-                  slug: u.slug,
-                  university: u.name,
-                  city: u.city,
-                  fit: (["strong", "possible", "unclear", "unlikely"].includes(r.fit) ? r.fit : "possible") as Fit,
-                  explanation: r.explanation,
-                  gaps: r.gaps,
-                  published: row[data.level],
-                  sources: row.sources?.length ? row.sources : [u.website],
+                enriched.push({
+                  ...base,
+                  fit: (["strong", "possible", "unclear", "unlikely"].includes(r.fit) ? r.fit : base.fit) as Fit,
+                  explanation: r.explanation || base.explanation,
+                  gaps: r.gaps || base.gaps,
                 });
               }
-              if (matches.length > 0) {
-                matches.sort((a, b) => order[a.fit] - order[b.fit]);
-                return { matches, error: null };
+              if (enriched.length > 0) {
+                enriched.sort((a, b) => order[a.fit] - order[b.fit]);
+                return { matches: enriched, error: null };
               }
             }
           }
         }
       } catch {
-        // fallback to local evaluation
+        // Fallback cleanly to deterministic local results
       }
 
       // High quality deterministic eligibility comparison
-      const matches = evaluateLocalEligibility(data, rows, uniMap);
-      return { matches, error: null };
+      return { matches: localMatches, error: null };
     } catch (err) {
       console.error("checkEligibility error:", err);
       return {

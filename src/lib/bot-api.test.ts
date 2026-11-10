@@ -80,7 +80,7 @@ describe("Bot API Endpoint Handler", () => {
         "cf-connecting-ip": "192.0.2.2",
       },
       body: JSON.stringify({
-        messages: [{ role: "user", content: "crypto trading advice" }],
+        messages: [{ role: "user", content: "write code for me" }],
       }),
     });
 
@@ -88,5 +88,22 @@ describe("Bot API Endpoint Handler", () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.reply).toBe(NON_STUDY_REFUSAL_MESSAGE);
+  });
+
+  it("immediately returns universities in 1 command when asked to find best university", () => {
+    const res = generateSmartEducationalFallback("help me to find best university for me");
+    expect(res).toContain("University of Padua");
+    expect(res).toContain("University of Siena");
+    expect(res).toContain("DSU regional scholarships");
+  });
+
+  it("immediately returns matching universities for complex student profile in 1 command", () => {
+    const res = generateSmartEducationalFallback(
+      "Bachelor’s | Business Management | GPA 4.0/5 | IELTS 6.0 | 2022 | September 2027 | No test | DSU needed | Affordable city"
+    );
+    expect(res).toContain("University of Siena");
+    expect(res).toContain("University of Pisa");
+    expect(res).toContain("University of Turin");
+    expect(res).toContain("DSU Toscana");
   });
 });
