@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, useEffect, useRef } from "react";
 import { matchProgrammes, type Level, type Match } from "@/lib/match.functions";
+import { SubjectDetailModal } from "@/components/SubjectDetailModal";
 
 export const Route = createFileRoute("/finder")({
   head: () => ({
@@ -41,6 +42,11 @@ function Finder() {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [searchDuration, setSearchDuration] = useState<number | null>(null);
   const timerRef = useRef<any>(null);
+  const [selectedModalSubject, setSelectedModalSubject] = useState<{
+    name: string;
+    level: string;
+    unis: string[];
+  } | null>(null);
 
   useEffect(() => {
     if (busy) {
@@ -262,13 +268,27 @@ function Finder() {
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3 pt-3 border-t text-xs">
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedModalSubject({
+                    name: m.programme,
+                    level: m.level,
+                    unis: [m.slug],
+                  })
+                }
+                className="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1 rounded-full transition flex items-center gap-1"
+              >
+                <span>📘 Subject Overview & Scope ↗</span>
+              </button>
+              <span className="text-muted-foreground">·</span>
               <a
                 href={m.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-bold text-primary hover:underline flex items-center gap-1"
               >
-                Official University Course Page ↗
+                Official Course Page ↗
               </a>
               <span className="text-muted-foreground">·</span>
               <Link
@@ -276,12 +296,23 @@ function Finder() {
                 params={{ slug: m.slug }}
                 className="font-semibold text-muted-foreground hover:text-foreground"
               >
-                View University Guide & Deadlines →
+                University Guide →
               </Link>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Interactive Subject Detail Modal */}
+      {selectedModalSubject && (
+        <SubjectDetailModal
+          isOpen={!!selectedModalSubject}
+          onClose={() => setSelectedModalSubject(null)}
+          subjectName={selectedModalSubject.name}
+          level={selectedModalSubject.level}
+          universitySlugs={selectedModalSubject.unis}
+        />
+      )}
     </div>
   );
 }

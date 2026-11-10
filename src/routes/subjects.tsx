@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { allSubjects, bySlug } from "@/data/universities";
+import { SubjectDetailModal } from "@/components/SubjectDetailModal";
 import { z } from "zod";
 
 const searchSchema = z.object({
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/subjects")({
   head: () => ({
     meta: [
       { title: "English-Taught Subjects in Italy – Bachelor's & Master's Programmes" },
-      { name: "description", content: "Search 1000+ English-taught bachelor's, master's, and PhD programmes across all 47 Italian public universities. Find which universities offer your subject." },
+      { name: "description", content: "Search 1000+ English-taught bachelor's, master's, and PhD programmes across all 47 Italian public universities. Find curriculum details, career scope, salaries, and which universities offer your subject." },
       { property: "og:title", content: "English-Taught Subjects in Italian Universities" },
       { property: "og:description", content: "Find which universities offer your subject in English – Engineering, Business, Medicine, Computer Science & more." },
     ],
@@ -36,6 +37,11 @@ function Page() {
 
   const [q, setQ] = useState(initialQ || "");
   const [lvl, setLvl] = useState<"" | "Bachelor" | "Master" | "PhD">(normalizeLvl(initialLvl));
+  const [selectedSubject, setSelectedSubject] = useState<{
+    name: string;
+    level: "Bachelor" | "Master" | "PhD" | string;
+    unis: string[];
+  } | null>(null);
 
   // Sync from URL params (when navigated from blog page)
   useEffect(() => {
@@ -63,7 +69,7 @@ function Page() {
   };
 
   const LEVEL_COLORS: Record<string, string> = {
-    Bachelor: "bg-blue-500/10 text-blue-700 border-blue-200",
+    Bachelor: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800",
     Master: "bg-primary/10 text-primary border-primary/20",
     PhD: "bg-olive/10 text-olive border-olive/20",
   };
@@ -73,13 +79,13 @@ function Page() {
       {/* Header */}
       <div className="max-w-3xl">
         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-          Course Subject Browser
+          Course Subject Browser & Intelligence
         </span>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">
           English-Taught Subjects
         </h1>
         <p className="mt-3 text-base text-muted-foreground leading-relaxed">
-          Browse <strong>{all.length.toLocaleString()}</strong> English-taught Bachelor's, Master's, and PhD programmes across all 47 Italian public universities. Click any programme to see more like it; click any university tag to view its full guide.
+          Browse <strong>{all.length.toLocaleString()}</strong> English-taught Bachelor&apos;s, Master&apos;s, and PhD programmes across all 47 Italian public universities. Click any subject to view detailed intelligence: <strong>কী পড়ানো হয় (overview)</strong>, <strong>কাদের জন্য (who is it for)</strong>, <strong>কেন পড়বেন (why Italy)</strong>, এবং <strong>ক্যারিয়ার ও বেতন (salaries)</strong>.
         </p>
       </div>
 
@@ -91,7 +97,7 @@ function Page() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search subjects – e.g. Computer Science, Economics, Mechanical Engineering…"
-            className="w-full rounded-full border bg-card pl-10 pr-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-full border bg-card pl-10 pr-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
           />
           {q && (
             <button
@@ -147,30 +153,60 @@ function Page() {
         {list.slice(0, 300).map((s) => (
           <div
             key={s.level + s.name}
-            className="rounded-xl border bg-card p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+            onClick={() => setSelectedSubject(s)}
+            className="group relative flex flex-col justify-between rounded-xl border bg-card p-4 sm:p-5 shadow-sm transition hover:border-primary/60 hover:shadow-md cursor-pointer"
           >
-            <div className="flex items-start justify-between gap-2">
-              <p className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${LEVEL_COLORS[s.level] ?? "bg-muted text-muted-foreground"}`}>
-                {s.level === "Bachelor" ? "🎓 Bachelor's" : s.level === "Master" ? "📚 Master's" : "🔬 PhD"}
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <p className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${LEVEL_COLORS[s.level] ?? "bg-muted text-muted-foreground"}`}>
+                  {s.level === "Bachelor" ? "🎓 Bachelor's" : s.level === "Master" ? "📚 Master's" : "🔬 PhD"}
+                </p>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedSubject(s);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary group-hover:bg-primary group-hover:text-primary-foreground transition shadow-sm"
+                >
+                  <span>Overview & Scope ↗</span>
+                </button>
+              </div>
+
+              <h2 className="mt-2.5 font-bold text-foreground leading-snug group-hover:text-primary transition-colors text-base sm:text-lg">
+                {s.name}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Click to explore curriculum, who can apply, Italian advantages & European career salaries.
               </p>
-              <span className="text-[11px] text-muted-foreground shrink-0">{s.unis.length} uni{s.unis.length !== 1 ? "s" : ""}</span>
             </div>
-            <p className="mt-2 font-semibold text-foreground leading-snug">{s.name}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {s.unis.map((slug) => {
-                const uni = bySlug(slug);
-                return uni ? (
-                  <Link
-                    key={slug}
-                    to="/blog/$slug"
-                    params={{ slug }}
-                    className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-primary hover:text-primary-foreground"
-                    title={`View ${uni.name} guide`}
-                  >
-                    📍 {uni.name}
-                  </Link>
-                ) : null;
-              })}
+
+            <div className="mt-4 border-t border-border/50 pt-3">
+              <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                <span className="font-semibold text-foreground">
+                  🏛️ Offered at {s.unis.length} public {s.unis.length === 1 ? "university" : "universities"}:
+                </span>
+                <span className="text-[11px] text-primary font-bold group-hover:underline">
+                  Click for details
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {s.unis.map((slug) => {
+                  const uni = bySlug(slug);
+                  return uni ? (
+                    <Link
+                      key={slug}
+                      to="/blog/$slug"
+                      params={{ slug }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 rounded-full bg-muted/80 px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-primary hover:text-primary-foreground"
+                      title={`View ${uni.name} guide`}
+                    >
+                      📍 {uni.name}
+                    </Link>
+                  ) : null;
+                })}
+              </div>
             </div>
           </div>
         ))}
@@ -195,6 +231,17 @@ function Page() {
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Showing <strong>300</strong> of <strong>{list.length}</strong> matching programmes. Refine your search to find more specific results.
         </p>
+      )}
+
+      {/* Interactive Subject Detail Modal */}
+      {selectedSubject && (
+        <SubjectDetailModal
+          isOpen={!!selectedSubject}
+          onClose={() => setSelectedSubject(null)}
+          subjectName={selectedSubject.name}
+          level={selectedSubject.level}
+          universitySlugs={selectedSubject.unis}
+        />
       )}
     </div>
   );

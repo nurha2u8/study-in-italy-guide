@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { bySlug, formatCgpaDisplay, formatEnglishDisplay } from "@/data/universities";
+import { bySlug, allSubjects, formatCgpaDisplay, formatEnglishDisplay } from "@/data/universities";
 import { callsQuery } from "@/lib/calls";
 import { sortCalls, parseFee } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
@@ -12,6 +12,7 @@ import { uniFacts, cityLife, NATIONAL, FACTS_CHECKED_ON, type RentRangeObj, type
 import { BRAND } from "@/data/brand";
 import scholarships from "@/data/scholarships.json";
 import { getUniversityImage } from "@/data/university-images";
+import { SubjectDetailModal } from "@/components/SubjectDetailModal";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params, context }) => {
@@ -115,6 +116,11 @@ function Page() {
 
   const [activeTab, setActiveTab] = useState<"masters" | "bachelors" | "phd">("masters");
   const [filterQuery, setFilterQuery] = useState("");
+  const [selectedModalSubject, setSelectedModalSubject] = useState<{
+    name: string;
+    level: "Bachelor" | "Master" | "PhD" | string;
+    unis: string[];
+  } | null>(null);
 
   const bachelors = u.bachelors || [];
   const masters = u.masters || [];
@@ -394,19 +400,33 @@ function Page() {
                 {filteredList.length > 0 ? (
                   <div className="grid gap-2">
                     {filteredList.map((prog, idx) => {
-                      const cleanQuery = prog.split("(")[0].split("-")[0].trim();
                       return (
-                        <Link
+                        <button
                           key={idx}
-                          to="/subjects"
-                          search={{ q: cleanQuery, lvl: activeTab === "masters" ? "Master" : activeTab === "bachelors" ? "Bachelor" : "PhD" } as any}
-                          className="group flex items-center justify-between rounded-xl border bg-background px-4 py-2.5 text-sm transition hover:border-primary/60 hover:bg-primary/5"
+                          type="button"
+                          onClick={() => {
+                            const all = allSubjects();
+                            const cleanName = prog.trim();
+                            const currentLvl = activeTab === "masters" ? "Master" : activeTab === "bachelors" ? "Bachelor" : "PhD";
+                            const found = all.find(
+                              (s) => s.name.toLowerCase() === cleanName.toLowerCase() && s.level === currentLvl
+                            );
+                            const uniSlugs = found ? found.unis : [u.slug];
+                            setSelectedModalSubject({
+                              name: cleanName,
+                              level: currentLvl,
+                              unis: uniSlugs,
+                            });
+                          }}
+                          className="group flex w-full items-center justify-between rounded-xl border bg-background px-4 py-2.5 text-sm text-left transition hover:border-primary/60 hover:bg-primary/5 hover:shadow-sm"
                         >
-                          <span className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">{prog}</span>
-                          <span className="ml-3 shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary group-hover:bg-primary group-hover:text-white transition">
-                            English Taught ↗
+                          <span className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                            {prog}
                           </span>
-                        </Link>
+                          <span className="ml-3 shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary group-hover:bg-primary group-hover:text-white transition">
+                            <span>Overview & Scope ↗</span>
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
@@ -789,6 +809,17 @@ function Page() {
           </div>
         </div>
       </div>
+
+      {/* Interactive Subject Detail Modal */}
+      {selectedModalSubject && (
+        <SubjectDetailModal
+          isOpen={!!selectedModalSubject}
+          onClose={() => setSelectedModalSubject(null)}
+          subjectName={selectedModalSubject.name}
+          level={selectedModalSubject.level}
+          universitySlugs={selectedModalSubject.unis}
+        />
+      )}
     </div>
   );
 }

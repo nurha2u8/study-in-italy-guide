@@ -344,7 +344,6 @@
       "Animal Welfare and Production Technician",
       "Architectural Sciences",
       "Biosciences and Biotechnology",
-      "Campus-Ascoli Piceno",
       "Chemistry",
       "Computer Science for Digital Communication",
       "Environment and sustainable management of natural resources",
@@ -358,9 +357,7 @@
       "Nutrition Biology",
       "Physics",
       "Scientific information on drugs and sciences of fitness and health products",
-      "Technologies and Diagnostics for Cultural Heritage",
-      "campus- Matelica",
-      "campus-San Benedetto del Tronto"
+      "Technologies and Diagnostics for Cultural Heritage"
     ],
     "masters": [
       "Architettura",
@@ -373,7 +370,6 @@
       "Mathematics and Applications",
       "Paesaggio, Innovazione e Sostenibilità",
       "Physics",
-      "campus-Ascoli Piceno",
       "Gestione dei fenomeni migratori  e delle politiche di integrazione nell'Unione Europea"
     ],
     "phd": [],
@@ -682,15 +678,7 @@
     "fee": "Check portal",
     "english": "English Proficiency / IELTS",
     "cgpa": "NO CGPA REQUIREMENT (English Proficiency accepted)",
-    "bachelors": [
-      "If you are a EU citizen or a non-EU citizen residing in Italy or an Italian citizen with a foreign academic qualification, you must apply to the Registrar's Office (Segreteria Studenti) during the above period.",
-      "If you are a non-EU citizen residing abroad, you must also show your valid visa (a tourist visa is not accetable). There is a quota of places reserved for each degree couse.",
-      "» Read more about entry requirements",
-      "Master's degree programmes taught in English",
-      "Unimore, the University of Modena and Reggio Emilia offers four Master's degree programmes taught entirely in English. Students wishing to enrol in these master's degree programmes should apply for a preliminary online evaluation.",
-      "Master's degree programmes taught in Italian",
-      "Students holding a foreign qualification wishing to enrol in these Master's degree programmes should request a preliminary e-mail evaluation."
-    ],
+    "bachelors": [],
     "masters": [
       "Advanced Automotive Engineering",
       "Artificial Intelligence Engineering",
@@ -1006,8 +994,7 @@
       "Data Analysis",
       "Marine Biology and Blue Biotechnologies",
       "Political Sciences and International Relations",
-      "Transnational and European Legal Studies",
-      "pdf"
+      "Transnational and European Legal Studies"
     ],
     "masters": [
       "Cognitive Science and Theory of Communication",
@@ -1015,8 +1002,7 @@
       "Data Science",
       "Geophysical Sciences for Seismic Risk",
       "International Management",
-      "Physics",
-      "pdf"
+      "Physics"
     ],
     "phd": [],
     "source_url": "https://international.unime.it/",
