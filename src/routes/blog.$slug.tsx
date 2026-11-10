@@ -390,31 +390,51 @@ function Page() {
               </div>
 
               {/* List */}
-              <div className="mt-4 max-h-96 overflow-y-auto pr-2">
+              <div className="mt-4 max-h-[520px] overflow-y-auto pr-2 space-y-1.5">
                 {filteredList.length > 0 ? (
                   <div className="grid gap-2">
                     {filteredList.map((prog, idx) => (
-                      <div
+                      <Link
                         key={idx}
-                        className="flex items-center justify-between rounded-xl border bg-background px-4 py-2.5 text-sm transition hover:border-primary/50"
+                        to="/subjects"
+                        search={{ q: prog, lvl: activeTab === "masters" ? "Master" : activeTab === "bachelors" ? "Bachelor" : "PhD" } as any}
+                        className="group flex items-center justify-between rounded-xl border bg-background px-4 py-2.5 text-sm transition hover:border-primary/60 hover:bg-primary/5"
                       >
-                        <span className="font-medium text-foreground">{prog}</span>
-                        <span className="ml-2 shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                          English Taught
+                        <span className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">{prog}</span>
+                        <span className="ml-3 shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary group-hover:bg-primary group-hover:text-white transition">
+                          English Taught ↗
                         </span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 ) : (
-                  <p className="py-6 text-center text-sm text-muted-foreground">
-                    {filterQuery
-                      ? "No programmes found matching your search term."
-                      : `Check the official university catalogue for the current ${activeTab} course listings.`}
-                  </p>
+                  <div className="py-8 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      {filterQuery
+                        ? `No programmes found matching "${filterQuery}". Try a broader term.`
+                        : `No ${activeTab} programmes listed yet. Check the official university course catalogue.`}
+                    </p>
+                    {u.source_url && (
+                      <a href={u.source_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block rounded-full bg-primary px-5 py-2 text-xs font-bold text-primary-foreground">
+                        View Official Catalogue ↗
+                      </a>
+                    )}
+                  </div>
                 )}
               </div>
+
+              {/* Programme count summary + link to full subjects browser */}
+              <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+                <span>
+                  {filteredList.length} {activeTab === "masters" ? "Master's" : activeTab === "bachelors" ? "Bachelor's" : "PhD"} programme{filteredList.length !== 1 ? "s" : ""} at {u.name}
+                </span>
+                <Link to="/subjects" className="font-semibold text-primary hover:underline">
+                  Browse All Subjects →
+                </Link>
+              </div>
+
               {u.source_url && (
-                <p className="mt-4 text-xs text-muted-foreground">
+                <p className="mt-2 text-xs text-muted-foreground">
                   Official course catalogue:{" "}
                   <a href={u.source_url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
                     {u.source_url} ↗

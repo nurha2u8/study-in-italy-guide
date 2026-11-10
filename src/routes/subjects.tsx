@@ -1,48 +1,183 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
 import { allSubjects, bySlug } from "@/data/universities";
+import { z } from "zod";
+
+const searchSchema = z.object({
+  q: z.string().optional().default(""),
+  lvl: z.enum(["", "Bachelor", "Master", "PhD"]).optional().default(""),
+});
 
 export const Route = createFileRoute("/subjects")({
+  validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "English-taught subjects in Italy – bachelor & master" },
-      { name: "description", content: "Search English-taught bachelor's and master's programmes across Italian universities." },
-      { property: "og:title", content: "Subjects in Italian universities" },
-      { property: "og:description", content: "Find which universities offer your subject." },
+      { title: "English-Taught Subjects in Italy – Bachelor's & Master's Programmes" },
+      { name: "description", content: "Search 1000+ English-taught bachelor's, master's, and PhD programmes across all 47 Italian public universities. Find which universities offer your subject." },
+      { property: "og:title", content: "English-Taught Subjects in Italian Universities" },
+      { property: "og:description", content: "Find which universities offer your subject in English – Engineering, Business, Medicine, Computer Science & more." },
     ],
   }),
   component: Page,
 });
 
 function Page() {
+  const { q: initialQ, lvl: initialLvl } = useSearch({ from: "/subjects" });
   const all = allSubjects();
-  const [q, setQ] = useState("");
-  const [lvl, setLvl] = useState<"" | "Bachelor" | "Master" | "PhD">("");
-  const list = all.filter((s) => (!lvl || s.level === lvl) && s.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
+  const [q, setQ] = useState(initialQ || "");
+  const [lvl, setLvl] = useState<"" | "Bachelor" | "Master" | "PhD">(initialLvl || "");
+
+  // Sync from URL params (when navigated from blog page)
+  useEffect(() => {
+    if (initialQ) setQ(initialQ);
+    if (initialLvl) setLvl(initialLvl as typeof lvl);
+  }, [initialQ, initialLvl]);
+
+  const list = all
+    .filter((s) => (!lvl || s.level === lvl) && s.name.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const levelCounts = {
+    "": all.length,
+    "Bachelor": all.filter((s) => s.level === "Bachelor").length,
+    "Master": all.filter((s) => s.level === "Master").length,
+    "PhD": all.filter((s) => s.level === "PhD").length,
+  };
+
+  const LEVEL_COLORS: Record<string, string> = {
+    Bachelor: "bg-blue-500/10 text-blue-700 border-blue-200",
+    Master: "bg-primary/10 text-primary border-primary/20",
+    PhD: "bg-olive/10 text-olive border-olive/20",
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="text-4xl font-bold">Subjects</h1>
-      <p className="mt-2 text-muted-foreground">{all.length} programmes from our university list.</p>
-      <div className="mt-6 flex flex-col gap-3 md:flex-row">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Data Science, Economics, Engineering…" className="flex-1 rounded-full border bg-card px-5 py-3" />
+      {/* Header */}
+      <div className="max-w-3xl">
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+          Course Subject Browser
+        </span>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">
+          English-Taught Subjects
+        </h1>
+        <p className="mt-3 text-base text-muted-foreground leading-relaxed">
+          Browse <strong>{all.length.toLocaleString()}</strong> English-taught Bachelor's, Master's, and PhD programmes across all 47 Italian public universities. Click any programme to see more like it; click any university tag to view its full guide.
+        </p>
+      </div>
+
+      {/* Search & Filters */}
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">🔍</span>
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search subjects – e.g. Computer Science, Economics, Mechanical Engineering…"
+            className="w-full rounded-full border bg-card pl-10 pr-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQ("")}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs font-bold"
+            >
+              ✕
+            </button>
+          )}
+        </div>
         <div className="flex gap-2">
           {(["", "Bachelor", "Master", "PhD"] as const).map((l) => (
-            <button key={l} onClick={() => setLvl(l)} className={`rounded-full border px-4 py-2 text-sm ${lvl === l ? "bg-primary text-primary-foreground" : "bg-card"}`}>{l || "All"}</button>
+            <button
+              key={l}
+              onClick={() => setLvl(l)}
+              className={`rounded-full border px-4 py-2 text-xs font-bold transition ${
+                lvl === l
+                  ? "bg-primary text-primary-foreground border-primary shadow"
+                  : "bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {l || "All"} ({levelCounts[l]})
+            </button>
           ))}
         </div>
       </div>
-      <div className="mt-8 grid gap-3 md:grid-cols-2">
+
+      {/* Results count */}
+      <div className="mt-5 flex items-center justify-between text-sm text-muted-foreground">
+        <span>
+          {q ? (
+            <>
+              <strong className="text-foreground">{Math.min(list.length, 300)}</strong> results for &ldquo;{q}&rdquo;{lvl ? ` · ${lvl}` : ""}
+            </>
+          ) : (
+            <>Showing <strong className="text-foreground">{Math.min(list.length, 300)}</strong> of {list.length} programmes</>
+          )}
+        </span>
+        {q && (
+          <button
+            type="button"
+            onClick={() => { setQ(""); setLvl(""); }}
+            className="text-primary hover:underline font-semibold text-xs"
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+
+      {/* Programme Grid */}
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
         {list.slice(0, 300).map((s) => (
-          <div key={s.level + s.name} className="rounded-xl border bg-card p-4">
-            <p className="text-xs font-bold uppercase text-olive">{s.level}</p>
-            <p className="font-semibold">{s.name}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {s.unis.map((slug) => <Link key={slug} to="/blog/$slug" params={{ slug }} className="rounded-full bg-muted px-2 py-1 text-xs hover:text-primary">{bySlug(slug)?.name}</Link>)}
+          <div
+            key={s.level + s.name}
+            className="rounded-xl border bg-card p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <p className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${LEVEL_COLORS[s.level] ?? "bg-muted text-muted-foreground"}`}>
+                {s.level === "Bachelor" ? "🎓 Bachelor's" : s.level === "Master" ? "📚 Master's" : "🔬 PhD"}
+              </p>
+              <span className="text-[11px] text-muted-foreground shrink-0">{s.unis.length} uni{s.unis.length !== 1 ? "s" : ""}</span>
+            </div>
+            <p className="mt-2 font-semibold text-foreground leading-snug">{s.name}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {s.unis.map((slug) => {
+                const uni = bySlug(slug);
+                return uni ? (
+                  <Link
+                    key={slug}
+                    to="/blog/$slug"
+                    params={{ slug }}
+                    className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-primary hover:text-primary-foreground"
+                    title={`View ${uni.name} guide`}
+                  >
+                    📍 {uni.name}
+                  </Link>
+                ) : null;
+              })}
             </div>
           </div>
         ))}
       </div>
-      {list.length > 300 && <p className="mt-4 text-sm text-muted-foreground">Showing 300 of {list.length}. Refine your search.</p>}
+
+      {list.length === 0 && (
+        <div className="mt-16 text-center">
+          <p className="text-2xl">🔍</p>
+          <p className="mt-2 font-semibold text-foreground">No subjects found</p>
+          <p className="mt-1 text-sm text-muted-foreground">Try a different search term or level filter</p>
+          <button
+            type="button"
+            onClick={() => { setQ(""); setLvl(""); }}
+            className="mt-4 rounded-full border border-primary px-5 py-2 text-sm font-semibold text-primary hover:bg-muted"
+          >
+            Clear Search
+          </button>
+        </div>
+      )}
+
+      {list.length > 300 && (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Showing <strong>300</strong> of <strong>{list.length}</strong> matching programmes. Refine your search to find more specific results.
+        </p>
+      )}
     </div>
   );
 }
