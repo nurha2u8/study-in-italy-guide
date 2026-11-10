@@ -4,6 +4,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import logo from "@/assets/euro-bangla-logo.png";
 import { BRAND } from "@/data/brand";
+import { HelpMeBot } from "@/components/HelpMeBot";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -441,6 +442,9 @@ function RootComponent() {
           </div>
         </div>
       </footer>
+
+      {/* Floating Messenger AI Assistant: Help Me Bot */}
+      <HelpMeBot />
     </QueryClientProvider>
   );
 }

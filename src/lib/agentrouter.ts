@@ -1,7 +1,12 @@
 /**
- * AgentRouter Integration for AI Matching, Evaluation & Guidance
+ * AgentRouter Integration for AI Matching, Evaluation & Help Me Bot
  * Uses OpenAI Responses API (/v1/responses) with gpt-6.1-sol / gpt-6-astra
  */
+
+export interface MessageInput {
+  role: "user" | "assistant" | "system";
+  content: string;
+}
 
 const KEYS = (process.env.AGENTROUTER_API_KEYS || process.env.AGENTROUTER_API_KEY || "sk-FKUOb6TJD7xpgZRitDcDalbO5GHdnVLHgsLYrgzbBtu46Fg8,sk-CNIFPP3GQbQPCXwjHbVKhqUb9pmV5ILTRm8ORWxSeH5y8fbs,sk-fHTSoKRu3c27ycrXmZ5OgOzSAzpsyc8f0YC7DgvahpI487qt")
   .split(",")
@@ -17,10 +22,12 @@ let keyIndex = 0;
 
 export async function callAgentRouter({
   prompt,
+  messages,
   instructions,
   model = "gpt-6.1-sol"
 }: {
-  prompt: string;
+  prompt?: string;
+  messages?: MessageInput[];
   instructions?: string;
   model?: string;
 }): Promise<string | null> {
@@ -33,7 +40,7 @@ export async function callAgentRouter({
       try {
         const payload: Record<string, any> = {
           model: model || "gpt-6.1-sol",
-          input: prompt
+          input: messages && messages.length > 0 ? messages : prompt || ""
         };
         if (instructions) {
           payload.instructions = instructions;

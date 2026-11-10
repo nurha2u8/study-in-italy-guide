@@ -1,0 +1,415 @@
+import { useState, useEffect, useRef } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { askHelpMeBot } from "@/lib/bot.functions";
+
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: string;
+}
+
+const STARTER_PROMPTS = [
+  "🎯 Assess my CGPA & profile for DSU scholarship",
+  "🏛️ Which universities accept MOI without IELTS?",
+  "💰 What is the total budget needed to study in Italy?",
+  "📅 Which admission calls are closing soon?",
+];
+
+const INITIAL_WELCOME_MESSAGE: ChatMessage = {
+  id: "welcome-1",
+  role: "assistant",
+  content:
+    "Hello! I am **Help Me Bot**, your AI admissions and profile assessment advisor for studying at Italian public universities. 🇮🇹\n\nI can help you evaluate your CGPA, find English-taught programmes, check DSU 100% scholarship eligibility, and guide you through student visa requirements.\n\nHow can I assist your study plans today?",
+  timestamp: "Just now",
+};
+
+export function HelpMeBot() {
+  const runBot = useServerFn(askHelpMeBot);
+  const currentPath = useRouterState({ select: (s) => s.location.pathname });
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = sessionStorage.getItem("euro_help_bot_messages");
+        if (saved) return JSON.parse(saved);
+      } catch {}
+    }
+    return [INITIAL_WELCOME_MESSAGE];
+  });
+  const [inputValue, setInputValue] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [hasUnread, setHasUnread] = useState(false);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sync to sessionStorage
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem("euro_help_bot_messages", JSON.stringify(messages));
+      } catch {}
+    }
+  }, [messages]);
+
+  // Scroll to bottom on new message
+  useEffect(() => {
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      setHasUnread(false);
+    }
+  }, [messages, isOpen, isTyping]);
+
+  // Focus input when opened
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 150);
+    }
+  }, [isOpen]);
+
+  async function handleSend(textToSend?: string) {
+    const text = (textToSend || inputValue).trim();
+    if (!text || isTyping) return;
+
+    const userMsg: ChatMessage = {
+      id: "u-" + Date.now(),
+      role: "user",
+      content: text,
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
+    setInputValue("");
+    setIsTyping(true);
+
+    try {
+      // Send conversation history to backend AgentRouter function
+      const historyPayload = newMessages
+        .filter((m) => m.id !== "welcome-1")
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      const res = await runBot({
+        data: {
+          messages: historyPayload.length > 0 ? historyPayload : [{ role: "user", content: text }],
+          contextUrl: currentPath,
+        },
+      });
+
+      const botReply = res.reply || "I am here to help you explore Italian universities, scholarships, and admission procedures. How can I assist you further?";
+
+      const botMsg: ChatMessage = {
+        id: "b-" + Date.now(),
+        role: "assistant",
+        content: botReply,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      };
+
+      setMessages((prev) => [...prev, botMsg]);
+      if (!isOpen) setHasUnread(true);
+    } catch (err) {
+      const errorMsg: ChatMessage = {
+        id: "err-" + Date.now(),
+        role: "assistant",
+        content:
+          "I experienced a temporary connection glitch. Please check your query or explore our [Universities Directory](/universities) and [Deadlines Tracker](/deadlines). For direct human advice, chat with us on WhatsApp (+880 1410-005623).",
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      };
+      setMessages((prev) => [...prev, errorMsg]);
+    } finally {
+      setIsTyping(false);
+    }
+  }
+
+  function handleClearChat() {
+    if (window.confirm("Do you want to reset the conversation?")) {
+      setMessages([INITIAL_WELCOME_MESSAGE]);
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("euro_help_bot_messages");
+      }
+    }
+  }
+
+  // Simple Markdown parser for bold text, bullet points, and links
+  function renderFormattedContent(text: string) {
+    const lines = text.split("\n");
+    return lines.map((line, lineIdx) => {
+      // Bullet list item
+      const isBullet = line.trim().startsWith("• ") || line.trim().startsWith("- ") || line.trim().startsWith("* ");
+      const cleanLine = isBullet ? line.trim().replace(/^([•\-\*]\s+)/, "") : line;
+
+      // Parse bold **text** and markdown links [text](url)
+      const parts: React.ReactNode[] = [];
+      const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = linkRegex.exec(cleanLine)) !== null) {
+        if (match.index > lastIndex) {
+          parts.push(parseBold(cleanLine.substring(lastIndex, match.index)));
+        }
+        const linkText = match[1];
+        const linkUrl = match[2];
+        if (linkUrl.startsWith("/")) {
+          parts.push(
+            <Link
+              key={match.index}
+              to={linkUrl as any}
+              onClick={() => setIsOpen(false)}
+              className="text-primary font-bold underline hover:opacity-80"
+            >
+              {linkText}
+            </Link>
+          );
+        } else {
+          parts.push(
+            <a
+              key={match.index}
+              href={linkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-bold underline hover:opacity-80"
+            >
+              {linkText} ↗
+            </a>
+          );
+        }
+        lastIndex = match.index + match[0].length;
+      }
+
+      if (lastIndex < cleanLine.length) {
+        parts.push(parseBold(cleanLine.substring(lastIndex)));
+      }
+
+      if (isBullet) {
+        return (
+          <li key={lineIdx} className="ml-4 list-disc pl-1 leading-relaxed">
+            {parts}
+          </li>
+        );
+      }
+
+      return (
+        <p key={lineIdx} className="leading-relaxed min-h-[1.2em]">
+          {parts}
+        </p>
+      );
+    });
+  }
+
+  function parseBold(str: string): React.ReactNode {
+    const boldParts = str.split(/(\*\*[^*]+\*\*)/g);
+    return boldParts.map((p, idx) => {
+      if (p.startsWith("**") && p.endsWith("**")) {
+        return (
+          <strong key={idx} className="font-bold text-foreground">
+            {p.slice(2, -2)}
+          </strong>
+        );
+      }
+      return p;
+    });
+  }
+
+  return (
+    <>
+      {/* Floating Messenger Launcher Button */}
+      <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2">
+        {!isOpen && (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/95 px-3.5 py-2 text-xs font-bold text-foreground shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-primary/50"
+          >
+            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Help Me Bot</span>
+            <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[10px] font-extrabold text-primary">
+              AI
+            </span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label={isOpen ? "Close Help Me Bot" : "Open Help Me Bot"}
+          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-primary/90 text-primary-foreground shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/20"
+        >
+          {/* Active online pulse ring */}
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-background"></span>
+          </span>
+
+          {isOpen ? (
+            <span className="text-2xl font-bold">✕</span>
+          ) : (
+            <span className="text-2xl">💬</span>
+          )}
+
+          {hasUnread && !isOpen && (
+            <span className="absolute -top-1 -left-1 flex h-3.5 w-3.5 rounded-full bg-amber-500 border-2 border-background"></span>
+          )}
+        </button>
+      </div>
+
+      {/* Messenger Popup Chat Window */}
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-label="Help Me Bot Chat"
+          className="fixed bottom-20 right-3 sm:right-6 z-50 flex flex-col w-[94vw] sm:w-[420px] max-w-[420px] h-[580px] max-h-[82vh] rounded-3xl border border-border/80 bg-card/95 text-card-foreground shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 fade-in duration-200 overflow-hidden"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-border/70 bg-gradient-to-r from-card via-muted/40 to-card px-4 py-3.5">
+            <div className="flex items-center gap-3">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-black text-lg shadow-sm">
+                🤖
+                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-card"></span>
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="font-extrabold text-sm text-foreground leading-tight">Help Me Bot</h3>
+                  <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[9px] font-black text-primary">
+                    AI ADVISOR
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                  <span>Online · Italian Admissions Advisor</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleClearChat}
+                title="Reset conversation"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              >
+                🗑️
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close chat"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground font-bold text-sm"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {/* Chat Message Thread */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs sm:text-sm">
+            {messages.map((m) => (
+              <div
+                key={m.id}
+                className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
+              >
+                <div
+                  className={`max-w-[88%] rounded-2xl px-4 py-2.5 shadow-xs ${
+                    m.role === "user"
+                      ? "bg-primary text-primary-foreground rounded-br-xs"
+                      : "bg-muted/70 text-foreground border border-border/60 rounded-bl-xs"
+                  }`}
+                >
+                  <div className="space-y-1.5">{renderFormattedContent(m.content)}</div>
+                </div>
+                <span className="mt-1 text-[10px] text-muted-foreground px-1">{m.timestamp}</span>
+              </div>
+            ))}
+
+            {/* Typing Indicator */}
+            {isTyping && (
+              <div className="flex flex-col items-start">
+                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-xs bg-muted/70 px-4 py-3 border border-border/60">
+                  <span className="h-2 w-2 rounded-full bg-primary/70 animate-bounce"></span>
+                  <span
+                    className="h-2 w-2 rounded-full bg-primary/70 animate-bounce"
+                    style={{ animationDelay: "150ms" }}
+                  ></span>
+                  <span
+                    className="h-2 w-2 rounded-full bg-primary/70 animate-bounce"
+                    style={{ animationDelay: "300ms" }}
+                  ></span>
+                  <span className="ml-1 text-[11px] font-semibold text-muted-foreground">
+                    Analyzing Italian admission criteria…
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Quick Starter Chips (shown when only initial message exists) */}
+            {messages.length === 1 && !isTyping && (
+              <div className="mt-4 space-y-2 border-t border-border/50 pt-3">
+                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
+                  Suggested Questions:
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  {STARTER_PROMPTS.map((prompt, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSend(prompt)}
+                      className="rounded-xl border border-border/80 bg-background/80 px-3 py-2 text-left text-xs font-semibold text-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary shadow-xs"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Footer Input Area */}
+          <div className="border-t border-border/70 bg-card p-3">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Ask about universities, CGPA, IELTS, DSU…"
+                className="flex-1 rounded-2xl border border-border bg-background px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-xs"
+              />
+              <button
+                type="submit"
+                disabled={!inputValue.trim() || isTyping}
+                aria-label="Send message"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed font-bold"
+              >
+                ➤
+              </button>
+            </form>
+
+            <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground px-1">
+              <span>Strictly Italian higher education advisor</span>
+              <a
+                href="https://wa.me/8801410005623"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+              >
+                <span>💬 Human Counselor</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
