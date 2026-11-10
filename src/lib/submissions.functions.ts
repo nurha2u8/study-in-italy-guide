@@ -182,3 +182,101 @@ export const submitProgramReport = createServerFn({ method: "POST" })
       return { success: false, error: "Failed to submit report." };
     }
   });
+
+export interface ConsultationSubmissionInput {
+  name: string;
+  phone: string;
+  email?: string;
+  city?: string;
+  level: string;
+  intake?: string;
+  last_degree?: string;
+  cgpa?: string;
+  english_test?: string;
+  message?: string;
+  hp_website?: string;
+}
+
+export function validateAndFilterConsultation(
+  data: ConsultationSubmissionInput,
+  clientIp: string = "test-client"
+): { allowed: boolean; silentSuccess?: boolean; error?: string } {
+  if (!validatePayloadSize(data, 4096)) {
+    return { allowed: false, error: "Payload exceeds size limits." };
+  }
+
+  if (data.hp_website) {
+    return { allowed: false, silentSuccess: true };
+  }
+
+  const limit = checkRateLimit(clientIp, SECURITY_TIERS.FORM_SUBMISSION);
+  if (!limit.allowed) {
+    return {
+      allowed: false,
+      error: `Submission limit reached. Please wait ${Math.ceil(limit.retryAfterSeconds / 60)} minutes before sending another request.`,
+    };
+  }
+
+  if (data.name.trim().length < 2) {
+    return { allowed: false, error: "Please enter your full name (at least 2 characters)." };
+  }
+
+  if (data.phone.trim().length < 6) {
+    return { allowed: false, error: "Please enter a valid phone or WhatsApp number." };
+  }
+
+  return { allowed: true };
+}
+
+export const submitConsultationRequest = createServerFn({ method: "POST" })
+  .validator((d: unknown): ConsultationSubmissionInput => {
+    if (!d || typeof d !== "object") throw new Error("Invalid payload");
+    const req = d as Record<string, any>;
+    const name = sanitizeText(String(req.name || "")).slice(0, 120);
+    const phone = sanitizeText(String(req.phone || "")).slice(0, 40);
+    const email = req.email ? sanitizeText(String(req.email)).slice(0, 200) : undefined;
+    const city = req.city ? sanitizeText(String(req.city)).slice(0, 120) : undefined;
+    const level = sanitizeText(String(req.level || "Master's")).slice(0, 40);
+    const intake = req.intake ? sanitizeText(String(req.intake)).slice(0, 60) : undefined;
+    const last_degree = req.last_degree ? sanitizeText(String(req.last_degree)).slice(0, 200) : undefined;
+    const cgpa = req.cgpa ? sanitizeText(String(req.cgpa)).slice(0, 40) : undefined;
+    const english_test = req.english_test ? sanitizeText(String(req.english_test)).slice(0, 100) : undefined;
+    const message = req.message ? sanitizeText(String(req.message)).slice(0, 2000) : undefined;
+    const hp_website = String(req.hp_website || "").trim().slice(0, 100);
+
+    return { name, phone, email, city, level, intake, last_degree, cgpa, english_test, message, hp_website };
+  })
+  .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
+    const clientIp = await getClientIpFromContext();
+    const check = validateAndFilterConsultation(data, clientIp);
+    if (!check.allowed) {
+      if (check.silentSuccess) return { success: true };
+      return { success: false, error: check.error };
+    }
+
+    try {
+      const client = getSupabaseServerClient();
+      const { error } = await client.from("consultation_requests").insert({
+        name: data.name,
+        phone: data.phone,
+        email: data.email || null,
+        city: data.city || null,
+        level: data.level,
+        intake: data.intake || null,
+        last_degree: data.last_degree || null,
+        cgpa: data.cgpa || null,
+        english_test: data.english_test || null,
+        message: data.message || null,
+      });
+
+      if (error) {
+        console.error("submitConsultationRequest error:", error.message);
+        return { success: false, error: "Database unavailable." };
+      }
+
+      return { success: true };
+    } catch (err) {
+      console.error("submitConsultationRequest exception:", err);
+      return { success: false, error: "Failed to submit request." };
+    }
+  });

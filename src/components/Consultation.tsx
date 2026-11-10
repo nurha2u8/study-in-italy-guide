@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { submitConsultationRequest } from "@/lib/submissions.functions";
 import { BRAND } from "@/data/brand";
 import logo from "@/assets/euro-bangla-logo.png";
 
@@ -56,22 +57,24 @@ export function ConsultationForm() {
     const waUrl = `${BRAND.whatsappUrl}?text=${encodeURIComponent(lines)}`;
     setWaLink(waUrl);
 
-    const clean = (v: string, n: number) => v.trim().slice(0, n) || null;
     try {
-      await supabase.from("consultation_requests").insert({
-        name: f.name.trim().slice(0, 120),
-        phone: f.phone.trim().slice(0, 40),
-        email: clean(f.email, 200),
-        city: clean(f.city, 120),
-        level: f.level,
-        last_degree: clean(f.last_degree, 200),
-        cgpa: clean(f.cgpa, 40),
-        english_test: clean(f.english_test, 100),
-        intake: clean(f.intake, 60),
-        message: clean(f.message, 2000),
+      await submitConsultationRequest({
+        data: {
+          name: f.name.trim(),
+          phone: f.phone.trim(),
+          email: f.email.trim() || undefined,
+          city: f.city.trim() || undefined,
+          level: f.level,
+          last_degree: f.last_degree.trim() || undefined,
+          cgpa: f.cgpa.trim() || undefined,
+          english_test: f.english_test.trim() || undefined,
+          intake: f.intake.trim() || undefined,
+          message: f.message.trim() || undefined,
+          hp_website: hpWebsite,
+        },
       });
     } catch (err) {
-      console.warn("Could not record consultation request to database:", err);
+      console.warn("Could not record consultation request via server:", err);
     }
     setBusy(false);
 

@@ -40,14 +40,33 @@ function SignIn() {
   const [pw, setPw] = useState("");
   const [msg, setMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockoutUntil, setLockoutUntil] = useState<number | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (lockoutUntil && Date.now() < lockoutUntil) {
+      const waitSec = Math.ceil((lockoutUntil - Date.now()) / 1000);
+      return setMsg(`Too many failed login attempts. Please wait ${waitSec} seconds.`);
+    }
+
     setMsg("");
     setSubmitting(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
-      if (error) setMsg(error.message);
+      if (error) {
+        const next = failedAttempts + 1;
+        setFailedAttempts(next);
+        if (next >= 5) {
+          setLockoutUntil(Date.now() + 60 * 1000);
+          setMsg("Too many failed attempts. Login locked for 60 seconds.");
+        } else {
+          setMsg(error.message);
+        }
+      } else {
+        setFailedAttempts(0);
+        setLockoutUntil(null);
+      }
     } finally {
       setSubmitting(false);
     }
