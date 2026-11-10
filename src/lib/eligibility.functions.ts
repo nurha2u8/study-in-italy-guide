@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import unis from "@/data/universities.json";
 import reqs from "@/data/requirements.json";
+import { callAgentRouter } from "@/lib/agentrouter";
 
 type Lvl = { gpa: string | null; ielts: string | null; other_english: string | null; tests: string | null; ielts_nblt?: string | null };
 type Req = { slug: string; bachelor: Lvl; master: Lvl; notes?: string | null; sources?: string[] };
@@ -222,6 +223,54 @@ export const checkEligibility = createServerFn({ method: "POST" })
         } catch (err) {
           console.warn("AI gateway failed, using local eligibility comparison:", err);
         }
+      }
+
+      // Try AgentRouter gpt-6.1-sol if Lovable AI was not configured
+      try {
+        const catalog = rows.slice(0, 50).map((r, id) => {
+          const l = r[data.level];
+          return `${id}|${uniMap.get(r.slug)!.name}|GPA: ${l.gpa ?? "none"}|IELTS: ${l.ielts ?? "none"}`;
+        }).join("\n");
+        const student = `Target: ${data.level}\nGPA: ${data.gpa || "N/A"} / ${data.scale || "4"}\nEnglish: ${data.english} ${data.score}\nBackground: ${data.background || "N/A"}`;
+        const prompt = `Student:\n${student}\n\nRequirements:\n${catalog}\n\nEvaluate and return top 12 matches in strictly valid JSON: {"results": [{"id": 0, "fit": "strong"|"possible"|"unclear"|"unlikely", "explanation": "sentence", "gaps": "sentence"}]}`;
+        const aiText = await callAgentRouter({
+          prompt,
+          instructions: "Compare student grades with Italian university requirements. fit must be one of: strong, possible, unclear, unlikely. Return strictly JSON.",
+          model: "gpt-6.1-sol"
+        });
+        if (aiText) {
+          const jsonMatch = aiText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed?.results) && parsed.results.length > 0) {
+              const order: Record<Fit, number> = { strong: 0, possible: 1, unclear: 2, unlikely: 3 };
+              const seen = new Set<number>();
+              const matches: EligibilityMatch[] = [];
+              for (const r of parsed.results) {
+                const row = rows[r.id];
+                if (!row || seen.has(r.id)) continue;
+                seen.add(r.id);
+                const u = uniMap.get(row.slug)!;
+                matches.push({
+                  slug: u.slug,
+                  university: u.name,
+                  city: u.city,
+                  fit: (["strong", "possible", "unclear", "unlikely"].includes(r.fit) ? r.fit : "possible") as Fit,
+                  explanation: r.explanation,
+                  gaps: r.gaps,
+                  published: row[data.level],
+                  sources: row.sources?.length ? row.sources : [u.website],
+                });
+              }
+              if (matches.length > 0) {
+                matches.sort((a, b) => order[a.fit] - order[b.fit]);
+                return { matches, error: null };
+              }
+            }
+          }
+        }
+      } catch {
+        // fallback to local evaluation
       }
 
       // High quality deterministic eligibility comparison

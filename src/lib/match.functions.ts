@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import unis from "@/data/universities.json";
+import { callAgentRouter } from "@/lib/agentrouter";
 
 type Uni = {
   slug: string;
@@ -237,7 +238,31 @@ export const matchProgrammes = createServerFn({ method: "POST" })
         }
       }
 
-      // If AI was not configured or produced no results, use smart local search algorithm
+      // Try AgentRouter gpt-6.1-sol if Lovable AI was not used
+      if (ids.length === 0) {
+        try {
+          const catalog = out.slice(0, 100).map((c) => `${c.id}|${c.programme}|${c.level}|${c.u.name}|${c.u.city}`).join("\n");
+          const prompt = `Student interests: ${data.interests}\nPreferred location: ${data.location || "anywhere"}\n\nCatalog:\n${catalog}\n\nSelect up to 10 best matching programmes. Return strictly valid JSON format only: {"matches": [{"id": 0, "reason": "one sentence reason"}]}`;
+          const aiText = await callAgentRouter({
+            prompt,
+            instructions: "You match international students to English-taught programmes in Italy. Choose ONLY from the catalog lines given. Return JSON with matches array containing id and reason. Never invent programmes.",
+            model: "gpt-6.1-sol"
+          });
+          if (aiText) {
+            const jsonMatch = aiText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              const parsed = JSON.parse(jsonMatch[0]);
+              if (Array.isArray(parsed?.matches) && parsed.matches.length > 0) {
+                ids = parsed.matches.filter((m: any) => typeof m.id === "number" && out[m.id]);
+              }
+            }
+          }
+        } catch {
+          // fallback to local semantic search
+        }
+      }
+
+      // If AI produced no results, use smart local search algorithm
       if (ids.length === 0) {
         ids = localMatchCatalog(out, data.interests, data.location);
       }

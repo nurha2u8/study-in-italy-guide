@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CentsSeatTrackerRouteImport } from './routes/cents-seat-tracker'
+import { Route as CentsTrackerRouteImport } from './routes/cents-tracker'
 import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as CitiesRouteImport } from './routes/cities'
 import { Route as ConsultationRouteImport } from './routes/consultation'
+import { Route as CostCalculatorRouteImport } from './routes/cost-calculator'
 import { Route as DeadlinesRouteImport } from './routes/deadlines'
 import { Route as EligibilityRouteImport } from './routes/eligibility'
 import { Route as ErasmusRouteImport } from './routes/erasmus'
@@ -40,6 +43,16 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CentsSeatTrackerRoute = CentsSeatTrackerRouteImport.update({
+  id: '/cents-seat-tracker',
+  path: '/cents-seat-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CentsTrackerRoute = CentsTrackerRouteImport.update({
+  id: '/cents-tracker',
+  path: '/cents-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChecklistRoute = ChecklistRouteImport.update({
   id: '/checklist',
   path: '/checklist',
@@ -53,6 +66,11 @@ const CitiesRoute = CitiesRouteImport.update({
 const ConsultationRoute = ConsultationRouteImport.update({
   id: '/consultation',
   path: '/consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CostCalculatorRoute = CostCalculatorRouteImport.update({
+  id: '/cost-calculator',
+  path: '/cost-calculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeadlinesRoute = DeadlinesRouteImport.update({
@@ -134,9 +152,12 @@ const UniversitiesSlugRoute = UniversitiesSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/cents-seat-tracker': typeof CentsSeatTrackerRoute
+  '/cents-tracker': typeof CentsTrackerRoute
   '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
+  '/cost-calculator': typeof CostCalculatorRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -156,9 +177,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/cents-seat-tracker': typeof CentsSeatTrackerRoute
+  '/cents-tracker': typeof CentsTrackerRoute
   '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
+  '/cost-calculator': typeof CostCalculatorRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -179,9 +203,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/cents-seat-tracker': typeof CentsSeatTrackerRoute
+  '/cents-tracker': typeof CentsTrackerRoute
   '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
+  '/cost-calculator': typeof CostCalculatorRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -203,9 +230,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/cents-seat-tracker'
+    | '/cents-tracker'
     | '/checklist'
     | '/cities'
     | '/consultation'
+    | '/cost-calculator'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -225,9 +255,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/cents-seat-tracker'
+    | '/cents-tracker'
     | '/checklist'
     | '/cities'
     | '/consultation'
+    | '/cost-calculator'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -247,9 +280,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/cents-seat-tracker'
+    | '/cents-tracker'
     | '/checklist'
     | '/cities'
     | '/consultation'
+    | '/cost-calculator'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -270,9 +306,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  CentsSeatTrackerRoute: typeof CentsSeatTrackerRoute
+  CentsTrackerRoute: typeof CentsTrackerRoute
   ChecklistRoute: typeof ChecklistRoute
   CitiesRoute: typeof CitiesRoute
   ConsultationRoute: typeof ConsultationRoute
+  CostCalculatorRoute: typeof CostCalculatorRoute
   DeadlinesRoute: typeof DeadlinesRoute
   EligibilityRoute: typeof EligibilityRoute
   ErasmusRoute: typeof ErasmusRoute
@@ -306,6 +345,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cents-seat-tracker': {
+      id: '/cents-seat-tracker'
+      path: '/cents-seat-tracker'
+      fullPath: '/cents-seat-tracker'
+      preLoaderRoute: typeof CentsSeatTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cents-tracker': {
+      id: '/cents-tracker'
+      path: '/cents-tracker'
+      fullPath: '/cents-tracker'
+      preLoaderRoute: typeof CentsTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checklist': {
       id: '/checklist'
       path: '/checklist'
@@ -325,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/consultation'
       fullPath: '/consultation'
       preLoaderRoute: typeof ConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cost-calculator': {
+      id: '/cost-calculator'
+      path: '/cost-calculator'
+      fullPath: '/cost-calculator'
+      preLoaderRoute: typeof CostCalculatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/deadlines': {
@@ -438,9 +498,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  CentsSeatTrackerRoute: CentsSeatTrackerRoute,
+  CentsTrackerRoute: CentsTrackerRoute,
   ChecklistRoute: ChecklistRoute,
   CitiesRoute: CitiesRoute,
   ConsultationRoute: ConsultationRoute,
+  CostCalculatorRoute: CostCalculatorRoute,
   DeadlinesRoute: DeadlinesRoute,
   EligibilityRoute: EligibilityRoute,
   ErasmusRoute: ErasmusRoute,

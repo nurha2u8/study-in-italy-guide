@@ -115,6 +115,8 @@ const PRIMARY_NAV = [
 ] as const;
 
 const SECONDARY_NAV = [
+  { to: "/cents-seat-tracker", label: "CEnT-S Seat Tracker", icon: "⚡", desc: "Live CISIA online exam slots" },
+  { to: "/cost-calculator", label: "Cost Calculator", icon: "💰", desc: "Living expenses & DSU savings" },
   { to: "/eligibility", label: "Eligibility Checker", icon: "📊", desc: "Evaluate CGPA & requirements" },
   { to: "/checklist", label: "Application Checklist", icon: "📋", desc: "Step-by-step document tracker" },
   { to: "/reviews", label: "Student Reviews", icon: "⭐", desc: "Community ratings and advice" },
@@ -173,7 +175,7 @@ function RootComponent() {
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       Student Tools & Evaluation
                     </div>
-                    {SECONDARY_NAV.slice(0, 3).map((item) => (
+                    {SECONDARY_NAV.slice(0, 5).map((item) => (
                       <Link
                         key={item.to}
                         to={item.to}
@@ -193,7 +195,7 @@ function RootComponent() {
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       Explore Italy
                     </div>
-                    {SECONDARY_NAV.slice(3).map((item) => (
+                    {SECONDARY_NAV.slice(5).map((item) => (
                       <Link
                         key={item.to}
                         to={item.to}
@@ -255,7 +257,7 @@ function RootComponent() {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Student Evaluation & Tools</p>
               <div className="grid gap-1">
-                {SECONDARY_NAV.slice(0, 3).map((item) => (
+                {SECONDARY_NAV.slice(0, 5).map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
@@ -272,7 +274,7 @@ function RootComponent() {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Explore Italy</p>
               <div className="grid gap-1">
-                {SECONDARY_NAV.slice(3).map((item) => (
+                {SECONDARY_NAV.slice(5).map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
@@ -361,6 +363,8 @@ function RootComponent() {
           <div>
             <p className="font-bold text-xs uppercase tracking-wider text-gold mb-3">Student Tools & Portals</p>
             <div className="grid gap-2 opacity-85 text-xs">
+              <Link to="/cents-seat-tracker" className="hover:text-gold transition font-semibold text-gold">⚡ LIVE CEnT-S Seat Tracker</Link>
+              <Link to="/cost-calculator" className="hover:text-gold transition font-semibold text-gold">💰 Study in Italy Cost Calculator</Link>
               <Link to="/eligibility" className="hover:text-gold transition">Eligibility Assessment</Link>
               <Link to="/checklist" className="hover:text-gold transition">Document Checklist</Link>
               <Link to="/cities" className="hover:text-gold transition">City Guide & Rent Costs</Link>
