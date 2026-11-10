@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import unis from "@/data/universities.json";
 import reqs from "@/data/requirements.json";
 import { callAgentRouter } from "@/lib/agentrouter";
+import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayloadSize } from "@/lib/rate-limiter";
 
 type Lvl = { gpa: string | null; ielts: string | null; other_english: string | null; tests: string | null; ielts_nblt?: string | null };
 type Req = { slug: string; bachelor: Lvl; master: Lvl; notes?: string | null; sources?: string[] };
@@ -133,6 +134,19 @@ export const checkEligibility = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<{ matches: EligibilityMatch[]; error: string | null }> => {
     try {
+      if (!validatePayloadSize(data, 8192)) {
+        return { matches: [], error: "Request payload exceeds allowed limit." };
+      }
+
+      const clientIp = await getClientIpFromContext();
+      const limit = checkRateLimit(clientIp, SECURITY_TIERS.GENERAL_FUNCTIONS);
+      if (!limit.allowed) {
+        return {
+          matches: [],
+          error: `Too many eligibility requests. Please wait ${limit.retryAfterSeconds} seconds before trying again.`,
+        };
+      }
+
       if (!data.gpa && !data.score) {
         return { matches: [], error: "Please enter at least your GPA/CGPA or your English score (e.g. IELTS 6.5)." };
       }

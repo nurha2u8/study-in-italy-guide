@@ -3,6 +3,7 @@ import unis from "@/data/universities.json";
 import { uniFacts, cityLife, NATIONAL } from "@/data/student-life";
 import { guides } from "@/data/guides";
 import { callAgentRouter } from "@/lib/agentrouter";
+import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayloadSize } from "@/lib/rate-limiter";
 
 type Uni = { slug: string; name: string; city: string; region: string; website: string; source_url?: string | null };
 export type Status = "researching" | "applied" | "offer" | "visa" | "arrived";
@@ -197,6 +198,20 @@ export const generateChecklist = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }): Promise<ChecklistResult> => {
     try {
+      if (!validatePayloadSize(data, 8192)) {
+        return { university: null, items: [], error: "Request payload exceeds allowed limit." };
+      }
+
+      const clientIp = await getClientIpFromContext();
+      const limit = checkRateLimit(clientIp, SECURITY_TIERS.GENERAL_FUNCTIONS);
+      if (!limit.allowed) {
+        return {
+          university: null,
+          items: [],
+          error: `Too many requests. Please wait ${limit.retryAfterSeconds} seconds before generating another checklist.`,
+        };
+      }
+
       const u = (unis as Uni[]).find((x) => x.slug === data.slug) || (unis as Uni[])[0];
       if (!u) return { university: null, items: [], error: "Please pick a university from the list." };
       const sources = buildSources(u);

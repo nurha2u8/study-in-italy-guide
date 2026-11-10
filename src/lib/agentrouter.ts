@@ -1,6 +1,7 @@
 /**
  * AgentRouter Integration for AI Matching, Evaluation & Help Me Bot
  * Uses OpenAI Responses API (/v1/responses) with gpt-6.1-sol / gpt-6-astra
+ * Security: Keys are loaded strictly from environment variables to prevent public leakage.
  */
 
 export interface MessageInput {
@@ -8,10 +9,15 @@ export interface MessageInput {
   content: string;
 }
 
-const KEYS = (process.env.AGENTROUTER_API_KEYS || process.env.AGENTROUTER_API_KEY || "sk-FKUOb6TJD7xpgZRitDcDalbO5GHdnVLHgsLYrgzbBtu46Fg8,sk-CNIFPP3GQbQPCXwjHbVKhqUb9pmV5ILTRm8ORWxSeH5y8fbs,sk-fHTSoKRu3c27ycrXmZ5OgOzSAzpsyc8f0YC7DgvahpI487qt")
-  .split(",")
-  .map((k) => k.trim())
-  .filter(Boolean);
+function getApiKeys(): string[] {
+  const raw =
+    (typeof process !== "undefined" && (process.env.AGENTROUTER_API_KEYS || process.env.AGENTROUTER_API_KEY)) ||
+    "";
+  return raw
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean);
+}
 
 const ENDPOINTS = [
   "https://agentrouter.org/v1/responses",
@@ -31,10 +37,16 @@ export async function callAgentRouter({
   instructions?: string;
   model?: string;
 }): Promise<string | null> {
-  if (KEYS.length === 0) return null;
+  const keys = getApiKeys();
+  if (keys.length === 0) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("[AgentRouter] Warning: No AGENTROUTER_API_KEYS configured in environment variables.");
+    }
+    return null;
+  }
 
-  for (let attempt = 0; attempt < KEYS.length; attempt++) {
-    const activeKey = KEYS[(keyIndex + attempt) % KEYS.length];
+  for (let attempt = 0; attempt < keys.length; attempt++) {
+    const activeKey = keys[(keyIndex + attempt) % keys.length];
 
     for (const url of ENDPOINTS) {
       try {
@@ -58,7 +70,7 @@ export async function callAgentRouter({
 
         if (res.status === 402 || res.status === 429) {
           // Quota exhausted or rate limited -> rotate key
-          keyIndex = (keyIndex + 1) % KEYS.length;
+          keyIndex = (keyIndex + 1) % keys.length;
           break;
         }
 

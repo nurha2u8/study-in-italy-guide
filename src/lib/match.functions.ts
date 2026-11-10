@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import unis from "@/data/universities.json";
 import { callAgentRouter } from "@/lib/agentrouter";
+import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayloadSize } from "@/lib/rate-limiter";
 
 type Uni = {
   slug: string;
@@ -169,6 +170,20 @@ export const matchProgrammes = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<{ matches: Match[]; note: string | null; error: string | null }> => {
     try {
+      if (!validatePayloadSize(data, 8192)) {
+        return { matches: [], note: null, error: "Search query payload is too large." };
+      }
+
+      const clientIp = await getClientIpFromContext();
+      const limit = checkRateLimit(clientIp, SECURITY_TIERS.AI_MATCHING);
+      if (!limit.allowed) {
+        return {
+          matches: [],
+          note: null,
+          error: `Too many matching requests. Please wait ${limit.retryAfterSeconds} seconds before trying again.`,
+        };
+      }
+
       if (!data.interests || data.interests.length < 2) {
         return { matches: [], note: null, error: "Please enter your subject interests (e.g. computer science, business, medicine)." };
       }

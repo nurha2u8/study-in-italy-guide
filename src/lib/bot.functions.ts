@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { callAgentRouter, type MessageInput } from "@/lib/agentrouter";
+import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayloadSize } from "@/lib/rate-limiter";
 import rawUnis from "@/data/universities.json";
 
 export interface BotRequest {
@@ -96,6 +97,24 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }): Promise<BotResponse> => {
+    // DDoS Protection: Payload size guard
+    if (!validatePayloadSize(data, 16384)) {
+      return {
+        reply: "⚠️ Request payload is too large. Please shorten your message and try again.",
+        error: "PAYLOAD_TOO_LARGE"
+      };
+    }
+
+    // DDoS Protection: Sliding-window rate limit per client IP
+    const clientIp = await getClientIpFromContext();
+    const limit = checkRateLimit(clientIp, SECURITY_TIERS.AI_BOT);
+    if (!limit.allowed) {
+      return {
+        reply: `⚠️ Rate limit exceeded. Too many requests. Please wait ${limit.retryAfterSeconds} seconds before sending another message, or message our team directly on WhatsApp (+880 1410-005623).`,
+        error: "RATE_LIMITED"
+      };
+    }
+
     const lastUserMessage = data.messages[data.messages.length - 1];
     if (!lastUserMessage || lastUserMessage.role !== "user") {
       return { reply: "How can I help you with your Italian university admissions today?" };

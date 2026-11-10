@@ -44,21 +44,62 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Security headers applied to all responses for DDoS & clickjacking/sniffing defense
+function applySecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("X-Frame-Options", "SAMEORIGIN");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-XSS-Protection", "1; mode=block");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Populate process.env from Cloudflare Worker env bindings if available
+    if (env && typeof env === "object") {
+      try {
+        for (const [key, value] of Object.entries(env as Record<string, unknown>)) {
+          if (typeof value === "string" && !process.env[key]) {
+            process.env[key] = value;
+          }
+        }
+      } catch {
+        // Ignore in strict immutable environments
+      }
+    }
+
+    // Early DDoS Protection: Reject excessively oversized payloads (>100KB)
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 100 * 1024) {
+      return new Response("Payload Too Large", {
+        status: 413,
+        headers: { "Content-Type": "text/plain" },
+      });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return applySecurityHeaders(normalized);
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
+      const errorResponse = new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
       });
+      return applySecurityHeaders(errorResponse);
     }
   },
 };
