@@ -87,9 +87,9 @@ export function HelpMeBot() {
     setIsTyping(true);
 
     try {
-      // Send conversation history to backend AgentRouter function
+      // Send conversation history to backend AgentRouter function, filtering out welcome & previous error banners
       const historyPayload = newMessages
-        .filter((m) => m.id !== "welcome-1")
+        .filter((m) => !m.id.startsWith("welcome-") && !m.id.startsWith("err-"))
         .map((m) => ({ role: m.role, content: m.content }));
 
       const res = await runBot({
@@ -115,7 +115,7 @@ export function HelpMeBot() {
         id: "err-" + Date.now(),
         role: "assistant",
         content:
-          "I experienced a temporary connection glitch. Please check your query or explore our [Universities Directory](/universities) and [Deadlines Tracker](/deadlines). For direct human advice, chat with us on WhatsApp (+880 1410-005623).",
+          "Connection momentarily delayed. Please try sending your question again, or explore our [Universities Directory](/universities) and [Scholarships Guide](/scholarships).\n\nFor instant personalized guidance, chat directly with our counselors on [WhatsApp (+880 1410-005623)](https://wa.me/8801410005623).",
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, errorMsg]);

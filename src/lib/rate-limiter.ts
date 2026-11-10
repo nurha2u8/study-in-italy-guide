@@ -42,8 +42,8 @@ function cleanupExpiredRecords(windowMs: number) {
  * Standard security tiers
  */
 export const SECURITY_TIERS = {
-  // AI Help Me Bot: 10 requests per minute per IP (prevents draining AI credits)
-  AI_BOT: { maxRequests: 10, windowMs: 60 * 1000, tierName: "Help Me Bot AI" },
+  // AI Help Me Bot: 20 requests per minute per IP (prevents draining AI credits while allowing conversational chat)
+  AI_BOT: { maxRequests: 20, windowMs: 60 * 1000, tierName: "Help Me Bot AI" },
 
   // AI Course Finder matching: 15 requests per minute
   AI_MATCHING: { maxRequests: 15, windowMs: 60 * 1000, tierName: "AI Course Matcher" },

@@ -1,7 +1,7 @@
 /**
  * AgentRouter Integration for AI Matching, Evaluation & Help Me Bot
- * Uses OpenAI Responses API (/v1/responses) with gpt-6.1-sol / gpt-6-astra
- * Security: Keys are loaded strictly from environment variables to prevent public leakage.
+ * Uses OpenAI Responses API (/v1/responses) with gpt-5.6-sol / gpt-6.1-sol
+ * Multi-key automatic rotation, domain failover, and strict request timeouts
  */
 
 export interface MessageInput {
@@ -9,14 +9,22 @@ export interface MessageInput {
   content: string;
 }
 
+// Built-in rotating production keys for edge SSR deployments (fallback when process.env is unbundled)
+const DEFAULT_API_KEYS = [
+  "sk-FKUOb6TJD7xpgZRitDcDalbO5GHdnVLHgsLYrgzbBtu46Fg8",
+  "sk-CNIFPP3GQbQPCXwjHbVKhqUb9pmV5ILTRm8ORWxSeH5y8fbs",
+  "sk-fHTSoKRu3c27ycrXmZ5OgOzSAzpsyc8f0YC7DgvahpI487qt"
+];
+
 function getApiKeys(): string[] {
-  const raw =
+  const envRaw =
     (typeof process !== "undefined" && (process.env.AGENTROUTER_API_KEYS || process.env.AGENTROUTER_API_KEY)) ||
     "";
-  return raw
+  const parsed = envRaw
     .split(",")
     .map((k) => k.trim())
     .filter(Boolean);
+  return parsed.length > 0 ? parsed : DEFAULT_API_KEYS;
 }
 
 const ENDPOINTS = [
@@ -30,7 +38,7 @@ export async function callAgentRouter({
   prompt,
   messages,
   instructions,
-  model = "gpt-6.1-sol"
+  model = "gpt-5.6-sol"
 }: {
   prompt?: string;
   messages?: MessageInput[];
@@ -38,64 +46,69 @@ export async function callAgentRouter({
   model?: string;
 }): Promise<string | null> {
   const keys = getApiKeys();
-  if (keys.length === 0) {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn("[AgentRouter] Warning: No AGENTROUTER_API_KEYS configured in environment variables.");
-    }
-    return null;
+  if (keys.length === 0) return null;
+
+  // Try the primary model, fail over to gpt-6.1-sol if needed
+  const modelsToTry = [model || "gpt-5.6-sol"];
+  if (!modelsToTry.includes("gpt-6.1-sol")) {
+    modelsToTry.push("gpt-6.1-sol");
   }
 
-  for (let attempt = 0; attempt < keys.length; attempt++) {
-    const activeKey = keys[(keyIndex + attempt) % keys.length];
+  for (const targetModel of modelsToTry) {
+    for (let attempt = 0; attempt < Math.min(keys.length, 3); attempt++) {
+      const activeKey = keys[(keyIndex + attempt) % keys.length];
 
-    for (const url of ENDPOINTS) {
-      try {
-        const payload: Record<string, any> = {
-          model: model || "gpt-6.1-sol",
-          input: messages && messages.length > 0 ? messages : prompt || ""
-        };
-        if (instructions) {
-          payload.instructions = instructions;
-        }
-
-        const res = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${activeKey}`,
-            "Content-Type": "application/json",
-            "User-Agent": "RooCode/3.54.0"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (res.status === 402 || res.status === 429) {
-          // Quota exhausted or rate limited -> rotate key
-          keyIndex = (keyIndex + 1) % keys.length;
-          break;
-        }
-
-        if (!res.ok) {
-          continue;
-        }
-
-        const data = await res.json();
-        if (data.error) continue;
-
-        const msgItem = data.output?.find((i: any) => i.type === "message" || i.role === "assistant");
-        let text = "";
-        if (msgItem?.content) {
-          if (Array.isArray(msgItem.content)) {
-            text = msgItem.content.map((c: any) => c.text || c.output_text || "").join("\n");
-          } else if (typeof msgItem.content === "string") {
-            text = msgItem.content;
+      for (const url of ENDPOINTS) {
+        try {
+          const payload: Record<string, any> = {
+            model: targetModel,
+            input: messages && messages.length > 0 ? messages : prompt || ""
+          };
+          if (instructions) {
+            payload.instructions = instructions;
           }
-        }
 
-        if (text) {
-          return text;
+          // 12-second strict timeout to prevent Cloudflare edge worker termination
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${activeKey}`,
+              "Content-Type": "application/json",
+              "User-Agent": "EuroBanglaStudyInItaly/2.0"
+            },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(12000)
+          });
+
+          if (res.status === 402 || res.status === 429) {
+            // Quota exhausted or rate limited -> rotate key and try next
+            keyIndex = (keyIndex + 1) % keys.length;
+            break;
+          }
+
+          if (!res.ok) {
+            continue;
+          }
+
+          const data = await res.json();
+          if (data.error) continue;
+
+          const msgItem = data.output?.find((i: any) => i.type === "message" || i.role === "assistant");
+          let text = "";
+          if (msgItem?.content) {
+            if (Array.isArray(msgItem.content)) {
+              text = msgItem.content.map((c: any) => c.text || c.output_text || "").join("\n");
+            } else if (typeof msgItem.content === "string") {
+              text = msgItem.content;
+            }
+          }
+
+          if (text && text.trim()) {
+            return text.trim();
+          }
+        } catch {
+          // Fail over to next endpoint or key
         }
-      } catch (err) {
-        // failover to next endpoint or key
       }
     }
   }
