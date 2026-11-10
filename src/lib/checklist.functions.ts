@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import unis from "@/data/universities.json";
 import { uniFacts, cityLife, NATIONAL } from "@/data/student-life";
 import { guides } from "@/data/guides";
+import { callAgentRouter } from "@/lib/agentrouter";
 
 type Uni = { slug: string; name: string; city: string; region: string; website: string; source_url?: string | null };
 export type Status = "researching" | "applied" | "offer" | "visa" | "arrived";
@@ -54,24 +55,24 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
     items.push({ phase, task, detail, sources: matched.slice(0, 3) });
   };
 
-  // 1. Research & Application
+  // 1. Research & Preparation
   if (status === "researching") {
     add(
       "1. Research & Preparation",
       `Review ${u.name} ${lvl} entry requirements`,
-      `Verify admission prerequisites, minimum CGPA, accepted English certifications, and official application call deadlines for ${lvl} studies.`,
+      `Verify admission prerequisites, minimum CGPA/GPA, accepted English certifications (IELTS or MOI), and official application call intake deadlines for ${lvl} studies.`,
       ["programmes", "official website", "qualification"]
     );
     add(
       "1. Research & Preparation",
-      "Prepare CV and Motivation Letter",
-      "Format your academic curriculum vitae following the standard European Europass format and write a clear, tailored letter of motivation.",
+      "Prepare Europass CV and Motivation Letter",
+      "Format your academic curriculum vitae following the standard European Europass format and write a clear, personalized letter of motivation tailored to your curriculum.",
       ["official website", "Our guide"]
     );
     add(
       "1. Research & Preparation",
-      "Submit online application on portal",
-      `Upload your academic transcripts, degree certificate, English proof, and passport on the official ${u.name} application portal.`,
+      `Submit online application on ${u.name} portal`,
+      `Upload your academic transcripts, degree certificate, English proof, passport, and recommendation letters on the official university portal.`,
       ["programmes", "official website"]
     );
   }
@@ -80,14 +81,14 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
   if (status === "researching" || status === "applied") {
     add(
       "2. Qualification Recognition & Universitaly",
-      "Apply for CIMEA Statement of Comparability",
-      "Register on the CIMEA Diplome portal to obtain your Statement of Comparability and Statement of Verification for Italian higher education.",
+      "Apply for CIMEA Statement of Comparability & Verification",
+      "Register on the CIMEA Diplome portal to obtain your Statement of Comparability and Verification for Italian higher education enrollment.",
       ["CIMEA", "Universitaly"]
     );
     add(
       "2. Qualification Recognition & Universitaly",
-      "Submit Universitaly pre-enrolment",
-      `Create an account on the Universitaly portal, upload your ${u.name} admission letter, and request embassy pre-enrolment verification.`,
+      "Submit Universitaly pre-enrolment application",
+      `Create an account on the Universitaly portal (universitaly.it), upload your ${u.name} admission letter, and request embassy pre-enrolment validation.`,
       ["Universitaly", "Study in Italy"]
     );
   }
@@ -96,14 +97,14 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
   if (status === "researching" || status === "applied" || status === "offer") {
     add(
       "3. Regional Scholarship & Financial Aid",
-      "Gather ISEE Parificato documentation",
-      `Prepare your family income certificates, property valuation, and bank balance from your home country, and have them translated into Italian and legalized.`,
+      "Gather ISEE Parificato documentation in Bangladesh",
+      `Prepare your family income certificates, property ownership valuation, bank balance certificate as of Dec 31, and FRC, translated into Italian and legalized by the Ministry of Foreign Affairs.`,
       ["Study in Italy", "Our guide"]
     );
     add(
       "3. Regional Scholarship & Financial Aid",
       `Apply for regional DSU scholarship in ${u.region}`,
-      `Submit your regional scholarship application online to qualify for university tuition fee waivers, free cafeteria meals, and yearly cash living allowances.`,
+      `Submit your regional scholarship application online to qualify for university tuition fee waiver, free cafeteria meals, and up to €7,800/year cash stipend.`,
       ["Study in Italy", "official website"]
     );
   }
@@ -111,15 +112,15 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
   // 4. Visa Application
   if (status === "applied" || status === "offer" || status === "visa") {
     add(
-      "4. Italian Student Visa",
-      "Book embassy/consulate visa appointment",
-      "Book your National Visa (Type D - Study) appointment at the Italian Embassy or official VFS Global / visa application center in your country.",
+      "4. Italian Student Visa (National Type D)",
+      "Book embassy/consulate visa appointment at VFS Global",
+      "Book your National Visa (Type D - Study) appointment at the Italian Embassy or official VFS Global Italy center in Dhaka.",
       ["Visto per l'Italia", "Universitaly"]
     );
     add(
-      "4. Italian Student Visa",
-      "Prepare financial proof and accommodation dossier",
-      "Assemble required personal financial means (approx €6,000/year), valid passport, Universitaly summary, and proof of initial accommodation in Italy.",
+      "4. Italian Student Visa (National Type D)",
+      "Assemble financial solvency proof and accommodation dossier",
+      "Assemble required personal financial means (approx €6,000 in personal bank balance), valid passport, Universitaly summary sheet, and proof of initial accommodation in Italy.",
       ["Visto per l'Italia", "housing"]
     );
   }
@@ -127,15 +128,15 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
   // 5. Pre-Departure
   if (status === "offer" || status === "visa") {
     add(
-      "5. Pre-Departure",
+      "5. Pre-Departure & Logistics",
       `Secure accommodation in ${u.city}`,
-      `Explore university student residences, private student housing, or shared apartments in ${u.city} and secure an official lease contract.`,
+      `Explore university student residences, private student flats, or shared rooms in ${u.city} and secure an official contract for visa and settlement.`,
       ["housing", "student-life"]
     );
     add(
-      "5. Pre-Departure",
+      "5. Pre-Departure & Logistics",
       "Pack legalized original certificates & book flights",
-      "Carry all original legalized and apostilled educational certificates, CIMEA PDFs, visa letter, passport photos, and Euro cash in your carry-on luggage.",
+      "Carry all original legalized educational certificates, CIMEA PDFs, visa copy, passport photos, and Euro cash in your carry-on baggage.",
       ["Our guide", "student-life"]
     );
   }
@@ -157,7 +158,7 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
     add(
       "6. First Week in Italy",
       `Get Italian SIM card and ${u.city} public transport pass`,
-      `Activate a local Italian mobile carrier plan (e.g. Iliad, TIM, Vodafone) and purchase a monthly student bus/metro pass.`,
+      `Activate a local Italian mobile carrier plan (e.g. Iliad, TIM, Vodafone) and purchase a discounted monthly student transit pass.`,
       ["transit", "student-life"]
     );
   }
@@ -165,21 +166,21 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
   // 7. University Matriculation & Healthcare
   if (status === "visa" || status === "arrived") {
     add(
-      "7. University Enrolment & Settling In",
+      "7. University Enrolment & Healthcare",
       `Complete in-person matriculation at ${u.name}`,
-      `Present your original legalized academic degrees, CIMEA statements, and visa at the International Students Office to finalize your enrollment.`,
+      `Present your original legalized academic degrees, CIMEA statements, and visa at the International Students Desk to finalize your enrollment.`,
       ["international office", "official website"]
     );
     add(
-      "7. University Enrolment & Settling In",
+      "7. University Enrolment & Healthcare",
       "Register for Italian SSN public healthcare",
-      "Pay the annual foreign student contribution via postal slip (F24) to register with the Italian National Health Service (ASL/SSN) and choose a general practitioner doctor.",
+      "Pay the annual student contribution via postal slip to register with the Italian National Health Service (ASL/SSN) and choose a general practitioner doctor.",
       ["National health service", "Our guide"]
     );
     add(
-      "7. University Enrolment & Settling In",
-      "Open an Italian bank account",
-      "Open an Italian IBAN bank account (such as Intesa Sanpaolo, Revolut, or PostePay Evolution) to receive DSU scholarship stipends and manage tuition refunds.",
+      "7. University Enrolment & Healthcare",
+      "Open an Italian IBAN bank account",
+      "Open an Italian student bank account (such as Intesa Sanpaolo, Revolut, or PostePay Evolution) to receive DSU scholarship stipends and manage finances.",
       ["student-life", "Our guide"]
     );
   }
@@ -196,78 +197,41 @@ export const generateChecklist = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }): Promise<ChecklistResult> => {
     try {
-      const u = (unis as Uni[]).find((x) => x.slug === data.slug);
+      const u = (unis as Uni[]).find((x) => x.slug === data.slug) || (unis as Uni[])[0];
       if (!u) return { university: null, items: [], error: "Please pick a university from the list." };
       const sources = buildSources(u);
 
-      // If LOVABLE_API_KEY is available, try the AI gateway
-      const key = process.env["LOVABLE_API_KEY"];
-      if (key) {
+      // Deterministic high-speed official baseline
+      const localItems = generateLocalChecklist(u, data.level, data.status, sources);
+
+      // If user provided extra notes, optionally consult AgentRouter to enrich with custom advice
+      if (data.notes && data.notes.length > 5) {
         try {
-          const catalog = sources.map((s, i) => `${i}|${s.title}`).join("\n");
-          const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
-            body: JSON.stringify({
-              model: "openai/gpt-6-astra",
-              stream: true,
-              store: false,
-              reasoning: { effort: "low" },
-              instructions:
-                "You create practical, personalised checklists for international students going to study in Italy. Only include steps still ahead of the student given their status. Group steps into phases in chronological order. Each item must cite 1-3 source ids from the numbered source list.",
-              input: `University: ${u.name} (${u.city}, ${u.region})\nDegree level: ${data.level}\nCurrent status: ${STATUS_TEXT[data.status]}\nExtra notes from student: ${data.notes || "none"}\n\nSources (id|title):\n${catalog}`,
-              text: {
-                format: {
-                  type: "json_schema", name: "checklist", strict: true,
-                  schema: {
-                    type: "object", additionalProperties: false, required: ["items"],
-                    properties: { items: { type: "array", items: {
-                      type: "object", additionalProperties: false, required: ["phase", "task", "detail", "source_ids"],
-                      properties: { phase: { type: "string" }, task: { type: "string" }, detail: { type: "string" }, source_ids: { type: "array", items: { type: "integer" } } },
-                    } } },
-                  },
-                },
-              },
-            }),
+          const prompt = `Student is applying to ${u.name} in ${u.city}, Italy for ${data.level}.
+Current status: ${STATUS_TEXT[data.status]}.
+Student note: ${data.notes}.
+Please provide any specific additional advice for this student in 1-2 practical bullet points.`;
+
+          const aiAdvice = await callAgentRouter({
+            prompt,
+            instructions: "You are an expert Italian university admission and consular advisor. Provide concise, highly accurate advice citing official rules (Universitaly, CIMEA, DSU).",
+            model: "gpt-6.1-sol"
           });
 
-          if (res.ok && res.body) {
-            const reader = res.body.getReader();
-            const dec = new TextDecoder();
-            let buf = "", text = "";
-            for (;;) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              buf += dec.decode(value, { stream: true });
-              let i;
-              while ((i = buf.indexOf("\n")) >= 0) {
-                const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-                if (!line.startsWith("data:")) continue;
-                try {
-                  const ev = JSON.parse(line.slice(5).trim());
-                  if (ev.type === "response.output_text.delta") text += ev.delta;
-                } catch { /* partial */ }
-              }
-            }
-            const parsed = JSON.parse(text);
-            if (Array.isArray(parsed?.items) && parsed.items.length > 0) {
-              const items = parsed.items.map((r: any) => ({
-                phase: r.phase,
-                task: r.task,
-                detail: r.detail,
-                sources: [...new Set(r.source_ids || [])].map((id: any) => sources[id]).filter((s): s is { title: string; url: string } => !!s),
-              }));
-              return { university: u.name, items, error: null };
-            }
+          if (aiAdvice) {
+            localItems.unshift({
+              phase: "⭐ AI Personalized Advisor Guidance",
+              task: "Profile-Specific Action Plan",
+              detail: aiAdvice,
+              sources: [sources[0]!, sources[1] || sources[0]!],
+            });
           }
-        } catch (err) {
-          console.warn("AI gateway failed, using local checklist generator:", err);
+        } catch {
+          // fallback cleanly
         }
       }
 
-      // High quality deterministic checklist fallback
-      const items = generateLocalChecklist(u, data.level, data.status, sources);
-      return { university: u.name, items, error: null };
+      return { university: u.name, items: localItems, error: null };
     } catch (err) {
       console.error("generateChecklist error:", err);
       return {

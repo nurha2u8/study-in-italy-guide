@@ -57,6 +57,12 @@ export function daysLeft(close: string | null, now = new Date()) {
   return Math.round((day(close) - today(now)) / 86400000);
 }
 
+export function isClosingSoon(c: Pick<CallRow, "open_date" | "close_date">, days = 10, now = new Date()): boolean {
+  if (callStatus(c, now) !== "open") return false;
+  const left = daysLeft(c.close_date, now);
+  return left !== null && left >= 0 && left <= days;
+}
+
 export function parseFee(fee: unknown): { isFree: boolean; numFee: number; label: string } {
   const s = String(fee ?? "").trim();
   const lower = s.toLowerCase();
@@ -65,4 +71,3 @@ export function parseFee(fee: unknown): { isFree: boolean; numFee: number; label
   const label = isFree ? "Free Application (€0)" : (/\d/.test(s) ? `€${s.replace(/[^\d]/g, "")}` : s);
   return { isFree, numFee, label };
 }
-
