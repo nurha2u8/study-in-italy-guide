@@ -5,6 +5,27 @@ import appCss from "../styles.css?url";
 import logo from "@/assets/euro-bangla-logo.png";
 import { BRAND } from "@/data/brand";
 import { HelpMeBot } from "@/components/HelpMeBot";
+import {
+  Building2,
+  Calendar,
+  Coins,
+  Zap,
+  Search,
+  CheckSquare,
+  Globe2,
+  MapPin,
+  BookOpen,
+  GraduationCap,
+  Star,
+  Menu as MenuIcon,
+  X as CloseIcon,
+  ChevronDown,
+  WhatsAppIcon,
+  FacebookIcon,
+  Phone,
+  Mail,
+  ExternalLink,
+} from "@/components/Icons";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -55,30 +76,30 @@ const PRIMARY_NAV = [
 
 // Mega dropdown tools
 const DROPDOWN_TOOLS_1 = [
-  { to: "/cents-seat-tracker", label: "CEnT-S Seat Tracker", icon: "⚡", desc: "Live CISIA online exam slots", badge: "LIVE" },
-  { to: "/cost-calculator", label: "Cost Calculator", icon: "💰", desc: "Living costs & tuition across 47 unis", badge: "NEW" },
-  { to: "/finder", label: "AI Course Finder", icon: "🔍", desc: "Match English-taught degree curricula" },
-  { to: "/checklist", label: "Application Checklist", icon: "📋", desc: "Step-by-step document roadmap" },
-  { to: "/erasmus", label: "Erasmus & Exchange", icon: "🇪🇺", desc: "EMJM full grants & EU mobility", badge: "EU" },
-  { to: "/eligibility", label: "Eligibility Checker", icon: "📊", desc: "Evaluate CGPA & entry rules" },
-] as const;
+  { to: "/cents-seat-tracker", label: "CEnT-S Seat Tracker", icon: Zap, iconColor: "text-amber-500", desc: "Live CISIA online exam slots", badge: "LIVE" },
+  { to: "/cost-calculator", label: "Cost Calculator", icon: Coins, iconColor: "text-emerald-500", desc: "Living costs & tuition across 47 unis", badge: "NEW" },
+  { to: "/finder", label: "AI Course Finder", icon: Search, iconColor: "text-blue-500", desc: "Match English-taught degree curricula" },
+  { to: "/checklist", label: "Application Checklist", icon: CheckSquare, iconColor: "text-purple-500", desc: "Step-by-step document roadmap" },
+  { to: "/erasmus", label: "Erasmus & Exchange", icon: Globe2, iconColor: "text-indigo-500", desc: "EMJM full grants & EU mobility", badge: "EU" },
+  { to: "/eligibility", label: "Eligibility Checker", icon: GraduationCap, iconColor: "text-rose-500", desc: "Evaluate CGPA & entry rules" },
+];
 
 const DROPDOWN_TOOLS_2 = [
-  { to: "/map", label: "Campus Map", icon: "🗺️", desc: "Explore 47 universities across Italy" },
-  { to: "/guides", label: "Guides & Tutorials", icon: "📚", desc: "CIMEA, Universitaly, Visa & DoV" },
-  { to: "/cities", label: "Browse by City", icon: "🏛️", desc: "40+ university cities & rent tiers" },
-  { to: "/regions", label: "Browse by Region", icon: "📍", desc: "16 Italian regions & DSU agencies" },
-  { to: "/subjects", label: "Browse by Subject", icon: "🎓", desc: "Engineering, Business, Medicine & more" },
-  { to: "/reviews", label: "Student Reviews", icon: "⭐", desc: "Community ratings and advice" },
-] as const;
+  { to: "/map", label: "Campus Map", icon: MapPin, iconColor: "text-red-500", desc: "Explore 47 universities across Italy" },
+  { to: "/guides", label: "Guides & Tutorials", icon: BookOpen, iconColor: "text-amber-600", desc: "CIMEA, Universitaly, Visa & DoV" },
+  { to: "/cities", label: "Browse by City", icon: Building2, iconColor: "text-teal-600", desc: "40+ university cities & rent tiers" },
+  { to: "/regions", label: "Browse by Region", icon: MapPin, iconColor: "text-sky-600", desc: "16 Italian regions & DSU agencies" },
+  { to: "/subjects", label: "Browse by Subject", icon: GraduationCap, iconColor: "text-primary", desc: "Engineering, Business, Medicine & more" },
+  { to: "/reviews", label: "Student Reviews", icon: Star, iconColor: "text-yellow-500", desc: "Community ratings and advice" },
+];
 
 // Bottom mobile app tabbar links
 const MOBILE_BOTTOM_TABS = [
-  { to: "/universities", label: "Universities", icon: "🏛️" },
-  { to: "/deadlines", label: "Deadlines", icon: "📅", badgeDot: true },
-  { to: "/cost-calculator", label: "Calculator", icon: "💰" },
-  { to: "/cents-seat-tracker", label: "CEnT-S", icon: "⚡", badgeDot: true },
-] as const;
+  { to: "/universities", label: "Universities", icon: Building2 },
+  { to: "/deadlines", label: "Deadlines", icon: Calendar, badgeDot: true },
+  { to: "/cost-calculator", label: "Calculator", icon: Coins },
+  { to: "/cents-seat-tracker", label: "CEnT-S", icon: Zap, badgeDot: true },
+];
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
@@ -123,7 +144,7 @@ function RootComponent() {
               <Link
                 key={n.to}
                 to={n.to}
-                className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-foreground/80 hover:text-primary hover:bg-muted/70 transition-all whitespace-nowrap"
+                className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-foreground/80 hover:text-primary hover:bg-muted/70 transition-all whitespace-nowrap btn-interactive"
                 activeProps={{ className: "text-primary bg-primary/10 font-extrabold shadow-2xs" }}
               >
                 <span>{n.label}</span>
@@ -145,7 +166,7 @@ function RootComponent() {
               <button
                 type="button"
                 onClick={() => setDropdownOpen((v) => !v)}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition shadow-2xs whitespace-nowrap ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition shadow-2xs whitespace-nowrap btn-interactive ${
                   dropdownOpen
                     ? "bg-primary text-primary-foreground"
                     : "border border-border/80 bg-card text-foreground hover:bg-muted"
@@ -153,9 +174,7 @@ function RootComponent() {
                 aria-expanded={dropdownOpen}
               >
                 <span>More Tools</span>
-                <span className={`text-[10px] transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}>
-                  ▾
-                </span>
+                <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
               {dropdownOpen && (
@@ -166,27 +185,32 @@ function RootComponent() {
                       <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
                         Admissions & Assessment
                       </div>
-                      {DROPDOWN_TOOLS_1.map((item) => (
-                        <Link
-                          key={item.to}
-                          to={item.to}
-                          onClick={() => setDropdownOpen(false)}
-                          className="flex items-center justify-between rounded-xl p-2 text-xs font-medium hover:bg-muted transition text-foreground group"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="text-base group-hover:scale-110 transition-transform">{item.icon}</span>
-                            <div>
-                              <p className="font-bold text-foreground leading-snug">{item.label}</p>
-                              <p className="text-[10px] text-muted-foreground line-clamp-1">{item.desc}</p>
+                      {DROPDOWN_TOOLS_1.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            onClick={() => setDropdownOpen(false)}
+                            className="flex items-center justify-between rounded-xl p-2 text-xs font-medium hover:bg-muted transition text-foreground group"
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <span className={`p-1.5 rounded-lg bg-muted/60 group-hover:bg-background transition-colors`}>
+                                <Icon className={`h-4 w-4 ${item.iconColor} group-hover:scale-110 transition-transform`} />
+                              </span>
+                              <div>
+                                <p className="font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{item.label}</p>
+                                <p className="text-[10px] text-muted-foreground line-clamp-1">{item.desc}</p>
+                              </div>
                             </div>
-                          </div>
-                          {"badge" in item && (
-                            <span className="rounded-full bg-primary text-primary-foreground px-1.5 py-0.2 text-[8px] font-extrabold shrink-0">
-                              {item.badge}
-                            </span>
-                          )}
-                        </Link>
-                      ))}
+                            {"badge" in item && (
+                              <span className="rounded-full bg-primary text-primary-foreground px-1.5 py-0.2 text-[8px] font-extrabold shrink-0">
+                                {item.badge}
+                              </span>
+                            )}
+                          </Link>
+                        );
+                      })}
                     </div>
 
                     {/* Column 2: Explore & Resources */}
@@ -194,20 +218,25 @@ function RootComponent() {
                       <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
                         Explore Italy & Guides
                       </div>
-                      {DROPDOWN_TOOLS_2.map((item) => (
-                        <Link
-                          key={item.to}
-                          to={item.to}
-                          onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2 rounded-xl p-2 text-xs font-medium hover:bg-muted transition text-foreground group"
-                        >
-                          <span className="text-base group-hover:scale-110 transition-transform">{item.icon}</span>
-                          <div>
-                            <p className="font-bold text-foreground leading-snug">{item.label}</p>
-                            <p className="text-[10px] text-muted-foreground line-clamp-1">{item.desc}</p>
-                          </div>
-                        </Link>
-                      ))}
+                      {DROPDOWN_TOOLS_2.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            onClick={() => setDropdownOpen(false)}
+                            className="flex items-center gap-2.5 rounded-xl p-2 text-xs font-medium hover:bg-muted transition text-foreground group"
+                          >
+                            <span className={`p-1.5 rounded-lg bg-muted/60 group-hover:bg-background transition-colors`}>
+                              <Icon className={`h-4 w-4 ${item.iconColor} group-hover:scale-110 transition-transform`} />
+                            </span>
+                            <div>
+                              <p className="font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{item.label}</p>
+                              <p className="text-[10px] text-muted-foreground line-clamp-1">{item.desc}</p>
+                            </div>
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -215,24 +244,25 @@ function RootComponent() {
             </div>
           </nav>
 
-          {/* Desktop Action Buttons */}
+          {/* Desktop Action Buttons with Authentic Brand Logos */}
           <div className="hidden items-center gap-2.5 lg:flex shrink-0">
             <a
               href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I would like free student consultation for studying in Italy.")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-800 px-3.5 py-1.5 text-xs font-bold transition shadow-xs whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-4 py-1.5 text-xs font-bold shadow-xs whitespace-nowrap btn-interactive"
             >
-              <span className="text-sm">💬</span>
-              <span className="hidden xl:inline">WhatsApp Help</span>
+              <WhatsAppIcon className="h-4 w-4 shrink-0 fill-current" />
+              <span className="hidden xl:inline">WhatsApp Helpline</span>
               <span className="xl:hidden">WhatsApp</span>
             </a>
 
             <Link
               to="/consultation"
-              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-1.5 text-xs font-bold shadow-soft transition whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-1.5 text-xs font-bold shadow-soft transition whitespace-nowrap btn-interactive"
             >
-              Free Consultation
+              <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+              <span>Free Consultation</span>
             </Link>
           </div>
 
@@ -242,21 +272,19 @@ function RootComponent() {
               href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I need assistance with studying in Italy.")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-emerald-50 border border-emerald-300 p-2 text-emerald-800 text-sm shadow-xs"
+              className="rounded-full wa-brand-btn p-2 text-white shadow-xs btn-interactive flex items-center justify-center"
               aria-label="Contact WhatsApp Helpline"
             >
-              💬
+              <WhatsAppIcon className="h-4 w-4 fill-current" />
             </a>
 
             <button
               type="button"
-              className="flex items-center justify-center rounded-xl border border-border/80 bg-card p-2 text-foreground hover:bg-muted transition shadow-xs"
+              className="flex items-center justify-center rounded-xl border border-border/80 bg-card p-2 text-foreground hover:bg-muted transition shadow-xs btn-interactive"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Full Menu"
             >
-              <span className="text-base leading-none font-bold">
-                {mobileMenuOpen ? "✕" : "☰"}
-              </span>
+              {mobileMenuOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
             </button>
           </div>
         </div>
@@ -270,9 +298,9 @@ function RootComponent() {
                 href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I need free consultation for studying in Italy.")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-sm"
+                className="flex items-center justify-center gap-2 rounded-2xl wa-brand-btn py-2.5 text-xs font-bold text-white shadow-sm"
               >
-                <span>💬</span>
+                <WhatsAppIcon className="h-4 w-4 fill-current" />
                 <span>WhatsApp Helpline</span>
               </a>
 
@@ -281,7 +309,7 @@ function RootComponent() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-center gap-1.5 rounded-2xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm"
               >
-                <span>🎓</span>
+                <GraduationCap className="h-4 w-4 shrink-0" />
                 <span>Consultation</span>
               </Link>
             </div>
@@ -293,36 +321,39 @@ function RootComponent() {
               </p>
               <div className="grid gap-1">
                 {[
-                  { to: "/universities", label: "47 Public Universities", icon: "🏛️" },
-                  { to: "/deadlines", label: "Deadlines & Fees", icon: "📅", badge: "LIVE" },
-                  { to: "/scholarships", label: "Scholarships (DSU)", icon: "💰" },
-                  { to: "/cost-calculator", label: "All Universities Cost Calculator", icon: "💵", badge: "NEW" },
-                  { to: "/cents-seat-tracker", label: "CEnT-S Live Seat Tracker", icon: "⚡", badge: "LIVE" },
-                  { to: "/finder", label: "AI Programme Finder", icon: "🔍" },
-                  { to: "/checklist", label: "Application Checklist", icon: "📋" },
-                  { to: "/erasmus", label: "Erasmus & Exchange", icon: "🇪🇺" },
-                  { to: "/map", label: "Interactive Campus Map", icon: "🗺️" },
-                  { to: "/guides", label: "Guides & Visa Tutorials", icon: "📚" },
-                  { to: "/reviews", label: "Student Reviews", icon: "⭐" },
-                ].map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold hover:bg-muted text-foreground transition"
-                    activeProps={{ className: "bg-primary/10 text-primary font-bold" }}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-base">{item.icon}</span>
-                      <span>{item.label}</span>
-                    </div>
-                    {"badge" in item && (
-                      <span className="rounded-full bg-primary text-primary-foreground px-2 py-0.5 text-[9px] font-extrabold">
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                ))}
+                  { to: "/universities", label: "47 Public Universities", icon: Building2 },
+                  { to: "/deadlines", label: "Deadlines & Fees", icon: Calendar, badge: "LIVE" },
+                  { to: "/scholarships", label: "Scholarships (DSU)", icon: Coins },
+                  { to: "/cost-calculator", label: "All Universities Cost Calculator", icon: Coins, badge: "NEW" },
+                  { to: "/cents-seat-tracker", label: "CEnT-S Live Seat Tracker", icon: Zap, badge: "LIVE" },
+                  { to: "/finder", label: "AI Programme Finder", icon: Search },
+                  { to: "/checklist", label: "Application Checklist", icon: CheckSquare },
+                  { to: "/erasmus", label: "Erasmus & Exchange", icon: Globe2 },
+                  { to: "/map", label: "Interactive Campus Map", icon: MapPin },
+                  { to: "/guides", label: "Guides & Visa Tutorials", icon: BookOpen },
+                  { to: "/reviews", label: "Student Reviews", icon: Star },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold hover:bg-muted text-foreground transition"
+                      activeProps={{ className: "bg-primary/10 text-primary font-bold" }}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 text-primary shrink-0" />
+                        <span>{item.label}</span>
+                      </div>
+                      {"badge" in item && (
+                        <span className="rounded-full bg-primary text-primary-foreground px-2 py-0.5 text-[9px] font-extrabold">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </nav>
@@ -334,10 +365,11 @@ function RootComponent() {
         <Outlet />
       </main>
 
-      {/* MOBILE BOTTOM APP-STYLE TAB BAR (Loved by mobile users) */}
+      {/* MOBILE BOTTOM APP-STYLE TAB BAR */}
       <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-border/80 bg-background/95 backdrop-blur-lg shadow-xl px-3 py-1.5">
         <div className="flex items-center justify-around">
           {MOBILE_BOTTOM_TABS.map((tab) => {
+            const Icon = tab.icon;
             const isActive = currentPath === tab.to || (tab.to !== "/" && currentPath.startsWith(tab.to));
             return (
               <Link
@@ -348,12 +380,12 @@ function RootComponent() {
                 }`}
               >
                 <div className="relative text-lg leading-none">
-                  <span>{tab.icon}</span>
+                  <Icon className="h-5 w-5 shrink-0" />
                   {"badgeDot" in tab && (
                     <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                   )}
                 </div>
-                <span className="text-[10px] tracking-tight mt-0.5 whitespace-nowrap">
+                <span className="text-[10px] tracking-tight mt-1 whitespace-nowrap">
                   {tab.label}
                 </span>
               </Link>
@@ -368,8 +400,8 @@ function RootComponent() {
               mobileMenuOpen ? "text-primary font-extrabold" : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <span className="text-lg leading-none">{mobileMenuOpen ? "✕" : "☰"}</span>
-            <span className="text-[10px] tracking-tight mt-0.5 whitespace-nowrap">
+            {mobileMenuOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+            <span className="text-[10px] tracking-tight mt-1 whitespace-nowrap">
               {mobileMenuOpen ? "Close" : "Menu"}
             </span>
           </button>
@@ -386,16 +418,26 @@ function RootComponent() {
                 <span>Euro-Bangla</span>
               </div>
               <p className="mt-2 text-xs text-stone-400 leading-relaxed">
-                Dedicated non-profit guidance portal for students from Bangladesh and South Asia planning higher education at public universities in Italy.
+                Dedicated guidance portal for students from Bangladesh, South Asia, and worldwide planning higher education at public universities in Italy.
               </p>
-              <div className="mt-4">
+              <div className="mt-4 flex flex-col gap-2">
                 <a
                   href={BRAND.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
+                  className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2 text-xs font-bold text-white transition btn-interactive"
                 >
-                  💬 WhatsApp Helpline
+                  <WhatsAppIcon className="h-4 w-4 fill-current shrink-0" />
+                  <span>WhatsApp Helpline</span>
+                </a>
+                <a
+                  href={BRAND.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-blue-600/20 border border-blue-500/30 px-4 py-1.5 text-xs font-bold text-blue-400 hover:bg-blue-600/30 transition btn-interactive"
+                >
+                  <FacebookIcon className="h-3.5 w-3.5 fill-current shrink-0" />
+                  <span>Official Facebook Community</span>
                 </a>
               </div>
             </div>
@@ -427,11 +469,11 @@ function RootComponent() {
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-white">Official Consular Links</p>
               <ul className="mt-3 space-y-2 text-xs">
-                <li><a href="https://www.universitaly.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Universitaly Portal ↗</a></li>
-                <li><a href="https://www.cimea.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">CIMEA Verification ↗</a></li>
-                <li><a href="https://tolc.cisiaonline.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">CISIA TOLC & CEnT-S ↗</a></li>
-                <li><a href="https://studyinitaly.esteri.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Study in Italy (MAECI) ↗</a></li>
-                <li><a href="https://vistoperitalia.esteri.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Visto per l'Italia ↗</a></li>
+                <li><a href="https://www.universitaly.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">Universitaly Portal <ExternalLink className="h-3 w-3 inline" /></a></li>
+                <li><a href="https://www.cimea.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">CIMEA Verification <ExternalLink className="h-3 w-3 inline" /></a></li>
+                <li><a href="https://tolc.cisiaonline.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">CISIA TOLC & CEnT-S <ExternalLink className="h-3 w-3 inline" /></a></li>
+                <li><a href="https://studyinitaly.esteri.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">Study in Italy (MAECI) <ExternalLink className="h-3 w-3 inline" /></a></li>
+                <li><a href="https://vistoperitalia.esteri.it/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition flex items-center gap-1">Visto per l'Italia <ExternalLink className="h-3 w-3 inline" /></a></li>
               </ul>
             </div>
           </div>
@@ -443,7 +485,21 @@ function RootComponent() {
         </div>
       </footer>
 
-      {/* Floating Messenger AI Assistant: Help Me Bot */}
+      {/* Floating Quick WhatsApp Counselor Button (Bottom Left) */}
+      <div className="fixed bottom-5 left-4 sm:bottom-6 sm:left-6 z-40">
+        <a
+          href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I need guidance for Italian university admission & DSU scholarship.")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Direct WhatsApp Counselor"
+          className="group relative flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2.5 text-xs font-bold shadow-xl animate-pulse-ring-wa transition-transform hover:scale-105 active:scale-95"
+        >
+          <WhatsAppIcon className="h-4 w-4 fill-current shrink-0" />
+          <span className="hidden sm:inline font-extrabold tracking-tight">WhatsApp Help</span>
+        </a>
+      </div>
+
+      {/* Floating Messenger AI Assistant: Help Me Bot (Bottom Right) */}
       <HelpMeBot />
     </QueryClientProvider>
   );

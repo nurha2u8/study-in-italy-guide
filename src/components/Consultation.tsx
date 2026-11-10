@@ -4,9 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { submitConsultationRequest } from "@/lib/submissions.functions";
 import { BRAND } from "@/data/brand";
 import logo from "@/assets/euro-bangla-logo.png";
+import { WhatsAppIcon, FacebookIcon, Phone, Mail, MapPin, ExternalLink, Send } from "@/components/Icons";
 
 const empty = { name: "", phone: "", email: "", city: "", level: "Master's", last_degree: "", cgpa: "", english_test: "", intake: "", message: "" };
-const inp = "rounded-lg border bg-background px-3 py-2 font-normal";
+const inp = "rounded-xl border border-border/80 bg-background px-3.5 py-2.5 font-normal focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs";
 
 export function ConsultationForm() {
   const [f, setF] = useState(empty);
@@ -96,22 +97,37 @@ export function ConsultationForm() {
 
   return (
     <section id="consultation" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16">
-      <div className="grid gap-8 overflow-hidden rounded-3xl border bg-card p-6 shadow-soft md:grid-cols-[1fr_1.4fr] md:p-10">
+      <div className="grid gap-8 overflow-hidden rounded-3xl border border-border/80 bg-card p-6 shadow-soft md:grid-cols-[1fr_1.4fr] md:p-10 card-hover-lift">
         <div>
-          <img src={logo} alt={`${BRAND.name} logo`} className="h-28 w-28 rounded-2xl bg-background object-contain" />
-          <p className="mt-4 text-sm font-bold uppercase tracking-wider text-olive">Free consultation</p>
+          <img src={logo} alt={`${BRAND.name} logo`} className="h-24 w-24 rounded-2xl bg-background object-contain shadow-xs border border-border/40" />
+          <p className="mt-4 text-xs font-bold uppercase tracking-wider text-olive">Free consultation</p>
           <h2 className="mt-1 text-3xl font-bold">Apply with {BRAND.name}</h2>
-          <p className="mt-2 text-muted-foreground">{BRAND.tagline}. Tell us about your studies and we'll help you choose universities, prepare documents, CIMEA and your visa file — free first consultation.</p>
-          <p className="mt-3 text-sm italic">{BRAND.motto}</p>
-          <ul className="mt-5 grid gap-2 text-sm">
-            <li>📞 Italy: <a href={`tel:${BRAND.phoneIt.replace(/\s/g, "")}`} className="font-semibold text-primary">{BRAND.phoneIt}</a></li>
-            <li>💬 WhatsApp: <a href={BRAND.whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">{BRAND.whatsapp}</a></li>
-            <li>✉️ <a href={`mailto:${BRAND.email}`} className="font-semibold text-primary break-all">{BRAND.email}</a></li>
-            <li>📍 {BRAND.offices}</li>
-            <li>👍 <a href={BRAND.facebook} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">Facebook page ↗</a></li>
+          <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{BRAND.tagline}. Tell us about your studies and we'll help you choose universities, prepare documents, CIMEA and your visa file — free first consultation.</p>
+          <p className="mt-3 text-xs italic text-muted-foreground">{BRAND.motto}</p>
+          <ul className="mt-5 grid gap-2.5 text-xs">
+            <li className="flex items-center gap-2">
+              <Phone className="h-4 w-4 text-primary shrink-0" />
+              <span>Italy: <a href={`tel:${BRAND.phoneIt.replace(/\s/g, "")}`} className="font-bold text-primary hover:underline">{BRAND.phoneIt}</a></span>
+            </li>
+            <li className="flex items-center gap-2">
+              <WhatsAppIcon className="h-4 w-4 text-[#25D366] shrink-0 fill-current" />
+              <span>WhatsApp: <a href={BRAND.whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-[#25D366] hover:underline">{BRAND.whatsapp}</a></span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-primary shrink-0" />
+              <span><a href={`mailto:${BRAND.email}`} className="font-semibold text-foreground hover:underline break-all">{BRAND.email}</a></span>
+            </li>
+            <li className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-olive shrink-0" />
+              <span className="text-muted-foreground">{BRAND.offices}</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <FacebookIcon className="h-4 w-4 text-[#1877F2] shrink-0 fill-current" />
+              <span><a href={BRAND.facebook} target="_blank" rel="noopener noreferrer" className="font-bold text-[#1877F2] hover:underline flex items-center gap-1">Facebook Community <ExternalLink className="h-3 w-3 inline" /></a></span>
+            </li>
           </ul>
         </div>
-        <form onSubmit={submit} className="grid gap-3 text-sm sm:grid-cols-2">
+        <form onSubmit={submit} className="grid gap-3.5 text-xs sm:grid-cols-2">
           {/* Honeypot field for bot mitigation */}
           <input
             type="text"
@@ -124,32 +140,34 @@ export function ConsultationForm() {
             aria-hidden="true"
           />
 
-          <label className="grid gap-1 font-semibold">Full name *<input required value={f.name} onChange={set("name")} maxLength={120} className={inp} /></label>
-          <label className="grid gap-1 font-semibold">Phone / WhatsApp *<input required value={f.phone} onChange={set("phone")} maxLength={40} placeholder="+880…" className={inp} /></label>
-          <label className="grid gap-1 font-semibold">Email<input type="email" value={f.email} onChange={set("email")} maxLength={200} className={inp} /></label>
-          <label className="grid gap-1 font-semibold">Your city / district<input value={f.city} onChange={set("city")} maxLength={120} className={inp} /></label>
-          <label className="grid gap-1 font-semibold">I want to apply for
+          <label className="grid gap-1 font-bold text-foreground">Full name *<input required value={f.name} onChange={set("name")} maxLength={120} className={inp} placeholder="Your full name" /></label>
+          <label className="grid gap-1 font-bold text-foreground">Phone / WhatsApp *<input required value={f.phone} onChange={set("phone")} maxLength={40} placeholder="+880 1..." className={inp} /></label>
+          <label className="grid gap-1 font-bold text-foreground">Email<input type="email" value={f.email} onChange={set("email")} maxLength={200} placeholder="your.email@example.com" className={inp} /></label>
+          <label className="grid gap-1 font-bold text-foreground">Your city / district<input value={f.city} onChange={set("city")} maxLength={120} placeholder="e.g. Dhaka, Chittagong, Khulna" className={inp} /></label>
+          <label className="grid gap-1 font-bold text-foreground">I want to apply for
             <select value={f.level} onChange={set("level")} className={inp}><option>Bachelor's</option><option>Master's</option><option>PhD</option><option>Not sure yet</option></select>
           </label>
-          <label className="grid gap-1 font-semibold">Preferred intake<input value={f.intake} onChange={set("intake")} maxLength={60} placeholder="e.g. September 2027" className={inp} /></label>
-          <label className="grid gap-1 font-semibold">Last degree & subject<input value={f.last_degree} onChange={set("last_degree")} maxLength={200} placeholder="e.g. BSc in CSE" className={inp} /></label>
-          <label className="grid gap-1 font-semibold">CGPA / GPA<input value={f.cgpa} onChange={set("cgpa")} maxLength={40} placeholder="e.g. 3.25 / 4.00" className={inp} /></label>
-          <label className="grid gap-1 font-semibold sm:col-span-2">English test<input value={f.english_test} onChange={set("english_test")} maxLength={100} placeholder="e.g. IELTS 6.5 (no band less than 6), MOI, none yet" className={inp} /></label>
-          <label className="grid gap-1 font-semibold sm:col-span-2">Message<textarea value={f.message} onChange={set("message")} maxLength={2000} rows={3} placeholder="Subjects or universities you're interested in, questions…" className="rounded-lg border bg-background p-3 font-normal" /></label>
-          <button disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2 hover:opacity-90 transition">
-            {busy ? "Sending…" : "Get free consultation & open WhatsApp →"}
+          <label className="grid gap-1 font-bold text-foreground">Preferred intake<input value={f.intake} onChange={set("intake")} maxLength={60} placeholder="e.g. September 2027" className={inp} /></label>
+          <label className="grid gap-1 font-bold text-foreground">Last degree & subject<input value={f.last_degree} onChange={set("last_degree")} maxLength={200} placeholder="e.g. BSc in CSE / BBA" className={inp} /></label>
+          <label className="grid gap-1 font-bold text-foreground">CGPA / GPA<input value={f.cgpa} onChange={set("cgpa")} maxLength={40} placeholder="e.g. 3.25 / 4.00" className={inp} /></label>
+          <label className="grid gap-1 font-bold text-foreground sm:col-span-2">English test<input value={f.english_test} onChange={set("english_test")} maxLength={100} placeholder="e.g. IELTS 6.5 (no band < 6), MOI, or none yet" className={inp} /></label>
+          <label className="grid gap-1 font-bold text-foreground sm:col-span-2">Message<textarea value={f.message} onChange={set("message")} maxLength={2000} rows={3} placeholder="Subjects or universities you are interested in, questions about DSU scholarships..." className="rounded-xl border border-border/80 bg-background p-3 font-normal focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs" /></label>
+          <button disabled={busy} className="rounded-full wa-brand-btn px-6 py-3.5 font-bold shadow-md disabled:opacity-60 sm:col-span-2 btn-interactive flex items-center justify-center gap-2 text-sm">
+            <WhatsAppIcon className="h-5 w-5 fill-current shrink-0" />
+            <span>{busy ? "Sending…" : "Get Free Consultation & Open WhatsApp →"}</span>
           </button>
           {msg && (
-            <div className={`sm:col-span-2 rounded-xl p-4 text-center ${msg.ok ? "bg-olive/15 text-foreground" : "bg-destructive/10 text-destructive"}`}>
-              <p className="font-semibold text-sm">{msg.t}</p>
+            <div className={`sm:col-span-2 rounded-2xl p-4 text-center ${msg.ok ? "bg-olive/15 text-foreground" : "bg-destructive/10 text-destructive"}`}>
+              <p className="font-bold text-xs">{msg.t}</p>
               {waLink && (
                 <a
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#20ba5a] transition"
+                  className="mt-3 inline-flex items-center justify-center gap-2 rounded-full wa-brand-btn px-6 py-2.5 text-xs font-bold text-white shadow-md transition btn-interactive"
                 >
-                  💬 Open in WhatsApp Now
+                  <WhatsAppIcon className="h-4 w-4 fill-current shrink-0" />
+                  <span>Open in WhatsApp Now</span>
                 </a>
               )}
             </div>
@@ -178,11 +196,16 @@ export function ConsultationAdmin() {
               <strong>{r.name} · {r.level}</strong>
               <span className="text-muted-foreground">{new Date(r.created_at).toLocaleString()} · {r.status}</span>
             </div>
-            <p className="mt-1">📞 <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="text-primary underline">{r.phone}</a>{r.email && <> · {r.email}</>}{r.city && <> · {r.city}</>}</p>
+            <p className="mt-1 flex items-center gap-1.5">
+              <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
+              <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="text-primary font-bold underline">{r.phone}</a>
+              {r.email && <> · {r.email}</>}
+              {r.city && <> · {r.city}</>}
+            </p>
             <p className="mt-1 text-muted-foreground">{[r.last_degree, r.cgpa && `CGPA ${r.cgpa}`, r.english_test, r.intake && `Intake ${r.intake}`].filter(Boolean).join(" · ")}</p>
             {r.message && <p className="mt-1 whitespace-pre-wrap">{r.message}</p>}
             <div className="mt-2 flex gap-3">
-              {["new", "contacted", "closed"].filter((s) => s !== r.status).map((s) => <button key={s} onClick={() => setStatus(r.id, s)} className="text-primary">Mark {s}</button>)}
+              {["new", "contacted", "closed"].filter((s) => s !== r.status).map((s) => <button key={s} onClick={() => setStatus(r.id, s)} className="text-primary font-semibold">Mark {s}</button>)}
             </div>
           </div>
         ))}

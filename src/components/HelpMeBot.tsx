@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { askHelpMeBot } from "@/lib/bot.functions";
 import { generateSmartEducationalFallback } from "@/lib/bot-knowledge";
+import { Bot, Send, X as CloseIcon, RotateCcw, Sparkles, WhatsAppIcon } from "@/components/Icons";
 
 interface ChatMessage {
   id: string;
@@ -12,10 +13,10 @@ interface ChatMessage {
 }
 
 const STARTER_PROMPTS = [
-  "🎯 Assess my CGPA & profile for DSU scholarship",
-  "🏛️ Which universities accept MOI without IELTS?",
-  "💰 What is the total budget needed to study in Italy?",
-  "📅 Which admission calls are closing soon?",
+  "Assess my CGPA & profile for DSU scholarship",
+  "Which universities accept MOI without IELTS?",
+  "What is the total budget needed to study in Italy?",
+  "Which admission calls are closing soon?",
 ];
 
 const INITIAL_WELCOME_MESSAGE: ChatMessage = {
@@ -255,17 +256,17 @@ export function HelpMeBot() {
   return (
     <>
       {/* Floating Messenger Launcher Button */}
-      <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2">
+      <div className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5">
         {!isOpen && (
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/95 px-3.5 py-2 text-xs font-bold text-foreground shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-primary/50"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/95 px-4 py-2.5 text-xs font-bold text-foreground shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-primary/50 btn-interactive"
           >
             <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Help Me Bot</span>
-            <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[10px] font-extrabold text-primary">
-              AI
+            <span>Ask AI Advisor</span>
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-extrabold text-primary">
+              Instant
             </span>
           </button>
         )}
@@ -274,7 +275,7 @@ export function HelpMeBot() {
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close Help Me Bot" : "Open Help Me Bot"}
-          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-primary/90 text-primary-foreground shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/20"
+          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-all duration-300 hover:scale-108 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/20 animate-pulse-ring-ai btn-interactive"
         >
           {/* Active online pulse ring */}
           <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4">
@@ -283,9 +284,9 @@ export function HelpMeBot() {
           </span>
 
           {isOpen ? (
-            <span className="text-2xl font-bold">✕</span>
+            <CloseIcon className="h-6 w-6 stroke-[2.5]" />
           ) : (
-            <span className="text-2xl">💬</span>
+            <Bot className="h-7 w-7" />
           )}
 
           {hasUnread && !isOpen && (
@@ -305,8 +306,8 @@ export function HelpMeBot() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border/70 bg-gradient-to-r from-card via-muted/40 to-card px-4 py-3.5">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-black text-lg shadow-sm">
-                🤖
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+                <Bot className="h-5 w-5" />
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-card"></span>
               </div>
               <div className="min-w-0">
@@ -318,7 +319,7 @@ export function HelpMeBot() {
                 </div>
                 <p className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                  <span>Online · Italian Admissions Advisor</span>
+                  <span>Online · Admissions & Scholarship Counselor</span>
                 </p>
               </div>
             </div>
@@ -328,17 +329,17 @@ export function HelpMeBot() {
                 type="button"
                 onClick={handleClearChat}
                 title="Reset conversation"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground btn-interactive"
               >
-                🗑️
+                <RotateCcw className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground font-bold text-sm"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground font-bold btn-interactive"
               >
-                ✕
+                <CloseIcon className="h-5 w-5" />
               </button>
             </div>
           </div>
@@ -386,8 +387,9 @@ export function HelpMeBot() {
             {/* Quick Starter Chips (shown when only initial message exists) */}
             {messages.length === 1 && !isTyping && (
               <div className="mt-4 space-y-2 border-t border-border/50 pt-3">
-                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
-                  Suggested Questions:
+                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                  <Sparkles className="h-3 w-3 text-primary" />
+                  <span>Suggested Questions:</span>
                 </p>
                 <div className="flex flex-col gap-1.5">
                   {STARTER_PROMPTS.map((prompt, idx) => (
@@ -395,7 +397,7 @@ export function HelpMeBot() {
                       key={idx}
                       type="button"
                       onClick={() => handleSend(prompt)}
-                      className="rounded-xl border border-border/80 bg-background/80 px-3 py-2 text-left text-xs font-semibold text-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary shadow-xs"
+                      className="rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-left text-xs font-semibold text-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary shadow-xs btn-interactive"
                     >
                       {prompt}
                     </button>
@@ -428,9 +430,9 @@ export function HelpMeBot() {
                 type="submit"
                 disabled={!inputValue.trim() || isTyping}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed font-bold"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed font-bold btn-interactive"
               >
-                ➤
+                <Send className="h-4 w-4" />
               </button>
             </form>
 
@@ -440,9 +442,10 @@ export function HelpMeBot() {
                 href="https://wa.me/8801410005623"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1.5 transition btn-interactive"
               >
-                <span>💬 Human Counselor</span>
+                <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366] fill-current shrink-0" />
+                <span>Human Counselor (WhatsApp)</span>
               </a>
             </div>
           </div>
