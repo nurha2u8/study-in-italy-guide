@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { universities, byRegion } from "@/data/universities";
 import { parseFee } from "@/lib/deadlines";
+import { getUniversityImage } from "@/data/university-images";
 
 export const Route = createFileRoute("/universities/")({
   head: () => ({
@@ -116,51 +117,78 @@ export function Page() {
       </div>
 
       {/* Grid of Universities */}
-      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {list.map((u) => {
           const { isFree, label: feeLabel } = parseFee(u.fee);
           const totalProgs = (u.bachelors?.length || 0) + (u.masters?.length || 0);
+          const img = getUniversityImage(u.slug);
 
           return (
             <Link
               key={u.slug}
               to="/blog/$slug"
               params={{ slug: u.slug }}
-              className="group flex flex-col justify-between rounded-2xl border bg-card p-6 shadow-soft transition hover:-translate-y-1 hover:border-primary/50 hover:shadow-md"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border bg-card shadow-soft transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-wider text-olive">{u.city} · {u.region}</p>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${isFree ? "bg-olive/15 text-olive" : "bg-primary/10 text-primary"}`}>
+              {/* Campus Preview Image Banner */}
+              <div className="relative h-44 w-full overflow-hidden bg-muted">
+                <img
+                  src={img.campusImage}
+                  alt={img.alt}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src =
+                      "https://images.unsplash.com/photo-1523906834658-6e2522d4282d?auto=format&fit=crop&w=600&q=80";
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
+                <div className="absolute top-3 right-3">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-sm backdrop-blur-md ${
+                      isFree ? "bg-olive/90 text-white" : "bg-card/90 text-foreground"
+                    }`}
+                  >
                     {feeLabel}
                   </span>
                 </div>
-
-                <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition">
-                  {u.name}
-                </h2>
-
-                <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">
-                  <div className="flex justify-between">
-                    <span>CGPA Cutoff:</span>
-                    <span className="font-semibold text-foreground">{u.cgpa || "No strict CGPA"}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>English Certificate:</span>
-                    <span className="font-semibold text-foreground truncate max-w-[170px]" title={u.english}>
-                      {u.english || "MOI / IELTS"}
-                    </span>
-                  </div>
+                <div className="absolute bottom-2.5 left-3.5 right-3.5 text-white">
+                  <p className="text-xs font-semibold drop-shadow-sm flex items-center gap-1.5">
+                    <span>📍</span>
+                    <span>{u.city} · {u.region}</span>
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t pt-3 text-xs">
-                <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-foreground">
-                  {totalProgs > 0 ? `${totalProgs} English Programmes` : "Programmes Available"}
-                </span>
-                <span className="font-semibold text-primary group-hover:translate-x-0.5 transition">
-                  View Full Guide →
-                </span>
+              {/* Card Body */}
+              <div className="flex flex-1 flex-col justify-between p-5">
+                <div>
+                  <h2 className="text-lg font-bold tracking-tight text-foreground transition group-hover:text-primary">
+                    {u.name}
+                  </h2>
+
+                  <div className="mt-3.5 space-y-1.5 text-xs text-muted-foreground">
+                    <div className="flex justify-between">
+                      <span>CGPA Cutoff:</span>
+                      <span className="font-semibold text-foreground">{u.cgpa || "No strict CGPA"}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>English Certificate:</span>
+                      <span className="font-semibold text-foreground truncate max-w-[170px]" title={u.english}>
+                        {u.english || "MOI / IELTS"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t pt-3 text-xs">
+                  <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-foreground">
+                    {totalProgs > 0 ? `${totalProgs} English Programmes` : "Programmes Available"}
+                  </span>
+                  <span className="font-semibold text-primary transition group-hover:translate-x-0.5">
+                    View Guide →
+                  </span>
+                </div>
               </div>
             </Link>
           );

@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { BRAND } from "@/data/brand";
 import universitiesData from "@/data/universities.json";
 import callsData from "@/data/calls.json";
+import { getUniversityImage } from "@/data/university-images";
 
 export const Route = createFileRoute("/cost-calculator")({
   head: () => ({
@@ -318,6 +319,33 @@ function CostCalculator() {
                 ))}
               </select>
             </div>
+
+            {/* University Campus Snapshot */}
+            {(() => {
+              const uniImg = getUniversityImage(uni.slug);
+              return (
+                <div className="relative h-28 w-full overflow-hidden rounded-xl border border-border/70 bg-muted">
+                  <img
+                    src={uniImg.campusImage}
+                    alt={uniImg.alt}
+                    className="h-full w-full object-cover transition duration-300"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        "https://images.unsplash.com/photo-1523906834658-6e2522d4282d?auto=format&fit=crop&w=600&q=80";
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-white text-[11px]">
+                    <span className="font-semibold drop-shadow-sm truncate max-w-[210px]" title={uniImg.caption}>
+                      🏛️ {uniImg.caption}
+                    </span>
+                    <span className="shrink-0 bg-white/20 backdrop-blur-md rounded px-2 py-0.5 text-[10px] font-bold">
+                      {uni.tier} Cost Tier
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* University Fee & Scholarship Snapshot Badge */}
             <div className="rounded-2xl border bg-muted/40 p-3.5 text-xs space-y-2">

@@ -11,6 +11,7 @@ import { ItalyMap } from "@/components/ItalyMap";
 import { uniFacts, cityLife, NATIONAL, FACTS_CHECKED_ON, type RentRangeObj, type PartTimeJobsObj } from "@/data/student-life";
 import { BRAND } from "@/data/brand";
 import scholarships from "@/data/scholarships.json";
+import { getUniversityImage } from "@/data/university-images";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params, context }) => {
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   head: ({ loaderData }) => {
     const u = loaderData?.u;
+    const imgMeta = u ? getUniversityImage(u.slug) : null;
     const t = u ? `${u.name} – Complete Admission & Student Guide (AY 2026/27)` : "Guide not found";
     const d = u
       ? `Complete international student guide for ${u.name} (${u.city}, Italy): entry requirements (CGPA & IELTS/MOI), English-taught programmes, admission portal, living costs, part-time jobs, codice fiscale, and permesso di soggiorno.`
@@ -32,6 +34,12 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: t },
         { property: "og:description", content: d },
         { property: "og:type", content: "article" },
+        ...(imgMeta?.campusImage
+          ? [
+              { property: "og:image", content: imgMeta.campusImage },
+              { name: "twitter:image", content: imgMeta.campusImage },
+            ]
+          : []),
         { name: "twitter:card", content: "summary_large_image" },
       ],
     };
@@ -100,6 +108,7 @@ function Page() {
   const calls = sortCalls(data.filter((c) => c.university_slug === u.slug));
   const f = uniFacts(u.slug);
   const c = cityLife(u.city);
+  const uniImg = getUniversityImage(u.slug);
   const scholAgency = (scholarships as any[]).find(
     (s) => s.university_slugs?.includes(u.slug) || (s.region && s.region.toLowerCase() === u.region.toLowerCase())
   );
@@ -239,6 +248,41 @@ function Page() {
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Intake</span>
                   <span className="font-bold text-foreground">Academic Year 2026/27</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Official Campus Heritage Photography Showcase */}
+          <div className="mt-8 overflow-hidden rounded-2xl border border-border/80 bg-neutral-950 shadow-md">
+            <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full max-h-[420px] overflow-hidden bg-muted">
+              <img
+                src={uniImg.campusImage}
+                alt={uniImg.alt}
+                loading="eager"
+                className="h-full w-full object-cover object-center transition duration-700 hover:scale-[1.02]"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src =
+                    "https://images.unsplash.com/photo-1523906834658-6e2522d4282d?auto=format&fit=crop&w=1200&q=80";
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
+              <div className="absolute bottom-3.5 left-4 right-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-white">
+                <div className="space-y-1.5 max-w-2xl">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white">
+                    🏛️ Official Campus Heritage & Architecture
+                  </span>
+                  <p className="text-sm sm:text-base font-medium drop-shadow-sm leading-snug">
+                    {uniImg.caption}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-white/90 shrink-0">
+                  <span className="rounded-md bg-black/40 backdrop-blur-md px-2.5 py-1 font-mono text-[11px] font-semibold">
+                    📍 {u.city}, {u.region}
+                  </span>
+                  <span className="rounded-md bg-olive/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white">
+                    Public Campus
+                  </span>
                 </div>
               </div>
             </div>
