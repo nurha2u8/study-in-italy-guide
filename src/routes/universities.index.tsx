@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { universities, byRegion } from "@/data/universities";
+import { universities, byRegion, formatCgpaDisplay, formatEnglishDisplay } from "@/data/universities";
 import { parseFee } from "@/lib/deadlines";
 import { getUniversityImage } from "@/data/university-images";
 
@@ -139,7 +139,7 @@ export function Page() {
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src =
-                      "https://images.unsplash.com/photo-1523906834658-6e2522d4282d?auto=format&fit=crop&w=600&q=80";
+                      "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=80";
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
@@ -168,14 +168,16 @@ export function Page() {
                   </h2>
 
                   <div className="mt-3.5 space-y-1.5 text-xs text-muted-foreground">
-                    <div className="flex justify-between">
+                    <div className="flex items-center justify-between">
                       <span>CGPA Cutoff:</span>
-                      <span className="font-semibold text-foreground">{u.cgpa || "No strict CGPA"}</span>
+                      <span className="font-semibold text-foreground">
+                        {formatCgpaDisplay(u.cgpa)}
+                      </span>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-center justify-between">
                       <span>English Certificate:</span>
                       <span className="font-semibold text-foreground truncate max-w-[170px]" title={u.english}>
-                        {u.english || "MOI / IELTS"}
+                        {formatEnglishDisplay(u.english)}
                       </span>
                     </div>
                   </div>

@@ -331,7 +331,7 @@ function CostCalculator() {
                     className="h-full w-full object-cover transition duration-300"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
-                        "https://images.unsplash.com/photo-1523906834658-6e2522d4282d?auto=format&fit=crop&w=600&q=80";
+                        "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=80";
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />

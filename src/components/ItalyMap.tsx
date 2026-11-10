@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { University } from "@/data/universities";
+import { getUniversityImage } from "@/data/university-images";
+import { parseFee } from "@/lib/deadlines";
 
 function ensureLeafletCss() {
   if (typeof document === "undefined") return;
@@ -135,49 +137,52 @@ export function ItalyMap({ items, height = 620 }: { items: University[]; height?
     items.forEach((u) => {
       if (typeof u.lat !== "number" || typeof u.lng !== "number") return;
       const marker = L.marker([u.lat, u.lng], { icon: customIcon, title: u.name });
+      const imgMeta = getUniversityImage(u.slug);
+      const { isFree, label: feeLabel } = parseFee(u.fee);
+      const totalProgs = (u.bachelors?.length || 0) + (u.masters?.length || 0);
 
       const popupDiv = document.createElement("div");
-      popupDiv.style.cssText = "font-family: 'Manrope', system-ui, sans-serif; padding: 6px; min-width: 200px;";
+      popupDiv.style.cssText = "font-family: 'Manrope', system-ui, sans-serif; padding: 2px; min-width: 220px; max-width: 260px;";
 
-      const titleEl = document.createElement("strong");
-      titleEl.style.cssText = "display: block; font-size: 14px; color: #1c1917; line-height: 1.3;";
-      titleEl.textContent = u.name;
-
-      const subtitleEl = document.createElement("p");
-      subtitleEl.style.cssText = "margin: 4px 0 10px 0; font-size: 12px; color: #78716c;";
-      subtitleEl.textContent = `${u.city}, ${u.region} (Italy)`;
-
-      const badgeEl = document.createElement("span");
-      badgeEl.style.cssText = "display: inline-block; background: #f5f5f4; color: #b5532f; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; margin-bottom: 8px;";
-      badgeEl.textContent = "Public University";
-
-      const btn = document.createElement("button");
-      btn.textContent = "View University Guide →";
-      btn.style.cssText = `
-        display: block;
-        width: 100%;
-        text-align: center;
-        background-color: #b5532f;
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 11px;
-        padding: 7px 14px;
-        border-radius: 9999px;
-        border: none;
-        cursor: pointer;
-        font-family: inherit;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      popupDiv.innerHTML = `
+        <div style="position: relative; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: #eee; height: 90px;">
+          <img src="${imgMeta.campusImage}" alt="${imgMeta.alt}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=600&q=80'" />
+          <div style="position: absolute; top: 6px; right: 6px; background: ${isFree ? "rgba(46,125,50,0.92)" : "rgba(255,255,255,0.92)"}; color: ${isFree ? "#fff" : "#1c1917"}; padding: 2px 7px; border-radius: 9999px; font-size: 10px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.2);">
+            ${feeLabel}
+          </div>
+        </div>
+        <p style="margin: 0 0 2px 0; font-size: 10px; font-weight: 700; color: #b5532f; text-transform: uppercase; letter-spacing: 0.5px;">
+          📍 ${u.city} · ${u.region} (Italy)
+        </p>
+        <strong style="display: block; font-size: 13px; color: #1c1917; line-height: 1.3; font-weight: 800; margin-bottom: 4px;">${u.name}</strong>
+        <p style="margin: 0 0 6px 0; font-size: 11px; color: #555;">
+          🎓 <strong>${totalProgs}</strong> English Programmes
+        </p>
+        <p style="margin: 0 0 8px 0; font-size: 10px; color: #2e7d32; font-weight: 600;">
+          ✓ DSU Scholarship Eligible (€0 Tuition)
+        </p>
+        <button id="map-btn-${u.slug}" style="
+          display: block;
+          width: 100%;
+          text-align: center;
+          background-color: #b5532f;
+          color: #ffffff;
+          font-weight: 700;
+          font-size: 11px;
+          padding: 7px 14px;
+          border-radius: 9999px;
+          border: none;
+          cursor: pointer;
+          font-family: inherit;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        ">View University Guide →</button>
       `;
-      btn.onclick = () => {
+
+      popupDiv.querySelector(`#map-btn-${u.slug}`)?.addEventListener("click", () => {
         navigate({ to: "/blog/$slug", params: { slug: u.slug } });
-      };
+      });
 
-      popupDiv.appendChild(titleEl);
-      popupDiv.appendChild(subtitleEl);
-      popupDiv.appendChild(badgeEl);
-      popupDiv.appendChild(btn);
-
-      marker.bindPopup(popupDiv, { maxWidth: 260 });
+      marker.bindPopup(popupDiv, { maxWidth: 270 });
       markerGroup.addLayer(marker);
     });
 

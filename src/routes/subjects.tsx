@@ -4,8 +4,8 @@ import { allSubjects, bySlug } from "@/data/universities";
 import { z } from "zod";
 
 const searchSchema = z.object({
-  q: z.string().optional().default(""),
-  lvl: z.enum(["", "Bachelor", "Master", "PhD"]).optional().default(""),
+  q: z.string().optional().catch("").default(""),
+  lvl: z.string().optional().catch("").default(""),
 });
 
 export const Route = createFileRoute("/subjects")({
@@ -24,17 +24,35 @@ export const Route = createFileRoute("/subjects")({
 function Page() {
   const { q: initialQ, lvl: initialLvl } = useSearch({ from: "/subjects" });
   const all = allSubjects();
+
+  const normalizeLvl = (val?: string): "" | "Bachelor" | "Master" | "PhD" => {
+    if (!val) return "";
+    const lower = val.toLowerCase();
+    if (lower.startsWith("bach")) return "Bachelor";
+    if (lower.startsWith("mast")) return "Master";
+    if (lower.startsWith("phd")) return "PhD";
+    return "";
+  };
+
   const [q, setQ] = useState(initialQ || "");
-  const [lvl, setLvl] = useState<"" | "Bachelor" | "Master" | "PhD">(initialLvl || "");
+  const [lvl, setLvl] = useState<"" | "Bachelor" | "Master" | "PhD">(normalizeLvl(initialLvl));
 
   // Sync from URL params (when navigated from blog page)
   useEffect(() => {
-    if (initialQ) setQ(initialQ);
-    if (initialLvl) setLvl(initialLvl as typeof lvl);
+    if (initialQ !== undefined) setQ(initialQ);
+    if (initialLvl !== undefined) setLvl(normalizeLvl(initialLvl));
   }, [initialQ, initialLvl]);
 
   const list = all
-    .filter((s) => (!lvl || s.level === lvl) && s.name.toLowerCase().includes(q.toLowerCase()))
+    .filter((s) => {
+      if (lvl && s.level !== lvl) return false;
+      if (!q.trim()) return true;
+      const cleanQ = q.trim().toLowerCase();
+      const target = s.name.toLowerCase();
+      if (target.includes(cleanQ)) return true;
+      const terms = cleanQ.split(/\s+/).filter((t) => t.length > 2);
+      return terms.length > 0 && terms.every((t) => target.includes(t));
+    })
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const levelCounts = {

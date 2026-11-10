@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { bySlug } from "@/data/universities";
+import { bySlug, formatCgpaDisplay, formatEnglishDisplay } from "@/data/universities";
 import { callsQuery } from "@/lib/calls";
 import { sortCalls, parseFee } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
@@ -231,11 +231,11 @@ function Page() {
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">CGPA Cutoff</span>
-                  <span className="font-bold text-primary">{u.cgpa || "No strict CGPA"}</span>
+                  <span className="font-bold text-primary">{formatCgpaDisplay(u.cgpa)}</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">English Proof</span>
-                  <span className="font-bold text-foreground">{u.english || "MOI / IELTS B2"}</span>
+                  <span className="font-bold text-foreground">{formatEnglishDisplay(u.english)}</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Scholarship</span>
@@ -263,7 +263,7 @@ function Page() {
                 className="h-full w-full object-cover object-center transition duration-700 hover:scale-[1.02]"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src =
-                    "https://images.unsplash.com/photo-1523906834658-6e2522d4282d?auto=format&fit=crop&w=1200&q=80";
+                    "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80";
                 }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
@@ -393,19 +393,22 @@ function Page() {
               <div className="mt-4 max-h-[520px] overflow-y-auto pr-2 space-y-1.5">
                 {filteredList.length > 0 ? (
                   <div className="grid gap-2">
-                    {filteredList.map((prog, idx) => (
-                      <Link
-                        key={idx}
-                        to="/subjects"
-                        search={{ q: prog, lvl: activeTab === "masters" ? "Master" : activeTab === "bachelors" ? "Bachelor" : "PhD" } as any}
-                        className="group flex items-center justify-between rounded-xl border bg-background px-4 py-2.5 text-sm transition hover:border-primary/60 hover:bg-primary/5"
-                      >
-                        <span className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">{prog}</span>
-                        <span className="ml-3 shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary group-hover:bg-primary group-hover:text-white transition">
-                          English Taught ↗
-                        </span>
-                      </Link>
-                    ))}
+                    {filteredList.map((prog, idx) => {
+                      const cleanQuery = prog.split("(")[0].split("-")[0].trim();
+                      return (
+                        <Link
+                          key={idx}
+                          to="/subjects"
+                          search={{ q: cleanQuery, lvl: activeTab === "masters" ? "Master" : activeTab === "bachelors" ? "Bachelor" : "PhD" } as any}
+                          className="group flex items-center justify-between rounded-xl border bg-background px-4 py-2.5 text-sm transition hover:border-primary/60 hover:bg-primary/5"
+                        >
+                          <span className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">{prog}</span>
+                          <span className="ml-3 shrink-0 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary group-hover:bg-primary group-hover:text-white transition">
+                            English Taught ↗
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="py-8 text-center">
