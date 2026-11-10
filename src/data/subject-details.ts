@@ -1,12 +1,12 @@
 /**
  * Subject Intelligence & Educational Guidance Knowledge Base
  * 
- * Provides rich, authoritative educational intelligence for any English-taught programme
+ * Provides comprehensive, authoritative educational intelligence for all English-taught programmes
  * across Italian public universities:
- * - Field Overview (কী পড়ানো হয় / বিষয় বিবরণী)
- * - Target Audience & Eligibility (কাদের জন্য প্রযোজ্য ও ব্যাকগ্রাউন্ড)
- * - Why Study in Italy (কেন ইতালিতে পড়বেন, রিজিয়নাল ক্লাস্টার ও স্কলারশিপ)
- * - Career Scope & Realistic Salaries (ক্যারিয়ার সুযোগ ও ইউরোপিয়ান বেতন কাঠামো)
+ * - Programme Overview & Curriculum Structure
+ * - Target Audience & Entry Eligibility Criteria
+ * - Why Study in Italy (Regional Industry Clusters & Scholarships)
+ * - Career Scope & European Salary Benchmarks
  * - European Stay-Back & Post-Study Work Rights
  */
 
@@ -15,34 +15,33 @@ export interface SubjectDetailInfo {
   categoryName: string;
   badge: string;
   icon: string;
-  // Oi subject kemon (What is this subject about?)
+  // Programme Overview
   overview: {
-    bangla: string;
-    english: string;
+    description: string;
     coreFocus: string[];
   };
-  // Kader jonne (Who is it for? Eligibility & Target students)
+  // Target Audience & Eligibility
   targetAudience: {
-    bangla: string;
+    description: string;
     eligibleDegrees: string[];
     recommendedCgpa: string;
     prerequisites: string[];
   };
-  // Keno porbe (Why study in Italy? Regional advantages & Scholarships)
+  // Why Study in Italy (Regional Advantages & DSU Scholarships)
   whyStudyInItaly: {
-    bangla: string;
+    description: string;
     reasons: { title: string; desc: string; icon: string }[];
     scholarshipInfo: string;
   };
-  // Future career & salaries (ভবিষ্যত ক্যারিয়ার ও চাকরির সুযোগ)
+  // Career Opportunities & Salaries
   careerScope: {
-    bangla: string;
+    description: string;
     roles: string[];
     salaryItaly: string;
     salaryEurope: string;
     topHiringSectors: string[];
   };
-  // European work visa & migration
+  // European Post-Study Work Rights
   workRights: {
     visaType: string;
     duration: string;
@@ -57,36 +56,35 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "High-Priority STEM • Cutting-Edge Tech",
     icon: "🤖",
     overview: {
-      bangla: "এই বিষয়ে আধুনিক কৃত্রিম বুদ্ধিমত্তা (AI), ডিপ নিউরাল নেটওয়ার্ক, মেশিন লার্নিং অ্যালগরিদম, কম্পিউটার ভিশন, ন্যাচারাল ল্যাঙ্গুয়েজ প্রসেসিং (LLM) এবং ইন্ডাস্ট্রিয়াল রোবোটিক্স অটোমেশন গভীরভাবে পড়ানো হয়। শিক্ষার্থীরা বাস্তব জীবনের সমস্যা সমাধানে বুদ্ধিমান সফটওয়্যার ও রোবোটিক এজেন্ট তৈরি করতে শেখে।",
-      english: "Covers advanced Artificial Intelligence, deep learning neural networks, computer vision, natural language processing, intelligent autonomous robotics, and cyber-physical control architectures.",
-      coreFocus: ["Deep Learning & Neural Networks", "Natural Language Processing (NLP)", "Autonomous Robotics & Automation", "Computer Vision & Image Processing", "Edge AI & Embedded Intelligence"]
+      description: "Covers modern artificial intelligence, deep learning neural networks, machine learning algorithms, computer vision, natural language processing (LLMs), and autonomous robotics automation. Students gain hands-on laboratory experience building intelligent agents and deploying scalable AI systems for real-world industry challenges.",
+      coreFocus: ["Deep Learning & Neural Networks", "Natural Language Processing (NLP & LLMs)", "Autonomous Robotics & Motion Control", "Computer Vision & Advanced Image Processing", "Edge AI & Embedded Intelligence Architectures"]
     },
     targetAudience: {
-      bangla: "যারা কম্পিউটার সায়েন্স, সফটওয়্যার, ট্রিপল-ই, পরিসংখ্যান বা ফলিত গণিতে স্নাতক শেষ করেছেন এবং আধুনিক এআই প্রযুক্তিতে ক্যারিয়ার গড়তে দৃঢ়ভাবে আগ্রহী।",
-      eligibleDegrees: ["BSc in CSE / Software Engineering", "BSc in EEE / ECE", "BSc in Statistics / Applied Mathematics", "BSc in Robotics / Mechatronics"],
-      recommendedCgpa: "Min. 2.80 / 4.00 (Polimi / UniBo: 3.20+ recommended)",
-      prerequisites: ["Strong foundation in Python or C++", "Linear Algebra, Probability & Multivariable Calculus", "Data Structures & Algorithms fundamentals"]
+      description: "Designed for graduates with a strong computational, mathematical, or engineering background who want to pioneer next-generation intelligent algorithms and autonomous systems.",
+      eligibleDegrees: ["BSc in Computer Science & Engineering (CSE)", "BSc in Electrical & Electronic Engineering (EEE)", "BSc in Statistics / Applied Mathematics", "BSc in Robotics / Mechatronics Engineering"],
+      recommendedCgpa: "Min. 2.80 / 4.00 (Politecnico di Milano / UniBo recommend 3.20+)",
+      prerequisites: ["Strong foundation in Python, C++, or modern programming", "Linear Algebra, Multivariable Calculus, and Probability Theory", "Data Structures, Algorithms, and Discrete Mathematics"]
     },
     whyStudyInItaly: {
-      bangla: "ইতালি ইউরোপের অন্যতম বড় এআই ও সুপারকম্পিউটিং কেন্দ্র। বোলোনিয়াতে অবস্থিত CINECA Leonardo সুপারকম্পিউটার বিশ্বের ৪র্থ শক্তিশালী এআই সিস্টেম। এছাড়া পলিটেকনিকো দি মিলানো এবং তুরিন এআই রিসার্চে ইউরোপে শীর্ষ সারির।",
+      description: "Italy is one of Europe's foremost supercomputing and AI hubs. Bologna hosts the CINECA Leonardo Supercomputer—ranked the 4th most powerful supercomputer in the world. Furthermore, Politecnico di Milano, Politecnico di Torino, and University of Pisa maintain top-tier European research collaborations with major tech institutions.",
       reasons: [
-        { icon: "⚡", title: "CINECA Leonardo Supercomputer", desc: "বিশ্বের ৪র্থ পরাক্রমশালী এআই সুপারকম্পিউটার ইতালির বোলোনিয়ায় অবস্থিত, যা শিক্ষার্থীদের অত্যাধুনিক গবেষণার সুযোগ দেয়।" },
-        { icon: "🏆", title: "Top Ranked Tech Universities", desc: "Politecnico di Milano এবং Politecnico di Torino ইউরোপীয় ইউনিয়ন এবং বিশ্বের শীর্ষ ৫০ প্রযুক্তি বিশ্ববিদ্যালয়ের অন্তর্ভুক্ত।" },
-        { icon: "💶", title: "100% Tuition Waiver + DSU Cash", desc: "ইতালির রিজিয়নাল ডিএসইউ স্কলারশিপ পেলে পুরো টিউশন ফি ফ্রি এবং বছরে প্রায় ৮,৫০০ ইউরো পর্যন্ত ক্যাশ স্টাইপেন্ড ও ডরমিটরি পাওয়া যায়।" }
+        { icon: "⚡", title: "CINECA Leonardo Supercomputer", desc: "Access the world's 4th most powerful AI supercomputer in Bologna, enabling cutting-edge deep learning research." },
+        { icon: "🏆", title: "World-Ranked Engineering Faculties", desc: "Politecnico di Milano and Politecnico di Torino consistently rank among Europe's top 20 universities for technical sciences." },
+        { icon: "💶", title: "100% Tuition Waiver via DSU", desc: "Regional DSU scholarships provide complete tuition exemption, free campus accommodation, and up to €8,500/year cash stipend." }
       ],
-      scholarshipInfo: "DSU Scholarship provides 100% tuition exemption + up to €8,500/year annual cash grant + subsidized meals."
+      scholarshipInfo: "Eligible for 100% tuition waiver + up to €8,500/year living grant and subsidized campus dining."
     },
     careerScope: {
-      bangla: "ইউরোপ জুড়ে এআই ইঞ্জিনিয়ারদের চাহিদা আকাশচুম্বী। মাস্টার্স শেষে ইতালি ও পুরো ইউরোপের শীর্ষ টেক ও অটোমেশন প্রতিষ্ঠানে সরাসরি রিক্রুটমেন্ট হয়ে থাকে।",
-      roles: ["AI / Machine Learning Engineer", "Robotics Software Specialist", "Computer Vision Engineer", "Data & Algorithms Architect", "Autonomous Systems Developer"],
+      description: "Graduates are in exceptionally high demand across Europe's tech, automotive, and automation ecosystems, commanding competitive starting packages and immediate recruitment into research labs and global tech multinationals.",
+      roles: ["AI / Machine Learning Engineer", "Robotics Software Specialist", "Computer Vision Scientist", "Autonomous Systems Architect", "Applied AI Research Scientist"],
       salaryItaly: "€35,000 – €48,000 / year (Entry to Mid)",
       salaryEurope: "€65,000 – €95,000+ / year (Germany, Netherlands, Switzerland)",
-      topHiringSectors: ["Autonomous Automotive (Ferrari, Stellantis)", "Industrial Robotics (Comau)", "European Tech & Cloud Consultancy (Reply, Accenture)", "CINECA Research Institutes"]
+      topHiringSectors: ["Autonomous Automotive (Ferrari, Stellantis)", "Industrial Robotics (Comau)", "European Tech & Cloud Consultancy (Reply, Accenture)", "Supercomputing & Research Institutes"]
     },
     workRights: {
       visaType: "Permesso di Soggiorno per Ricerca Lavoro",
-      duration: "1 Year Post-Study Work Search Visa",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ১ বছর বৈধভাবে ইতালি ও পুরো সেনজেন জোনে চাকরির সন্ধান ও ওয়ার্ক পারমিটে রূপান্তরের সুযোগ রয়েছে।"
+      duration: "12 Months Post-Study Work Search Visa",
+      stayBackNote: "Graduates are granted a 1-year residence permit to seek full-time employment across the 27 Schengen countries, directly convertible into an EU Blue Card."
     }
   },
 
@@ -96,36 +94,35 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Most In-Demand STEM • Global Tech Mobility",
     icon: "💻",
     overview: {
-      bangla: "কম্পিউটার সায়েন্স ও সফটওয়্যার ইঞ্জিনিয়ারিং আধুনিক ডিজিটাল বিশ্বের চালিকাশক্তি। এতে ডিস্ট্রিবিউটেড সিস্টেমস, ক্লাউড কম্পিউটিং, অ্যাডভান্সড সফটওয়্যার আর্কিটেকচার, ডেটাবেস সিস্টেমস এবং অ্যালগরিদম ডিজাইন নিয়ে প্র্যাকটিক্যাল ল্যাব ও প্রজেক্ট নির্ভর পাঠদান করা হয়।",
-      english: "Comprehensive master's curriculum covering scalable software engineering, distributed systems, cloud computing, operating systems, algorithms, and secure enterprise software architectures.",
-      coreFocus: ["Distributed Systems & Cloud Architecture", "Advanced Software Engineering", "Scalable Database Systems", "Network Protocols & Distributed Computing", "Human-Computer Interaction (HCI)"]
+      description: "A comprehensive curriculum focused on large-scale distributed systems, enterprise software engineering, cloud computing architectures, secure operating systems, algorithm design, and human-computer interaction. Emphasizes rigorous software methodologies, scalable backend architectures, and production-grade software delivery.",
+      coreFocus: ["Distributed Systems & Cloud Architecture", "Advanced Software Engineering Methodologies", "High-Performance Computing & Database Systems", "Network Protocols & Distributed Security", "Full-Stack Web & Mobile Architectures"]
     },
     targetAudience: {
-      bangla: "যেকোনো স্বীকৃত বিশ্ববিদ্যালয় থেকে সিএসই, আইটি, সফটওয়্যার ইঞ্জিনিয়ারিং অথবা সমমানের টেকনিক্যাল বিষয়ে স্নাতক সম্পন্নকারী ছাত্র-ছাত্রী।",
-      eligibleDegrees: ["BSc in Computer Science & Engineering (CSE)", "BSc in Information Technology (IT)", "BSc in Software Engineering", "BSc in EEE with strong programming coursework"],
-      recommendedCgpa: "Min. 2.70 / 4.00 (Competitive unis: 3.00+)",
-      prerequisites: ["Object-Oriented Programming (Java, C++, or Python)", "Data Structures and Algorithm Analysis", "Basic Computer Networking and Database Systems"]
+      description: "Tailored for university graduates in computer science, software engineering, information technology, or related technical disciplines looking to excel in international software engineering and distributed infrastructure.",
+      eligibleDegrees: ["BSc in Computer Science & Engineering (CSE)", "BSc in Information Technology (IT)", "BSc in Software Engineering", "BSc in EEE with substantial programming and algorithms coursework"],
+      recommendedCgpa: "Min. 2.70 / 4.00 (Competitive universities: 3.00+)",
+      prerequisites: ["Object-Oriented Programming (Java, C++, or Python)", "Data Structures and Algorithm Analysis", "Relational Database Management Systems (SQL) & Operating Systems"]
     },
     whyStudyInItaly: {
-      bangla: "মিলান ও তুরিন ইউরোপের অন্যতম দ্রুত বর্ধনশীল টেক হাব। আন্তর্জাতিক শিক্ষার্থীদের কোনো টিউশন ফি ছাড়াই বিশ্বমানের ডিগ্রি এবং বিশ্বখ্যাত ইউরোপীয় ক্লাউড কোম্পানিতে কাজের সংযোগ দেয় ইতালি।",
+      description: "Milan and Turin serve as northern Italy's thriving tech corridors, hosting major European engineering offices for Amazon, Google, Microsoft, Oracle, and Reply. Italian public universities offer 120 ECTS Bologna-compliant degrees that are recognized seamlessly worldwide.",
       reasons: [
-        { icon: "🌐", title: "Thriving Milan & Turin Tech Ecosystem", desc: "ইতালির শিল্প কেন্দ্র মিলান ও তুরিনে আমাজন, গুগল, ওরাকল, রিপ্লাই এবং মাইক্রোসফটের বিশাল ইউরোপীয় অফিস রয়েছে।" },
-        { icon: "🎓", title: "Bologna Accord Global Recognition", desc: "ইতালির বিশ্ববিদ্যালয় ডিগ্রি ১২০ ক্রেডিট (ECTS) যুক্ত হওয়ায় সমগ্র ইউরোপ, কানাডা এবং আমেরিকায় সরাসরি স্বীকৃত।" },
-        { icon: "💰", title: "Zero Financial Burden", desc: "রিজিওনাল স্কলারশিপের মাধ্যমে বাংলাদেশি শিক্ষার্থীরা বিনা খরচে মাস্টার্স সম্পন্ন করে পরিবারে টাকা পাঠানো শুরু করতে পারে।" }
+        { icon: "🌐", title: "Thriving Milan & Turin Tech Hubs", desc: "Direct access to multinational tech corporations, venture incubators, and enterprise software hubs in northern Italy." },
+        { icon: "🎓", title: "Bologna Accord Global Recognition", desc: "120 ECTS master's degree accredited across the EU, the United States, Canada, and Australia." },
+        { icon: "💰", title: "Zero Financial Burden", desc: "Regional DSU scholarships enable international students to complete their master's degree free of tuition costs with generous living stipends." }
       ],
       scholarshipInfo: "100% University Tuition Waiver + €7,500–€8,500/year DSU Stipend + Free University Canteen Meals."
     },
     careerScope: {
-      bangla: "কম্পিউটার সায়েন্স গ্র্যাজুয়েটদের চাকরির জন্য কোনো সীমানা নেই। ইতালিতে পড়াশোনা শেষ করে জার্মান ব্লু কার্ড, নেদারল্যান্ডস নলেজ মাইগ্রেন্ট বা ইতালিয়ান ওয়ার্ক পারমিটে দ্রুত স্থায়ী হওয়া যায়।",
+      description: "Computer science graduates enjoy zero unemployment and flexible international career mobility across Europe, easily qualifying for skilled worker status and EU Blue Cards upon securing an engineering contract.",
       roles: ["Full-Stack Software Engineer", "Cloud Infrastructure Architect", "DevOps & SRE Engineer", "Backend Systems Engineer", "Technical Solutions Architect"],
       salaryItaly: "€32,000 – €44,000 / year",
       salaryEurope: "€60,000 – €85,000+ / year",
-      topHiringSectors: ["Enterprise Software (SAP, Oracle)", "Fintech & Banking Systems", "Global IT Consulting (Deloitte, Accenture, Capgemini)", "Aerospace & Automotive Embedded Tech"]
+      topHiringSectors: ["Enterprise Software Platforms (SAP, Oracle)", "Fintech & Banking Systems", "Global IT Consulting (Deloitte, Accenture, Capgemini)", "Aerospace & Automotive Embedded Tech"]
     },
     workRights: {
       visaType: "Job Search Residence Permit (Ricerca Lavoro)",
       duration: "12 Months Post-Graduation Extension",
-      stayBackNote: "ইতালিতে ১ বছরের জব সার্চ পারমিটের সময় পুরো সেনজেনভুক্ত ২৭টি দেশে ইন্টারভিউ ও চাকরির সুযোগ পাওয়া যায়।"
+      stayBackNote: "The 1-year post-study residence permit allows you to interview, intern, and transition into full-time employment throughout Italy and the European Union."
     }
   },
 
@@ -135,36 +132,35 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Fastest Growing Discipline • Corporate Analytics",
     icon: "📊",
     overview: {
-      bangla: "বিগ ডেটা অ্যানালাইটিক্স, স্ট্যাটিস্টিক্যাল লার্নিং, ডেটা ইঞ্জিনিয়ারিং পাইপলাইন এবং বিজনেস ডিসিশন মেকিংয়ের সমন্বয়ে এই কোর্সটি গড়ে উঠেছে। কর্পোরেট জটিল ডেটা থেকে কার্যকর পূর্বাভাস ও ব্যবসায়িক সিদ্ধান্ত তৈরিতে প্রয়োজনীয় দক্ষতা শেখানো হয়।",
-      english: "Focuses on statistical modeling, big data distributed processing, predictive analytics, enterprise business intelligence, and scalable data engineering infrastructures.",
-      coreFocus: ["Statistical Machine Learning", "Big Data Engineering (Spark, Hadoop, Kafka)", "Data Warehousing & Cloud Data Lakes", "Business Analytics & Predictive Modeling", "Data Visualization & Executive Reporting"]
+      description: "Combines big data distributed computing, statistical machine learning, predictive modeling, data pipeline engineering, and strategic business intelligence. Equips students with the technical and quantitative analytical acumen required to extract actionable foresight from massive corporate and scientific datasets.",
+      coreFocus: ["Statistical Machine Learning & Predictive Modeling", "Big Data Engineering (Spark, Hadoop, Kafka)", "Data Warehousing & Cloud Data Lakes", "Business Analytics & Quantitative Decision Theory", "Data Visualization & Executive Storytelling"]
     },
     targetAudience: {
-      bangla: "সিএসই, গণিত, পরিসংখ্যান, অর্থনীতি, ফিন্যান্স বা ইঞ্জিনিয়ারিং ব্যাকগ্রাউন্ডের শিক্ষার্থীরা যারা ডেটা-ড্রিভেন টেকনিক্যাল ও স্ট্র্যাটেজিক ভূমিকায় কাজ করতে চান।",
-      eligibleDegrees: ["BSc in CSE / Software Engineering", "BSc in Statistics / Mathematics", "BBA / BSc in Economics or Finance with quantitative focus", "BSc in Industrial or Electrical Engineering"],
+      description: "Geared towards graduates in computer science, statistics, mathematics, quantitative economics, finance, or engineering who want to drive strategic, data-centric innovation.",
+      eligibleDegrees: ["BSc in CSE / Software Engineering", "BSc in Statistics / Applied Mathematics", "BBA / BSc in Economics or Finance with quantitative focus", "BSc in Industrial or Electrical Engineering"],
       recommendedCgpa: "Min. 2.75 / 4.00",
-      prerequisites: ["Proficiency in Python or R", "Linear Algebra and Applied Probability", "Basic SQL and relational database queries"]
+      prerequisites: ["Proficiency in Python or R", "Linear Algebra, Multivariate Calculus, and Applied Probability", "Basic SQL and relational database query construction"]
     },
     whyStudyInItaly: {
-      bangla: "ইতালির এমিলিয়া-রোমানিয়া রিজিয়নকে ইউরোপের 'বিগ ডেটা ভ্যালি' (Big Data Valley) বলা হয়, যেখানে ইউরোপের ৭০% কম্পিউটিং সক্ষমতা কেন্দ্রীভূত। শীর্ষ গবেষণা প্রতিষ্ঠান ও ব্যাংকিং নেটওয়ার্কের কারণে ডেটা সায়েন্টিস্টদের প্রচুর চাহিদা রয়েছে।",
+      description: "Emilia-Romagna is recognized as Europe's 'Big Data Valley,' concentrating over 70% of Italy's scientific computing resources. With major European financial institutions and manufacturing conglomerates headquartered in northern Italy, data scientists enjoy high placement rates.",
       reasons: [
-        { icon: "🏢", title: "European Big Data Valley", desc: "বোলোনিয়া টেকনোপোল ইউরোপের আবহাওয়া, মহাকাশ এবং স্বাস্থ্য বিষয়ক সবচেয়ে বড় ডেটা হাব।" },
-        { icon: "📈", title: "Massive Enterprise Demand", desc: "ব্যাংকিং, ফ্যাশন এবং অটোমোটিভ সেক্টরে ডেটা সায়েন্স গ্র্যাজুয়েটদের দ্রুত উচ্চ বেতনে নিয়োগ দেওয়া হয়।" },
-        { icon: "🆓", title: "Full DSU Regional Grant", desc: "পরিবারের আর্থিক অসচ্ছলতা প্রমাণে বার্ষিক সম্পূর্ণ বিনামূল্যে থাকা, খাওয়া ও পড়ার ব্যবস্থা।" }
+        { icon: "🏢", title: "European Big Data Valley", desc: "Bologna Technopole hosts major European weather, astrophysics, and scientific data facilities." },
+        { icon: "📈", title: "High Enterprise Demand", desc: "Rapidly recruited by Italian banking giants, luxury automotive firms, and European retail analytics teams." },
+        { icon: "🆓", title: "Full DSU Regional Grant", desc: "Eligible for complete fee exemptions, free dormitory housing, and annual cash allowances." }
       ],
       scholarshipInfo: "Eligible for 100% regional tuition exemption + free hostel + €8,000+ yearly living stipend."
     },
     careerScope: {
-      bangla: "ডেটা সায়েন্স ও বিগ ডেটা প্রফেশনালরা বর্তমানে ইউরোপের অন্যতম শীর্ষ বেতনভোগী টেক এক্সপার্ট।",
+      description: "Data scientists and big data engineers consistently rank among the most lucrative and sought-after tech professionals across European corporate markets.",
       roles: ["Data Scientist", "Big Data Engineer", "Business Intelligence (BI) Analyst", "Machine Learning Pipeline Engineer", "Quantitative Risk Analyst"],
       salaryItaly: "€34,000 – €46,000 / year",
       salaryEurope: "€65,000 – €92,000 / year",
-      topHiringSectors: ["Financial Services & Fintech (UniCredit, Intesa)", "Telecoms (Vodafone, TIM)", "Fashion Analytics (Gucci, Prada, Yoox)", "E-commerce & Global Supply Chain"]
+      topHiringSectors: ["Financial Services & Fintech (UniCredit, Intesa)", "Telecommunications (Vodafone, TIM)", "Fashion & Retail Analytics (Gucci, Prada, Yoox)", "Supply Chain & Logistics Conglomerates"]
     },
     workRights: {
       visaType: "Italian Graduate Job Search Permit",
       duration: "1 Year Schengen Wide",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ১২ মাস সেনজেন এরিয়ায় ফুল-টাইম কাজ খুঁজতে পারা যায় এবং অফার পেলে সাথে সাথে ব্লু-কার্ডে কনভার্ট করা সম্ভব।"
+      stayBackNote: "Provides 12 months to secure full-time professional employment across all 27 Schengen nations, facilitating swift conversion to an EU Blue Card."
     }
   },
 
@@ -174,36 +170,35 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Mission Critical • Zero Unemployment",
     icon: "🛡️",
     overview: {
-      bangla: "সাইবার নিরাপত্তা, এথিক্যাল হ্যাকিং, ডিজিটাল ফরেনসিক্স, ক্রিপ্টোগ্রাফি, নেটওয়ার্ক ডিফেন্স এবং ক্লাউড সিকিউরিটি আর্কিটেকচার নিয়ে এই আধুনিক মাস্টার্স পরিচালিত হয়। কীভাবে সাইবার হামলা প্রতিরোধ করতে হয় এবং স্পর্শকাতর ডেটা সুরক্ষিত রাখতে হয় তা হাতে-কলমে শেখানো হয়।",
-      english: "Advanced defense against cyber warfare, ethical hacking, digital forensics, modern cryptography, cloud infrastructure hardening, network protocol security, and privacy compliance.",
-      coreFocus: ["Applied Cryptography & Privacy", "Ethical Hacking & Penetration Testing", "Digital Forensics & Incident Response", "Cloud & Network Security Hardening", "Cyber Threat Intelligence"]
+      description: "A specialized master's curriculum addressing modern cyber defense, penetration testing, cryptography, cloud security architecture, ethical hacking, digital forensics, and compliance frameworks. Students learn to protect enterprise infrastructures against sophisticated threat actors and state-sponsored cyber warfare.",
+      coreFocus: ["Applied Cryptography & Privacy Protocols", "Ethical Hacking & Penetration Testing", "Digital Forensics & Incident Response (DFIR)", "Cloud Infrastructure & Network Hardening", "Threat Intelligence & Risk Governance (NIS2)"]
     },
     targetAudience: {
-      bangla: "কম্পিউটার সায়েন্স, টেলিকমিউনিকেশন, ইনফরমেশন সিকিউরিটি বা সমমানের বিষয়ের গ্র্যাজুয়েটরা যারা সাইবার সিকিউরিটি স্পেশালিস্ট হিসেবে কাজ করতে চান।",
-      eligibleDegrees: ["BSc in CSE / Software Engineering", "BSc in Information Security / Telecommunications", "BSc in EEE / Applied Physics with networking knowledge"],
+      description: "Ideal for computer science, software engineering, telecommunications, or networking graduates aiming to become enterprise security architects and cyber defense specialists.",
+      eligibleDegrees: ["BSc in CSE / Software Engineering", "BSc in Information Security / Telecommunications", "BSc in EEE / Applied Physics with networking coursework"],
       recommendedCgpa: "Min. 2.75 / 4.00",
-      prerequisites: ["Computer Networking (TCP/IP, OSI model, routing)", "Operating System Internals (Linux command line)", "Scripting skills in Python or Bash"]
+      prerequisites: ["Computer Networking (TCP/IP, routing protocols, firewalls)", "Operating Systems Internals & Linux Command Line", "Scripting competency in Python, Bash, or PowerShell"]
     },
     whyStudyInItaly: {
-      bangla: "ইতালির ন্যাশনাল সাইবারসিকিউরিটি এজেন্সি (ACN) এবং ইউরোপীয় ইউনিয়নের সাইবার নির্দেশিকা (NIS2) এর কারণে ইতালির বিশ্ববিদ্যালয়গুলো সাইবার গবেষণায় ইউরোপের প্রথম সারিতে রয়েছে।",
+      description: "With the European Union's NIS2 cybersecurity directive and the expansion of Italy's National Cybersecurity Agency (ACN), Italian universities are at the forefront of European defense research and public-private security partnerships.",
       reasons: [
-        { icon: "🔒", title: "National Cyber Security Hubs", desc: "রোম সাপিয়েঞ্জা ও মিলান বাইকোকা বিশ্ববিদ্যালয় সরাসরি ইউরোপীয় সাইবার সিকিউরিটি প্রজেক্টে যুক্ত।" },
-        { icon: "💼", title: "Zero Global Unemployment", desc: "বিশ্বব্যাপী এবং বিশেষ করে ইউরোপীয় ইউনিয়নের দেশগুলোতে সাইবার সিকিউরিটি প্রফেশনালদের তীব্র সংকট রয়েছে।" },
-        { icon: "💶", title: "Full Regional Scholarships", desc: "টিউশন ফি ১০০% ফ্রি এবং পর্যাপ্ত মাসিক খরচের টাকা প্রদান করা হয় রিজিয়নাল স্কলারশিপ থেকে।" }
+        { icon: "🔒", title: "National Cyber Security Ecosystem", desc: "Leading research laboratories partnered with the Italian Cyber Security Agency and defense agencies." },
+        { icon: "💼", title: "Zero Global Unemployment", desc: "An acute talent shortage across the European Union guarantees immediate career opportunities for qualified cyber specialists." },
+        { icon: "💶", title: "Full Regional Scholarships", desc: "Complete tuition coverage and substantial annual living grants through regional student welfare bodies." }
       ],
       scholarshipInfo: "Zero tuition + up to €8,500/year DSU scholarship coverage."
     },
     careerScope: {
-      bangla: "সাইবার সিকিউরিটি ইঞ্জিনিয়ারদের কর্পোরেট এবং সরকারি উভয় সেক্টরে সর্বোচ্চ অগ্রাধিকার দিয়ে নিয়োগ দেওয়া হয়।",
+      description: "Cybersecurity professionals enjoy exceptional compensation, rapid career progression, and priority employment visa processing across European member states.",
       roles: ["Cybersecurity Specialist", "Security Operations Center (SOC) Analyst", "Penetration Tester / Ethical Hacker", "Cloud Security Architect", "Information Security Officer (CISO track)"],
       salaryItaly: "€36,000 – €50,000 / year",
       salaryEurope: "€70,000 – €105,000+ / year",
-      topHiringSectors: ["Defense & Aerospace (Leonardo, Thales)", "Banking & FinTech Infrastructure", "European Cybersecurity Consultancies", "Government Critical Infrastructure"]
+      topHiringSectors: ["Defense & Aerospace (Leonardo, Thales)", "Banking & FinTech Infrastructure", "European Cybersecurity Consultancies", "Government Critical Infrastructure Agencies"]
     },
     workRights: {
       visaType: "Italian Stay Back Work Permit",
       duration: "1 Year Search Period",
-      stayBackNote: "ইউরোপের হাই-ডিমান্ড ফিল্ড হওয়ায় সাইবার গ্র্যাজুয়েটদের দ্রুততম সময়ে ওয়ার্ক পারমিট ও স্পন্সরশিপ মিলতে দেখা যায়।"
+      stayBackNote: "Because cybersecurity is classified as an EU shortage occupation, graduates typically receive immediate corporate sponsorship and residency conversion."
     }
   },
 
@@ -213,36 +208,35 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "World Famous Motor Valley • Italian Engineering Pride",
     icon: "🏎️",
     overview: {
-      bangla: "মেকানিক্যাল, অটোমোটিভ এবং অ্যারোস্পেস ইঞ্জিনিয়ারিং ইতালির সবচেয়ে ঐতিহ্যবাহী এবং পৃথিবীখ্যাত বিষয়। আধুনিক থার্মোডাইনামিক্স, সিএডি/সিএই (CAD/CAE) সিমুলেশন, ফর্মুলা-১ কার ডিজাইন, মেকাট্রনিক্স, হাইব্রিড ভেহিকেল পাওয়ারট্রেন এবং এরোস্পেস প্রপালশন সিস্টেম এই ডিগ্রিগুলোতে পড়ানো হয়।",
-      english: "World-class mechanical design, automotive powertrain engineering, CAD/CAM finite element analysis, computational fluid dynamics (CFD), robotics, aerospace structures, and propulsion systems.",
-      coreFocus: ["Automotive Powertrain & Hybrid Electric Vehicles", "Advanced CAD/CAE Finite Element Analysis", "Aerospace Structures & Orbital Mechanics", "Mechatronics & Control Systems", "Industrial Manufacturing & Materials Selection"]
+      description: "Mechanical, automotive, and aerospace engineering represent Italy's proudest industrial heritage. The curriculum integrates advanced thermodynamics, finite element analysis (CAD/CAE), computational fluid dynamics (CFD), Formula 1 racecar dynamics, hybrid electric powertrains, structural mechatronics, and aerospace orbital propulsion.",
+      coreFocus: ["Automotive Powertrain & Hybrid Electric Vehicles", "Advanced CAD/CAE Finite Element Analysis", "Aerospace Structures & Orbital Mechanics", "Mechatronics & Real-Time Control Systems", "Industrial Manufacturing & Advanced Materials"]
     },
     targetAudience: {
-      bangla: "মেকানিক্যাল, মেকাট্রনিক্স, অ্যারোনটিক্যাল, অটোমোবাইল, ইন্ডাস্ট্রিয়াল অ্যান্ড প্রোডাকশন (IPE) ইঞ্জিনিয়ারিং ব্যাকগ্রাউন্ডের শিক্ষার্থী।",
+      description: "Designed for mechanical, mechatronics, automotive, aeronautical, or industrial engineering graduates seeking elite technical master's degrees connected to world-renowned manufacturers.",
       eligibleDegrees: ["BSc in Mechanical Engineering", "BSc in Aeronautical / Aerospace Engineering", "BSc in Mechatronics / Automotive Engineering", "BSc in Industrial & Production Engineering (IPE)"],
-      recommendedCgpa: "Min. 2.80 / 4.00 (PoliTo / Polimi: 3.10+ recommended)",
-      prerequisites: ["Engineering Mechanics, Thermodynamics & Fluid Dynamics", "Proficiency in CAD software (SolidWorks, CATIA, AutoCAD)", "Differential Equations and Numerical Methods"]
+      recommendedCgpa: "Min. 2.80 / 4.00 (PoliTo / Polimi recommend 3.10+)",
+      prerequisites: ["Engineering Mechanics, Thermodynamics & Fluid Dynamics", "Proficiency in CAD software (SolidWorks, CATIA, or AutoCAD)", "Differential Equations, Linear Algebra, and Numerical Methods"]
     },
     whyStudyInItaly: {
-      bangla: "ইতালি সুপারকারের জন্মভূমি! ফেরারি, ল্যাম্বরগিনি, মাসেরাতী, ডুকাটি, ডাল্লারা এবং পাগানির কারখানাগুলো যে অঞ্চলে অবস্থিত তাকে 'Motor Valley' বলা হয় (Modena, Bologna, Parma)। শিক্ষার্থীরা সরাসরি এই কোম্পানিগুলোতে ইন্টার্নশিপ ও প্রজেক্ট করার সুযোগ পায়।",
+      description: "Italy is the global epicenter of supercar and performance engineering. Emilia-Romagna's 'Motor Valley' hosts Ferrari, Lamborghini, Maserati, Ducati, Dallara, and Pagani, providing direct student internships through the MUNER university consortium. Turin and Naples house aerospace giants Leonardo and Avio Aero.",
       reasons: [
-        { icon: "🏎️", title: "Direct Ties to Motor Valley", desc: "MUNER কনসোর্টিয়ামের মাধ্যমে ফেরারি, ল্যাম্বরগিনি ও ডুকাটি সরাসরি ক্লাসরুম ও ল্যাবে যুক্ত থাকে।" },
-        { icon: "🚀", title: "Aerospace Epicenter in Turin & Naples", desc: "তুরিন এবং নেপলসে অবস্থিত লিওনার্দো এবং ইউরোপীয় মহাকাশ গবেষণা সংস্থা (ESA) এর বিশাল ফ্যাসিলিটি রয়েছে।" },
-        { icon: "💯", title: "100% Scholarship + Canteen", desc: "মেকানিক্যাল ইঞ্জিনিয়ারিংয়ের জন্য প্রতিটি রিজিয়ন সম্পূর্ণ স্কলারশিপ অফার করে।" }
+        { icon: "🏎️", title: "Direct Ties to Motor Valley", desc: "Collaborate directly with Ferrari, Lamborghini, Maserati, and Ducati through university racing projects and internships." },
+        { icon: "🚀", title: "Aerospace Epicenter in Turin & Naples", desc: "Close ties with Leonardo, Thales Alenia Space, and the European Space Agency (ESA)." },
+        { icon: "💯", title: "100% Scholarship + Campus Living", desc: "Full regional DSU scholarship coverage including accommodation and canteen benefits." }
       ],
       scholarshipInfo: "100% Tuition Waiver via Regional Agency (ER.GO / Edisu) + ~€8,500/year living allowance."
     },
     careerScope: {
-      bangla: "ইতালিয়ান মেকানিক্যাল ডিগ্রি সারা ইউরোপ ও আমেরিকায় অত্যন্ত সমীহ জাগানিয়া। শিক্ষার্থীরা গাড়ি নির্মাতা কোম্পানি, মহাকাশ গবেষণা ও ম্যানুফ্যাকচারিংয়ে নেতৃত্ব দেয়।",
+      description: "Italian mechanical and aerospace degrees enjoy extraordinary prestige throughout Europe and North America, positioning graduates for leadership roles in motorsports, automotive OEMs, and aerospace programs.",
       roles: ["Automotive Design Engineer", "Aerospace Systems Specialist", "CFD / Aerodynamics Engineer", "Powertrain Development Engineer", "Robotics & Automation Project Lead"],
       salaryItaly: "€32,000 – €46,000 / year",
       salaryEurope: "€62,000 – €90,000 / year (Germany, France, UK)",
-      topHiringSectors: ["Automotive Giants (Ferrari, Lamborghini, Stellantis, Ducati)", "Aerospace & Defense (Leonardo, Airbus)", "Motorsport Teams (F1 Racing)", "Industrial Machine Manufacturing"]
+      topHiringSectors: ["Automotive Giants (Ferrari, Lamborghini, Stellantis, Ducati)", "Aerospace & Defense (Leonardo, Airbus)", "Formula 1 & Motorsports Teams", "Precision Industrial Machinery"]
     },
     workRights: {
       visaType: "Italian Graduate Stay-Back Permit",
       duration: "1 Year (Convertible to EU Blue Card)",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ১ বছরের মধ্যে ইতালিয়ান ইঞ্জিনিয়ারিং চেম্বারে রেজিস্ট্রেশন ও ইউরোপীয় ইউনিয়নের ফুল-টাইম ওয়ার্ক ভিসা পাওয়া যায়।"
+      stayBackNote: "Graduates register directly with the Italian Order of Engineers and transition smoothly into full European work permits upon signing an employment agreement."
     }
   },
 
@@ -252,28 +246,27 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Hardware & Semiconductor Innovation • 5G/6G Networks",
     icon: "⚡",
     overview: {
-      bangla: "সেমিকন্ডাক্টর মাইক্রোচিপস, ভিএলএসআই (VLSI), ওয়্যারলেস 5G/6G টেলিকমিউনিকেশন, পাওয়ার গ্রিড অটোমেশন, আইওটি (IoT) সেন্সর এবং এমবেডেড ইলেকট্রনিক্স সিস্টেম নিয়ে এই ডিগ্রি সাজানো হয়েছে।",
-      english: "Focuses on semiconductor physics, microelectronics VLSI circuit design, optical communications, RF & microwave engineering, wireless networks, embedded systems, and power electronics.",
-      coreFocus: ["VLSI Microchip & Integrated Circuit Design", "Semiconductor Physics & Nanotechnology", "5G/6G Wireless Telecommunications", "Embedded Firmware & IoT Systems", "Power Electronics & Smart Grid Systems"]
+      description: "Focuses on semiconductor physics, microelectronics VLSI circuit design, optical communications, RF & microwave engineering, 5G/6G wireless networks, embedded microcontrollers, and high-efficiency power electronics for smart energy grids.",
+      coreFocus: ["VLSI Microchip & Integrated Circuit Design", "Semiconductor Physics & Nanotechnology", "5G/6G Wireless Telecommunications", "Embedded Firmware & IoT Sensing Systems", "Power Electronics & Renewable Grid Integration"]
     },
     targetAudience: {
-      bangla: "ইলেকট্রিক্যাল অ্যান্ড ইলেকট্রনিক্স (EEE), ইলেকট্রনিক্স অ্যান্ড কমিউনিকেশন (ECE), টেলিকমিউনিকেশন বা ফলিত পদার্থবিজ্ঞানে স্নাতক করা শিক্ষার্থীরা।",
+      description: "Geared towards graduates in electrical and electronic engineering (EEE), electronics and communications (ECE), telecommunications, or applied physics seeking cutting-edge hardware and communication systems expertise.",
       eligibleDegrees: ["BSc in Electrical & Electronic Engineering (EEE)", "BSc in Electronics & Communication Engineering (ECE)", "BSc in Telecommunication Engineering", "BSc in Applied Physics / Electronic Science"],
       recommendedCgpa: "Min. 2.75 / 4.00",
-      prerequisites: ["Circuit Theory & Signals and Systems", "Electromagnetic Fields & Waves", "Basic understanding of microprocessors and C/Verilog"]
+      prerequisites: ["Circuit Theory, Signals and Systems, and Semiconductor Devices", "Electromagnetic Fields & Wave Propagation", "Foundations of Microprocessors, Digital Logic, and C/Verilog"]
     },
     whyStudyInItaly: {
-      bangla: "ইউরোপের অন্যতম বৃহৎ সেমিকন্ডাক্টর জায়ান্ট STMicroelectronics-এর প্রধান চিপ ডিজাইন ও ম্যানুফ্যাকচারিং প্ল্যান্ট ইতালির কাতানিয়া ও মিলানে অবস্থিত। এছাড়াও ইউরোপীয় টেলিকম গবেষণায় ইতালি শীর্ষ দেশগুলোর একটি।",
+      description: "Italy is home to STMicroelectronics—one of the world's largest semiconductor innovators—with major R&D and fabrication complexes in Catania and Milan. As the historic home of Guglielmo Marconi, Italy also remains a global leader in wireless communications.",
       reasons: [
-        { icon: "🔬", title: "European Semiconductor Silicon Hub", desc: "STMicroelectronics এবং ইন্টেলের বিশাল বিনিয়োগ ইতালিতে মাইক্রোচিপ ও সেমিকন্ডাক্টরে বিপুল চাকরির সুযোগ তৈরি করেছে।" },
-        { icon: "📡", title: "Pioneer in Telecommunications", desc: "মার্কোনির দেশ ইতালি বেতার ও টেলিকমিউনিকেশনের আঁতুড়ঘর। এর বিশ্ববিদ্যালয়গুলো ওয়্যারলেস প্রযুক্তিতে বিশ্বখ্যাত।" },
-        { icon: "💰", title: "Zero Tuition via DSU", desc: "বাংলাদেশি শিক্ষার্থীরা ১০০% টিউশন ফি ছাড় এবং প্রতি বছর বড় অঙ্কের ব্যাংক স্টাইপেন্ড পায়।" }
+        { icon: "🔬", title: "European Semiconductor Silicon Hub", desc: "Significant investments by STMicroelectronics and Intel make Italy an ideal hub for microchip careers." },
+        { icon: "📡", title: "Historic Telecom Pioneer", desc: "World-class research in 5G/6G cellular protocols, optical networks, and satellite communications." },
+        { icon: "💰", title: "Zero Tuition via DSU", desc: "Full tuition waiver and substantial annual living grants for qualified international students." }
       ],
       scholarshipInfo: "100% Tuition waiver + ~€8,000–€8,500/year annual living grant from Italian regional authorities."
     },
     careerScope: {
-      bangla: "চিপ ডিজাইনার এবং হার্ডওয়্যার ইঞ্জিনিয়ারদের বৈশ্বিক চাহিদা অত্যন্ত বেশি। ডিগ্রি শেষে ইউরোপের শীর্ষ ইলেকট্রনিক্স কোম্পানিতে সরাসরি কাজ পাওয়া যায়।",
-      roles: ["VLSI Design Engineer", "Semiconductor Process Engineer", "Embedded Systems Firmware Developer", "Telecommunications Network Architect", "RF & Hardware Test Specialist"],
+      description: "The global hardware and microchip surge has made electronics and RF engineers some of the most sought-after technical experts across the European continent.",
+      roles: ["VLSI Design Engineer", "Semiconductor Process Engineer", "Embedded Systems Firmware Developer", "Telecommunications Network Architect", "RF & Hardware Validation Specialist"],
       salaryItaly: "€32,000 – €45,000 / year",
       salaryEurope: "€62,000 – €88,000 / year",
       topHiringSectors: ["Semiconductor Giants (STMicroelectronics, Infineon)", "Telecommunications Operators & Vendors (Ericsson, Nokia)", "Automotive Electronics (Bosch, Marelli)", "Renewable Energy Grid Management"]
@@ -281,7 +274,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian 1-Year Job Search Permit",
       duration: "12 Months Post-Graduation",
-      stayBackNote: "গ্র্যাজুয়েশন সম্পন্ন করার পর সেনজেন দেশগুলোতে কাজ খুঁজতে পারে এবং চাকরি পেলে ইইউ ব্লু কার্ডের মাধ্যমে স্থায়ী বসবাসের আবেদন করা যায়।"
+      stayBackNote: "Enables graduates to pursue roles throughout Schengen Europe and transition effortlessly into EU Blue Card residence permits."
     }
   },
 
@@ -291,27 +284,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "World Heritage Engineering • Green Infrastructure",
     icon: "🌉",
     overview: {
-      bangla: "বিল্ডিং আর্কিটেকচারাল স্ট্রাকচার, সিজমিক (ভূমিকম্প-প্রতিরোধী) ডিজাইন, দীর্ঘ সেতু ও টানেল নির্মাণ, পরিবেশবান্ধব গ্রিন কনস্ট্রাকশন, বন্যা ব্যবস্থাপনা এবং টেকসই জলসম্পদ রক্ষা নিয়ে এই প্রোগ্রামগুলো অত্যন্ত জনপ্রিয়।",
-      english: "Covers structural design, earthquake & seismic engineering, geotechnical underground works, hydrological modeling, environmental impact mitigation, and sustainable green infrastructure.",
+      description: "Delivers comprehensive master's-level training in structural design, earthquake-resistant seismic engineering, long-span bridge and tunnel geotechnical works, green building certification, environmental impact mitigation, and sustainable water management.",
       coreFocus: ["Earthquake & Seismic Resistant Structural Design", "Megastructure Bridge & Tunnel Geotechnics", "Environmental Impact Mitigation & Green Building", "Hydrology, Coastal & Water Resource Management", "Smart Cities & Urban Resilience Engineering"]
     },
     targetAudience: {
-      bangla: "সিভিল ইঞ্জিনিয়ারিং, এনভায়রনমেন্টাল ইঞ্জিনিয়ারিং, ওয়াটার রিসোর্স বা বিল্ডিং আর্কিটেকচারাল ইঞ্জিনিয়ারিংয়ে স্নাতক করা ছাত্র-ছাত্রী।",
+      description: "Built for civil, environmental, water resources, or structural engineering graduates seeking international master's qualifications in modern and seismic-resilient infrastructure.",
       eligibleDegrees: ["BSc in Civil Engineering", "BSc in Environmental Engineering", "BSc in Water Resources Engineering", "BSc in Building / Structural Engineering"],
       recommendedCgpa: "Min. 2.70 / 4.00",
       prerequisites: ["Solid Mechanics & Structural Analysis", "Fluid Mechanics & Hydraulics", "Geotechnical Engineering and Foundation Design"]
     },
     whyStudyInItaly: {
-      bangla: "প্রাচীন রোমান অ্যাকুডাক্ট ও কলোসিয়াম থেকে শুরু করে আধুনিক ইউরোপের দীর্ঘতম টানেল ও ব্রিজ তৈরির জন্য ইতালির সিভিল ইঞ্জিনিয়াররা বিশ্ববিখ্যাত। ইতালিয়ান কোম্পানি Webuild বিশ্বের অন্যতম বড় মেগাপ্রজেক্ট নির্মাতা।",
+      description: "From ancient Roman aqueducts and the Colosseum to modern record-breaking alpine tunnels and high-speed rail viaducts, Italy is celebrated worldwide for monumental engineering. Italian general contractor Webuild is an undisputed global infrastructure builder.",
       reasons: [
-        { icon: "🏛️", title: "Centuries of Civil Engineering Legacy", desc: "রোমান আর্কিটেকচার ও সিভিল স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ের শতাব্দী প্রাচীন জ্ঞান আধুনিক প্রযুক্তির সাথে পড়ানো হয়।" },
-        { icon: "🌍", title: "Global Infrastructure Mega-Builders", desc: "Webuild (Salini Impregilo) পানামা খাল সম্প্রসারণ সহ বিশ্বের মেগা টানেল ও বাঁধ নির্মাণকারী শীর্ষ কোম্পানি।" },
-        { icon: "💶", title: "Full DSU Scholarship Coverage", desc: "১০০% টিউশন ফি ছাড় ও বার্ষিক সাড়ে আট হাজার ইউরো পর্যন্ত হাতখরচের স্টাইপেন্ড প্রাপ্তি।" }
+        { icon: "🏛️", title: "Centuries of Engineering Mastery", desc: "Study structural preservation and seismic resilience in the birthplace of classical civil engineering." },
+        { icon: "🌍", title: "Global Infrastructure Mega-Builders", desc: "Webuild (Salini Impregilo) constructs world-renowned mega-tunnels, dams, and metro systems globally." },
+        { icon: "💶", title: "Full DSU Scholarship Coverage", desc: "Complete exemption from tuition fees, subsidized student housing, and annual living stipends." }
       ],
       scholarshipInfo: "100% Tuition waiver + free dormitory accommodation + €8,500/year stipend via regional DSU."
     },
     careerScope: {
-      bangla: "ইউরোপের গ্রিন ট্রানজিশন এবং মেগা কনস্ট্রাকশনে সিভিল ও এনভায়রনমেন্টাল ইঞ্জিনিয়ারদের চাহিদা সবসময় স্থিতিশীল।",
+      description: "With the European Union's monumental green transition and infrastructure renewal programs, civil and environmental engineers enjoy consistent career stability and competitive compensation.",
       roles: ["Structural Design Engineer", "BIM Specialist / Project Manager", "Geotechnical Consultant", "Environmental Sustainability Auditor", "Water Resources Project Lead"],
       salaryItaly: "€28,000 – €40,000 / year",
       salaryEurope: "€55,000 – €78,000 / year",
@@ -320,7 +312,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Stay Back Permit (Ricerca Lavoro)",
       duration: "1 Year Post-Study",
-      stayBackNote: "ইউরোপের যেকোনো দেশে ইঞ্জিনিয়ার হিসেবে রেজিস্ট্রেশন করে দীর্ঘমেয়াদী বসবাসের পথ উন্মুক্ত হয়।"
+      stayBackNote: "Direct eligibility to sit for the state licensing exam and practice as a certified professional engineer throughout the European Union."
     }
   },
 
@@ -330,27 +322,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Medical Device Cluster • High Biotech R&D",
     icon: "🧬",
     overview: {
-      bangla: "মেডিকেল ডিভাইস ইনোভেশন (এমআরআই, কৃত্রিম অঙ্গ, পেসমেকার, বায়োসেন্সর), জেনেটিক অ্যান্ড মলিকুলার বায়োটেকনোলজি, ড্রাগ ডেলিভারি সিস্টেম এবং কম্পিউটেশনাল বায়োইনফরমেটিক্স নিয়ে আধুনিক স্বাস্থ্যবিজ্ঞানের সমন্বয়ে এই কোর্সগুলো পরিচালিত হয়।",
-      english: "Interdisciplinary study combining medical imaging, artificial organs, biomaterials, molecular genetics, bioinformatics computing, pharmaceutical biotechnology, and clinical instrumentation.",
+      description: "An advanced interdisciplinary curriculum linking medical device innovation (MRI, pacemakers, neural prosthetics, biosensors), cellular and molecular biotechnology, drug delivery technologies, and computational bioinformatics algorithms.",
       coreFocus: ["Medical Device Instrumentation & Biomechanics", "Molecular Biotechnology & Cell Engineering", "Bioinformatics & Computational Genomics", "Biomaterials & Tissue Engineering", "Clinical Data Analysis & Biopharma Regulatory"]
     },
     targetAudience: {
-      bangla: "বায়োমেডিকেল ইঞ্জিনিয়ারিং, বায়োটেকনোলজি, জেনেটিক ইঞ্জিনিয়ারিং, ফার্মেসি, প্রাণরসায়ন বা সিএসই (বায়োইনফরমেটিক্সের জন্য) ব্যাকগ্রাউন্ডের শিক্ষার্থী।",
+      description: "Ideal for graduates in biomedical engineering, biotechnology, genetic engineering, pharmacy, biochemistry, or computer science (bioinformatics specialization).",
       eligibleDegrees: ["BSc in Biomedical Engineering", "BSc in Biotechnology / Genetic Engineering", "BSc in Pharmacy / Biochemistry / Microbiology", "BSc in CSE (for Bioinformatics tracks)"],
       recommendedCgpa: "Min. 2.80 / 4.00",
-      prerequisites: ["Human Physiology & Cell Biology fundamentals", "Organic Chemistry and Biomolecules", "Basic programming skills (Python/MATLAB) for bio-signals/bioinformatics"]
+      prerequisites: ["Human Physiology & Cell Biology fundamentals", "Organic Chemistry and Biomolecules", "Basic programming skills (Python/MATLAB) for bio-signals and computational genetics"]
     },
     whyStudyInItaly: {
-      bangla: "ইতালির এমিলিয়া-রোমানিয়ার 'মিরান্ডোলা বায়োমেডিকেল ডিস্ট্রিক্ট' ইউরোপের সবচেয়ে বড় এবং বিশ্বের ৩য় বৃহত্তম মেডিকেল ডিভাইস হাব। এছাড়াও সিয়েনায় রয়েছে ইউরোপের শীর্ষস্থানীয় ভ্যাকসিন ভ্যালি (GSK Vaccine Hub)।",
+      description: "Emilia-Romagna's Mirandola Biomedical District is Europe's largest and the world's 3rd largest medical device cluster, concentrating over 100 specialized healthcare multinationals. Siena hosts one of Europe's premier vaccine research complexes (GSK Vaccines).",
       reasons: [
-        { icon: "💉", title: "Mirandola Biomedical Cluster", desc: "১০০টির বেশি বহুজাতিক মেডিকেল ডিভাইস কোম্পানি মিরান্ডোলায় অবস্থিত, যা ইন্টার্নশিপ ও জবের নিশ্চয়তা দেয়।" },
-        { icon: "🔬", title: "Siena Vaccine Valley", desc: "সিয়েনাতে অবস্থিত আন্তর্জাতিক ভ্যাকসিন গবেষণা হাব যা বায়োটেকনোলজি শিক্ষার্থীদের বিশ্বমানের সুযোগ দেয়।" },
-        { icon: "💶", title: "Full DSU Scholarship Coverage", desc: "১০০% ফি ছাড়, ফ্রি হোস্টেল এবং বার্ষিক বিশাল অঙ্কের নগদ স্কলারশিপ সুবিধা।" }
+        { icon: "💉", title: "Mirandola Biomedical Cluster", desc: "Europe's foremost medical device manufacturing hub, offering unparalleled internship and clinical placement paths." },
+        { icon: "🔬", title: "Siena Vaccine Valley", desc: "World-class vaccine and biopharmaceutical R&D centers located in Tuscany." },
+        { icon: "💶", title: "Full DSU Scholarship Coverage", desc: "100% tuition waiver, campus housing, and annual cash allowances through regional student welfare agencies." }
       ],
       scholarshipInfo: "100% Tuition Waiver + Free Canteen Meals + ~€8,500/year living stipend from regional authority."
     },
     careerScope: {
-      bangla: "বায়োমেডিকেল এবং বায়োটেক এক্সপার্টদের ইউরোপিয়ান হেলথকেয়ার সেক্টরে আকাশচুম্বী চাহিদা রয়েছে।",
+      description: "Graduates are snapped up by European healthcare innovators, clinical contract research organizations (CROs), and multinational biopharmaceutical laboratories.",
       roles: ["Biomedical Device Development Engineer", "Bioinformatics Computational Scientist", "Clinical Research Associate (CRA)", "Bioprocess Development Specialist", "Quality & Regulatory Affairs Officer"],
       salaryItaly: "€30,000 – €44,000 / year",
       salaryEurope: "€60,000 – €88,000 / year (Switzerland, Germany, Denmark)",
@@ -359,7 +350,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Graduate Work Search Permit",
       duration: "1 Year Schengen Extension",
-      stayBackNote: "গ্র্যাজুয়েশন শেষে ইউরোপের যেকোনো স্বনামধন্য ল্যাব ও হেলথকেয়ার কোম্পানিতে নিয়োগ পেয়ে সহজেই রেসিডেন্সি পারমিট পাওয়া যায়।"
+      stayBackNote: "Enables international graduates to secure employment and convert to long-term European work permits in biotechnology hubs."
     }
   },
 
@@ -369,27 +360,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "EU Medical Doctor License • Prestigious Health Track",
     icon: "🩺",
     overview: {
-      bangla: "ইতালির সরকারি মেডিকেল কলেজে ৬ বছর মেয়াদী ইংরেজি মাধ্যমের মেডিসিন ও সার্জারি (IMAT পরীক্ষার মাধ্যমে ভর্তি) এবং মাস্টার্স ইন ফার্মাসিউটিক্যাল সায়েন্সেস ও ড্রাগ ডিসকভারি। এটি ইউরোপের অন্যতম সেরা এবং সম্পূর্ণ ইউরোপিয়ান ইউনিয়নে স্বীকৃত মেডিকেল ডিগ্রি।",
-      english: "6-year single-cycle Medicine & Surgery degrees taught entirely in English (entry via IMAT exam), clinical hospital rotations, pathology, pharmacology, and clinical pharmacology research.",
+      description: "Prestigious 6-year single-cycle Medicine & Surgery degrees taught entirely in English (entry via the national IMAT examination), alongside advanced master's programmes in pharmaceutical sciences, pharmacology, and drug discovery.",
       coreFocus: ["Human Anatomy, Pathology & Clinical Diagnostics", "Internal Medicine & General Surgery", "Hospital Clinical Rotations & Patient Management", "Pharmaceutical Chemistry & Drug Formulation", "Public Health, Epidemiology & Global Medicine"]
     },
     targetAudience: {
-      bangla: "এইচএসসি/এ-লেভেল পাস করা শিক্ষার্থী (মেডিসিনের জন্য IMAT পরীক্ষা দিতে হয়) অথবা ফার্মেসি, রসায়ন, মাইক্রোবায়োলজি বা বায়োলজিতে স্নাতক সম্পন্নকারী শিক্ষার্থী।",
+      description: "Open to high school graduates (A-Levels / HSC with science for IMAT Medicine) or bachelor graduates in pharmacy, chemistry, biology, or clinical lab sciences.",
       eligibleDegrees: ["HSC / A-Levels with Physics, Chemistry, Biology (for IMAT Medicine)", "Bachelor of Pharmacy (BPharm)", "BSc in Chemistry / Biochemistry / Medical Laboratory Sciences"],
       recommendedCgpa: "Competitive IMAT exam score (Cutoff varies 40–55+ out of 90) or CGPA 2.80+ for Pharmacy Master's",
       prerequisites: ["Thorough mastery of Biology, Chemistry, Physics & Mathematics", "Strong analytical reasoning and scientific English proficiency"]
     },
     whyStudyInItaly: {
-      bangla: "অন্যান্য পশ্চিমা দেশের (ইউকে, ইউএসএ, অস্ট্রেলিয়া) তুলনায় ইতালিতে মেডিসিন পড়ার খরচ অত্যন্ত কম। সরকারি বিশ্ববিদ্যালয়ে চান্স পেলে রিজিওনাল স্কলারশিপের মাধ্যমে সম্পূর্ণ ফ্রিতে ডাক্তার হওয়া যায় এবং এই ডিগ্রি পুরো ইউরোপে সরাসরি প্র্যাকটিসের অনুমতি দেয়।",
+      description: "Italian medical education offers a direct, universally accredited Medical Doctor (MD) license recognized throughout all 27 EU member states, the UK, the US (ECFMG), and Canada, with tuition fully covered by regional DSU scholarships.",
       reasons: [
-        { icon: "🩺", title: "Direct EU Medical License", desc: "ইতালি থেকে পাস করার সাথে সাথে ইউরোপের ২৭টি দেশের যেকোনোটিতে সরাসরি ডাক্তার হিসেবে কাজের লাইসেন্স কার্যকর হয়।" },
-        { icon: "🏥", title: "Top-Tier University Hospitals", desc: "পাদুয়া, বোলোনিয়া, মিলান এবং রোমের ৫০০ বছরের পুরনো বিখ্যাত মেডিকেল হাসপাতালগুলোতে সরাসরি ইন্টার্নশিপ।" },
-        { icon: "💰", title: "Complete Free Education via DSU", desc: "মেডিকেল শিক্ষার্থীদেরও পরিবারিক আয়ের ভিত্তিতে বার্ষিক পুরো ফি মওকুফ ও নগদ স্কলারশিপ দেওয়া হয়।" }
+        { icon: "🩺", title: "Direct EU Medical License", desc: "Graduates are automatically licensed to practice medicine across the European Union without additional qualifying exams." },
+        { icon: "🏥", title: "Historic University Hospitals", desc: "Clinical rotations inside historic teaching hospitals in Padua, Bologna, Milan, Rome, and Naples." },
+        { icon: "💰", title: "Complete Free Education via DSU", desc: "Need-based regional scholarships cover full tuition fees and provide annual living allowances." }
       ],
       scholarshipInfo: "100% University fee waiver + free hospital canteen + ~€8,500/year living grant."
     },
     careerScope: {
-      bangla: "মেডিসিন বা ফার্মাসিউটিক্যাল সায়েন্সে ইউরোপিয়ান ডিগ্রিধারীদের কর্মসংস্থানের নিরাপত্তা ১০০%। পাস করার পর ইউরোপের যেকোনো দেশে রেসিডেন্সি বা ডাক্তার হিসেবে ক্যারিয়ার শুরু করা যায়।",
+      description: "Medical doctors and clinical pharmacists enjoy virtually 100% job placement, with immediate pathways into residency training or clinical practice across the EU.",
       roles: ["Medical Doctor / Resident Physician", "Clinical Pharmacologist", "Pharmaceutical Formulation Scientist", "Hospital Medical Officer", "Regulatory Affairs Medical Director"],
       salaryItaly: "€38,000 – €55,000 / year (Resident / Specialist)",
       salaryEurope: "€75,000 – €125,000+ / year (Germany, UK, Ireland, France)",
@@ -398,7 +388,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Stay Back & Medical License Recognition",
       duration: "Automatic Medical Registration",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ইতালিয়ান মেডিকেল চেম্বারে সরাসরি রেজিস্ট্রেশন হয় এবং ইউরোপীয় ইউনিয়নে ফুল-টাইম ডাক্তার হিসেবে কাজ করা যায়।"
+      stayBackNote: "Direct registration with the Italian Medical Council enables seamless employment across public healthcare systems and clinical research facilities."
     }
   },
 
@@ -408,27 +398,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Milan Commercial Capital • Corporate Leadership",
     icon: "💼",
     overview: {
-      bangla: "কর্পোরেট স্ট্র্যাটেজি, সাপ্লাই চেইন অ্যান্ড অপারেশনস, ইন্টারন্যাশনাল বিজনেস নেগোসিয়েশন, গ্লোবাল ব্র্যান্ডিং, লাক্সারি গুডস ম্যানেজমেন্ট এবং স্টার্টআপ এন্ট্রাপ্রেনিউরশিপ নিয়ে বাস্তবধর্মী বিজনেস কেইস স্টাডির মাধ্যমে এই কোর্স সাজানো হয়েছে।",
-      english: "Strategic international business management, corporate operations, global supply chain, luxury brand marketing, business models, financial reporting, and cross-cultural corporate leadership.",
+      description: "A dynamic curriculum covering corporate strategy, international negotiations, global supply chains, luxury brand marketing, business transformation, and venture capital entrepreneurship, grounded in authentic European case studies.",
       coreFocus: ["Strategic Corporate Leadership & Negotiation", "Global Supply Chain & Logistics Operations", "Luxury & Brand Marketing Management", "Digital Business Transformation & E-commerce", "Entrepreneurship & Venture Capital Funding"]
     },
     targetAudience: {
-      bangla: "বিবিএ, মার্কেটিং, ম্যানেজমেন্ট, কমার্স অথবা ইঞ্জিনিয়ারিং শেষ করা গ্র্যাজুয়েট যারা ব্যবসায়িক নেতৃত্ব ও ম্যানেজমেন্টে পদার্পণ করতে চান।",
+      description: "Ideal for graduates in business administration, marketing, commerce, economics, or engineering seeking management leadership in multinational enterprises.",
       eligibleDegrees: ["BBA / Bachelor in Business Studies / Commerce", "BSc in Engineering (aiming for Management Engineering)", "BSc in Economics / International Business", "Bachelor in Social Sciences / Communications"],
       recommendedCgpa: "Min. 2.70 / 4.00 (Competitive business schools: 3.00+)",
       prerequisites: ["Foundations of Management, Marketing, and Accounting", "Strong English oral presentation and professional writing skills", "Analytical problem-solving and team collaboration abilities"]
     },
     whyStudyInItaly: {
-      bangla: "মিলান হলো ইউরোপের অন্যতম বাণিজ্যিক ও ফ্যাশন ক্যাপিটাল। বিশ্বের নামীদামী ফ্যাশন ব্র্যান্ড (Gucci, Prada, Armani), গ্লোবাল কনসাল্টিং ফার্ম এবং বহুজাতিক বাণিজ্যিক কর্পোরেশনগুলোর সদর দপ্তর ইতালিতে।",
+      description: "Milan is Italy's economic powerhouse and the fashion capital of the world. Global luxury brands (Gucci, Prada, Armani), financial institutions, and multinational consultancies maintain major European headquarters in northern Italy.",
       reasons: [
-        { icon: "🛍️", title: "Milan Business & Fashion Hub", desc: "ইউরোপের অর্থনৈতিক প্রাণকেন্দ্রে অবস্থিত হওয়ায় শীর্ষ আন্তর্জাতিক কর্পোরেট নেটওয়ার্কের সাথে সরাসরি যোগাযোগ।" },
-        { icon: "🚢", title: "Global Supply Chain Excellence", desc: "ইতালি ইউরোপের দ্বিতীয় বৃহত্তম ম্যানুফ্যাকচারিং দেশ, যা সাপ্লাই চেইন শিক্ষার্থীদের বাস্তব অভিজ্ঞতা দেয়।" },
-        { icon: "💶", title: "Full DSU Regional Scholarship", desc: "প্রাইভেট বিজনেস স্কুলের লাখ টাকার কোর্স সরকারি বিশ্ববিদ্যালয়ে সম্পূর্ণ ফ্রিতে পড়ার সুবর্ণ সুযোগ।" }
+        { icon: "🛍️", title: "Milan Business & Fashion Hub", desc: "Direct networking, corporate visits, and recruitment events in Europe's most vibrant commercial hub." },
+        { icon: "🚢", title: "Global Supply Chain Excellence", desc: "Italy is Europe's 2nd largest manufacturing powerhouse, offering deep industrial supply chain exposure." },
+        { icon: "💶", title: "Full DSU Regional Scholarship", desc: "Enjoy world-class business education at public universities with zero tuition and full financial aid." }
       ],
       scholarshipInfo: "100% Tuition Fee Exemption + up to €8,500/year living stipend + subsidized dining pass."
     },
     careerScope: {
-      bangla: "ম্যানেজমেন্ট গ্র্যাজুয়েটরা ইউরোপের কর্পোরেট জগতে প্রজেক্ট ম্যানেজার, স্ট্র্যাটেজিক কনসালট্যান্ট এবং বিজনেস অ্যানালিস্ট হিসেবে উচ্চ বেতনে ক্যারিয়ার শুরু করে।",
+      description: "Graduates are recruited into corporate consulting, luxury marketing, supply chain planning, and international business management across European capitals.",
       roles: ["International Business Development Manager", "Global Supply Chain & Logistics Director", "Brand Strategist / Marketing Director", "Management Consultant", "Operations & Quality Assurance Lead"],
       salaryItaly: "€30,000 – €44,000 / year",
       salaryEurope: "€58,000 – €85,000 / year (Netherlands, Germany, Ireland)",
@@ -437,7 +426,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian 1-Year Job Search Residence Permit",
       duration: "12 Months Post-Study",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ১ বছর পুরো সেনজেন জোনে বাণিজ্যিক ও ম্যানেজমেন্ট পদে চাকরির আবেদন এবং স্থায়ী বসবাসের সুযোগ রয়েছে।"
+      stayBackNote: "Provides a full year to secure qualifying employment in Italy or across the 27 Schengen nations, with direct conversion to work residency."
     }
   },
 
@@ -447,27 +436,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "European Financial Centers • Quantitative Analytics",
     icon: "📈",
     overview: {
-      bangla: "ম্যাক্রো-মাইক্রো ইকোনমিক্স, ইনভেস্টমেন্ট ব্যাংকিং, কর্পোরেট ফিন্যান্স, কোয়ান্টিটেটিভ ফিন্যান্সিয়াল অ্যানালিটিক্স, ফিনটেক ব্লকচেইন এবং পলিসি ইকোনোমেট্রিক্স এতে পড়ানো হয়। শিক্ষার্থীরা আন্তর্জাতিক আর্থিক বাজার ও ব্যাংকিং সিস্টেমের ওপর দক্ষতা অর্জন করে।",
-      english: "Advanced quantitative economics, econometric modeling, corporate finance, investment asset valuation, algorithmic trading, FinTech innovations, and central banking macroeconomic policy.",
+      description: "Delivers rigorous training in macroeconomic and microeconomic policy, investment asset valuation, corporate finance, quantitative econometrics, algorithmic trading, FinTech blockchain systems, and monetary economics.",
       coreFocus: ["Econometric Modeling & Quantitative Analytics", "Corporate Finance & Mergers and Acquisitions (M&A)", "Investment Portfolio & Risk Management", "FinTech, Blockchain & Algorithmic Trading", "Public Economics & Central Banking Policy"]
     },
     targetAudience: {
-      bangla: "অর্থনীতি, ফিন্যান্স, অ্যাকাউন্টিং, গণিত, পরিসংখ্যান বা কমার্স ব্যাকগ্রাউন্ডের শিক্ষার্থী যাদের অ্যানালাইটিক্যাল দক্ষতা ভালো।",
+      description: "Aimed at graduates in economics, finance, accounting, mathematics, statistics, or engineering with strong quantitative and analytical aptitudes.",
       eligibleDegrees: ["BSc / BSS in Economics", "BBA / Bachelor in Finance or Accounting", "BSc in Mathematics / Statistics", "BSc in Engineering seeking Quantitative Finance transition"],
-      recommendedCgpa: "Min. 2.75 / 4.00 (Padua, Bologna, Tor Vergata: 3.00+)",
-      prerequisites: ["Microeconomics and Macroeconomics fundamentals", "Calculus, Linear Algebra and Probability", "Introductory Statistics and Regression Analysis"]
+      recommendedCgpa: "Min. 2.75 / 4.00 (Padua, Bologna, Tor Vergata recommend 3.00+)",
+      prerequisites: ["Microeconomics and Macroeconomics fundamentals", "Calculus, Linear Algebra and Probability Theory", "Introductory Statistics and Regression Analysis"]
     },
     whyStudyInItaly: {
-      bangla: "বিশ্বের প্রথম আধুনিক ব্যাংকিং সিস্টেমের জন্ম ইতালিতে (Banca Monte dei Paschi di Siena, বিশ্বের প্রাচীনতম ব্যাংক)। ইতালির বোরসা ইতালিয়া মিলানে অবস্থিত এবং বোলোনিয়া ও রোম সাপিয়েঞ্জার অর্থনীতি বিভাগ সারা ইউরোপে সমাদৃত।",
+      description: "Italy is the historical birthplace of modern commercial banking and double-entry bookkeeping. Milan hosts Borsa Italiana (Italian Stock Exchange) and major European banking conglomerates (UniCredit, Intesa Sanpaolo).",
       reasons: [
-        { icon: "🏛️", title: "Birthplace of Modern Banking", desc: "আধুনিক ব্যাংকিং ও ডাবল এন্ট্রি বুককিপিংয়ের জন্মস্থান ইতালি, যা আর্থিক শিক্ষার এক ঐতিহাসিক ও সমৃদ্ধ কেন্দ্র।" },
-        { icon: "🏦", title: "Milan Financial District", desc: "ইউরোপের অন্যতম প্রধান শেয়ারবাজার বোরসা ইতালিয়া, ইউনিক্রেডিট এবং ইনতেসা সানপাওলো ব্যাংকের সদর দপ্তর।" },
-        { icon: "💰", title: "100% Scholarship + Canteen", desc: "ডিএসইউ স্কলারশিপের মাধ্যমে টিউশন ফি সম্পূর্ণ ফ্রি এবং বছরে সাড়ে আট হাজার ইউরো নগদ অনুদান।" }
+        { icon: "🏛️", title: "Birthplace of Modern Banking", desc: "Study financial systems in the country that originated modern commercial banking." },
+        { icon: "🏦", title: "Milan Financial District", desc: "Proximity to Borsa Italiana, investment asset management firms, and leading European banks." },
+        { icon: "💰", title: "100% Scholarship + Campus Benefits", desc: "Complete tuition waiver and generous living allowances awarded through regional DSU programs." }
       ],
       scholarshipInfo: "100% University Tuition Waiver + €7,500–€8,500/year DSU Stipend + Meal vouchers."
     },
     careerScope: {
-      bangla: "ফিন্যান্স ও ইকোনমিক্স প্রফেশনালদের ইউরোপীয় ব্যাংকিং ও ইনভেস্টমেন্ট সেক্টরে প্রচুর কদর রয়েছে।",
+      description: "Graduates transition into premier roles in investment banking, risk management, central banking, and economic advisory across Europe's primary financial centers.",
       roles: ["Financial Analyst / Quantitative Strategist", "Investment Banking Associate", "Risk Management Specialist", "Economic Policy Researcher", "Auditor / Corporate Controller"],
       salaryItaly: "€32,000 – €46,000 / year",
       salaryEurope: "€65,000 – €95,000 / year (Frankfurt, London, Amsterdam, Zurich)",
@@ -476,7 +464,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Graduate Stay-Back Permit",
       duration: "1 Year Schengen Extension",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ফ্রাঙ্কফুর্ট, আমস্টারডাম বা মিলানের ব্যাংক ও আর্থিক প্রতিষ্ঠানে কাজ পাওয়ার দারুণ সুযোগ তৈরি হয়।"
+      stayBackNote: "Enables graduates to pursue roles in financial hubs like Frankfurt, Amsterdam, Dublin, or Milan with full work authorization."
     }
   },
 
@@ -486,27 +474,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "World Capital of Architecture • Renowned Italian Design",
     icon: "🏛️",
     overview: {
-      bangla: "আর্কিটেকচারাল ডিজাইন, ল্যান্ডস্কেপ আর্কিটেকচার, সাসটেইনেবল গ্রিন সিটি প্ল্যানিং, বিআইএম (BIM) টেকনোলজি এবং ইউনেস্কো ঐতিহ্যবাহী স্থাপত্য সংরক্ষণ নিয়ে এই মাস্টার্স পরিচালিত হয়। ইতালি হলো বিশ্বের আর্কিটেকচারাল রাজধানী।",
-      english: "Architectural design studio practice, sustainable urban landscape planning, heritage restoration & historic conservation, Building Information Modeling (BIM), and ecological smart cities.",
+      description: "An intensive studio-based curriculum covering architectural design theory, sustainable urban planning, historic heritage conservation, Building Information Modeling (BIM), and ecological smart city development.",
       coreFocus: ["Architectural Design Studio & Building Theory", "Historic Heritage Preservation & Restoration", "Sustainable Urbanism & Smart Green Cities", "Landscape Architecture & Ecological Planning", "BIM (Building Information Modeling) & Digital Fabrication"]
     },
     targetAudience: {
-      bangla: "ব্যাচেলর অফ আর্কিটেকচার (BArch), আরবান প্ল্যানিং, ল্যান্ডস্কেপ ডিজাইন অথবা ইন্টেরিয়র আর্কিটেকচারের গ্র্যাজুয়েট যাদের একটি ক্রিয়েটিভ পোর্টফোলিও রয়েছে।",
+      description: "Designed for graduates with a 5-year Bachelor of Architecture (BArch), urban planning, landscape design, or interior architecture degree with a creative design portfolio.",
       eligibleDegrees: ["Bachelor of Architecture (BArch - 5 Years)", "BSc in Urban & Regional Planning", "BSc in Architectural Engineering", "Bachelor in Interior or Landscape Architecture"],
       recommendedCgpa: "Min. 2.75 / 4.00 + High-Quality Design Portfolio (PDF)",
       prerequisites: ["Creative design portfolio showing studio projects", "Proficiency in AutoCAD, Revit, Rhino, or SketchUp", "Hand drawing, spatial concepts, and architectural rendering skills"]
     },
     whyStudyInItaly: {
-      bangla: "স্থাপত্যের ইতিহাসে ইতালির সমকক্ষ পৃথিবীতে আর কোনো দেশ নেই। পলিটেকনিকো দি মিলানোর আর্কিটেকচার ফ্যাকাল্টি কিউএস ওয়ার্ল্ড র‍্যাংকিংয়ে বিশ্বের ৭ম স্থানে অবস্থিত। ভেনিস, ফ্লোরেন্স এবং রোম নিজেই একেকটি জীবন্ত আর্কিটেকচারাল মিউজিয়াম।",
+      description: "Italy has an unmatched architectural legacy. Politecnico di Milano ranks #7 globally for architecture (QS World Rankings). Cities like Florence, Venice, and Rome serve as living, open-air architectural masterclasses.",
       reasons: [
-        { icon: "🏛️", title: "World #7 Architecture School (Polimi)", desc: "পলিটেকনিকো দি মিলানো স্থাপত্যে বিশ্বের সেরা ১০টি বিশ্ববিদ্যালয়ের একটি এবং ডিগ্রি বিশ্বব্যাপী সমাদৃত।" },
-        { icon: "🎨", title: "Living Open-Air Architectural Museum", desc: "রেনেসাঁ থেকে শুরু করে আধুনিক ইউরোপীয় স্থাপত্যের সরাসরি অভিজ্ঞতা শ্রেণীকক্ষে মেলে।" },
-        { icon: "💶", title: "Full DSU Regional Scholarship", desc: "সম্পূর্ণ টিউশন ফি ফ্রি এবং ইউরোপে থাকার জন্য পর্যাপ্ত নগদ স্কলারশিপ সুবিধা।" }
+        { icon: "🏛️", title: "World #7 Architecture School (Polimi)", desc: "Politecnico di Milano is internationally renowned for architectural excellence and alumni influence." },
+        { icon: "🎨", title: "Living Architectural Masterclass", desc: "Experience historic renaissance preservation and contemporary avant-garde designs firsthand." },
+        { icon: "💶", title: "Full DSU Regional Scholarship", desc: "Complete exemption from tuition fees, subsidized student housing, and annual living stipends." }
       ],
       scholarshipInfo: "100% Tuition Waiver + Free University Hostel + ~€8,500/year annual stipend."
     },
     careerScope: {
-      bangla: "ইতালি থেকে আর্কিটেকচার ডিগ্রি সম্পন্ন করলে ইউরোপীয় আর্কিটেক্ট হিসেবে লাইসেন্সিং ও কর্মসংস্থানের দিগন্ত খুলে যায়।",
+      description: "Graduates are sought after by premier international architecture studios, municipal planning bodies, and heritage restoration organizations across Europe.",
       roles: ["Architect / Lead Project Designer", "Urban Planner & Smart City Strategist", "Heritage Restoration Consultant", "BIM Coordinator / Computational Designer", "Landscape Architect"],
       salaryItaly: "€28,000 – €40,000 / year",
       salaryEurope: "€52,000 – €76,000 / year (Netherlands, Germany, Switzerland)",
@@ -515,7 +502,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Graduate Job Search Permit",
       duration: "1 Year Schengen Wide",
-      stayBackNote: "গ্র্যাজুয়েশনের পর পুরো ইউরোপের আর্কিটেকচার ফার্মগুলোতে কাজের আবেদন এবং প্র্যাকটিস পারমিট পাওয়া যায়।"
+      stayBackNote: "Direct pathway to professional architectural registration and practice across all 27 European Union member states."
     }
   },
 
@@ -525,27 +512,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "World Famous 'Made in Italy' • FAO Rome Partner",
     icon: "🌾",
     overview: {
-      bangla: "ইতালির পৃথিবীখ্যাত ফুড কোয়ালিটি কন্ট্রোল, গ্যাস্ট্রোনমিক সায়েন্সেস, অর্গানিক ফার্মিং টেকনোলজি, ওয়াইন মেকিং (এলোনোলজি), ফুড প্যাকেজিং ইনোভেশন এবং গ্লোবাল ফুড সিকিউরিটি নিয়ে এই প্রোগ্রামগুলো পরিচালিত হয়।",
-      english: "Advanced food quality assurance, food chemistry & microbiology, post-harvest engineering, precision agriculture, viticulture & enology (wine science), and sustainable food supply chains.",
+      description: "Examines world-renowned food quality management, gastronomic sciences, sustainable precision agriculture, viticulture and enology (wine science), food packaging innovations, and global food security economics.",
       coreFocus: ["Food Microbiology & Safety Certification (HACCP, ISO)", "Food Processing Technology & Packaging Innovation", "Precision Sustainable Agriculture & Crop Science", "Viticulture & Enology (Wine Sciences)", "Global Food Security & Agri-business Economics"]
     },
     targetAudience: {
-      bangla: "ফুড সায়েন্স, এগ্রিকালচার, বায়োকেমিস্ট্রি, মাইক্রোবায়োলজি, পুষ্টিবিজ্ঞান বা বায়োটেকনোলজির স্নাতক শিক্ষার্থীরা।",
+      description: "Tailored for graduates in food science, agronomy, agriculture, biochemistry, microbiology, nutrition, or biotechnology looking to lead the sustainable agri-food sector.",
       eligibleDegrees: ["BSc in Food Engineering / Food Science & Technology", "BSc in Agriculture / Agronomy / Horticulture", "BSc in Biochemistry / Microbiology", "BSc in Nutrition & Food Sciences"],
       recommendedCgpa: "Min. 2.65 / 4.00",
       prerequisites: ["Organic Chemistry, Biochemistry & Biology fundamentals", "Basic understanding of microbiology and laboratory techniques", "Interest in sustainable agriculture and industrial food processing"]
     },
     whyStudyInItaly: {
-      bangla: "খাদ্য ও কৃষিতে ইতালির মর্যাদা অদ্বিতীয়। পারমিজিয়ানো পনির, অলিভ অয়েল, পাস্তা এবং ইউরোপীয় ইউনিয়নের 'Made in Italy' স্ট্যান্ডার্ড বিশ্বমানের। এছাড়াও জাতিসংঘের খাদ্য ও কৃষি সংস্থা (FAO) এর বৈশ্বিক সদর দপ্তর ইতালির রোমে অবস্থিত।",
+      description: "Italian food quality is celebrated globally. Italy is the world's leading wine producer and culinary trendsetter. Furthermore, the Food and Agriculture Organization of the United Nations (FAO) and WFP are headquartered in Rome.",
       reasons: [
-        { icon: "🍕", title: "World Capital of Food Excellence", desc: "ইতালিয়ান ফুড ইন্ডাস্ট্রি ইউরোপের অন্যতম লাভজনক ও উদ্ভাবনী অর্থনৈতিক স্তম্ভ।" },
-        { icon: "🇺🇳", title: "UN FAO Headquarters in Rome", desc: "জাতিসংঘের খাদ্য ও কৃষি সংস্থা (FAO) এবং WFP রোমে অবস্থিত, যা শিক্ষার্থীদের ইন্টার্নশিপের বড় সুযোগ দেয়।" },
-        { icon: "💶", title: "100% Scholarship Coverage", desc: "রিজিওনাল স্কলারশিপের মাধ্যমে শিক্ষার্থীরা সম্পূর্ণ ফ্রিতে পড়ালেখা ও থাকার সুবিধা পায়।" }
+        { icon: "🍕", title: "World Capital of Food Excellence", desc: "Italy's agri-food industry is renowned for rigorous standards, innovation, and PDO/PGI certifications." },
+        { icon: "🇺🇳", title: "UN FAO Headquarters in Rome", desc: "Direct access to the Food and Agriculture Organization of the UN and World Food Programme." },
+        { icon: "💶", title: "100% Scholarship Coverage", desc: "Full tuition waiver and annual cash stipends provided under regional student welfare programmes." }
       ],
       scholarshipInfo: "100% University fee waiver + €8,000+ living stipend via regional DSU authority."
     },
     careerScope: {
-      bangla: "ফুড টেকনোলজিস্ট ও এগ্রিকালচারাল সায়েন্টিস্টরা ইউরোপের ফুড প্রসেসিং ও আন্তর্জাতিক সহায়তা সংস্থায় গুরুত্বপূর্ণ দায়িত্ব পালন করেন।",
+      description: "Graduates secure high-impact roles in multinational food corporations, agricultural technology companies, certification agencies, and international humanitarian bodies.",
       roles: ["Food Quality Assurance Manager", "R&D Food Product Developer", "Agribusiness Supply Chain Specialist", "Viticulturist / Wine Production Lead", "UN / NGO Food Security Analyst"],
       salaryItaly: "€28,000 – €42,000 / year",
       salaryEurope: "€54,000 – €78,000 / year",
@@ -554,7 +540,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Graduate Work Search Permit",
       duration: "1 Year Schengen Extension",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ইউরোপের বিখ্যাত ফুড কর্পোরেশনগুলোতে সহজে কর্মসংস্থান পাওয়া যায়।"
+      stayBackNote: "Enables international graduates to take up professional roles in Europe's agricultural and food manufacturing sectors."
     }
   },
 
@@ -564,27 +550,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Galileo Legacy • Nobel Laureate Labs",
     icon: "🔬",
     overview: {
-      bangla: "কোয়ান্টাম মেকানিক্স, অ্যাস্ট্রোফিজিক্স অ্যান্ড কসমোলজি, ফলিত গণিত, কোয়ান্টাম কম্পিউটিং এবং কনডেন্সড ম্যাটার ফিজিক্স নিয়ে এই প্রোগ্রাম পরিচালিত হয়। এটি থিওরেটিক্যাল ও কম্পিউটেশনাল গবেষণার সর্বোচ্চ পর্যায়।",
-      english: "Theoretical physics, quantum computing, astrophysics & cosmology, applied partial differential equations, scientific computing, condensed matter physics, and advanced nanomaterials.",
+      description: "Advanced theoretical and experimental exploration of quantum mechanics, astrophysics and cosmology, applied partial differential equations, scientific high-performance computing, and condensed matter nanomaterials.",
       coreFocus: ["Quantum Computing & Quantum Information Theory", "Astrophysics, Gravitational Waves & Cosmology", "Condensed Matter & Nanomaterial Physics", "Scientific Computing & Numerical Simulations", "Applied Mathematics & Complex Systems Analysis"]
     },
     targetAudience: {
-      bangla: "পদার্থবিজ্ঞান, গণিত, ফলিত গণিত অথবা তাত্ত্বিক বিজ্ঞানে স্নাতক শেষ করা শিক্ষার্থীরা।",
+      description: "Aimed at graduates in physics, mathematics, theoretical physics, or materials science who want to pursue fundamental scientific breakthroughs or quantitative engineering.",
       eligibleDegrees: ["BSc in Physics", "BSc in Mathematics / Applied Mathematics", "BSc in Astronomy / Astrophysics", "BSc in Engineering Physics / Materials Science"],
-      recommendedCgpa: "Min. 2.80 / 4.00 (Competitive research tracks: 3.10+)",
+      recommendedCgpa: "Min. 2.80 / 4.00 (Competitive research tracks recommend 3.10+)",
       prerequisites: ["Classical Mechanics, Quantum Mechanics, and Electrodynamics", "Linear Algebra, Real and Complex Analysis, Differential Equations", "Computational programming in Python, C++, or Julia"]
     },
     whyStudyInItaly: {
-      bangla: "গ্যালিলিও গ্যালিলির জন্মভূমি ইতালি পদার্থবিজ্ঞানের ঐতিহ্যবাহী তীর্থস্থান। ইতালিতে রয়েছে গ্রান সাসো ন্যাশনাল ল্যাবরেটরি (বিশ্বের সর্ববৃহৎ ভূগর্ভস্থ রিসার্চ সেন্টার) এবং ট্রিয়েস্টে অবস্থিত আইসিটিপি (ICTP) ও সার্ন (CERN) এর ঘনিষ্ঠ গবেষণা পার্টনারশিপ।",
+      description: "As the birthplace of Galileo Galilei and Enrico Fermi, Italy remains an elite scientific superpower. Italy hosts the Gran Sasso National Laboratory (world's largest underground research center) and ICTP Trieste, in deep collaboration with CERN.",
       reasons: [
-        { icon: "🌌", title: "Gran Sasso Underground Laboratory", desc: "ডার্ক ম্যাটার ও নিউট্রিনো গবেষণার জন্য পৃথিবীর সবচেয়ে সংবেদনশীল ভূগর্ভস্থ ল্যাবরেটরি ইতালিতে অবস্থিত।" },
-        { icon: "⚛️", title: "Direct Collaborations with CERN", desc: "সার্নের লার্জ হ্যাড্রন কোলাইডার (LHC) গবেষণার প্রধান অংশীদার ইতালির আইএনএফএন (INFN)।" },
-        { icon: "💰", title: "Full DSU Regional Scholarship", desc: "১০০% ফি মওকুফ এবং গবেষণার জন্য চমৎকার সুযোগ-সুবিধা ও স্টাইপেন্ড।" }
+        { icon: "🌌", title: "Gran Sasso Underground Laboratory", desc: "The world's premier underground facility for dark matter and neutrino astrophysics." },
+        { icon: "⚛️", title: "Direct Collaborations with CERN", desc: "INFN is a founding partner in the Large Hadron Collider experiments." },
+        { icon: "💰", title: "Full DSU Regional Scholarship", desc: "Complete tuition waiver and generous living allowances awarded through regional DSU programs." }
       ],
       scholarshipInfo: "100% Tuition waiver + ~€8,500/year living stipend + campus accommodation support."
     },
     careerScope: {
-      bangla: "পদার্থ ও গণিতের গ্র্যাজুয়েটরা ইউরোপের শীর্ষ গবেষণা ল্যাব, কোয়ান্টাম টেক কোম্পানি এবং ফিনান্সিয়াল কোয়ান্ট ট্রেডিংয়ে সর্বাধিক চাহিদাসম্পন্ন।",
+      description: "Graduates are recruited by leading research institutes, quantum tech startups, quantitative financial trading desks, and optical instrumentation corporations.",
       roles: ["Research Scientist / Postdoctoral Fellow", "Quantitative Researcher / Algorithmic Modeler", "Quantum Computing Software Engineer", "Data & Simulation Engineer", "Optics & Photonics Specialist"],
       salaryItaly: "€32,000 – €46,000 / year",
       salaryEurope: "€65,000 – €92,000 / year",
@@ -593,7 +578,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Graduate Stay-Back Permit",
       duration: "1 Year Search Period",
-      stayBackNote: "ইউরোপের পিএইচডি পজিশন বা ইন্ডাস্ট্রিয়াল আরঅ্যান্ডডি ল্যাবে সরাসরি কাজের সুযোগ।"
+      stayBackNote: "Direct pathway to funded European PhD positions or high-paying industrial R&D positions across Schengen Europe."
     }
   },
 
@@ -603,27 +588,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "UN & European Diplomacy • Geopolitical Strategy",
     icon: "🌐",
     overview: {
-      bangla: "আন্তর্জাতিক ভূ-রাজনীতি, ইউরোপীয় ইউনিয়ন পলিসি মেকিং, কূটনীতি (ডিপ্লোম্যাসি), মানবাধিকার রক্ষা, শান্তি ও সংঘাত নিরসন এবং বৈশ্বিক উন্নয়ন অর্থনীতি নিয়ে বিস্তারিত বিশ্লেষণাত্মক পাঠদান।",
-      english: "Interdisciplinary study of international diplomacy, European Union integration, geopolitical strategies, conflict resolution, global development economics, and human rights advocacy.",
+      description: "An interdisciplinary study of global geopolitics, European Union policymaking, multilateral diplomacy, international human rights law, conflict mediation, and international development economics.",
       coreFocus: ["International Law & European Governance", "Geopolitical Strategy & Global Security Analysis", "Conflict Resolution & International Mediation", "Human Rights Advocacy & Refugee Law", "Global Economic Development & Multilateral Aid"]
     },
     targetAudience: {
-      bangla: "আন্তর্জাতিক সম্পর্ক, রাষ্ট্রবিজ্ঞান, আইন, সমাজবিজ্ঞান, অর্থনীতি বা ডেভেলপমেন্ট স্টাডিজের গ্র্যাজুয়েট।",
+      description: "For graduates in international relations, political science, law, sociology, or public administration pursuing careers in foreign affairs, diplomacy, and global NGOs.",
       eligibleDegrees: ["BSS in International Relations / Political Science", "LLB / Bachelor of Laws", "BSS in Sociology / Public Administration", "BSc in Economics / Development Studies"],
       recommendedCgpa: "Min. 2.70 / 4.00",
       prerequisites: ["Understanding of contemporary world history and political theories", "Excellent analytical essay writing and debate skills in English", "Interest in international treaties and multilateral diplomacy"]
     },
     whyStudyInItaly: {
-      bangla: "ইতালির রাজধানী রোম আন্তর্জাতিক কূটনীতির অন্যতম কেন্দ্রবিন্দু। জাতিসংঘের একাধিক সংস্থা এবং ইউরোপীয় ইউনিয়নের রোম চুক্তি (Treaty of Rome)-এর মাধ্যমে ইউরোপের ভিত্তি স্থাপিত হয়েছিল এখানে।",
+      description: "Rome is an epicenter of global diplomacy. The historic Treaty of Rome laid the foundation for the European Union, and Rome hosts three major UN organizations (FAO, WFP, IFAD) alongside world-ranked diplomacy institutes in Bologna, Padua, and Rome.",
       reasons: [
-        { icon: "🏛️", title: "Treaty of Rome Historic Diplomatic Hub", desc: "ইউরোপীয় ইউনিয়নের জন্মস্থান ইতালি, যা আন্তর্জাতিক কূটনীতি অধ্যয়নে অতুলনীয় প্রেক্ষাপট দেয়।" },
-        { icon: "🕊️", title: "Direct Access to UN Headquarters in Rome", desc: "জাতিসংঘের তিনটি গুরুত্বপূর্ণ সংস্থা (FAO, WFP, IFAD) রোমে অবস্থিত, যা শিক্ষার্থীদের ইন্টার্নশিপ দেয়।" },
-        { icon: "💶", title: "Zero Tuition via Regional Grants", desc: "১০০% ফি ছাড় এবং সম্পূর্ণ থাকা-খাওয়ার স্টাইপেন্ড প্রাপ্তির নিশ্চয়তা।" }
+        { icon: "🏛️", title: "Treaty of Rome Historic Diplomatic Hub", desc: "Study European and Mediterranean governance in the historic birthplace of European integration." },
+        { icon: "🕊️", title: "Direct Access to UN Headquarters in Rome", desc: "Internship and career opportunities at the UN FAO, World Food Programme, and diplomatic missions." },
+        { icon: "💶", title: "Zero Tuition via Regional Grants", desc: "Full tuition exemption and annual living stipends for qualified international candidates." }
       ],
       scholarshipInfo: "100% University fee exemption + up to €8,500/year annual living grant."
     },
     careerScope: {
-      bangla: "গ্র্যাজুয়েটরা আন্তর্জাতিক দূতাবাস, জাতিসংঘ, ইউরোপীয় কমিশন এবং গ্লোবাল থিংকট্যাংকগুলোতে ক্যারিয়ার গড়ে তোলে।",
+      description: "Graduates build distinguished careers in diplomatic corps, the United Nations, the European Commission, and leading international think tanks.",
       roles: ["Policy Analyst / Diplomatic Attache", "UN / NGO International Programme Director", "EU Affairs & Public Policy Specialist", "Risk & Geopolitical Intelligence Consultant", "Humanitarian Aid Coordinator"],
       salaryItaly: "€28,000 – €42,000 / year",
       salaryEurope: "€55,000 – €82,000 / year (Brussels, Geneva, Vienna, The Hague)",
@@ -632,7 +616,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Graduate Job Search Permit",
       duration: "1 Year Schengen Wide",
-      stayBackNote: "ব্রাসেলস, জেনেভা ও রোমের আন্তর্জাতিক সংস্থাগুলোতে কাজের সুযোগ পাওয়া সহজ হয়।"
+      stayBackNote: "Provides a full year to secure qualifying employment in international policy centers such as Brussels, Geneva, Rome, or Vienna."
     }
   },
 
@@ -642,27 +626,26 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     badge: "Official Degree in English • Full DSU Eligible",
     icon: "🎓",
     overview: {
-      bangla: "ইতালির সরকারি বিশ্ববিদ্যালয়ের এই ইংরেজি প্রোগ্রামটি গভীর তাত্ত্বিক এবং বাস্তবিক প্রয়োগের সমন্বয়ে গঠিত। আধুনিক সিলেবাস, আন্তর্জাতিক ফ্যাকাল্টি এবং ব্যবহারিক ফিল্ডওয়ার্কের মাধ্যমে শিক্ষার্থীদের বিশ্বমানের ক্যারিয়ারের জন্য প্রস্তুত করা হয়।",
-      english: "An internationally accredited English-taught master's or bachelor's degree offering comprehensive academic foundations, practical laboratory modules, and global employability across Europe.",
+      description: "An internationally accredited English-taught degree combining rigorous academic theory with practical research projects. Taught by distinguished international faculty, the curriculum prepares students for global employability or doctoral study.",
       coreFocus: ["Interdisciplinary Academic Curriculum", "Applied Research Methodologies", "European Credit Transfer System (ECTS - 120 Credits)", "International Faculty Mentorship", "Direct Path to European Employment or PhD"]
     },
     targetAudience: {
-      bangla: "স্বীকৃত বিশ্ববিদ্যালয় থেকে প্রাসঙ্গিক বিষয়ে স্নাতক সম্পন্নকারী যেকোনো আগ্রহী শিক্ষার্থী।",
+      description: "Open to qualified international students holding a recognized bachelor's degree meeting European entry prerequisites.",
       eligibleDegrees: ["Bachelor's degree in a relevant discipline with minimum 180 ECTS credits", "Diverse academic backgrounds with strong foundational coursework"],
       recommendedCgpa: "Min. 2.60–2.80 / 4.00 (University and programme specific)",
       prerequisites: ["Proof of English proficiency (MOI or IELTS 6.0+)", "Bachelor transcript aligning with European academic requirements"]
     },
     whyStudyInItaly: {
-      bangla: "ইতালির ডিগ্রি বিশ্বব্যাপী স্বীকৃত। ইতালির সরকারি বিশ্ববিদ্যালয়ে পড়ার সবচেয়ে বড় সুবিধা হলো শতভাগ টিউশন ফি ছাড় এবং থাকা-খাওয়ার সম্পূর্ণ খরচ ডিএসইউ রিজিওনাল স্কলারশিপ থেকে পাওয়া যায়।",
+      description: "Italian public universities offer world-class, globally accredited degrees adhering to the Bologna Process. Students benefit from 100% tuition fee waivers and generous annual living stipends through regional DSU scholarships.",
       reasons: [
-        { icon: "🌍", title: "Globally Recognized Bologna Degree", desc: "ইউরোপীয় ইউনিয়নের বোলোগ্না প্রসেস অনুযায়ী ডিগ্রি বিশ্বের যেকোনো দেশে স্বীকৃত।" },
-        { icon: "💰", title: "100% Tuition Waiver + DSU Cash", desc: "পরিবারের আর্থিক আয়ের ভিত্তিতে বার্ষিক পুরো ফি মওকুফ ও প্রায় ৮,৫০০ ইউরো নগদ অনুদান।" },
-        { icon: "🛂", title: "1-Year European Stay-Back Visa", desc: "পাস করার পর পুরো সেনজেনভুক্ত ২৭টি দেশে বৈধভাবে ফুল-টাইম চাকরি খোঁজার সুযোগ।" }
+        { icon: "🌍", title: "Globally Recognized Bologna Degree", desc: "120 ECTS master's or 180 ECTS bachelor's degree recognized seamlessly across the globe." },
+        { icon: "💰", title: "100% Tuition Waiver + DSU Cash", desc: "Need-based scholarships cover full tuition fees and provide annual living allowances up to €8,500/year." },
+        { icon: "🛂", title: "1-Year European Stay-Back Visa", desc: "12-month post-study visa allowing full-time job search throughout the 27 Schengen countries." }
       ],
       scholarshipInfo: "100% University Tuition Waiver + up to €8,500/year living allowance from regional DSU."
     },
     careerScope: {
-      bangla: "ডিগ্রি সম্পন্ন করার পর ইউরোপীয় চাকরির বাজারে সহজে কাজের সুযোগ মেলে এবং পরবর্তীতে স্থায়ী বসবাসের (PR) আবেদন করা যায়।",
+      description: "Graduates enjoy strong international mobility, progressing into technical consulting, project management, corporate operations, or European PhD programs.",
       roles: ["Domain Specialist / Associate Consultant", "Project Manager / Technical Lead", "Junior Research Associate", "Corporate Specialist"],
       salaryItaly: "€28,000 – €40,000 / year",
       salaryEurope: "€52,000 – €75,000 / year",
@@ -671,7 +654,7 @@ export const SUBJECT_CLUSTERS: Record<string, SubjectDetailInfo> = {
     workRights: {
       visaType: "Italian Graduate Stay-Back Permit (Permesso per Ricerca Lavoro)",
       duration: "1 Year Post-Study",
-      stayBackNote: "গ্র্যাজুয়েশনের পর ১ বছর বৈধভাবে সেনজেন দেশগুলোতে চাকরি সন্ধান ও স্পন্সরশিপের সুযোগ রয়েছে।"
+      stayBackNote: "Provides 12 months to seek employment across the Schengen zone, directly convertible to long-term European residency upon signing a contract."
     }
   }
 };

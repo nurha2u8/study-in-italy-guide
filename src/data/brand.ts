@@ -2,7 +2,7 @@
 export const BRAND = {
   name: "Euro-Bangla Student Helpline",
   tagline: "Your trusted path to study in Italy",
-  motto: "শিক্ষা হোক উন্মুক্ত, যাত্রা হোক সফল! Let education be open, let the journey be successful!",
+  motto: "Let education be open, let the journey be successful!",
   facebook: "https://www.facebook.com/share/19WtRUQgft/",
   phoneIt: "+39 393 475 4740",
   whatsapp: "+880 1410-005623",

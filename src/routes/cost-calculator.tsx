@@ -238,7 +238,7 @@ function CostCalculator() {
   const formatMoney = (eur: number) => {
     if (currency === "BDT") {
       const bdt = Math.round(eur * exchangeRate);
-      return `৳ ${bdt.toLocaleString("en-BD")}`;
+      return `BDT ${bdt.toLocaleString("en-US")}`;
     }
     return `€ ${eur.toLocaleString("en-US")}`;
   };
@@ -279,7 +279,7 @@ function CostCalculator() {
               currency === "BDT" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:bg-muted"
             }`}
           >
-            ৳ BDT (Taka)
+            BDT (Taka)
           </button>
           <button
             onClick={() => setCurrency("EUR")}
@@ -553,7 +553,7 @@ function CostCalculator() {
                 ✈️ Pre-Arrival Expenses (In Bangladesh)
               </h3>
               <span className="text-xs font-black text-primary">
-                {currency === "BDT" ? `৳ ${totalPreArrivalBdt.toLocaleString("en-BD")}` : `€ ${totalPreArrivalEur}`}
+                {currency === "BDT" ? `BDT ${totalPreArrivalBdt.toLocaleString("en-US")}` : `€ ${totalPreArrivalEur}`}
               </span>
             </div>
 
@@ -562,14 +562,14 @@ function CostCalculator() {
                 <li key={idx} className="py-2 flex justify-between items-center">
                   <span>{item.name}</span>
                   <span className="font-semibold text-foreground">
-                    {currency === "BDT" ? `৳ ${item.bdt.toLocaleString("en-BD")}` : `€ ${item.eur}`}
+                    {currency === "BDT" ? `BDT ${item.bdt.toLocaleString("en-US")}` : `€ ${item.eur}`}
                   </span>
                 </li>
               ))}
             </ul>
 
             <div className="mt-4 rounded-xl bg-muted/60 p-3 text-[11px] text-muted-foreground">
-              💡 <em>Note:</em> The Italian Embassy requires a personal bank balance showing approximately <strong>€6,000 (~8,00,000 ৳)</strong> as proof of subsistence, which stays in your own bank account.
+              💡 <em>Note:</em> The Italian Embassy requires a personal bank balance showing approximately <strong>€6,000 (~800,000 BDT)</strong> as proof of subsistence, which stays in your own bank account.
             </div>
           </div>
 

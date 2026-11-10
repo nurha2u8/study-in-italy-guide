@@ -85,7 +85,7 @@ function Page() {
           English-Taught Subjects
         </h1>
         <p className="mt-3 text-base text-muted-foreground leading-relaxed">
-          Browse <strong>{all.length.toLocaleString()}</strong> English-taught Bachelor&apos;s, Master&apos;s, and PhD programmes across all 47 Italian public universities. Click any subject to view detailed intelligence: <strong>কী পড়ানো হয় (overview)</strong>, <strong>কাদের জন্য (who is it for)</strong>, <strong>কেন পড়বেন (why Italy)</strong>, এবং <strong>ক্যারিয়ার ও বেতন (salaries)</strong>.
+          Browse <strong>{all.length.toLocaleString()}</strong> English-taught Bachelor&apos;s, Master&apos;s, and PhD programmes across all 47 Italian public universities. Click any subject to view comprehensive curriculum overviews, eligibility criteria, Italian advantages, and European career salaries.
         </p>
       </div>
 

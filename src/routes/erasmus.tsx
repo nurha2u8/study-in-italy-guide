@@ -36,7 +36,7 @@ const SCHOLARSHIPS: ScholarshipProgram[] = [
     category: "mundus",
     title: "Erasmus Mundus Joint Masters (EMJM)",
     badge: "100% Fully Funded EU Master's",
-    grantAmount: "€1,400 / month (~1,85,000 ৳)",
+    grantAmount: "€1,400 / month (~185,000 BDT)",
     targetAudience: "Students worldwide holding a Bachelor's degree (any nationality)",
     overview: "The most prestigious scholarship awarded by the European Commission. You study across 2 to 4 different European countries over 2 years, receiving joint or double Master's degrees from world-class universities.",
     benefits: [

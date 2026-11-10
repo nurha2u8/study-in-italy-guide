@@ -47,7 +47,7 @@ export function SubjectDetailModal({
 
   // Prefilled WhatsApp link
   const waMessage = encodeURIComponent(
-    `Hello Euro-Bangla Student Helpline, I want to evaluate my eligibility for studying "${subjectName}" (${displayLevel}) in Italy under the DSU 100% Scholarship. Can you please guide me?`
+    `Hello Euro-Bangla Student Helpline, I would like to evaluate my eligibility for studying "${subjectName}" (${displayLevel}) in Italy under the 100% DSU Scholarship. Could you please guide me?`
   );
   const waUrl = `https://wa.me/8801750868846?text=${waMessage}`;
 
@@ -98,23 +98,20 @@ export function SubjectDetailModal({
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
-          {/* Section 1: Oi subject kemon (Field Overview) */}
+          {/* Section 1: Field Overview */}
           <div className="rounded-xl border border-border/70 bg-background/60 p-4 sm:p-5 shadow-sm">
             <div className="flex items-center gap-2 text-primary">
               <span className="text-lg">📘</span>
               <h3 className="text-base font-bold text-foreground">
-                বিষয় বিবরণ ও পড়াশোনা (What You Will Study)
+                Programme Overview & Curriculum Focus
               </h3>
             </div>
             <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-foreground font-medium">
-              {info.overview.bangla}
+              {info.overview.description}
             </p>
-            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted-foreground italic border-l-2 border-primary/40 pl-3">
-              &ldquo;{info.overview.english}&rdquo;
-            </p>
-            <div className="mt-3.5">
+            <div className="mt-4">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                প্রধান ফোকাস ও কোর্স মডিউল (Core Focus Areas):
+                Core Modules & Key Focus Areas:
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {info.overview.coreFocus.map((focus, idx) => (
@@ -129,22 +126,22 @@ export function SubjectDetailModal({
             </div>
           </div>
 
-          {/* Section 2: Kader jonne (Target Audience & Eligibility) */}
+          {/* Section 2: Target Audience & Eligibility */}
           <div className="rounded-xl border border-border/70 bg-background/60 p-4 sm:p-5 shadow-sm">
             <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
               <span className="text-lg">🎯</span>
               <h3 className="text-base font-bold text-foreground">
-                কাদের জন্য প্রযোজ্য ও শিক্ষাগত যোগ্যতা (Who Should Apply?)
+                Target Audience & Admission Eligibility
               </h3>
             </div>
             <p className="mt-2 text-sm sm:text-base leading-relaxed text-foreground font-medium">
-              {info.targetAudience.bangla}
+              {info.targetAudience.description}
             </p>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg bg-muted/60 p-3 border border-border/40">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                  প্রয়োজনীয় পূর্ববর্তী ডিগ্রি (Eligible Bachelor Degrees):
+                  Eligible Bachelor Degrees:
                 </p>
                 <ul className="mt-1.5 space-y-1 text-xs text-foreground font-medium">
                   {info.targetAudience.eligibleDegrees.map((deg, idx) => (
@@ -158,7 +155,7 @@ export function SubjectDetailModal({
 
               <div className="rounded-lg bg-muted/60 p-3 border border-border/40">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                  প্রস্তাবিত সিজিপিএ ও পূর্বশর্ত (Cutoff & Skills):
+                  Recommended CGPA & Prerequisites:
                 </p>
                 <p className="mt-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                   {info.targetAudience.recommendedCgpa}
@@ -175,16 +172,16 @@ export function SubjectDetailModal({
             </div>
           </div>
 
-          {/* Section 3: Keno porbe (Why Study in Italy & Regional Advantage) */}
+          {/* Section 3: Why Study in Italy & Regional Advantage */}
           <div className="rounded-xl border border-border/70 bg-background/60 p-4 sm:p-5 shadow-sm">
             <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
               <span className="text-lg">🇮🇹</span>
               <h3 className="text-base font-bold text-foreground">
-                কেন ইতালিতে পড়বেন? (Why Study in Italy?)
+                Why Study This Subject in Italy?
               </h3>
             </div>
             <p className="mt-2 text-sm sm:text-base leading-relaxed text-foreground font-medium">
-              {info.whyStudyInItaly.bangla}
+              {info.whyStudyInItaly.description}
             </p>
 
             <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
@@ -202,7 +199,7 @@ export function SubjectDetailModal({
               <span className="text-2xl">💰</span>
               <div>
                 <p className="font-bold text-emerald-800 dark:text-emerald-300">
-                  ১০০% টিউশন ফি ছাড় ও বার্ষিক নগদ অনুদান (DSU Scholarship)
+                  100% Tuition Fee Waiver & Regional Cash Grant (DSU Scholarship)
                 </p>
                 <p className="text-emerald-700/90 dark:text-emerald-400/90">
                   {info.whyStudyInItaly.scholarshipInfo}
@@ -211,22 +208,22 @@ export function SubjectDetailModal({
             </div>
           </div>
 
-          {/* Section 4: Future Career & Salaries (ক্যারিয়ার সুযোগ ও বেতন) */}
+          {/* Section 4: Career Scope & Salaries */}
           <div className="rounded-xl border border-border/70 bg-background/60 p-4 sm:p-5 shadow-sm">
             <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
               <span className="text-lg">💼</span>
               <h3 className="text-base font-bold text-foreground">
-                ক্যারিয়ার সুযোগ ও চাকরির বেতন (Career Scope & European Salaries)
+                Career Scope & European Salary Benchmarks
               </h3>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-foreground font-medium">
-              {info.careerScope.bangla}
+              {info.careerScope.description}
             </p>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg bg-muted/50 p-3 border border-border/40">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                  সম্ভাব্য পদসমূহ (Target Job Roles):
+                  Target Job Roles:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {info.careerScope.roles.map((role, idx) => (
@@ -242,17 +239,17 @@ export function SubjectDetailModal({
 
               <div className="rounded-lg bg-muted/50 p-3 border border-border/40 space-y-2">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                  গড় বার্ষিক প্রারম্ভিক বেতন কাঠামো:
+                  Average Annual Starting Salaries:
                 </p>
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-foreground">🇮🇹 ইতালি (Entry/Mid):</span>
+                    <span className="font-semibold text-foreground">🇮🇹 Italy (Entry to Mid):</span>
                     <span className="font-bold text-emerald-700 dark:text-emerald-400">
                       {info.careerScope.salaryItaly}
                     </span>
                   </div>
                   <div className="mt-1 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-foreground">🇪🇺 সেন্ট্রাল ও উত্তর ইউরোপ:</span>
+                    <span className="font-semibold text-foreground">🇪🇺 Central & Northern Europe:</span>
                     <span className="font-bold text-emerald-700 dark:text-emerald-400">
                       {info.careerScope.salaryEurope}
                     </span>
@@ -264,10 +261,10 @@ export function SubjectDetailModal({
             {/* Stay back visa */}
             <div className="mt-3 flex items-center justify-between rounded-lg bg-muted/60 px-3 py-2 text-xs border border-border/50">
               <div>
-                <span className="font-bold text-foreground">🛂 পোস্ট-স্টাডি ওয়ার্ক পারমিট: </span>
+                <span className="font-bold text-foreground">🛂 Post-Study Stay-Back: </span>
                 <span className="text-muted-foreground">{info.workRights.duration} ({info.workRights.visaType})</span>
               </div>
-              <span className="font-semibold text-primary hidden sm:inline">সেনজেনভুক্ত ২৭ দেশে বৈধ</span>
+              <span className="font-semibold text-primary hidden sm:inline">Valid across 27 Schengen countries</span>
             </div>
           </div>
 
@@ -278,10 +275,10 @@ export function SubjectDetailModal({
                 <div className="flex items-center gap-2">
                   <span className="text-lg">🏛️</span>
                   <h3 className="text-base font-bold text-foreground">
-                    যেসব বিশ্ববিদ্যালয়ে এই কোর্সটি পড়ানো হয় ({universitySlugs.length} Universities)
+                    Italian Public Universities Offering This Programme ({universitySlugs.length} Universities)
                   </h3>
                 </div>
-                <span className="text-xs text-muted-foreground">ক্লিক করে পূর্ণ গাইড দেখুন</span>
+                <span className="text-xs text-muted-foreground">Click any card to view full guide</span>
               </div>
 
               <div className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
@@ -327,7 +324,7 @@ export function SubjectDetailModal({
         {/* Modal Footer CTAs */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border bg-card p-4 sm:px-6">
           <p className="text-xs text-muted-foreground text-center sm:text-left">
-            নিশ্চিত নন আপনার প্রোফাইলে এই কোর্সে চান্স হবে কি না? ইউরো-বাংলা এক্সপার্টদের সাথে কথা বলুন।
+            Unsure if your academic profile meets the prerequisites? Get a free evaluation from Euro-Bangla advisors.
           </p>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
@@ -336,7 +333,7 @@ export function SubjectDetailModal({
               onClick={onClose}
               className="flex-1 sm:flex-none rounded-xl border border-border px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted"
             >
-              Close (বন্ধ করুন)
+              Close
             </button>
             <a
               href={waUrl}
@@ -345,7 +342,7 @@ export function SubjectDetailModal({
               className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
             >
               <span>💬</span>
-              <span>ফ্রি প্রোফাইল অ্যাসেসমেন্ট</span>
+              <span>Free Profile Assessment</span>
             </a>
           </div>
         </div>

@@ -174,7 +174,7 @@ function CentsSeatTracker() {
         <div className="rounded-2xl border bg-card p-4 shadow-sm">
           <p className="text-xs font-semibold text-muted-foreground uppercase">Official Exam Fee</p>
           <p className="mt-1 text-2xl font-black text-foreground">€35.00</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">Paid by card on cisiaonline.it (~4,620 ৳)</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">Paid by card on cisiaonline.it (~4,620 BDT)</p>
         </div>
 
         <div className="rounded-2xl border bg-card p-4 shadow-sm">
