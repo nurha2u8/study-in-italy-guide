@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { callAgentRouter, type MessageInput } from "@/lib/agentrouter";
 import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayloadSize } from "@/lib/rate-limiter";
 import {
@@ -24,31 +25,20 @@ export interface BotResponse {
 export { generateSmartEducationalFallback, type UniversityItem };
 
 export const askHelpMeBot = createServerFn({ method: "POST" })
-  .validator((d: unknown): BotRequest => {
-    if (!d || typeof d !== "object") {
-      throw new Error("Invalid request payload");
-    }
-    const req = d as Record<string, any>;
-    if (!Array.isArray(req.messages) || req.messages.length === 0) {
-      throw new Error("Messages array is required");
-    }
-    const cleanMessages = req.messages
-      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .map((m) => ({
-        role: m.role as "user" | "assistant",
-        content: m.content.trim().slice(0, 2000),
-      }));
-
-    if (cleanMessages.length === 0) {
-      throw new Error("At least one valid message is required");
-    }
-
-    // Token protection: Bound history to most recent 8 messages and cap total character budget
-    const boundedMessages = cleanMessages.slice(-8);
+  .inputValidator((d: unknown): BotRequest => {
+    const req = z.object({
+      messages: z.array(z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().trim().min(1).max(2000),
+      })).min(1).max(100),
+      contextUrl: z.string().max(200).optional(),
+    }).parse(d);
+    const boundedMessages = req.messages.slice(-8);
     let charBudget = 5000;
-    const finalMessages = [];
+    const finalMessages: BotRequest["messages"] = [];
     for (let i = boundedMessages.length - 1; i >= 0; i--) {
-      const msg = boundedMessages[i]!;
+      const msg = boundedMessages[i];
+      if (!msg) continue;
       if (charBudget <= 0) break;
       finalMessages.unshift({
         role: msg.role,
@@ -58,8 +48,8 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
     }
 
     return {
-      messages: finalMessages.length > 0 ? finalMessages : [cleanMessages[cleanMessages.length - 1]!],
-      contextUrl: typeof req.contextUrl === "string" ? req.contextUrl.slice(0, 200) : undefined,
+      messages: finalMessages,
+      ...(req.contextUrl ? { contextUrl: req.contextUrl } : {}),
     };
   })
   .handler(async ({ data }): Promise<BotResponse> => {
@@ -110,7 +100,7 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
     // If a specific university is mentioned, inject its facts directly
     const relevantUnis = findRelevantUniversities(lastUserMessage.content);
     if (relevantUnis.length > 0) {
-      const facts = relevantUnis.map(u => `• ${u.name} (${u.city}, ${u.region}) | Fee: ${u.fee || 'Free'} | CGPA: ${u.cgpa || 'No Cutoff'} | English: ${u.english || 'MOI Accepted'} | Slug: ${u.slug}`).join('\n');
+      const facts = relevantUnis.map(u => `• ${u.name} (${u.city}, ${u.region}) | Fee: ${u.fee || 'Unverified'} | CGPA: ${u.cgpa || 'Not published'} | English: ${u.english || 'Check programme requirements'} | Guide: /blog/${u.slug}`).join('\n');
       contextualInstructions += `\n\nRELEVANT UNIVERSITIES MATCHED:\n${facts}`;
     }
 
@@ -132,6 +122,7 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
 
     // High quality intelligent topic-aware fallback ensures the user ALWAYS receives verified answers
     return {
-      reply: generateSmartEducationalFallback(lastUserMessage.content, data.contextUrl, data.messages),
+      reply: "AI replies are temporarily unavailable. The following is saved guidance, not a personalized AI assessment.\n\n" + generateSmartEducationalFallback(lastUserMessage.content, data.contextUrl, data.messages),
+      error: "AI_UNAVAILABLE",
     };
   });

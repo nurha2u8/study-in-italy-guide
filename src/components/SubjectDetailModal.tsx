@@ -31,6 +31,7 @@ export function SubjectDetailModal({
         window.removeEventListener("keydown", handleKeyDown);
       };
     }
+    return undefined;
   }, [isOpen, onClose]);
 
   if (!isOpen || !subjectName) return null;

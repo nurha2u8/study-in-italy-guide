@@ -275,7 +275,7 @@ export const matchProgrammes = createServerFn({ method: "POST" })
       // Query fast gpt-5.6-sol with pre-filtered candidates for intelligent enrichment
       if (ids.length === 0) {
         try {
-          const topCandidates = localCandidates.slice(0, 15).map(c => out[c.id]).filter(Boolean);
+          const topCandidates = localCandidates.slice(0, 15).map(c => out[c.id]).filter((c): c is NonNullable<typeof c> => c !== undefined);
           const catalog = topCandidates
             .map((c) => `${c.id}|${c.programme}|${c.level}|${c.u.name}|${c.u.city}`)
             .join("\n");

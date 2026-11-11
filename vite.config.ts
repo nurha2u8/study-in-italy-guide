@@ -15,11 +15,4 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  nitro: {
-    cloudflare: {
-      wrangler: {
-        name: "study-in-italy-guide",
-      },
-    },
-  },
 });

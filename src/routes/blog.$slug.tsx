@@ -803,7 +803,7 @@ function Page() {
               </div>
 
               <div className="mt-6 rounded-xl bg-muted/50 p-3 text-center text-[11px] text-muted-foreground">
-                Euro-Bangla Student Helpline · Direct Helpline: {BRAND.phone} · {BRAND.email}
+                Euro-Bangla Student Helpline · Direct Helpline: {BRAND.phoneIt} · {BRAND.email}
               </div>
             </div>
           </div>
