@@ -5,3 +5,4 @@
 - [ ] Recover and display source-backed per-programme GPA/IELTS/English requirements on university and student guide pages
 - [ ] Connect WhatsApp Business and obtain an approved owner-alert template
 - [ ] WhatsApp consultation alerts with durable sending records and verified delivery callbacks (blocked until WhatsApp is connected)
+- [ ] Repair AgentRouter chatbot without discarding existing changes; verify real replies (needs a securely configured AgentRouter key)

@@ -729,7 +729,9 @@ const CLUSTER_KEYWORDS: { clusterId: string; terms: string[] }[] = [
  * Returns complete Subject Intelligence for any given course name
  */
 export function getSubjectIntelligence(subjectName: string, level?: string): SubjectDetailInfo {
-  if (!subjectName) return SUBJECT_CLUSTERS["general-studies"];
+  const fallback = SUBJECT_CLUSTERS["general-studies"];
+  if (!fallback) throw new Error("General subject guidance is missing");
+  if (!subjectName) return fallback;
 
   const clean = subjectName.toLowerCase();
 
@@ -740,5 +742,5 @@ export function getSubjectIntelligence(subjectName: string, level?: string): Sub
     }
   }
 
-  return SUBJECT_CLUSTERS["general-studies"];
+  return fallback;
 }
