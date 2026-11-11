@@ -11,6 +11,8 @@ export const Route = createFileRoute("/universities/")({
       { name: "description", content: "Compare Italian public universities offering English-taught degrees: application fees, CGPA cutoffs, IELTS/MOI requirements, and regional locations." },
       { property: "og:title", content: "Italian Public Universities List" },
       { property: "og:description", content: "Compare Italian universities by city, region, fees, CGPA and IELTS requirements." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Page,

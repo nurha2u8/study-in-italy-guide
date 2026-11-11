@@ -8,6 +8,8 @@ export const Route = createFileRoute("/guides/")({
       { name: "description", content: "Step-by-step guides: offer letter, CIMEA, Europass CV, cover letters, visa, codice fiscale, TRC, rent, transport and culture." },
       { property: "og:title", content: "Study in Italy guides" },
       { property: "og:description", content: "Everything you need from application to arrival." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Page,

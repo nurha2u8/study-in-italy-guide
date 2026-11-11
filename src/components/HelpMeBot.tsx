@@ -5,7 +5,7 @@ import { askHelpMeBot } from "@/lib/bot.functions";
 import { generateSmartEducationalFallback } from "@/lib/bot-knowledge";
 import { Bot, Send, X as CloseIcon, RotateCcw, Sparkles, WhatsAppIcon } from "@/components/Icons";
 import { useDraggable } from "@/lib/useDraggable";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/Button";
 
 interface ChatMessage {
   id: string;
