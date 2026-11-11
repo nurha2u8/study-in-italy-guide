@@ -8,6 +8,8 @@ export const Route = createFileRoute("/regions")({
       { name: "description", content: "Italian regions ranked by number of universities for international students." },
       { property: "og:title", content: "Universities by region" },
       { property: "og:description", content: "Which region has how many universities." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Page,

@@ -8,6 +8,8 @@ export const Route = createFileRoute("/cities")({
       { name: "description", content: "How many universities each Italian city has, with links to every university." },
       { property: "og:title", content: "Italian student cities" },
       { property: "og:description", content: "Which city has how many universities." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Page,
