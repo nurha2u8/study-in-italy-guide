@@ -1,0 +1,57 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("@tanstack/react-start", () => ({ createServerOnlyFn: (fn: unknown) => fn }));
+import { callAgentRouter, extractAgentRouterText, readAgentRouterResponse } from "./agentrouter";
+
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+describe("AgentRouter transport", () => {
+  it("does not call the provider without a secure key", async () => {
+    vi.stubEnv("AGENTROUTER_API_KEY", "");
+    vi.stubEnv("AGENTROUTER_API_KEYS", "");
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    expect(await callAgentRouter({ prompt: "Study in Italy" })).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("reads all assistant output parts without including reasoning", () => {
+    expect(extractAgentRouterText({ output: [
+      { type: "reasoning", content: [{ text: "private reasoning" }] },
+      { type: "message", content: [{ text: "Apply online" }, { text: "Check the official call" }] },
+    ] })).toBe("Apply online\nCheck the official call");
+  });
+  it("parses split UTF-8 SSE deltas and an unterminated final event", async () => {
+    const bytes = new TextEncoder().encode('data: {"type":"response.output_text.delta","delta":"বাংলা"}\n\ndata: {"type":"response.output_text.delta","delta":" reply"}');
+    const stream = new ReadableStream({ start(controller) {
+      controller.enqueue(bytes.slice(0, 63)); controller.enqueue(bytes.slice(63)); controller.close();
+    } });
+    expect(await readAgentRouterResponse(new Response(stream, { headers: { "content-type": "text/event-stream" } }))).toBe("বাংলা reply");
+  });
+  it("uses completed output when no deltas arrive", async () => {
+    const event = { type: "response.completed", response: { output_text: "Official source" } };
+    expect(await readAgentRouterResponse(new Response(`data: ${JSON.stringify(event)}\n\n`, {
+      headers: { "content-type": "text/event-stream" },
+    }))).toBe("Official source");
+  });
+  it("preserves Bengali input and uses a server-side streaming request", async () => {
+    vi.stubEnv("AGENTROUTER_API_KEY", "test-only-credential"); vi.stubEnv("AGENTROUTER_API_KEYS", "");
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ output_text: "উত্তর" }), { headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetcher);
+    const messages = [{ role: "user" as const, content: "মাস্টার্স এর জন্য কী লাগবে?" }];
+    expect(await callAgentRouter({ messages })).toBe("উত্তর");
+    const init = fetcher.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(init.body)).input).toEqual(messages);
+    expect(JSON.parse(String(init.body)).stream).toBe(true);
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://agentrouter.org/v1/responses");
+  });
+  it("does not retry policy or malformed-request errors against alternate domains", async () => {
+    vi.stubEnv("AGENTROUTER_API_KEY", "test-only-credential"); vi.stubEnv("AGENTROUTER_API_KEYS", "");
+    const fetcher = vi.fn().mockResolvedValue(new Response("blocked", { status: 403 }));
+    vi.stubGlobal("fetch", fetcher);
+    expect(await callAgentRouter({ prompt: "Italian admissions" })).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it("rejects failed streamed responses rather than showing partial answers", async () => {
+    await expect(readAgentRouterResponse(new Response('data: {"type":"response.failed"}\n\n', {
+      headers: { "content-type": "text/event-stream" },
+    }))).rejects.toThrow("AgentRouter stream failed");
+  });
+});

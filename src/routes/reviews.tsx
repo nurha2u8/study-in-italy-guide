@@ -11,6 +11,8 @@ export const Route = createFileRoute("/reviews")({
       { name: "description", content: "Read and write reviews from students using Euro-Bangla Student Helpline to study in Italy." },
       { property: "og:title", content: "Student reviews" },
       { property: "og:description", content: "What students say about Euro-Bangla Student Helpline." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(reviewsQuery),

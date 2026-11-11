@@ -5,6 +5,7 @@ import { askHelpMeBot } from "@/lib/bot.functions";
 import { generateSmartEducationalFallback } from "@/lib/bot-knowledge";
 import { Bot, Send, X as CloseIcon, RotateCcw, Sparkles, WhatsAppIcon } from "@/components/Icons";
 import { useDraggable } from "@/lib/useDraggable";
+import { Button } from "@/components/Button";
 
 interface ChatMessage {
   id: string;
@@ -43,15 +44,19 @@ export function HelpMeBot() {
   });
 
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = sessionStorage.getItem("euro_help_bot_messages");
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return [INITIAL_WELCOME_MESSAGE];
-  });
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_WELCOME_MESSAGE]);
+  const [historyReady, setHistoryReady] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("euro_help_bot_messages") || "null");
+      if (Array.isArray(saved) && saved.length && saved.every(m =>
+        m && typeof m.id === "string" && (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" && typeof m.timestamp === "string")) {
+        setMessages(saved);
+      }
+    } catch { /* Ignore invalid stored history. */ }
+    setHistoryReady(true);
+  }, []);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [hasUnread, setHasUnread] = useState(false);
@@ -61,12 +66,12 @@ export function HelpMeBot() {
 
   // Sync to sessionStorage
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (historyReady) {
       try {
         sessionStorage.setItem("euro_help_bot_messages", JSON.stringify(messages));
       } catch {}
     }
-  }, [messages]);
+  }, [messages, historyReady]);
 
   // Scroll to bottom on new message
   useEffect(() => {
@@ -110,45 +115,9 @@ export function HelpMeBot() {
         contextUrl: currentPath,
       };
 
-      let botReply = "";
-
-      // 1. Primary: Direct high-speed API route (/api/bot) - immune to Seroval/hash mismatch
-      try {
-        const response = await fetch("/api/bot", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(8000),
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data && typeof data.reply === "string" && data.reply.trim()) {
-            botReply = data.reply.trim();
-          }
-        }
-      } catch {
-        // Network or fetch issue - will try secondary fallback
-      }
-
-      // 2. Secondary fallback: TanStack Start server function RPC
-      if (!botReply) {
-        try {
-          const res = await runBot({ data: payload });
-          if (res?.reply?.trim()) {
-            botReply = res.reply.trim();
-          }
-        } catch {
-          // Seroval/RPC mismatch - will use client educational engine
-        }
-      }
-
-      // 3. Guaranteed instant fallback: Verified topic-aware educational guidance with full context
-      if (!botReply) {
-        botReply = generateSmartEducationalFallback(text, currentPath, newMessages);
-      }
+      // A single supported RPC call prevents duplicate requests and early API aborts.
+      const response = await runBot({ data: payload });
+      const botReply = response.reply.trim() || "AI replies are temporarily unavailable. Please try again or contact our counselor.";
 
       const botMsg: ChatMessage = {
         id: "b-" + Date.now(),
@@ -161,7 +130,7 @@ export function HelpMeBot() {
       if (!isOpen) setHasUnread(true);
     } catch {
       // Even in the most extreme edge case, deliver verified educational advice
-      const fallbackReply = generateSmartEducationalFallback(text, currentPath, newMessages);
+      const fallbackReply = "AI replies are temporarily unavailable. This is saved guidance, not a personalized AI assessment.\n\n" + generateSmartEducationalFallback(text, currentPath, newMessages);
       const botMsg: ChatMessage = {
         id: "b-" + Date.now(),
         role: "assistant",
@@ -218,8 +187,13 @@ export function HelpMeBot() {
         if (match.index > lastIndex) {
           parts.push(parseBold(cleanLine.substring(lastIndex, match.index)));
         }
-        const linkText = match[1];
-        const linkUrl = match[2];
+        const linkText = match[1] ?? "Source";
+        const linkUrl = match[2] ?? "";
+        if (!linkUrl || (!linkUrl.startsWith("/") && !/^https?:\/\//i.test(linkUrl)) || linkUrl.startsWith("//")) {
+          parts.push(linkText);
+          lastIndex = match.index + match[0].length;
+          continue;
+        }
         if (linkUrl.startsWith("/")) {
           parts.push(
             <Link
@@ -294,7 +268,7 @@ export function HelpMeBot() {
         title="Drag to reposition anywhere on screen"
       >
         {!isOpen && (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setIsOpen(true)}
             className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/95 px-4 py-2.5 text-xs font-bold text-foreground shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-primary/50 btn-interactive"
@@ -307,14 +281,14 @@ export function HelpMeBot() {
             <span className="opacity-40 text-[10px] ml-0.5 font-mono" title="Draggable">
               ⠿
             </span>
-          </button>
+          </Button>
         )}
 
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close Help Me Bot" : "Open Help Me Bot"}
-          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-all duration-300 hover:scale-108 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/20 animate-pulse-ring-ai btn-interactive"
+          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-all duration-300 hover:scale-108 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/20 btn-interactive"
         >
           {/* Active online pulse ring */}
           <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4">
@@ -331,7 +305,7 @@ export function HelpMeBot() {
           {hasUnread && !isOpen && (
             <span className="absolute -top-1 -left-1 flex h-3.5 w-3.5 rounded-full bg-amber-500 border-2 border-background"></span>
           )}
-        </button>
+        </Button>
       </div>
 
       {/* Messenger Popup Chat Window (Movable / Draggable Header) */}
@@ -376,22 +350,23 @@ export function HelpMeBot() {
             </div>
 
             <div className="flex items-center gap-1 pointer-events-auto">
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={handleClearChat}
+                disabled={isTyping}
                 title="Reset conversation"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground btn-interactive"
               >
                 <RotateCcw className="h-4 w-4" />
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground font-bold btn-interactive"
               >
                 <CloseIcon className="h-5 w-5" />
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -444,14 +419,14 @@ export function HelpMeBot() {
                 </p>
                 <div className="flex flex-col gap-1.5">
                   {STARTER_PROMPTS.map((prompt, idx) => (
-                    <button
+                    <Button variant="ghost"
                       key={idx}
                       type="button"
                       onClick={() => handleSend(prompt)}
                       className="rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-left text-xs font-semibold text-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary shadow-xs btn-interactive"
                     >
                       {prompt}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -477,14 +452,14 @@ export function HelpMeBot() {
                 placeholder="Ask about universities, CGPA, IELTS, DSU…"
                 className="flex-1 rounded-2xl border border-border bg-background px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-xs"
               />
-              <button
+              <Button variant="ghost"
                 type="submit"
                 disabled={!inputValue.trim() || isTyping}
                 aria-label="Send message"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed font-bold btn-interactive"
               >
                 <Send className="h-4 w-4" />
-              </button>
+              </Button>
             </form>
 
             <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground px-1">

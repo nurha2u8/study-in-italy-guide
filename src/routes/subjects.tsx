@@ -17,6 +17,8 @@ export const Route = createFileRoute("/subjects")({
       { name: "description", content: "Search 1000+ English-taught bachelor's, master's, and PhD programmes across all 47 Italian public universities. Find curriculum details, career scope, salaries, and which universities offer your subject." },
       { property: "og:title", content: "English-Taught Subjects in Italian Universities" },
       { property: "og:description", content: "Find which universities offer your subject in English – Engineering, Business, Medicine, Computer Science & more." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Page,

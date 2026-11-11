@@ -6,6 +6,7 @@ export {
   Wallet,
   Zap,
   Search,
+  Filter,
   CheckSquare,
   Globe2,
   MapPin,

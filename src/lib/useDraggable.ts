@@ -43,14 +43,10 @@ export function useDraggable(options: DraggableOptions = {}) {
     // Only drag on primary pointer (left click or touch)
     if (e.button !== 0) return;
 
-    // Don't drag if clicked on an interactive input or close button inside header
+    // Interactive controls must keep their normal click target; drag the surrounding handle instead.
     const target = e.target as HTMLElement;
     if (target.closest("button") || target.closest("input") || target.closest("textarea") || target.closest("select")) {
-      // If the target is the main draggable button itself, we allow dragging
-      const isMainButton = target.closest("[data-drag-handle]") || target === e.currentTarget;
-      if (!isMainButton && target.closest("button") !== e.currentTarget) {
-        return;
-      }
+      return;
     }
 
     dragInfo.current = {
