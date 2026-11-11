@@ -5,6 +5,7 @@ import appCss from "../styles.css?url";
 import logo from "@/assets/euro-bangla-logo.png";
 import { BRAND } from "@/data/brand";
 import { HelpMeBot } from "@/components/HelpMeBot";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import {
   Building2,
   Calendar,
@@ -485,21 +486,10 @@ function RootComponent() {
         </div>
       </footer>
 
-      {/* Floating Quick WhatsApp Counselor Button (Bottom Left) */}
-      <div className="fixed bottom-5 left-4 sm:bottom-6 sm:left-6 z-40">
-        <a
-          href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I need guidance for Italian university admission & DSU scholarship.")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Direct WhatsApp Counselor"
-          className="group relative flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2.5 text-xs font-bold shadow-xl animate-pulse-ring-wa transition-transform hover:scale-105 active:scale-95"
-        >
-          <WhatsAppIcon className="h-4 w-4 fill-current shrink-0" />
-          <span className="hidden sm:inline font-extrabold tracking-tight">WhatsApp Help</span>
-        </a>
-      </div>
+      {/* Movable Floating Quick WhatsApp Counselor Button */}
+      <FloatingWhatsApp />
 
-      {/* Floating Messenger AI Assistant: Help Me Bot (Bottom Right) */}
+      {/* Floating Messenger AI Assistant: Help Me Bot (Movable / Draggable) */}
       <HelpMeBot />
     </QueryClientProvider>
   );

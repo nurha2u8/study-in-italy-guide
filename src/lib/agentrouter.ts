@@ -50,7 +50,7 @@ export async function callAgentRouter({
 
   const targetModel = model || "gpt-5.6-sol";
   const startTime = Date.now();
-  const OVERALL_BUDGET_MS = 6500; // 6.5s hard ceiling to prevent edge worker aborts
+  const OVERALL_BUDGET_MS = 12500; // 12.5s budget to allow full model response without premature timeout
 
   for (let attempt = 0; attempt < Math.min(keys.length, 2); attempt++) {
     const elapsed = Date.now() - startTime;
@@ -63,12 +63,13 @@ export async function callAgentRouter({
       const stepElapsed = Date.now() - startTime;
       if (stepElapsed >= OVERALL_BUDGET_MS - 1000) break;
 
-      const perRequestTimeout = Math.min(remainingBudget, 5500);
+      const perRequestTimeout = Math.min(remainingBudget, 9500);
 
       try {
         const payload: Record<string, any> = {
           model: targetModel,
           reasoning: { effort: "low" },
+          max_output_tokens: 500,
           input: messages && messages.length > 0 ? messages : prompt || ""
         };
         if (instructions) {

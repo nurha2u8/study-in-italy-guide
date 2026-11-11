@@ -4,6 +4,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { askHelpMeBot } from "@/lib/bot.functions";
 import { generateSmartEducationalFallback } from "@/lib/bot-knowledge";
 import { Bot, Send, X as CloseIcon, RotateCcw, Sparkles, WhatsAppIcon } from "@/components/Icons";
+import { useDraggable } from "@/lib/useDraggable";
 
 interface ChatMessage {
   id: string;
@@ -30,6 +31,16 @@ const INITIAL_WELCOME_MESSAGE: ChatMessage = {
 export function HelpMeBot() {
   const runBot = useServerFn(askHelpMeBot);
   const currentPath = useRouterState({ select: (s) => s.location.pathname });
+
+  // Floating launcher draggable state
+  const launcherDrag = useDraggable({
+    storageKey: "euro_bot_launcher_pos",
+  });
+
+  // Chat window draggable state
+  const windowDrag = useDraggable({
+    storageKey: "euro_bot_window_pos",
+  });
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
@@ -109,7 +120,7 @@ export function HelpMeBot() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(13000),
         });
 
         if (response.ok) {
@@ -164,21 +175,38 @@ export function HelpMeBot() {
   }
 
   function handleClearChat() {
-    if (window.confirm("Do you want to reset the conversation?")) {
-      setMessages([INITIAL_WELCOME_MESSAGE]);
-      if (typeof window !== "undefined") {
+    setMessages([INITIAL_WELCOME_MESSAGE]);
+    if (typeof window !== "undefined") {
+      try {
         sessionStorage.removeItem("euro_help_bot_messages");
-      }
+      } catch {}
     }
   }
 
-  // Simple Markdown parser for bold text, bullet points, and links
+  // Simple Markdown parser for bold text, bullet points, headers, and links
   function renderFormattedContent(text: string) {
     const lines = text.split("\n");
     return lines.map((line, lineIdx) => {
+      // Check for markdown headers (### or ##)
+      const trimmedLine = line.trim();
+      if (trimmedLine.startsWith("### ")) {
+        return (
+          <h4 key={lineIdx} className="font-extrabold text-xs sm:text-sm text-foreground mt-2 mb-1 tracking-tight">
+            {parseBold(trimmedLine.replace(/^###\s+/, ""))}
+          </h4>
+        );
+      }
+      if (trimmedLine.startsWith("## ")) {
+        return (
+          <h3 key={lineIdx} className="font-extrabold text-sm sm:text-base text-foreground mt-2.5 mb-1 tracking-tight">
+            {parseBold(trimmedLine.replace(/^##\s+/, ""))}
+          </h3>
+        );
+      }
+
       // Bullet list item
-      const isBullet = line.trim().startsWith("• ") || line.trim().startsWith("- ") || line.trim().startsWith("* ");
-      const cleanLine = isBullet ? line.trim().replace(/^([•\-\*]\s+)/, "") : line;
+      const isBullet = trimmedLine.startsWith("• ") || trimmedLine.startsWith("- ") || trimmedLine.startsWith("* ");
+      const cleanLine = isBullet ? trimmedLine.replace(/^([•\-\*]\s+)/, "") : line;
 
       // Parse bold **text** and markdown links [text](url)
       const parts: React.ReactNode[] = [];
@@ -255,8 +283,16 @@ export function HelpMeBot() {
 
   return (
     <>
-      {/* Floating Messenger Launcher Button */}
-      <div className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5">
+      {/* Floating Messenger Launcher Button (Movable / Draggable) */}
+      <div
+        ref={launcherDrag.ref}
+        style={launcherDrag.style}
+        {...launcherDrag.dragProps}
+        className={`fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 select-none ${
+          launcherDrag.isDragging ? "cursor-grabbing opacity-90 scale-105" : "cursor-grab"
+        }`}
+        title="Drag to reposition anywhere on screen"
+      >
         {!isOpen && (
           <button
             type="button"
@@ -267,6 +303,9 @@ export function HelpMeBot() {
             <span>Ask AI Advisor</span>
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-extrabold text-primary">
               Instant
+            </span>
+            <span className="opacity-40 text-[10px] ml-0.5 font-mono" title="Draggable">
+              ⠿
             </span>
           </button>
         )}
@@ -295,17 +334,26 @@ export function HelpMeBot() {
         </button>
       </div>
 
-      {/* Messenger Popup Chat Window */}
+      {/* Messenger Popup Chat Window (Movable / Draggable Header) */}
       {isOpen && (
         <div
+          ref={windowDrag.ref}
+          style={windowDrag.style}
           role="dialog"
           aria-modal="false"
           aria-label="Help Me Bot Chat"
           className="fixed bottom-20 right-3 sm:right-6 z-50 flex flex-col w-[94vw] sm:w-[420px] max-w-[420px] h-[580px] max-h-[82vh] rounded-3xl border border-border/80 bg-card/95 text-card-foreground shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 fade-in duration-200 overflow-hidden"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-border/70 bg-gradient-to-r from-card via-muted/40 to-card px-4 py-3.5">
-            <div className="flex items-center gap-3">
+          {/* Draggable Header */}
+          <div
+            {...windowDrag.dragProps}
+            data-drag-handle="true"
+            className={`flex items-center justify-between border-b border-border/70 bg-gradient-to-r from-card via-muted/40 to-card px-4 py-3.5 select-none transition-colors ${
+              windowDrag.isDragging ? "cursor-grabbing bg-muted/60" : "cursor-grab hover:bg-muted/30"
+            }`}
+            title="Drag header to move chat anywhere on screen"
+          >
+            <div className="flex items-center gap-3 pointer-events-none">
               <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
                 <Bot className="h-5 w-5" />
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-card"></span>
@@ -316,6 +364,9 @@ export function HelpMeBot() {
                   <span className="rounded-full bg-primary/10 px-1.5 py-0.2 text-[9px] font-black text-primary">
                     AI ADVISOR
                   </span>
+                  <span className="text-[11px] opacity-40 font-mono tracking-tighter" title="Drag window">
+                    ⠿
+                  </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
@@ -324,7 +375,7 @@ export function HelpMeBot() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 pointer-events-auto">
               <button
                 type="button"
                 onClick={handleClearChat}

@@ -70,7 +70,7 @@ describe("Bot API Endpoint Handler", () => {
     expect(data).toHaveProperty("reply");
     expect(typeof data.reply).toBe("string");
     expect(data.reply.length).toBeGreaterThan(20);
-  }, 15000);
+  }, 30000);
 
   it("returns strict refusal for non-study questions", async () => {
     const req = new Request("https://it.alii.uk/api/bot", {
