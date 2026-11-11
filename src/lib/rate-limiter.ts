@@ -1,11 +1,4 @@
-/**
- * Production DDoS Protection & Sliding-Window Rate Limiting Engine
- * 
- * Protects server functions and AI endpoints against:
- * - Distributed Denial of Service (DDoS)
- * - Bot scraping & API quota exhaustion
- * - Excessive concurrent payload flooding
- */
+/** Per-instance throttling. Edge and shared limits are required for distributed attacks. */
 
 export interface RateLimitConfig {
   maxRequests: number; // Maximum allowed requests
@@ -15,22 +8,24 @@ export interface RateLimitConfig {
 
 interface RateLimitRecord {
   timestamps: number[];
+  windowMs: number;
 }
 
 // In-memory cache for sliding window tracking
 const ipStore = new Map<string, RateLimitRecord>();
+const MAX_RECORDS = 10000;
 
 // Periodic garbage collection every 5 minutes to prevent memory leak
 const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
 let lastCleanup = Date.now();
 
-function cleanupExpiredRecords(windowMs: number) {
+function cleanupExpiredRecords(force = false) {
   const now = Date.now();
-  if (now - lastCleanup < CLEANUP_INTERVAL_MS) return;
+  if (!force && now - lastCleanup < CLEANUP_INTERVAL_MS) return;
   lastCleanup = now;
 
-  const expirationThreshold = now - windowMs;
   for (const [key, record] of ipStore.entries()) {
+    const expirationThreshold = now - record.windowMs;
     record.timestamps = record.timestamps.filter((t) => t > expirationThreshold);
     if (record.timestamps.length === 0) {
       ipStore.delete(key);
@@ -65,7 +60,27 @@ export interface RateLimitCheckResult {
 /**
  * Extracts best-effort client IP from headers
  */
-export function extractClientIp(headers?: Headers | Record<string, string | undefined> | null): string {
+export type TrustedProxy = "none" | "cloudflare" | "forwarded";
+
+function configuredProxy(): TrustedProxy {
+  const value = typeof process !== "undefined" ? process.env["TRUSTED_PROXY_HEADERS"] : undefined;
+  return value === "cloudflare" || value === "forwarded" ? value : "none";
+}
+
+function normalizeIp(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const ip = value.trim();
+  if (ip.length > 64) return undefined;
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+    if (ip.split(".").every((part) => Number(part) <= 255 && String(Number(part)) === part)) return ip;
+  }
+  if (ip.includes(":") && /^[a-fA-F0-9:]+$/.test(ip)) {
+    try { return new URL("http://[" + ip + "]/").hostname.slice(1, -1); } catch { return undefined; }
+  }
+  return undefined;
+}
+
+export function extractClientIp(headers?: Headers | Record<string, string | undefined> | null, trustedProxy: TrustedProxy = configuredProxy()): string {
   if (!headers) return "anonymous-client";
 
   const getHeader = (name: string): string | undefined => {
@@ -78,17 +93,19 @@ export function extractClientIp(headers?: Headers | Record<string, string | unde
   };
 
   // Cloudflare Connecting IP is highest priority
-  const cfIp = getHeader("cf-connecting-ip");
-  if (cfIp) return cfIp.trim();
-
-  // X-Forwarded-For (take the first IP in the list)
-  const forwarded = getHeader("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+  if (trustedProxy === "cloudflare") {
+    return normalizeIp(getHeader("cf-connecting-ip")) ?? "default-edge-client";
   }
 
-  const realIp = getHeader("x-real-ip");
+  // X-Forwarded-For (take the first IP in the list)
+  const forwarded = trustedProxy === "forwarded" ? getHeader("x-forwarded-for") : undefined;
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    const normalized = normalizeIp(first);
+    if (normalized) return normalized;
+  }
+
+  const realIp = trustedProxy === "forwarded" ? normalizeIp(getHeader("x-real-ip")) : undefined;
   if (realIp) return realIp.trim();
 
   return "default-edge-client";
@@ -100,13 +117,14 @@ export function extractClientIp(headers?: Headers | Record<string, string | unde
 export async function getClientIpFromContext(): Promise<string> {
   try {
     const serverModule = await import("@tanstack/react-start/server");
-    const ip = serverModule.getRequestIP?.();
-    if (ip && ip !== "127.0.0.1" && ip !== "::1") return ip;
-    const headers = serverModule.getRequestHeaders?.() || serverModule.getRequest?.()?.headers;
-    if (headers) {
-      const extracted = extractClientIp(headers);
-      if (extracted !== "default-edge-client") return extracted;
+    const trustedProxy = configuredProxy();
+    if (trustedProxy !== "none") {
+      const headers = serverModule.getRequestHeaders?.() || serverModule.getRequest?.()?.headers;
+      // Behind a configured ingress, the socket address identifies the proxy.
+      // Missing/invalid client headers share a fallback limit rather than bypassing it.
+      return headers ? extractClientIp(headers, trustedProxy) : "default-edge-client";
     }
+    const ip = normalizeIp(serverModule.getRequestIP?.({ xForwardedFor: false }));
     if (ip) return ip;
   } catch {
     // Context unavailable (e.g. during client hydration or testing)
@@ -125,11 +143,15 @@ export function checkRateLimit(
   const windowStart = now - config.windowMs;
   const storeKey = `${config.tierName}:${clientIdentifier}`;
 
-  cleanupExpiredRecords(config.windowMs);
+  cleanupExpiredRecords();
 
   let record = ipStore.get(storeKey);
   if (!record) {
-    record = { timestamps: [] };
+    if (ipStore.size >= MAX_RECORDS) cleanupExpiredRecords(true);
+    if (ipStore.size >= MAX_RECORDS || clientIdentifier.length > 128) {
+      return { allowed: false, remaining: 0, retryAfterSeconds: Math.ceil(config.windowMs / 1000), clientIp: "capacity-limited" };
+    }
+    record = { timestamps: [], windowMs: config.windowMs };
     ipStore.set(storeKey, record);
   }
 
@@ -137,7 +159,7 @@ export function checkRateLimit(
   record.timestamps = record.timestamps.filter((t) => t > windowStart);
 
   if (record.timestamps.length >= config.maxRequests) {
-    const oldestTimestamp = record.timestamps[0] || windowStart;
+    const oldestTimestamp = record.timestamps[0] ?? windowStart;
     const retryAfterMs = oldestTimestamp + config.windowMs - now;
     const retryAfterSeconds = Math.max(1, Math.ceil(retryAfterMs / 1000));
 
@@ -166,7 +188,9 @@ export function checkRateLimit(
 export function validatePayloadSize(payload: unknown, maxBytes: number = 16384): boolean {
   if (!payload) return true;
   try {
-    const size = typeof payload === "string" ? payload.length : JSON.stringify(payload).length;
+    const serialized = typeof payload === "string" ? payload : JSON.stringify(payload);
+    if (serialized === undefined) return false;
+    const size = new TextEncoder().encode(serialized).byteLength;
     return size <= maxBytes;
   } catch {
     return false;

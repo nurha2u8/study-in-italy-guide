@@ -215,6 +215,7 @@ export const matchProgrammes = createServerFn({ method: "POST" })
           const catalog = out.slice(0, 150).map((c) => `${c.id}|${c.programme}|${c.level}|${c.u.name}|${c.u.city}`).join("\n");
           const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
             method: "POST",
+            signal: AbortSignal.timeout(8000),
             headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
             body: JSON.stringify({
               model: "openai/gpt-6-astra",

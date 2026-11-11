@@ -55,3 +55,32 @@ describe("AgentRouter transport", () => {
     }))).rejects.toThrow("AgentRouter stream failed");
   });
 });
+describe("transport resource limits", () => {
+  it("rejects oversized upstream responses before parsing", async () => {
+    await expect(readAgentRouterResponse(new Response("x".repeat(70000)))).rejects.toMatchObject({ status: 413 });
+  });
+  it("caps simultaneous model calls and releases slots after failure", async () => {
+    vi.stubEnv("AGENTROUTER_API_KEY", "test-only-credential");
+    vi.stubEnv("AGENTROUTER_API_KEYS", "");
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const fetcher = vi.fn(async () => { await pending; return new Response(null, { status: 503 }); });
+    vi.stubGlobal("fetch", fetcher);
+    const requests = Array.from({ length: 8 }, () => callAgentRouter({ prompt: "University" }));
+    expect(await callAgentRouter({ prompt: "Overflow" })).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(8);
+    release();
+    await Promise.all(requests);
+    await callAgentRouter({ prompt: "After release" });
+    expect(fetcher).toHaveBeenCalledTimes(9);
+  });
+  it("caps model output and disables response storage", async () => {
+    vi.stubEnv("AGENTROUTER_API_KEY", "test-only-credential");
+    vi.stubEnv("AGENTROUTER_API_KEYS", "");
+    const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ output_text: "Reply" })));
+    vi.stubGlobal("fetch", fetcher);
+    await callAgentRouter({ prompt: "Scholarships" });
+    const init = fetcher.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(init.body))).toMatchObject({ max_output_tokens: 2048, store: false });
+  });
+});

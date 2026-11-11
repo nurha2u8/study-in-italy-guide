@@ -162,6 +162,24 @@ function Finder() {
           </label>
         </div>
 
+        {level === "phd" && (
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-foreground flex items-center justify-between gap-3 animate-in fade-in duration-200">
+            <div className="flex items-center gap-2">
+              <span className="text-base">🎓</span>
+              <span>
+                <strong>PhD Tip:</strong> Italian PhD positions with scholarship are 100% funded with a tax-free stipend of €1,200–€1,650/month (+50% bonus abroad).
+              </span>
+            </div>
+            <Link
+              to="/guides/$slug"
+              params={{ slug: "phd-in-italy" }}
+              className="text-primary hover:underline font-bold whitespace-nowrap"
+            >
+              Read PhD Guide →
+            </Link>
+          </div>
+        )}
+
         <button
           type="submit"
           disabled={busy || !interests.trim()}

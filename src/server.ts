@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleBotApiRequest } from "./lib/bot-api";
+import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./lib/request-security";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -45,18 +46,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-// Security headers applied to all responses for DDoS & clickjacking/sniffing defense
+// Browser security headers; edge controls provide volumetric DDoS protection
 function applySecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Frame-Options", "SAMEORIGIN");
   headers.set("X-Content-Type-Options", "nosniff");
-  headers.set("X-XSS-Protection", "1; mode=block");
+  headers.set("X-XSS-Protection", "0");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
   headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   headers.set(
     "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://unpkg.com https://images.unsplash.com https://upload.wikimedia.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com; frame-ancestors 'self'; upgrade-insecure-requests;"
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://unpkg.com https://images.unsplash.com https://upload.wikimedia.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com; frame-ancestors 'self'; upgrade-insecure-requests;"
   );
 
   return new Response(response.body, {
@@ -84,29 +85,38 @@ export default {
       }
     }
 
-    // Early DDoS Protection: Reject excessively oversized payloads (>100KB)
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 100 * 1024) {
-      return new Response("Payload Too Large", {
-        status: 413,
-        headers: { "Content-Type": "text/plain" },
-      });
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
+      if (!isAllowedRequestOrigin(request)) {
+        return applySecurityHeaders(new Response("Forbidden", { status: 403 }));
+      }
+      try {
+        const maxBytes = new URL(request.url).pathname === "/api/bot" ? 16384 : 100 * 1024;
+        const body = await readLimitedBody(request, maxBytes);
+        const headers = new Headers(request.headers);
+        headers.delete("content-length");
+        request = new Request(request, { headers, body });
+      } catch (error) {
+        return applySecurityHeaders(new Response(error instanceof RequestBodyError ? error.message : "Invalid request body", {
+          status: error instanceof RequestBodyError ? error.status : 400,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+        }));
+      }
     }
 
     // Direct URL Redirects (e.g., /deadline -> /deadlines)
     const url = new URL(request.url);
     if (url.pathname === "/deadline" || url.pathname === "/deadline/") {
-      return Response.redirect(new URL("/deadlines", request.url), 301);
+      return applySecurityHeaders(Response.redirect(new URL("/deadlines", request.url), 301));
     }
 
     // Direct High-Speed API Route: /api/bot (Permanent, immune to Seroval/hash mismatch)
     if (url.pathname === "/api/bot") {
       if (request.method === "OPTIONS") {
+        if (!isAllowedRequestOrigin(request)) return applySecurityHeaders(new Response(null, { status: 403 }));
         return applySecurityHeaders(
           new Response(null, {
             status: 204,
             headers: {
-              "Access-Control-Allow-Origin": "*",
               "Access-Control-Allow-Methods": "POST, OPTIONS",
               "Access-Control-Allow-Headers": "Content-Type",
             },
@@ -117,7 +127,7 @@ export default {
         return applySecurityHeaders(
           new Response(JSON.stringify({ error: "Method Not Allowed" }), {
             status: 405,
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Allow: "POST, OPTIONS" },
           })
         );
       }

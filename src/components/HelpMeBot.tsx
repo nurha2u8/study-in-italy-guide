@@ -1,3 +1,4 @@
+import { safeChatLink } from "@/lib/safe-links";
 import { useState, useEffect, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -193,16 +194,17 @@ export function HelpMeBot() {
         }
         const linkText = match[1] ?? "Source";
         const linkUrl = match[2] ?? "";
-        if (!linkUrl || (!linkUrl.startsWith("/") && !/^https?:\/\//i.test(linkUrl)) || linkUrl.startsWith("//")) {
+        const safeLink = safeChatLink(linkUrl);
+        if (!safeLink) {
           parts.push(linkText);
           lastIndex = match.index + match[0].length;
           continue;
         }
-        if (linkUrl.startsWith("/")) {
+        if (safeLink.internal) {
           parts.push(
             <Link
               key={match.index}
-              to={linkUrl as any}
+              to={safeLink.href as any}
               onClick={() => setIsOpen(false)}
               className="text-primary font-bold underline hover:opacity-80"
             >
@@ -213,7 +215,7 @@ export function HelpMeBot() {
           parts.push(
             <a
               key={match.index}
-              href={linkUrl}
+              href={safeLink.href}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary font-bold underline hover:opacity-80"
@@ -272,7 +274,7 @@ export function HelpMeBot() {
         title="Drag to reposition anywhere on screen"
       >
         {!isOpen && (
-          <Button variant="ghost"
+          <Button
             type="button"
             onClick={() => setIsOpen(true)}
             className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/95 px-4 py-2.5 text-xs font-bold text-foreground shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-primary/50 btn-interactive"
@@ -288,7 +290,7 @@ export function HelpMeBot() {
           </Button>
         )}
 
-        <Button variant="ghost"
+        <Button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close Help Me Bot" : "Open Help Me Bot"}
@@ -354,7 +356,7 @@ export function HelpMeBot() {
             </div>
 
             <div className="flex items-center gap-1 pointer-events-auto">
-              <Button variant="ghost"
+              <Button
                 type="button"
                 onClick={handleClearChat}
                 disabled={isTyping}
@@ -363,7 +365,7 @@ export function HelpMeBot() {
               >
                 <RotateCcw className="h-4 w-4" />
               </Button>
-              <Button variant="ghost"
+              <Button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
@@ -423,7 +425,7 @@ export function HelpMeBot() {
                 </p>
                 <div className="flex flex-col gap-1.5">
                   {STARTER_PROMPTS.map((prompt, idx) => (
-                    <Button variant="ghost"
+                    <Button
                       key={idx}
                       type="button"
                       onClick={() => handleSend(prompt)}
@@ -456,7 +458,7 @@ export function HelpMeBot() {
                 placeholder="Ask about universities, CGPA, IELTS, DSU…"
                 className="flex-1 rounded-2xl border border-border bg-background px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-xs"
               />
-              <Button variant="ghost"
+              <Button
                 type="submit"
                 disabled={!inputValue.trim() || isTyping}
                 aria-label="Send message"

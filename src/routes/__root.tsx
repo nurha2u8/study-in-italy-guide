@@ -46,7 +46,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" },
     ],
@@ -78,7 +78,8 @@ const PRIMARY_NAV = [
 // Mega dropdown tools
 const DROPDOWN_TOOLS_1 = [
   { to: "/cents-seat-tracker", label: "CEnT-S Seat Tracker", icon: Zap, iconColor: "text-amber-500", desc: "Live CISIA online exam slots", badge: "LIVE" },
-  { to: "/cost-calculator", label: "Cost Calculator", icon: Coins, iconColor: "text-emerald-500", desc: "Living costs & tuition across 47 unis", badge: "NEW" },
+  { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", icon: GraduationCap, iconColor: "text-primary", desc: "€1,200–€1,650/mo stipend & PNRR calls", badge: "NEW" },
+  { to: "/cost-calculator", label: "Cost Calculator", icon: Coins, iconColor: "text-emerald-500", desc: "Living costs & tuition across 47 unis" },
   { to: "/finder", label: "AI Course Finder", icon: Search, iconColor: "text-blue-500", desc: "Match English-taught degree curricula" },
   { to: "/checklist", label: "Application Checklist", icon: CheckSquare, iconColor: "text-purple-500", desc: "Step-by-step document roadmap" },
   { to: "/erasmus", label: "Erasmus & Exchange", icon: Globe2, iconColor: "text-indigo-500", desc: "EMJM full grants & EU mobility", badge: "EU" },
@@ -325,7 +326,8 @@ function RootComponent() {
                   { to: "/universities", label: "47 Public Universities", icon: Building2 },
                   { to: "/deadlines", label: "Deadlines & Fees", icon: Calendar, badge: "LIVE" },
                   { to: "/scholarships", label: "Scholarships (DSU)", icon: Coins },
-                  { to: "/cost-calculator", label: "All Universities Cost Calculator", icon: Coins, badge: "NEW" },
+                  { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", icon: GraduationCap, badge: "NEW" },
+                  { to: "/cost-calculator", label: "All Universities Cost Calculator", icon: Coins },
                   { to: "/cents-seat-tracker", label: "CEnT-S Live Seat Tracker", icon: Zap, badge: "LIVE" },
                   { to: "/finder", label: "AI Programme Finder", icon: Search },
                   { to: "/checklist", label: "Application Checklist", icon: CheckSquare },

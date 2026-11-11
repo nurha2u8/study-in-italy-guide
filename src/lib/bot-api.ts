@@ -1,4 +1,5 @@
 import { callAgentRouter, type MessageInput } from "@/lib/agentrouter";
+import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./request-security";
 import { checkRateLimit, SECURITY_TIERS, extractClientIp, validatePayloadSize } from "@/lib/rate-limiter";
 import {
   SYSTEM_INSTRUCTIONS,
@@ -14,6 +15,16 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
     "Cache-Control": "no-store, no-cache, must-revalidate",
   };
 
+  if (request.method !== "POST") {
+    return new Response(JSON.stringify({ error: "METHOD_NOT_ALLOWED" }), { status: 405, headers: { ...jsonHeaders, Allow: "POST" } });
+  }
+  if (!isAllowedRequestOrigin(request)) {
+    return new Response(JSON.stringify({ error: "ORIGIN_NOT_ALLOWED" }), { status: 403, headers: jsonHeaders });
+  }
+  if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+    return new Response(JSON.stringify({ error: "UNSUPPORTED_MEDIA_TYPE" }), { status: 415, headers: jsonHeaders });
+  }
+
   // 1. Client IP & Rate Limiting
   const clientIp = extractClientIp(request.headers);
   const limit = checkRateLimit(clientIp, SECURITY_TIERS.AI_BOT);
@@ -23,21 +34,21 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
         reply: `⚠️ Rate limit reached. Please wait ${limit.retryAfterSeconds} seconds before sending another message, or chat directly with our counselors on [WhatsApp (+880 1410-005623)](https://wa.me/8801410005623).`,
         error: "RATE_LIMITED",
       }),
-      { status: 200, headers: jsonHeaders }
+      { status: 429, headers: { ...jsonHeaders, "Retry-After": String(limit.retryAfterSeconds) } }
     );
   }
 
   // 2. Parse & Validate Payload
   let body: any;
   try {
-    body = await request.json();
-  } catch {
+    body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readLimitedBody(request, 16384)));
+  } catch (error) {
     return new Response(
       JSON.stringify({
         reply: generateSmartEducationalFallback("universities"),
-        error: "INVALID_JSON",
+        error: error instanceof RequestBodyError ? (error.status === 413 ? "PAYLOAD_TOO_LARGE" : "INVALID_BODY") : "INVALID_JSON",
       }),
-      { status: 200, headers: jsonHeaders }
+      { status: error instanceof RequestBodyError ? error.status : 400, headers: jsonHeaders }
     );
   }
 
@@ -47,7 +58,7 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
         reply: "⚠️ Request payload is too large. Please shorten your message and try again.",
         error: "PAYLOAD_TOO_LARGE",
       }),
-      { status: 200, headers: jsonHeaders }
+      { status: 413, headers: jsonHeaders }
     );
   }
 

@@ -57,6 +57,31 @@ export function Page() {
         </p>
       </div>
 
+      {/* PhD & Research Spotlight Callout */}
+      <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-xs">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold shadow-xs">
+            🎓
+          </span>
+          <div>
+            <p className="font-bold text-foreground">
+              Looking for a Fully Funded PhD in Italy (Dottorato di Ricerca)?
+            </p>
+            <p className="text-muted-foreground mt-0.5">
+              Positions receive a tax-free stipend of €1,200–€1,650/mo + 50% bonus for research abroad and zero tuition fees.
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/guides/$slug"
+          params={{ slug: "phd-in-italy" }}
+          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3.5 py-2 font-bold text-primary-foreground hover:bg-primary/90 transition shadow-2xs shrink-0"
+        >
+          <span>Explore PhD Guide</span>
+          <span>→</span>
+        </Link>
+      </div>
+
       {/* Filter Row */}
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input

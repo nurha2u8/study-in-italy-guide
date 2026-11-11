@@ -14,27 +14,27 @@ describe("DDoS Protection & Rate Limiting Engine", () => {
         "x-forwarded-for": "192.168.1.1, 10.0.0.1",
         "x-real-ip": "172.16.0.5",
       };
-      expect(extractClientIp(headers)).toBe("103.205.71.12");
+      expect(extractClientIp(headers, "cloudflare")).toBe("103.205.71.12");
     });
 
     it("extracts first IP from x-forwarded-for when CF header is missing", () => {
       const headers = {
         "x-forwarded-for": "203.0.113.195, 70.41.3.18",
       };
-      expect(extractClientIp(headers)).toBe("203.0.113.195");
+      expect(extractClientIp(headers, "forwarded")).toBe("203.0.113.195");
     });
 
     it("falls back to x-real-ip", () => {
       const headers = {
         "x-real-ip": "198.51.100.4",
       };
-      expect(extractClientIp(headers)).toBe("198.51.100.4");
+      expect(extractClientIp(headers, "forwarded")).toBe("198.51.100.4");
     });
 
     it("handles Headers instance", () => {
       const headers = new Headers();
       headers.set("cf-connecting-ip", "192.0.2.1");
-      expect(extractClientIp(headers)).toBe("192.0.2.1");
+      expect(extractClientIp(headers, "cloudflare")).toBe("192.0.2.1");
     });
 
     it("returns fallback for missing headers", () => {

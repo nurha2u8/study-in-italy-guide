@@ -220,6 +220,85 @@ export const guides: Guide[] = [
     ],
     links: [],
   },
+  {
+    slug: "phd-in-italy",
+    title: "How to apply for a PhD in Italy (100% Fully Funded)",
+    category: "Applying",
+    summary: "Complete guide to Italian doctoral research (Dottorato di Ricerca): €1,200–€1,650/month tax-free stipends, PNRR scholarships, research proposals, supervisor outreach, and admission interview tips.",
+    sections: [
+      {
+        h: "Why pursue a PhD in Italy?",
+        list: [
+          "3-year doctoral research degree (EQF Level 8) awarded as 'Dottorato di Ricerca', globally recognized across academia and industry.",
+          "100% Fully Funded: Every standard doctoral position with scholarship (posto con borsa) receives a statutory tax-free monthly stipend.",
+          "Active integration in European research networks: Horizon Europe, PNRR, Marie Skłodowska-Curie partnerships, and joint dual-degrees (co-tutelle de thèse).",
+          "Full social rights: Free Italian national healthcare (SSN), social security contributions (INPS Gestione Separata), and pension credits.",
+          "Complete tuition waiver: You pay zero university tuition (only ~€140–€160/year regional stamp duty, often reimbursed).",
+        ],
+      },
+      {
+        h: "Scholarship & Financial Support",
+        list: [
+          "Base MUR Monthly Stipend: Minimum gross €16,243/year under Ministerial Decree 247/2022, translating to approximately €1,195 to €1,250 net per month deposited tax-free into your Italian bank account.",
+          "PNRR & Departmental Fellowships: Grants funded by the National Recovery and Resilience Plan (PNRR) or industry partners frequently provide €1,400 to €1,650+ net/month.",
+          "50% Increase for Research Abroad: When you travel abroad for research, archival work, or lab experiments (up to 12 months, or 18 for co-tutelle), your monthly scholarship legally increases by 50% (approx. +€600/month extra).",
+          "Dedicated Research Budget: Every PhD fellow receives an annual research budget of at least 10% of the scholarship (approx. €1,624/year) dedicated to conference travel, registration fees, hardware, and open-access publication costs.",
+        ],
+      },
+      {
+        h: "Eligibility & Academic Requirements",
+        list: [
+          "Master's Degree: 2-year Master's degree (Laurea Magistrale, 120 ECTS) or recognized foreign equivalent following a 3–4 year Bachelor's (total 5 years of university education).",
+          "Graduating Students Allowed: You can apply even before finishing your Master's, provided you defend your thesis before October 31 of the intake year.",
+          "English Proficiency: Most PhD programs are conducted 100% in English. B2 or C1 proficiency is required (IELTS 6.0–6.5+, TOEFL 80+, or Medium of Instruction / MOI certificate).",
+          "No Age Limits: Italian public university doctoral admissions have strictly no age limit.",
+        ],
+      },
+      {
+        h: "How to Find Supervisors & Calls",
+        steps: [
+          "Check Bandi di Dottorato (Official Calls): Public calls are published between March and July each year for the academic cycle starting in November (e.g., Cycle 40, Cycle 41, Cycle 42).",
+          "Browse Target University Departments: Visit university websites (e.g. PoliMi, UniBo, UniPd, Sapienza, PoliTo), navigate to 'Dipartimenti', and inspect professors' research groups and recent publications.",
+          "Reach out to Prospective Supervisors: Send a concise academic email 4–6 weeks before the call. Introduce your background, attach an academic CV and a 1-page summary of your proposed research idea, and ask if their group is recruiting under the upcoming cycle.",
+          "Explore National PhD Programmes (Dottorati Nazionali): Italy offers inter-university nationwide PhDs in key strategic fields: AI (PhD-AI.it), Sustainable Development & Climate Change (PhD-SDC), Robotics, and Space Science.",
+        ],
+      },
+      {
+        h: "Writing the Research Proposal (Progetto di Ricerca)",
+        steps: [
+          "Length: Typically 3 to 5 pages (1,500–2,500 words), following the specific guidelines in the university's Bando.",
+          "Title & Abstract: A concise, impactful title and a 200-word summary explaining research problem and expected contributions.",
+          "State of the Art: Brief literature review demonstrating knowledge of recent advances and existing gaps in the discipline.",
+          "Research Objectives & Novelty: What original hypotheses or questions will you investigate?",
+          "Methodology & Work Plan: Clear description of theoretical models, datasets, experimental protocols, and software tools to be utilized.",
+          "Gantt Chart & Timeline: Break down the 3-year timeline into 6-month milestones (Year 1: Literature & foundational setup; Year 2: Data collection & experiment execution; Year 3: Analysis, journal papers & thesis writing).",
+          "Bibliography: 15–30 high-impact peer-reviewed references formatted consistently.",
+        ],
+      },
+      {
+        h: "Selection Stages & Interview",
+        steps: [
+          "Stage 1 – Valutazione dei Titoli (Qualifications & Proposal Evaluation): The doctoral committee reviews your CV, grades, publications, and research proposal (typically scored out of 40–60 points). Passing the threshold (e.g. 30/60) qualifies you for the interview.",
+          "Stage 2 – Colloquio Orale (Oral Interview & Defense): Conducted online via MS Teams, Zoom, or Google Meet in English. You present your research project (10–15 min presentation) followed by Q&A on your methodology, background knowledge, and motivation.",
+          "Graduatoria Finale (Final Ranking): The merit list is published online. Candidates ranked within the available positions with scholarship (posti con borsa) receive the formal admission decree.",
+        ],
+      },
+      {
+        h: "Visa, Italian Permesso & Career Advantages",
+        list: [
+          "Simplified Visa: Your official admission letter and scholarship award decree (decreto di ammissione con borsa) prove complete financial solvency, exempting you from standard student bank balance requirements at the Embassy/VFS.",
+          "Permesso di Soggiorno: Apply for a Permit of Stay for Study or Scientific Research (Permesso per Studio / Ricerca) within 8 working days in Italy.",
+          "Post-PhD 1-Year Job Search Visa: Italian immigration law allows PhD graduates to obtain a 12-month permit to seek work or establish a startup (Permesso di Soggiorno per Ricerca Lavoro o Imprenditorialità), paving the way for EU permanent residency.",
+        ],
+      },
+    ],
+    links: [
+      { label: "Dottorato.it – Official Italian PhD Portal", url: "https://dottorato.it/" },
+      { label: "Universitaly – PhD Course Directory", url: "https://www.universitaly.it/" },
+      { label: "Euraxess Italy – Research Jobs & Fellowships", url: "https://www.euraxess.it/" },
+      { label: "MUR – Ministry of University and Research", url: "https://www.mur.gov.it/" },
+    ],
+  },
 ];
 
 export const guideBySlug = (s: string) => guides.find((g) => g.slug === s);

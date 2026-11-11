@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   generateSmartEducationalFallback,
   isExplicitNonStudyTopic,
@@ -188,5 +188,46 @@ describe("Bot API Endpoint Handler", () => {
   it("does not falsely refuse study-related questions that mention programming or weather", () => {
     expect(isExplicitNonStudyTopic("can I study python programming in computer science in Italy?")).toBe(false);
     expect(isExplicitNonStudyTopic("how is the weather in Milan for international students?")).toBe(false);
+  });
+});
+
+afterEach(() => vi.unstubAllEnvs());
+describe("bot API request security", () => {
+  const url = "https://it.alii.uk/api/bot";
+  it("rejects unsupported methods and MIME types", async () => {
+    expect((await handleBotApiRequest(new Request(url))).status).toBe(405);
+    expect((await handleBotApiRequest(new Request(url, { method: "POST", body: "{}" }))).status).toBe(415);
+  });
+  it("rejects cross-origin requests before calling a model", async () => {
+    expect((await handleBotApiRequest(new Request(url, {
+      method: "POST", headers: { Origin: "https://evil.example", "Content-Type": "application/json" }, body: "{}",
+    }))).status).toBe(403);
+  });
+  it("rejects actual oversized bodies without trusting Content-Length", async () => {
+    vi.stubEnv("TRUSTED_PROXY_HEADERS", "cloudflare");
+    const response = await handleBotApiRequest(new Request(url, {
+      method: "POST", headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.50" }, body: "x".repeat(20000),
+    }));
+    expect(response.status).toBe(413);
+    expect((await response.json()).error).toBe("PAYLOAD_TOO_LARGE");
+  });
+  it("returns 400 for malformed JSON", async () => {
+    const response = await handleBotApiRequest(new Request(url, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{",
+    }));
+    expect(response.status).toBe(400);
+  });
+  it("reports rate limiting with HTTP 429 and Retry-After", async () => {
+    vi.stubEnv("TRUSTED_PROXY_HEADERS", "cloudflare");
+    for (let i = 0; i < 20; i++) {
+      expect((await handleBotApiRequest(new Request(url, {
+        method: "POST", headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.51" }, body: "{}",
+      }))).status).toBe(200);
+    }
+    const response = await handleBotApiRequest(new Request(url, {
+      method: "POST", headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.51" }, body: "{}",
+    }));
+    expect(response.status).toBe(429);
+    expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
   });
 });

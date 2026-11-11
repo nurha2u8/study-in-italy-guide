@@ -1,3 +1,4 @@
+import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,8 +27,8 @@ const empty = { university_slug: universities[0]?.slug ?? "", call_name: "First 
 function Admin() {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
-    const { data } = supabase.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_IN" || e === "SIGNED_OUT") setUserId(s?.user.id ?? null); });
+    supabase.auth.getUser().then(({ data }: { data: { user: User | null } }) => setUserId(data.user?.id ?? null));
+    const { data } = supabase.auth.onAuthStateChange((e: AuthChangeEvent, s: Session | null) => { if (e === "SIGNED_IN" || e === "SIGNED_OUT") setUserId(s?.user.id ?? null); });
     return () => data.subscription.unsubscribe();
   }, []);
   if (userId === undefined) return <p className="p-10 text-center">Loading…</p>;

@@ -167,6 +167,7 @@ export const checkEligibility = createServerFn({ method: "POST" })
 
           const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
             method: "POST",
+            signal: AbortSignal.timeout(8000),
             headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
             body: JSON.stringify({
               model: "openai/gpt-6-astra",

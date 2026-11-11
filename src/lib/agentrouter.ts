@@ -1,3 +1,4 @@
+import { readLimitedBody } from "./request-security";
 /** AgentRouter Responses transport. Credentials are read only inside a server-only boundary. */
 import { createServerOnlyFn } from "@tanstack/react-start";
 
@@ -5,6 +6,9 @@ export interface MessageInput {
   role: "user" | "assistant" | "system";
   content: string;
 }
+
+const MAX_CONCURRENT_REQUESTS = 8;
+let activeRequests = 0;
 
 type JsonObject = Record<string, unknown>;
 function object(value: unknown): JsonObject | undefined {
@@ -29,36 +33,21 @@ export function extractAgentRouterText(value: unknown): string {
 }
 
 export async function readAgentRouterResponse(response: Response): Promise<string> {
+  const rawText = new TextDecoder("utf-8", { fatal: true }).decode(await readLimitedBody(response, 65536, 45000));
   if (!response.headers.get("content-type")?.includes("text/event-stream")) {
-    return extractAgentRouterText(await response.json());
+    return extractAgentRouterText(JSON.parse(rawText));
   }
-  if (!response.body) return "";
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "", text = "", completed = "";
-  function consume(line: string) {
-    if (!line.startsWith("data:")) return;
+  let text = "", completed = "";
+  for (const line of rawText.split("\n")) {
+    if (!line.startsWith("data:")) continue;
     const payload = line.slice(5).trim();
-    if (!payload || payload === "[DONE]") return;
+    if (!payload || payload === "[DONE]") continue;
     const event = object(JSON.parse(payload));
     if (event?.["type"] === "response.failed" || event?.["type"] === "error") throw new Error("AgentRouter stream failed");
     if (event?.["type"] === "response.output_text.delta" && typeof event["delta"] === "string") text += event["delta"];
     if (event?.["type"] === "response.completed") completed = extractAgentRouterText(event["response"]);
   }
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
-      let newline;
-      while ((newline = buffer.indexOf("\n")) >= 0) {
-        consume(buffer.slice(0, newline).trim());
-        buffer = buffer.slice(newline + 1);
-      }
-      if (done) break;
-    }
-    if (buffer.trim()) consume(buffer.trim());
-    return (completed || text).trim();
-  } finally { reader.releaseLock(); }
+  return (completed || text).trim();
 }
 
 export const callAgentRouter = createServerOnlyFn(async ({
@@ -69,6 +58,9 @@ export const callAgentRouter = createServerOnlyFn(async ({
   instructions?: string;
   model?: string;
 }): Promise<string | null> => {
+  if (activeRequests >= MAX_CONCURRENT_REQUESTS) return null;
+  activeRequests++;
+  try {
   const keys = (process.env["AGENTROUTER_API_KEYS"] || process.env["AGENTROUTER_API_KEY"] || "")
     .split(",").map(key => key.trim()).filter(Boolean);
   if (!keys.length) {
@@ -86,10 +78,11 @@ export const callAgentRouter = createServerOnlyFn(async ({
       const response = await fetch("https://agentrouter.org/v1/responses", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
-        body: JSON.stringify({ model, input, instructions: (instructions || "") + languageInstruction, stream: true, store: false }),
+        body: JSON.stringify({ model, input, instructions: (instructions || "") + languageInstruction, stream: true, store: false, max_output_tokens: 2048 }),
         signal: AbortSignal.timeout(remaining),
       });
       if (!response.ok) {
+        void response.body?.cancel().catch(() => {});
         console.warn(`AgentRouter request failed (HTTP ${response.status}).`);
         if (response.status === 401 || response.status === 402 || response.status === 429) continue;
         return null;
@@ -102,4 +95,5 @@ export const callAgentRouter = createServerOnlyFn(async ({
     }
   }
   return null;
+  } finally { activeRequests--; }
 });
