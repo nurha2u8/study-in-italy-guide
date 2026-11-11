@@ -63,11 +63,11 @@ export const submitReview = createServerFn({ method: "POST" })
   .validator((d: unknown): ReviewSubmissionInput => {
     if (!d || typeof d !== "object") throw new Error("Invalid payload");
     const req = d as Record<string, any>;
-    const name = sanitizeText(String(req.name || "")).slice(0, 60);
-    const country = sanitizeText(String(req.country || "")).slice(0, 60);
-    const comment = sanitizeText(String(req.comment || "")).slice(0, 1000);
-    const rating = Math.min(5, Math.max(1, Math.round(Number(req.rating) || 5)));
-    const hp_website = String(req.hp_website || "").trim().slice(0, 100);
+    const name = sanitizeText(String(req["name"] || "")).slice(0, 60);
+    const country = sanitizeText(String(req["country"] || "")).slice(0, 60);
+    const comment = sanitizeText(String(req["comment"] || "")).slice(0, 1000);
+    const rating = Math.min(5, Math.max(1, Math.round(Number(req["rating"]) || 5)));
+    const hp_website = String(req["hp_website"] || "").trim().slice(0, 100);
 
     if (name.length < 2) throw new Error("Please enter your name (at least 2 characters).");
     if (comment.length < 5) throw new Error("Please write a meaningful review (at least 5 characters).");
@@ -79,7 +79,7 @@ export const submitReview = createServerFn({ method: "POST" })
     const check = validateAndFilterReview(data, clientIp);
     if (!check.allowed) {
       if (check.silentSuccess) return { success: true };
-      return { success: false, error: check.error };
+      return { success: false, error: check.error ?? "Submission rejected." };
     }
 
     try {
@@ -140,13 +140,13 @@ export const submitProgramReport = createServerFn({ method: "POST" })
   .validator((d: unknown): ReportSubmissionInput => {
     if (!d || typeof d !== "object") throw new Error("Invalid payload");
     const req = d as Record<string, any>;
-    const slug = sanitizeText(String(req.slug || "")).slice(0, 100);
-    const level = sanitizeText(String(req.level || "any")).slice(0, 30);
-    const issue_type = sanitizeText(String(req.issue_type || "incorrect")).slice(0, 30);
-    const programme = sanitizeText(String(req.programme || "")).slice(0, 200);
-    const details = sanitizeText(String(req.details || "")).slice(0, 2000);
-    const contact = sanitizeText(String(req.contact || "")).slice(0, 200);
-    const hp_website = String(req.hp_website || "").trim().slice(0, 100);
+    const slug = sanitizeText(String(req["slug"] || "")).slice(0, 100);
+    const level = sanitizeText(String(req["level"] || "any")).slice(0, 30);
+    const issue_type = sanitizeText(String(req["issue_type"] || "incorrect")).slice(0, 30);
+    const programme = sanitizeText(String(req["programme"] || "")).slice(0, 200);
+    const details = sanitizeText(String(req["details"] || "")).slice(0, 2000);
+    const contact = sanitizeText(String(req["contact"] || "")).slice(0, 200);
+    const hp_website = String(req["hp_website"] || "").trim().slice(0, 100);
 
     if (details.length < 5) throw new Error("Please describe the issue (at least 5 characters).");
 
@@ -157,7 +157,7 @@ export const submitProgramReport = createServerFn({ method: "POST" })
     const check = validateAndFilterReport(data, clientIp);
     if (!check.allowed) {
       if (check.silentSuccess) return { success: true };
-      return { success: false, error: check.error };
+      return { success: false, error: check.error ?? "Submission rejected." };
     }
 
     try {
@@ -232,26 +232,31 @@ export const submitConsultationRequest = createServerFn({ method: "POST" })
   .validator((d: unknown): ConsultationSubmissionInput => {
     if (!d || typeof d !== "object") throw new Error("Invalid payload");
     const req = d as Record<string, any>;
-    const name = sanitizeText(String(req.name || "")).slice(0, 120);
-    const phone = sanitizeText(String(req.phone || "")).slice(0, 40);
-    const email = req.email ? sanitizeText(String(req.email)).slice(0, 200) : undefined;
-    const city = req.city ? sanitizeText(String(req.city)).slice(0, 120) : undefined;
-    const level = sanitizeText(String(req.level || "Master's")).slice(0, 40);
-    const intake = req.intake ? sanitizeText(String(req.intake)).slice(0, 60) : undefined;
-    const last_degree = req.last_degree ? sanitizeText(String(req.last_degree)).slice(0, 200) : undefined;
-    const cgpa = req.cgpa ? sanitizeText(String(req.cgpa)).slice(0, 40) : undefined;
-    const english_test = req.english_test ? sanitizeText(String(req.english_test)).slice(0, 100) : undefined;
-    const message = req.message ? sanitizeText(String(req.message)).slice(0, 2000) : undefined;
-    const hp_website = String(req.hp_website || "").trim().slice(0, 100);
+    const name = sanitizeText(String(req["name"] || "")).slice(0, 120);
+    const phone = sanitizeText(String(req["phone"] || "")).slice(0, 40);
+    const email = req["email"] ? sanitizeText(String(req["email"])).slice(0, 200) : undefined;
+    const city = req["city"] ? sanitizeText(String(req["city"])).slice(0, 120) : undefined;
+    const level = sanitizeText(String(req["level"] || "Master's")).slice(0, 40);
+    const intake = req["intake"] ? sanitizeText(String(req["intake"])).slice(0, 60) : undefined;
+    const last_degree = req["last_degree"] ? sanitizeText(String(req["last_degree"])).slice(0, 200) : undefined;
+    const cgpa = req["cgpa"] ? sanitizeText(String(req["cgpa"])).slice(0, 40) : undefined;
+    const english_test = req["english_test"] ? sanitizeText(String(req["english_test"])).slice(0, 100) : undefined;
+    const message = req["message"] ? sanitizeText(String(req["message"])).slice(0, 2000) : undefined;
+    const hp_website = String(req["hp_website"] || "").trim().slice(0, 100);
 
-    return { name, phone, email, city, level, intake, last_degree, cgpa, english_test, message, hp_website };
+    return { name, phone, level, hp_website,
+      ...(email ? { email } : {}), ...(city ? { city } : {}),
+      ...(intake ? { intake } : {}), ...(last_degree ? { last_degree } : {}),
+      ...(cgpa ? { cgpa } : {}), ...(english_test ? { english_test } : {}),
+      ...(message ? { message } : {}),
+    };
   })
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     const clientIp = await getClientIpFromContext();
     const check = validateAndFilterConsultation(data, clientIp);
     if (!check.allowed) {
       if (check.silentSuccess) return { success: true };
-      return { success: false, error: check.error };
+      return { success: false, error: check.error ?? "Submission rejected." };
     }
 
     try {
