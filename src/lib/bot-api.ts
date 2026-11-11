@@ -73,7 +73,8 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
   let charBudget = 5000;
   const finalMessages: { role: "user" | "assistant"; content: string }[] = [];
   for (let i = boundedMessages.length - 1; i >= 0; i--) {
-    const msg = boundedMessages[i]!;
+    const msg = boundedMessages[i];
+    if (!msg) continue;
     if (charBudget <= 0) break;
     finalMessages.unshift({
       role: msg.role,
@@ -116,7 +117,7 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
     const facts = relevantUnis
       .map(
         (u) =>
-          `• ${u.name} (${u.city}, ${u.region}) | Fee: ${u.fee || "Free"} | CGPA: ${u.cgpa || "No Cutoff"} | English: ${u.english || "MOI Accepted"} | Slug: ${u.slug}`
+          `• ${u.name} (${u.city}, ${u.region}) | Fee: ${u.fee || "Unverified"} | CGPA: ${u.cgpa || "Not published"} | English: ${u.english || "Check programme requirements"} | Slug: ${u.slug}`
       )
       .join("\n");
     contextualInstructions += `\n\nRELEVANT UNIVERSITIES MATCHED:\n${facts}`;
@@ -151,7 +152,8 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
   const fallbackReply = generateSmartEducationalFallback(query, contextUrl, finalMessages);
   return new Response(
     JSON.stringify({
-      reply: fallbackReply,
+      reply: "AI replies are temporarily unavailable. This is saved guidance, not a personalized AI assessment.\n\n" + fallbackReply,
+      error: "AI_UNAVAILABLE",
     }),
     { status: 200, headers: jsonHeaders }
   );
