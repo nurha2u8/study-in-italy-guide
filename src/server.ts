@@ -93,8 +93,13 @@ export default {
       });
     }
 
-    // Direct High-Speed API Route: /api/bot (Permanent, immune to Seroval/hash mismatch)
+    // Direct URL Redirects (e.g., /deadline -> /deadlines)
     const url = new URL(request.url);
+    if (url.pathname === "/deadline" || url.pathname === "/deadline/") {
+      return Response.redirect(new URL("/deadlines", request.url), 301);
+    }
+
+    // Direct High-Speed API Route: /api/bot (Permanent, immune to Seroval/hash mismatch)
     if (url.pathname === "/api/bot") {
       if (request.method === "OPTIONS") {
         return applySecurityHeaders(

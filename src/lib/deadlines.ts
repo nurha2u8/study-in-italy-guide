@@ -2,13 +2,19 @@ export type CallStatus = "open" | "soon" | "upcoming" | "closed" | "tba";
 
 export interface CallRow {
   id: string;
+  num?: number;
   university_slug: string;
+  university_name?: string;
   call_name: string;
   level: string;
   open_date: string | null;
   close_date: string | null;
+  open_date_str?: string | null;
+  deadline_str?: string | null;
   fee: string | null;
   portal_url: string | null;
+  tutorial_url?: string | null;
+  status?: string | null;
   notes: string | null;
   verified?: boolean;
   source_url?: string | null;
@@ -22,7 +28,16 @@ export const SOON_DAYS = 30;
 const day = (s: string) => new Date(s + "T00:00:00Z").getTime();
 const today = (now: Date) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
-export function callStatus(c: Pick<CallRow, "open_date" | "close_date">, now = new Date()): CallStatus {
+export function callStatus(c: Partial<CallRow>, now = new Date()): CallStatus {
+  // If verified portal/registry status is explicitly provided (e.g. from AbroadWithShariar)
+  if (c.status) {
+    const s = String(c.status).toLowerCase().trim();
+    if (s === "open") return "open";
+    if (s === "upcoming") return "upcoming";
+    if (s === "soon" || s === "opening soon") return "soon";
+    if (s === "closed") return "closed";
+  }
+
   const t = today(now);
   if (c.close_date && day(c.close_date) < t) return "closed";
   if (!c.open_date) return c.close_date ? "open" : "tba";
@@ -38,6 +53,7 @@ export function sortCalls<T extends CallRow>(calls: T[], now = new Date()): T[] 
   return [...calls].sort((a, b) => {
     const sa = callStatus(a, now), sb = callStatus(b, now);
     if (sa !== sb) return RANK[sa] - RANK[sb];
+    if (a.num != null && b.num != null) return a.num - b.num;
     if (sa === "open") return (b.open_date ?? "").localeCompare(a.open_date ?? "");
     if (sa === "closed") return (b.close_date ?? "").localeCompare(a.close_date ?? "");
     return (a.open_date ?? "9").localeCompare(b.open_date ?? "9");
