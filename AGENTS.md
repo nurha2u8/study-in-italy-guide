@@ -35,3 +35,4 @@ use the editor.
 - Blog guides (/blog/$slug) are hidden from navigation: university names in lists and call cards link there; /blog redirects to /universities. Entry requirements live in src/data/requirements.json (null = not published, never guess).
 - Individual programme requirements live separately in src/data/programme-requirements.json with per-page source/date and original scope; render through the shared Requirements component so guide and university pages agree, and never backfill unknown scores from university-wide data.
 - Chatbot requests use one TanStack server-function call and the shared server-only AgentRouter transport; never embed provider keys or disguise saved fallback guidance as a live model answer.
+- Use the shared Button control for chatbot actions; retain existing classes so repairs do not redesign the interface.
