@@ -53,8 +53,20 @@ const NON_STUDY_KEYWORDS = [
   "sing a song", "write a poem", "tell a story"
 ];
 
+const STUDY_OVERRIDE_TERMS = [
+  "study", "studying", "student", "students", "university", "universities", "italy", "italian", "degree",
+  "master", "bachelor", "phd", "scholarship", "scholarships", "dsu", "visa", "cimea", "course", "courses",
+  "program", "programs", "programme", "programmes", "admission", "admissions", "apply", "tuition", "ielts",
+  "moi", "cgpa", "gpa", "intake", "deadline", "deadlines", "bangladesh", "euro-bangla", "পড়াশোনা", "ভর্তি",
+  "বিশ্ববিদ্যালয়", "ভার্সিটি", "স্কলারশিপ", "ভিসা", "চাকরি", "খরচ", "সিজিপিএ", "ডকুমেন্ট", "এম্বাসি"
+];
+
 export function isExplicitNonStudyTopic(query: string): boolean {
   const q = query.toLowerCase().trim();
+  // Never refuse queries that carry study or higher education context
+  if (STUDY_OVERRIDE_TERMS.some((t) => q.includes(t))) {
+    return false;
+  }
   return NON_STUDY_KEYWORDS.some((k) => q.includes(k));
 }
 
@@ -79,7 +91,7 @@ STRICT DOMAIN GUARDRAILS:
 /**
  * Intelligent topic-aware educational response generator
  * Delivers immediate, high-quality, verified guidance in 1 command with full multi-turn context
- * and native Bengali (Bangla) + English bilingual support.
+ * and native Bengali (Bangla) + English bilingual support across ALL study areas.
  */
 export function generateSmartEducationalFallback(
   query: string,
@@ -338,7 +350,491 @@ Check live application deadlines on our [Deadlines Tracker](/deadlines)!`;
 Explore program requirements on our [Eligibility Checker](/eligibility) or consult WhatsApp: +880 1410-005623!`;
   }
 
-  // 6. User asks "find university", "best university", or shares a profile
+  // 6. Italian Student Visa, VFS, Bank Statement & Sponsor Requirements
+  if (
+    q.includes("visa") ||
+    q.includes("vfs") ||
+    q.includes("embassy") ||
+    q.includes("bank statement") ||
+    q.includes("bank balance") ||
+    q.includes("solvency") ||
+    q.includes("sponsor") ||
+    q.includes("financial requirement") ||
+    q.includes("ভিসা") ||
+    q.includes("ব্যাংক ব্যালেন্স") ||
+    q.includes("স্পন্সর") ||
+    q.includes("এম্বাসি") ||
+    q.includes("ভিএফএস") ||
+    q.includes("স্টেটমেন্ট")
+  ) {
+    if (isBengali) {
+      return `ইতালি স্টুডেন্ট ভিসা (Type D - National Visa) ও ব্যাংক ব্যালেন্স সংক্রান্ত মূল তথ্য:
+
+💰 **ব্যাংক ব্যালেন্স ও স্পন্সর:**
+• **প্রয়োজনীয় ব্যালেন্স:** নূন্যতম **€৬,০০০ থেকে €৮,০০০ ইউরো** (বাংলাদেশি টাকায় প্রায় **১০ থেকে ১২ লাখ টাকা**) একাউন্টে দেখাতে হয়।
+• **হিসাব রাখার সময়কাল:** সাধারণত শেষ ৬ মাসের সলভেন্সি ও ট্রানজ্যাকশন হিস্ট্রি গ্রহণযোগ্য।
+• **স্পন্সরশিপ:** রক্তের সম্পর্কের অভিভাবক (বাবা বা মা) সবচেয়ে বিশ্বস্ত স্পন্সর। স্পন্সরের বৈধ আয়ের উৎস (ট্যাক্স রিটার্ন, ব্যবসা বা চাকরির কাগজপত্র) জমা দিতে হবে।
+
+📑 **ভিসা আবেদনের মূল চেকলিস্ট:**
+1. **Universitaly Summary (Riepilogo):** বিশ্ববিদ্যালয় কর্তৃক অনুমোদিত প্রি-এনরোলমেন্ট ফর্ম।
+2. **অফার লেটার:** ইতালীয় পাবলিক বিশ্ববিদ্যালয় থেকে এডমিশন লেটার।
+3. **CIMEA অথবা Declaration of Value (DoV):** শিক্ষাগত সনদের সমতা নির্ধারণ।
+4. **মেডিকেল ইন্স্যুরেন্স:** প্রাথমিক ট্রাভেল হেলথ ইন্স্যুরেন্স (€১২০–€১৫০)।
+5. **বাসস্থানের প্রমাণ:** ইতালি পৌঁছানোর পর অস্থায়ী হোটেল/হোস্টেল বুকিং বা হোস্টিং ডিক্লারেশন।
+6. **VFS Global অ্যাপয়েন্টমেন্ট:** ইতালিয়ান এম্বাসির নির্ধারিত VFS সেন্টারে ফাইল জমা দিতে হয়।
+
+আমাদের [Checklist Guide](/checklist) পেজে আপনার ভিসা চেকলিস্ট ডাউনলোড করুন অথবা সরাসরি হোয়াটসঅ্যাপে (+880 1410-005623) ফাইল অ্যাসেসমেন্ট করান!`;
+    }
+
+    return `Here are the official requirements for the **Italian National Student Visa (Type D)**:
+
+💰 **Bank Balance & Financial Solvency:**
+• **Required Balance:** Approximately **€6,000 – €8,000** (equivalent to ~9–12 Lakh BDT or country equivalent) maintained in a 6-month bank statement.
+• **Sponsor Eligibility:** Immediate family members (father/mother) are preferred as first-degree financial sponsors with supporting tax returns (ITR) or business trade licenses.
+
+📑 **Core Visa Application Checklist:**
+1. **Universitaly Summary (Riepilogo):** Validated pre-enrolment summary from universitaly.it.
+2. **Official Admission Letter:** Issued by the Italian public university.
+3. **CIMEA Statement of Comparability & Verification:** Or Italian Embassy Declaration of Value (DoV).
+4. **Health Insurance:** Valid international student insurance coverage (approx. €120–€150).
+5. **Accommodation Proof:** Dormitory allocation letter, hostel reservation, or hospitality declaration.
+6. **VFS Global Appointment:** Submit physical dossier at the designated Italian Visa Application Centre.
+
+Generate your tailored document timeline on our [Checklist Tool](/checklist) or message WhatsApp (+880 1410-005623) for dossier review!`;
+  }
+
+  // 7. CIMEA, Qualification Recognition, Legalization & Declaration of Value (DoV)
+  if (
+    q.includes("cimea") ||
+    q.includes("dov") ||
+    q.includes("declaration of value") ||
+    q.includes("comparability") ||
+    q.includes("verification") ||
+    q.includes("legalization") ||
+    q.includes("attestation") ||
+    q.includes("apostille") ||
+    q.includes("সিমিয়া") ||
+    q.includes("ডকুমেন্ট ভেরিফিকেশন") ||
+    q.includes("লিগ্যালাইজেশন") ||
+    q.includes("ভেরিফিকেশন")
+  ) {
+    if (isBengali) {
+      return `**CIMEA এবং ইতালীয় শিক্ষাগত ডকুমেন্ট লিগ্যালাইজেশন গাইড:**
+
+🔍 **CIMEA কী এবং কেন প্রয়োজন?**
+• **CIMEA** হলো ইতালির অফিসিয়াল একাডেমিক সমতা নির্ধারণকারী সংস্থা।
+• বেশিরভাগ ইতালীয় পাবলিক বিশ্ববিদ্যালয় ভর্তির জন্য **Statement of Comparability** এবং **Statement of Verification** চেয়ে থাকে, যা এম্বাসির Declaration of Value (DoV)-এর আধুনিক ডিজিটাল বিকল্প।
+• আবেদন প্রক্রিয়া: CIMEA-এর অফিসিয়াল **Diplome Portal** (cimea.it)-এ অ্যাকাউন্ট খুলে সার্টিফিকেট আপলোড করতে হয়।
+
+📑 **কাগজপত্র প্রস্তুত করার ধাপসমূহ:**
+1. শিক্ষা বোর্ড / বিশ্ববিদ্যালয় থেকে মূল সার্টিফিকেট ও ট্রান্সক্রিপ্ট উত্তোলন।
+2. শিক্ষা মন্ত্রণালয় (MoE) এবং পররাষ্ট্র মন্ত্রণালয় (MoFA) থেকে সত্যায়ন (Attestation)।
+3. CIMEA পোর্টালে আপলোড করে ভেরিফায়েড ডিজিটাল স্টেটমেন্ট গ্রহণ।
+
+আপনার সার্টিফিকেটের প্রকারভেদ ও বিশ্ববিদ্যালয়ের শর্তাবলী জানতে হোয়াটসঅ্যাপে (+880 1410-005623) যোগাযোগ করুন!`;
+    }
+
+    return `**Guide to CIMEA & Academic Qualification Recognition for Italy:**
+
+🔍 **What is CIMEA?**
+• **CIMEA** is the official Italian ENIC-NARIC centre for credential evaluation.
+• Most Italian public universities require a **Statement of Comparability** and **Statement of Verification** issued via the online **Diplome Portal** (cimea.it) as an approved alternative to the traditional Embassy Declaration of Value (DoV).
+
+📑 **Document Legalization Steps:**
+1. Obtain official transcripts and graduation certificates from your granting school or university.
+2. Complete educational and Ministry of Foreign Affairs (MoFA) attestations/apostilles in your home country.
+3. Submit scans to the CIMEA Diplome portal to receive your tamper-proof cryptographic verification statement.
+
+Compare university specific verification policies on our [Universities Directory](/universities)!`;
+  }
+
+  // 8. Universitaly Portal & Pre-enrolment
+  if (
+    q.includes("universitaly") ||
+    q.includes("pre-enrolment") ||
+    q.includes("pre enrollment") ||
+    q.includes("riepilogo") ||
+    q.includes("summary") ||
+    q.includes("ইউনিভার্সিটালে") ||
+    q.includes("প্রি-এনরোলমেন্ট") ||
+    q.includes("প্রি এনরোলমেন্ট")
+  ) {
+    if (isBengali) {
+      return `**Universitaly প্রি-এনরোলমেন্ট নির্দেশিকা (Universitaly.it):**
+
+🌐 **Universitaly কী?**
+ইতালিতে পড়তে যাওয়া প্রতিটি নন-ইইউ (Non-EU) আন্তর্জাতিক শিক্ষার্থীর জন্য ইতালির সরকারি **Universitaly পোর্টালে প্রি-এনরোলমেন্ট আবেদন** করা আইনত বাধ্যতামূলক।
+
+📋 **ধাপে ধাপে আবেদন পদ্ধতি:**
+1. **বিশ্ববিদ্যালয়ের অফার লেটার পাওয়া:** প্রথমে আপনার পছন্দের বিশ্ববিদ্যালয়ে আবেদন করে অফার/এডমিশন নিশ্চিত করুন।
+2. **Universitaly অ্যাকাউন্ট তৈরি:** universitaly.it-এ গিয়ে Student Registration সম্পন্ন করুন।
+3. **Step A, B, C পূরণ:** আপনার টার্গেট বিশ্ববিদ্যালয়, কোর্স, এবং বাংলাদেশে আপনার নির্ধারিত ইতালিয়ান এম্বাসি/কনস্যুলেট সিলেক্ট করুন।
+4. **ডকুমেন্ট আপলোড:** এডমিশন লেটার, পাসপোর্ট, একাডেমিক ট্রান্সক্রিপ্ট, ইংরেজি সার্টিফিকেট এবং CIMEA/DoV আপলোড করুন।
+5. **বিশ্ববিদ্যালয় অ্যাপ্রুভাল ও Riepilogo:** বিশ্ববিদ্যালয় ডাটা চেক করে এম্বাসিতে ফরোয়ার্ড করবে এবং আপনাকে **"Summary / Riepilogo"** দেবে, যা ভিসা ফাইল জমার প্রধান ডকুমেন্ট।
+
+প্রি-এনরোলমেন্ট সাধারণত প্রতি বছর এপ্রিল/মে থেকে শুরু হয়ে জুলাই/আগস্ট পর্যন্ত চলে।`;
+    }
+
+    return `**Universitaly Portal & Pre-Enrolment Guide (universitaly.it):**
+
+🌐 **What is Universitaly?**
+Universitaly is the mandatory Italian Ministry of University and Research (MUR) portal where every non-EU international student MUST register their pre-enrolment application before applying for a student visa.
+
+📋 **Step-by-Step Procedure:**
+1. **Secure University Admission:** First obtain your official admission offer from an Italian public university.
+2. **Create Account:** Register as an international student on universitaly.it.
+3. **Select Institution & Embassy:** Choose Academic Year 2026/2027, select your university, degree programme, and designated Italian embassy/consulate.
+4. **Upload Files:** Attach passport copy, admission letter, academic transcripts, language certificate, and CIMEA/DoV credentials.
+5. **Receive "Riepilogo" (Summary):** Once the university approves your submission, download the stamped Pre-Enrolment Summary required for your VFS visa appointment.`;
+  }
+
+  // 9. Permesso di Soggiorno, Codice Fiscale, and Health Insurance (SSN)
+  if (
+    q.includes("permesso") ||
+    q.includes("permesso di soggiorno") ||
+    q.includes("codice fiscale") ||
+    q.includes("residence permit") ||
+    q.includes("tax code") ||
+    q.includes("ssn") ||
+    q.includes("questura") ||
+    q.includes("পারমিট অব স্টে") ||
+    q.includes("কোডিচে ফিস্কালে") ||
+    q.includes("রেসিডেন্স পারমিট")
+  ) {
+    if (isBengali) {
+      return `**ইতালিতে পৌঁছানোর পর প্রয়োজনীয় অফিসিয়াল ডকুমেন্টস:**
+
+1. **Permesso di Soggiorno (রেসিডেন্স পারমিট):**
+   • ইতালিতে নামার **৮ কার্যদিবসের (8 working days)** মধ্যে স্থানীয় পোস্ট অফিস (Poste Italiane - Sportello Amico) থেকে হলুদ কিট সংগ্রহ করে আবেদন জমা দিতে হবে।
+   • আবেদন জমার পর আপনাকে পুলিশ স্টেশন (Questura)-এর ফিঙ্গারপ্রিন্ট অ্যাপয়েন্টমেন্ট তারিখ ও স্লিপ দেওয়া হবে।
+
+2. **Codice Fiscale (ইতালিয়ান ট্যাক্স কোড):**
+   • এটি ইতালিতে সম্পূর্ণ **ফ্রি** তৈরি করা যায় (স্থানীয় Agenzia delle Entrate অফিসে গিয়ে অথবা ইতালিয়ান এম্বাসি থেকে)।
+   • ব্যাংক অ্যাকাউন্ট খোলা, বাড়ি ভাড়া চুক্তি ও বিশ্ববিদ্যালয়ে চূড়ান্ত ভর্তির জন্য এটি বাধ্যতামূলক।
+
+3. **SSN (ইতালিয়ান ন্যাশনাল হেলথ সার্ভিস):**
+   • নামমাত্র স্টুডেন্ট ফিতে সার্বিক সরকারি স্বাস্থ্যসেবা, ফ্রি প্রেসক্রিপশন ও পারিবারিক ডাক্তার সুবিধা পাওয়া যায়।`;
+    }
+
+    return `**Essential Post-Arrival Bureaucracy in Italy:**
+
+1. **Permesso di Soggiorno (Permit of Stay / Residence Permit):**
+   • You must submit the application kit at a local Post Office (Poste Italiane - Sportello Amico) within **8 working days** of arrival in Italy.
+   • The post office receipt (ricevuta) legally protects your stay until your biometric fingerprint appointment at Questura (police headquarters).
+
+2. **Codice Fiscale (Italian Tax Code):**
+   • A unique, lifelong fiscal code issued **free of charge** by the Agenzia delle Entrate (or Italian consulate abroad).
+   • Required to sign housing contracts, open an Italian bank account, and finalize university enrollment.
+
+3. **National Health Service (SSN):**
+   • Italy provides subsidized student public health insurance, entitling you to a general practitioner (medico di base) and complete emergency care.`;
+  }
+
+  // 10. Part-time Work, Student Jobs & Post-Study Work Visa (Stay Back)
+  if (
+    q.includes("job") ||
+    q.includes("jobs") ||
+    q.includes("part time") ||
+    q.includes("part-time") ||
+    q.includes("work") ||
+    q.includes("work permit") ||
+    q.includes("salary") ||
+    q.includes("wage") ||
+    q.includes("stay back") ||
+    q.includes("earn") ||
+    q.includes("কাজ") ||
+    q.includes("চাকরি") ||
+    q.includes("পার্ট টাইম") ||
+    q.includes("ইনকাম") ||
+    q.includes("পারমিট") ||
+    q.includes("কাজের সুযোগ")
+  ) {
+    if (isBengali) {
+      return `**ইতালিতে পড়াশোনার পাশাপাশি কাজের সুযোগ ও জব পারমিট:**
+
+💼 **লিগ্যাল কাজের নিয়ম:**
+• **সাপ্তাহিক ২০ ঘণ্টা:** স্টুডেন্ট ভিসায় আন্তর্জাতিক শিক্ষার্থীরা প্রতি সপ্তাহে সর্বোচ্চ **২০ ঘণ্টা** (বছরে সর্বোচ্চ ১,০৪০ ঘণ্টা) আইনিভাবে পার্ট-টাইম কাজ করতে পারেন।
+• **গড় বেতন/মজুরি:** সাধারণ পার্ট-টাইম কাজে ঘণ্টায় **€৮ থেকে €১২ ইউরো** আয় করা সম্ভব।
+• **কাজের ধরন:** ফুড ডেলিভারি, রেস্তোরাঁ ও ক্যাফে, রিটেইল শপ, ফ্রিল্যান্সিং, এবং বিশ্ববিদ্যালয়ের অন-ক্যাম্পাস ১৫০ ঘণ্টার স্টুডেন্ট জবস (150 ore)।
+
+🎓 **পড়াশোনা শেষের পর Stay-Back / জব সিকার ভিসা:**
+• ইতালিতে ব্যাচেলর বা ২ বছরের মাস্টার্স সফলভাবে সম্পন্ন করার পর শিক্ষার্থীরা **১ বছরের Job Search Visa (Permesso di Soggiorno per Ricerca Lavoro)** পান, যা পরবর্তীতে ফুল-টাইম ওয়ার্ক পারমিটে রূপান্তর করা যায়।`;
+    }
+
+    return `**Student Part-Time Work Rights & Post-Study Work Visa in Italy:**
+
+💼 **Legal Work Entitlement:**
+• **20 Hours per Week:** Non-EU students with a valid Italian study permit are legally entitled to work up to **20 hours/week** (annual cap of 1,040 hours).
+• **Typical Earnings:** Average part-time wages range between **€8 to €12/hour** (food delivery, hospitality, on-campus 150-hour student collaborations, English tutoring, and tech internships).
+
+🎓 **Post-Study Stay-Back Visa (1 Year):**
+• Upon graduating with an accredited Italian Bachelor's or 2-year Master's (Laurea Magistrale), you are eligible for a **1-year Post-Study Job Search Permit (Permesso per Ricerca Lavoro)** to seek full-time employment and transition directly into a standard EU work permit.`;
+  }
+
+  // 11. Study Gap, Low CGPA, Age Limit & Eligibility
+  if (
+    q.includes("study gap") ||
+    q.includes("gap") ||
+    q.includes("low cgpa") ||
+    q.includes("low gpa") ||
+    q.includes("cgpa 2.") ||
+    q.includes("cgpa 3.") ||
+    q.includes("age limit") ||
+    q.includes("low score") ||
+    q.includes("গ্যাপ") ||
+    q.includes("কম সিজিপিএ") ||
+    q.includes("বয়স সীমা") ||
+    q.includes("স্টাডি গ্যাপ")
+  ) {
+    if (isBengali) {
+      return `**ইতালিতে স্টাডি গ্যাপ ও কম CGPA নিয়ে ভর্তির সুযোগ:**
+
+🎓 **স্টাডি গ্যাপ (Study Gap):**
+• ইতালীয় পাবলিক বিশ্ববিদ্যালয়গুলোতে কোনো **বয়স সীমা (No age limit)** নেই।
+• **৫ বছর, ৮ বছর এমনকি ১০+ বছরের গ্যাপও গ্রহণযোগ্য**, যদি আপনি একটি ভালো Motivation Letter/SOP এবং প্রাসঙ্গিক কাজের অভিজ্ঞতা (Job Experience) দেখাতে পারেন।
+
+📊 **কম CGPA নিয়ে ভর্তি:**
+• ইতালির অধিকাংশ পাবলিক বিশ্ববিদ্যালয়ে কোনো কঠোর মিনিমাম CGPA কাটঅফ নেই।
+• **লো CGPA ফ্রেন্ডলি বিশ্ববিদ্যালয়সমূহ:** University of Macerata, University of Messina, University of Camerino, University of Cassino, University of Genoa এবং University of Calabria।
+• এগুলোতে আবেদন ফি ফ্রি (€0) অথবা নামমাত্র এবং প্রোফাইল সামগ্রিকভাবে (Holistic Assessment) বিবেচনা করা হয়।
+
+আপনার প্রোফাইলের সঠিক মূল্যায়ন করতে চাইলে WhatsApp: +880 1410-005623 এ সিভি পাঠাতে পারেন!`;
+    }
+
+    return `**Study Gap & Low CGPA Eligibility in Italy:**
+
+🎓 **Study Gap & Age Limits:**
+• Italian public universities have **no upper age limit** for international students.
+• Study gaps of **5, 8, or even 10+ years are widely accepted**, provided you substantiate them with a strong Statement of Purpose (SOP) or relevant work experience certificates.
+
+📊 **Low CGPA Admissions:**
+• Many Italian universities evaluate applications holistically without rigid minimum GPA thresholds.
+• **High Acceptance / Low CGPA Friendly Options:** University of Macerata, University of Messina, University of Camerino, University of Cassino, University of Genoa, and University of Calabria.
+
+Explore institution requirements on our [Eligibility Checker](/eligibility) or consult WhatsApp (+880 1410-005623) for free evaluation!`;
+  }
+
+  // 12. Entrance Exams: TOLC, CEnT-S, IMAT
+  if (
+    q.includes("tolc") ||
+    q.includes("tolc-e") ||
+    q.includes("tolc-i") ||
+    q.includes("tolc-f") ||
+    q.includes("cent-s") ||
+    q.includes("imat") ||
+    q.includes("entrance exam") ||
+    q.includes("admission test") ||
+    q.includes("admission exam") ||
+    q.includes("পরীক্ষা") ||
+    q.includes("টোলক") ||
+    q.includes("আইম্যাট")
+  ) {
+    if (isBengali) {
+      return `**ইতালির প্রবেশিকা পরীক্ষা (Entrance Exams) গাইড:**
+
+📝 **১. TOLC এক্সাম (CISIA):**
+• প্রধানত **ব্যাচেলর (Undergraduate)** কোর্সের জন্য প্রযোজ্য (TOLC-E ফর বিজনেস/ইকোনমিক্স, TOLC-I ফর ইঞ্জিনিয়ারিং, TOLC-F ফর ফার্মেসি)।
+• আন্তর্জাতিক শিক্ষার্থীরা ঘরে বসেই অনলাইন মাধ্যমে **TOLC@CASA** পরীক্ষা দিতে পারেন (রেজিস্ট্রেশন ফি মাত্র €৩০)।
+
+🩺 **২. IMAT (International Medical Admissions Test):**
+• ইতালির পাবলিক বিশ্ববিদ্যালয়ে ৬ বছরের ইংরেজি-মাধ্যমে **Medicine & Surgery (MD)** পড়ার জন্য IMAT পরীক্ষা বাধ্যতামূলক। প্রতি বছর সেপ্টেম্বর মাসে অনুষ্ঠিত হয়।
+
+🏛️ **৩. CEnT-S:**
+• সাপিয়েনজা (Sapienza University of Rome)-সহ নির্বাচিত কিছু বিশ্ববিদ্যালয়ের নন-ইইউ শিক্ষার্থীদের জন্য অনলাইন ভর্তি পরীক্ষা।
+
+💡 **মাস্টার্স প্রোগ্রামে পরীক্ষা:** ইতালির ৯৫% ইংরেজি-মাধ্যমের মাস্টার্স প্রোগ্রামে **কোনো প্রবেশিকা পরীক্ষা দিতে হয় না**; সরাসরি ব্যাচেলর রেজাল্ট ও ট্রান্সক্রিপ্ট মূল্যায়নের মাধ্যমে অফার দেওয়া হয়!`;
+    }
+
+    return `**Overview of Italian University Entrance Exams:**
+
+📝 **1. CISIA TOLC (TOLC-E, TOLC-I, TOLC-F):**
+• Primarily required for English-taught **Bachelor's** programmes (TOLC-E for Economics/Business, TOLC-I for Engineering, TOLC-F for Pharmacy). Non-EU students can take the exam remotely from home via **TOLC@CASA** (€30 registration fee).
+
+🩺 **2. IMAT (International Medical Admissions Test):**
+• Mandatory entrance exam for 6-year English-taught **Medicine & Surgery (MD)** degrees across Italian public medical faculties. Held annually in September.
+
+🏛️ **3. CEnT-S:**
+• Standardized remote test utilized by Sapienza University of Rome and partner institutions for selective non-EU admission quotas.
+
+💡 **Master's Degrees:** Over 95% of English-taught Master's (Laurea Magistrale) programmes in Italy require **NO entrance examination**, evaluating applicants based on academic transcripts and curriculum fit!`;
+  }
+
+  // 13. Student Accommodation & Housing
+  if (
+    q.includes("accommodation") ||
+    q.includes("housing") ||
+    q.includes("dorm") ||
+    q.includes("dorms") ||
+    q.includes("hostel") ||
+    q.includes("room") ||
+    q.includes("house rent") ||
+    q.includes("বাসা") ||
+    q.includes("থাকার জায়গা") ||
+    q.includes("হোস্টেল") ||
+    q.includes("রুম")
+  ) {
+    if (isBengali) {
+      return `**ইতালিতে স্টুডেন্টদের থাকা ও বাসা ভাড়ার তথ্য:**
+
+🏠 **থাকার বিকল্পসমূহ:**
+1. **বিশ্ববিদ্যালয়ের সরকারি ডর্ম (DSU Dorms):** রিজিওনাল DSU স্কলারশিপপ্রাপ্ত শিক্ষার্থীদের জন্য হোস্টেল সিট সম্পূর্ণ **ফ্রি** অথবা নামমাত্র মূল্যে (€১০০–€১৫০/মাস) প্রদান করা হয়।
+2. **প্রাইভেট শেয়ার্ড রুম (Shared Flat):**
+   • ছোট ও মাঝারি শহর (মাচেরাটা, মেসিনা, সিয়েনা, ক্যাসিনো): **€১৫০ – €৩০০/মাস**।
+   • বড় শহর (মিলান, রোম, বলোনিয়া): **€৩৫০ – €৬০০/মাস**।
+
+📄 **ভিসার জন্য হাউজিং সার্টিফিকেট:**
+ভিসা আবেদনের সময় অস্থায়ী ১৫-৩০ দিনের বুকিং অথবা বিশ্ববিদ্যালয়ের হাউজিং কনফার্মেশন লেটার দেখানো যায়।
+
+শহরভেদে সঠিক বাজেট জানতে আমাদের [Cost Calculator](/cost-calculator) পেজ দেখুন!`;
+    }
+
+    return `**Student Accommodation & Housing Guide for Italy:**
+
+🏠 **Housing Options & Cost Breakdown:**
+1. **University DSU Dormitories:** Regional scholarship winners receive subsidized or completely **free student residence accommodation**.
+2. **Private Shared Apartments (Stanza Singola / Doppia):**
+   • Affordable/Southern Cities (Macerata, Messina, Cassino, Camerino, Calabria): **€150 – €300/month**.
+   • Mid-Tier Cities (Padua, Turin, Siena, Pisa): **€250 – €450/month**.
+   • Tier 1 Hubs (Milan, Rome, Bologna): **€400 – €650/month**.
+
+📄 **Proof of Accommodation for Visa:**
+Consulates typically accept an initial 15–30 day reservation, university dormitory assignment, or an official Declaration of Hospitality from a host in Italy.
+
+Calculate expenses by city on our [Cost Calculator](/cost-calculator)!`;
+  }
+
+  // 14. Scholarships & DSU inquiry
+  if (
+    q.includes("scholarship") ||
+    q.includes("dsu") ||
+    q.includes("er.go") ||
+    q.includes("edisu") ||
+    q.includes("funding") ||
+    q.includes("fee waiver") ||
+    q.includes("stipend") ||
+    q.includes("স্কলারশিপ") ||
+    q.includes("বৃত্তি")
+  ) {
+    if (isBengali) {
+      return `ইতালির পাবলিক বিশ্ববিদ্যালয়ে আন্তর্জাতিক শিক্ষার্থীদের জন্য **100% সরকারি রিজিওনাল DSU স্কলারশিপ** প্রদান করা হয়, যার মাধ্যমে ইতালিতে পড়াশোনা প্রায় সম্পূর্ণ ফ্রি:
+
+• **১০০% টিউশন ফি মওকুফ:** বার্ষিক সমস্ত টিউশন ফি সম্পূর্ণ ফ্রি।
+• **বার্ষিক নগদ অনুদান:** প্রতি বছর সরাসরি আপনার ইতালীয় ব্যাংক অ্যাকাউন্টে **€৭,০০০ থেকে €৮,৫০০ (প্রায় ১০–১১ লাখ টাকা)** জমা হয়।
+• **ফ্রি হোস্টেল ও খাবার:** বিশ্ববিদ্যালয়ের ফ্রি ডর্ম রুম অথবা হাউজিং স্টাইপেন্ড এবং ক্যাফেটেরিয়াতে (Mensa) ফ্রি খাবারের কার্ড।
+• **যোগ্যতার মাপকাঠি:** এটি কোনো কঠিন রেজাল্টের ওপর নির্ভর করে না; মূলত পারিবারিক বাৎসরিক আয়ের ওপর ভিত্তি করে দেওয়া হয় (**ISEE Parificato** সীমা সাধারণত বছরে €২৫,০০০–€২৭,০০০ এর নিচে হতে হয়)।
+
+আঞ্চলিক এজেন্সি ও আবেদনের শেষ তারিখ দেখতে আমাদের [Scholarships Directory](/scholarships) ভিজিট করুন। ডকুমেন্টস প্রস্তুত ও অনুবাদ সহায়তার জন্য হোয়াটসঅ্যাপে (+880 1410-005623) যোগাযোগ করতে পারেন।`;
+    }
+
+    return `Italian public universities offer **100% government-funded regional scholarships (DSU)** that make studying in Italy virtually free for international students:
+
+• **100% Tuition Fee Exemption:** Complete waiver of annual university fees.
+• **Annual Cash Grant:** Up to **€7,000 to €8,500/year** deposited directly into your Italian bank account.
+• **Free Student Housing & Meals:** Subsidized or completely free university dorm rooms and daily canteen (mensa) cards.
+• **Eligibility Criteria:** Based primarily on family income (**ISEE Parificato** threshold under €25,000–€27,000/year) rather than high test scores.
+
+Check regional agencies and closing dates on our [Scholarships Directory](/scholarships). For document translation and legalization guidance, message our helpline on WhatsApp (+880 1410-005623).`;
+  }
+
+  // 15. IELTS / English Language / MOI inquiry
+  if (
+    q.includes("ielts") ||
+    q.includes("moi") ||
+    q.includes("english") ||
+    q.includes("toefl") ||
+    q.includes("language") ||
+    q.includes("without ielts") ||
+    q.includes("আইইএলটিএস") ||
+    q.includes("ইংরেজি") ||
+    q.includes("এমওআই")
+  ) {
+    if (isBengali) {
+      return `ইতালিতে অনেক পাবলিক বিশ্ববিদ্যালয়ে **IELTS ছাড়াই Medium of Instruction (MOI)** সার্টিফিকেট দিয়ে ইংরেজি-মাধ্যমে পড়ার সুযোগ রয়েছে:
+
+• **MOI গ্রহণকারী শীর্ষ বিশ্ববিদ্যালয়সমূহ (IELTS প্রয়োজন নেই):** University of Padua, Milano-Bicocca, Macerata, Messina, Camerino, Cassino, Genoa, Calabria, Parma ও Teramo।
+• **IELTS বাধ্যতামূলক বিশ্ববিদ্যালয়সমূহ (ব্যান্ড ৬.০–৬.৫):** Politecnico di Milano, Politecnico di Torino এবং University of Bologna।
+• **ব্যাচেলর ডিগ্রি:** ইংরেজি দক্ষতা অথবা TOLC-E / TOLC-I প্রবেশিকা পরীক্ষার মাধ্যমে সাধারণত ভর্তি হওয়া যায়।
+
+আমাদের [Universities Directory](/universities) পেজে সার্টিফিকেট নিয়ম অনুযায়ী সবগুলো পাবলিক বিশ্ববিদ্যালয় ফিল্টার করুন। আপনার কাঙ্ক্ষিত সাবজেক্টের নাম বলুন, আমি সুনির্দিষ্ট তথ্য দিচ্ছি!`;
+    }
+
+    return `You can study in Italy in English **without IELTS** by using a **Medium of Instruction (MOI)** certificate from your previous institution:
+
+• **Universities Accepting MOI (No IELTS):** University of Padua, Milano-Bicocca, Macerata, Messina, Camerino, Cassino, Genoa, Calabria, Parma, and Teramo.
+• **Universities Requiring IELTS (B2 6.0–6.5):** Politecnico di Milano, Politecnico di Torino, and University of Bologna.
+• **Bachelor's Degrees:** English proficiency or TOLC-E / TOLC-I entrance exam usually satisfies language criteria.
+
+Compare all 47 universities by certificate rules on our [Universities Directory](/universities). Tell me your degree level and field of study to get exact options!`;
+  }
+
+  // 16. Living Costs & Budget
+  if (
+    q.includes("cost") ||
+    q.includes("budget") ||
+    q.includes("living") ||
+    q.includes("rent") ||
+    q.includes("expense") ||
+    q.includes("money") ||
+    q.includes("খরচ") ||
+    q.includes("ভাড়া") ||
+    q.includes("টাকা")
+  ) {
+    if (isBengali) {
+      return `ইতালিতে শহরভেদে আন্তর্জাতিক শিক্ষার্থীদের মাসিক জীবনযাত্রার খরচ নিম্নরূপ:
+
+• **টায়ার ১ শহর (মিলান, রোম):** €৭০০ – €৯০০/মাস (শেয়ার্ড রুমের ভাড়া: €৩৫০–€৫৫০)।
+• **টায়ার ২ শহর (বলোনিয়া, পাদোভা, তুরিন, ফ্লোরেন্স):** €৫০০ – €৭০০/মাস (রুম ভাড়া: €২৫০–€৪০০)।
+• **টায়ার ৩ শহর (মাচেরাটা, মেসিনা, ক্যামেরিনো, কালাব্রিয়া):** €৩৫০ – €৫০০/মাস (রুম ভাড়া: €১৫০–€২৫০)।
+• **খাবার ও বাজার খরচ:** €১৫০ – €২০০/মাস।
+• **স্টুডেন্ট বাস/মেট্রো পাস:** €২০ – €৩০/মাস।
+
+রিজিওনাল DSU স্কলারশিপের স্টাইপেন্ড (€৭,০০০–€৮,৫০০/বছর) দিয়ে এই সমস্ত খরচ সহজেই নির্বাহ করা যায়! আপনার পছন্দের শহরের নিখুঁত বাজেট বের করতে আমাদের [Living Cost Calculator](/cost-calculator) ব্যবহার করুন।`;
+    }
+
+    return `Monthly student living costs in Italy depend on the city tier:
+
+• **Tier 1 (Milan, Rome):** €700 – €900/month (Rent: €350–€550 for shared room).
+• **Tier 2 (Bologna, Padua, Turin, Florence):** €500 – €700/month (Rent: €250–€400).
+• **Tier 3 (Macerata, Messina, Camerino, Calabria):** €350 – €500/month (Rent: €150–€250).
+• **Food & Groceries:** €150 – €200/month.
+• **Student Public Transit:** €20 – €30/month.
+
+The regional DSU scholarship stipend easily covers these expenses! Calculate your exact city budget using our [Living Cost Calculator](/cost-calculator).`;
+  }
+
+  // 17. Deadlines & Admission Rounds
+  if (
+    q.includes("deadline") ||
+    q.includes("intake") ||
+    q.includes("when to apply") ||
+    q.includes("round") ||
+    q.includes("call") ||
+    q.includes("ডেডলাইন") ||
+    q.includes("সময়") ||
+    q.includes("আবেদন")
+  ) {
+    if (isBengali) {
+      return `ইতালির পাবলিক বিশ্ববিদ্যালয়সমূহে সাধারণত কয়েকটি রাউন্ডে আবেদন গ্রহণ করা হয়:
+
+• **রাউন্ড ১ (অক্টোবর – জানুয়ারি):** আর্লি কল, যেখানে ভিসা কোটা ও স্কলারশিপের সিট সবচেয়ে বেশি থাকে (পলিমি, পাদোভা, কা ফোস্কারি, পাভিয়া, সিয়েনা, জেনোয়া)।
+• **রাউন্ড ২ (ফেব্রুয়ারি – এপ্রিল):** মূল এডমিশন রাউন্ড, বেশিরভাগ বিশ্ববিদ্যালয় এতে অংশ নেয়।
+• **রাউন্ড ৩ (মে – জুন):** লেট এডমিশন কল।
+• **Universitaly প্রি-এনরোলমেন্ট:** সাধারণত জুলাই/আগস্ট পর্যন্ত উন্মুক্ত থাকে।
+
+লাইভ ডেডলাইন ও কাউন্টডাউন দেখতে আমাদের [Deadlines Tracker](/deadlines) পেজে নজর রাখুন!`;
+    }
+
+    return `Applications for **Academic Year 2026/2027** are currently running in multiple rounds:
+
+• **Round 1 (October – January):** Early decisions with highest scholarship and visa quota availability (PoliMi, Padua, Ca' Foscari, Pavia, Siena, Genoa).
+• **Round 2 (February – April):** Main intake across most comprehensive public universities.
+• **Round 3 (May – June):** Late admission calls for selected programs.
+• **Universitaly Pre-enrolment:** Typically open until July/August.
+
+View live opening dates and closing countdowns on our [Deadlines Tracker](/deadlines). Which subject are you planning to apply for?`;
+  }
+
+  // 18. User asks "find university", "best university", or shares a profile
   if (
     q.includes("best university") ||
     q.includes("find") ||
@@ -396,138 +892,7 @@ Explore program requirements on our [Eligibility Checker](/eligibility) or consu
 All qualify for **100% DSU regional scholarships** (free tuition + up to €8,500/yr stipend). Explore all 47 institutions on our [Universities Directory](/universities)!`;
   }
 
-  // 7. Scholarships & DSU inquiry
-  if (
-    q.includes("scholarship") ||
-    q.includes("dsu") ||
-    q.includes("er.go") ||
-    q.includes("edisu") ||
-    q.includes("funding") ||
-    q.includes("fee waiver") ||
-    q.includes("stipend") ||
-    q.includes("স্কলারশিপ") ||
-    q.includes("বৃত্তি")
-  ) {
-    if (isBengali) {
-      return `ইতালির পাবলিক বিশ্ববিদ্যালয়ে আন্তর্জাতিক শিক্ষার্থীদের জন্য **100% সরকারি রিজিওনাল DSU স্কলারশিপ** প্রদান করা হয়, যার মাধ্যমে ইতালিতে পড়াশোনা প্রায় সম্পূর্ণ ফ্রি:
-
-• **১০০% টিউশন ফি মওকুফ:** বার্ষিক সমস্ত টিউশন ফি সম্পূর্ণ ফ্রি।
-• **বার্ষিক নগদ অনুদান:** প্রতি বছর সরাসরি আপনার ইতালীয় ব্যাংক অ্যাকাউন্টে **€৭,০০০ থেকে €৮,৫০০ (প্রায় ১০–১১ লাখ টাকা)** জমা হয়।
-• **ফ্রি হোস্টেল ও খাবার:** বিশ্ববিদ্যালয়ের ফ্রি ডর্ম রুম অথবা হাউজিং স্টাইপেন্ড এবং ক্যাফেটেরিয়াতে (Mensa) ফ্রি খাবারের কার্ড।
-• **যোগ্যতার মাপকাঠি:** এটি কোনো কঠিন রেজাল্টের ওপর নির্ভর করে না; মূলত পারিবারিক বাৎসরিক আয়ের ওপর ভিত্তি করে দেওয়া হয় (**ISEE Parificato** সীমা সাধারণত বছরে €২৫,০০০–€২৭,০০০ এর নিচে হতে হয়)।
-
-আঞ্চলিক এজেন্সি ও আবেদনের শেষ তারিখ দেখতে আমাদের [Scholarships Directory](/scholarships) ভিজিট করুন। ডকুমেন্টস প্রস্তুত ও অনুবাদ সহায়তার জন্য হোয়াটসঅ্যাপে (+880 1410-005623) যোগাযোগ করতে পারেন।`;
-    }
-
-    return `Italian public universities offer **100% government-funded regional scholarships (DSU)** that make studying in Italy virtually free for international students:
-
-• **100% Tuition Fee Exemption:** Complete waiver of annual university fees.
-• **Annual Cash Grant:** Up to **€7,000 to €8,500/year** deposited directly into your Italian bank account.
-• **Free Student Housing & Meals:** Subsidized or completely free university dorm rooms and daily canteen (mensa) cards.
-• **Eligibility Criteria:** Based primarily on family income (**ISEE Parificato** threshold under €25,000–€27,000/year) rather than high test scores.
-
-Check regional agencies and closing dates on our [Scholarships Directory](/scholarships). For document translation and legalization guidance, message our helpline on WhatsApp (+880 1410-005623).`;
-  }
-
-  // 8. IELTS / English Language / MOI inquiry
-  if (
-    q.includes("ielts") ||
-    q.includes("moi") ||
-    q.includes("english") ||
-    q.includes("toefl") ||
-    q.includes("language") ||
-    q.includes("without ielts") ||
-    q.includes("আইইএলটিএস") ||
-    q.includes("ইংরেজি") ||
-    q.includes("এমওআই")
-  ) {
-    if (isBengali) {
-      return `ইতালিতে অনেক পাবলিক বিশ্ববিদ্যালয়ে **IELTS ছাড়াই Medium of Instruction (MOI)** সার্টিফিকেট দিয়ে ইংরেজি-মাধ্যমে পড়ার সুযোগ রয়েছে:
-
-• **MOI গ্রহণকারী শীর্ষ বিশ্ববিদ্যালয়সমূহ (IELTS প্রয়োজন নেই):** University of Padua, Milano-Bicocca, Macerata, Messina, Camerino, Cassino, Genoa, Calabria, Parma ও Teramo।
-• **IELTS বাধ্যতামূলক বিশ্ববিদ্যালয়সমূহ (ব্যান্ড ৬.০–৬.৫):** Politecnico di Milano, Politecnico di Torino এবং University of Bologna।
-• **ব্যাচেলর ডিগ্রি:** ইংরেজি দক্ষতা অথবা TOLC-E / TOLC-I প্রবেশিকা পরীক্ষার মাধ্যমে সাধারণত ভর্তি হওয়া যায়।
-
-আমাদের [Universities Directory](/universities) পেজে সার্টিফিকেট নিয়ম অনুযায়ী সবগুলো পাবলিক বিশ্ববিদ্যালয় ফিল্টার করুন। আপনার কাঙ্ক্ষিত সাবজেক্টের নাম বলুন, আমি সুনির্দিষ্ট তথ্য দিচ্ছি!`;
-    }
-
-    return `You can study in Italy in English **without IELTS** by using a **Medium of Instruction (MOI)** certificate from your previous institution:
-
-• **Universities Accepting MOI (No IELTS):** University of Padua, Milano-Bicocca, Macerata, Messina, Camerino, Cassino, Genoa, Calabria, Parma, and Teramo.
-• **Universities Requiring IELTS (B2 6.0–6.5):** Politecnico di Milano, Politecnico di Torino, and University of Bologna.
-• **Bachelor's Degrees:** English proficiency or TOLC-E / TOLC-I entrance exam usually satisfies language criteria.
-
-Compare all 47 universities by certificate rules on our [Universities Directory](/universities). Tell me your degree level and field of study to get exact options!`;
-  }
-
-  // 9. Living Costs & Budget
-  if (
-    q.includes("cost") ||
-    q.includes("budget") ||
-    q.includes("living") ||
-    q.includes("rent") ||
-    q.includes("expense") ||
-    q.includes("money") ||
-    q.includes("খরচ") ||
-    q.includes("ভাড়া") ||
-    q.includes("টাকা")
-  ) {
-    if (isBengali) {
-      return `ইতালিতে শহরভেদে আন্তর্জাতিক শিক্ষার্থীদের মাসিক জীবনযাত্রার খরচ নিম্নরূপ:
-
-• **টায়ার ১ শহর (মিলান, রোম):** €৭০০ – €৯০০/মাস (শেয়ার্ড রুমের ভাড়া: €৩৫০–€৫৫০)।
-• **টায়ার ২ শহর (বলোনিয়া, পাদোভা, তুরিন, ফ্লোরেন্স):** €৫০০ – €৭০০/মাস (রুম ভাড়া: €২৫০–€৪০০)।
-• **টায়ার ৩ শহর (মাচেরাটা, মেসিনা, ক্যামেরিনো, কালাব্রিয়া):** €৩৫০ – €৫০০/মাস (রুম ভাড়া: €১৫০–€২৫০)।
-• **খাবার ও বাজার খরচ:** €১৫০ – €২০০/মাস।
-• **স্টুডেন্ট বাস/মেট্রো পাস:** €২০ – €৩০/মাস।
-
-রিজিওনাল DSU স্কলারশিপের স্টাইপেন্ড (€৭,০০০–€৮,৫০০/বছর) দিয়ে এই সমস্ত খরচ সহজেই নির্বাহ করা যায়! আপনার পছন্দের শহরের নিখুঁত বাজেট বের করতে আমাদের [Living Cost Calculator](/cost-calculator) ব্যবহার করুন।`;
-    }
-
-    return `Monthly student living costs in Italy depend on the city tier:
-
-• **Tier 1 (Milan, Rome):** €700 – €900/month (Rent: €350–€550 for shared room).
-• **Tier 2 (Bologna, Padua, Turin, Florence):** €500 – €700/month (Rent: €250–€400).
-• **Tier 3 (Macerata, Messina, Camerino, Calabria):** €350 – €500/month (Rent: €150–€250).
-• **Food & Groceries:** €150 – €200/month.
-• **Student Public Transit:** €20 – €30/month.
-
-The regional DSU scholarship stipend easily covers these expenses! Calculate your exact city budget using our [Living Cost Calculator](/cost-calculator).`;
-  }
-
-  // 10. Deadlines & Admission Rounds
-  if (
-    q.includes("deadline") ||
-    q.includes("intake") ||
-    q.includes("when to apply") ||
-    q.includes("round") ||
-    q.includes("call") ||
-    q.includes("ডেডলাইন") ||
-    q.includes("সময়") ||
-    q.includes("আবেদন")
-  ) {
-    if (isBengali) {
-      return `ইতালির পাবলিক বিশ্ববিদ্যালয়সমূহে সাধারণত কয়েকটি রাউন্ডে আবেদন গ্রহণ করা হয়:
-
-• **রাউন্ড ১ (অক্টোবর – জানুয়ারি):** আর্লি কল, যেখানে ভিসা কোটা ও স্কলারশিপের সিট সবচেয়ে বেশি থাকে (পলিমি, পাদোভা, কা ফোস্কারি, পাভিয়া, সিয়েনা, জেনোয়া)।
-• **রাউন্ড ২ (ফেব্রুয়ারি – এপ্রিল):** মূল এডমিশন রাউন্ড, বেশিরভাগ বিশ্ববিদ্যালয় এতে অংশ নেয়।
-• **রাউন্ড ৩ (মে – জুন):** লেট এডমিশন কল।
-• **Universitaly প্রি-এনরোলমেন্ট:** সাধারণত জুলাই/আগস্ট পর্যন্ত উন্মুক্ত থাকে।
-
-লাইভ ডেডলাইন ও কাউন্টডাউন দেখতে আমাদের [Deadlines Tracker](/deadlines) পেজে নজর রাখুন!`;
-    }
-
-    return `Applications for **Academic Year 2026/2027** are currently running in multiple rounds:
-
-• **Round 1 (October – January):** Early decisions with highest scholarship and visa quota availability (PoliMi, Padua, Ca' Foscari, Pavia, Siena, Genoa).
-• **Round 2 (February – April):** Main intake across most comprehensive public universities.
-• **Round 3 (May – June):** Late admission calls for selected programs.
-• **Universitaly Pre-enrolment:** Typically open until July/August.
-
-View live opening dates and closing countdowns on our [Deadlines Tracker](/deadlines). Which subject are you planning to apply for?`;
-  }
-
-  // Default balanced educational guidance (Bilingual)
+  // 19. Default balanced educational guidance (Bilingual)
   if (isBengali) {
     return `স্বাগতম **Euro-Bangla Student Helpline**-এ! আমরা ইতালির ৪৭টি পাবলিক বিশ্ববিদ্যালয়ে ১০০% DSU স্কলারশিপসহ ভর্তির জন্য সরাসরি দিকনির্দেশনা প্রদান করি:
 

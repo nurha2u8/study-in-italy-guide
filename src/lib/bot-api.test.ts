@@ -150,4 +150,43 @@ describe("Bot API Endpoint Handler", () => {
     expect(res).toContain("University of Macerata");
     expect(res).toContain("DSU");
   });
+
+  it("answers student visa and bank balance queries with exact figures", () => {
+    const resEng = generateSmartEducationalFallback("how much bank balance is required for Italy student visa?");
+    expect(resEng).toContain("€6,000 – €8,000");
+    expect(resEng).toContain("Universitaly Summary");
+
+    const resBen = generateSmartEducationalFallback("ইতালি স্টুডেন্ট ভিসার জন্য কত ব্যাংক ব্যালেন্স লাগে?");
+    expect(resBen).toContain("€৬,০০০ থেকে €৮,০০০ ইউরো");
+    expect(resBen).toContain("১০ থেকে ১২ লাখ টাকা");
+  });
+
+  it("answers CIMEA qualification recognition questions accurately", () => {
+    const res = generateSmartEducationalFallback("what is CIMEA and how to get it?");
+    expect(res).toContain("Statement of Comparability");
+    expect(res).toContain("cimea.it");
+  });
+
+  it("answers Universitaly pre-enrolment questions clearly", () => {
+    const res = generateSmartEducationalFallback("how to apply on Universitaly portal?");
+    expect(res).toContain("universitaly.it");
+    expect(res).toContain("Riepilogo");
+  });
+
+  it("answers part-time student work rights and stay back questions", () => {
+    const res = generateSmartEducationalFallback("can international students work part time in Italy?");
+    expect(res).toContain("20 Hours per Week");
+    expect(res).toContain("Permesso per Ricerca Lavoro");
+  });
+
+  it("answers study gap and low CGPA questions positively", () => {
+    const res = generateSmartEducationalFallback("can I study in Italy with a 5 year study gap and low cgpa?");
+    expect(res).toContain("no upper age limit");
+    expect(res).toContain("University of Macerata");
+  });
+
+  it("does not falsely refuse study-related questions that mention programming or weather", () => {
+    expect(isExplicitNonStudyTopic("can I study python programming in computer science in Italy?")).toBe(false);
+    expect(isExplicitNonStudyTopic("how is the weather in Milan for international students?")).toBe(false);
+  });
 });
