@@ -132,6 +132,6 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
 
     // High quality intelligent topic-aware fallback ensures the user ALWAYS receives verified answers
     return {
-      reply: generateSmartEducationalFallback(lastUserMessage.content, data.contextUrl),
+      reply: generateSmartEducationalFallback(lastUserMessage.content, data.contextUrl, data.messages),
     };
   });

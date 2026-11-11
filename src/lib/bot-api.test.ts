@@ -106,4 +106,48 @@ describe("Bot API Endpoint Handler", () => {
     expect(res).toContain("University of Turin");
     expect(res).toContain("DSU Toscana");
   });
+
+  it("handles Bengali Marketing query with detailed Master's subjects and universities", () => {
+    const res = generateSmartEducationalFallback(
+      "আমি মার্কেটিং ডিপার্টমেন্টে পরি আমার জন্যে কোন সাবজেক্ট ভালো হবে মাস্টার্স এর জন্যে এবং কোন ইউনিভার্সিটি?"
+    );
+    expect(res).toContain("মার্কেটিং");
+    expect(res).toContain("MSc in Marketing and Global Markets");
+    expect(res).toContain("University of Milano-Bicocca");
+    expect(res).toContain("DSU");
+  });
+
+  it("handles English Marketing query with specific Master's programmes", () => {
+    const res = generateSmartEducationalFallback(
+      "I am a student in the marketing department; which subject would be best for my master's degree, and which university should I choose?"
+    );
+    expect(res).toContain("Marketing and Global Markets");
+    expect(res).toContain("University of Milano-Bicocca");
+    expect(res).toContain("University of Pavia");
+    expect(res).toContain("DSU");
+  });
+
+  it("preserves Marketing context across multi-turn conversation when user says 'for master's'", () => {
+    const history = [
+      { role: "user", content: "I am from marketing department" },
+      { role: "assistant", content: "We offer guidance for marketing students." },
+    ];
+    const res = generateSmartEducationalFallback("for master's", undefined, history);
+    expect(res).toContain("Marketing and Global Markets");
+    expect(res).toContain("University of Milano-Bicocca");
+    expect(res).not.toContain("engineering & architecture");
+  });
+
+  it("handles Bengali scholarship query in fluent Bengali", () => {
+    const res = generateSmartEducationalFallback("স্কলারশিপ সম্পর্কে বিস্তারিত বলুন");
+    expect(res).toContain("100% সরকারি রিজিওনাল DSU স্কলারশিপ");
+    expect(res).toContain("টিউশন ফি মওকুফ");
+  });
+
+  it("handles Bengali university recommendations query in fluent Bengali", () => {
+    const res = generateSmartEducationalFallback("কোন কোন বিশ্ববিদ্যালয় ভালো হবে?");
+    expect(res).toContain("University of Padua");
+    expect(res).toContain("University of Macerata");
+    expect(res).toContain("DSU");
+  });
 });

@@ -148,7 +148,7 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
   }
 
   // 6. Verified Educational Fallback (guaranteed 200 OK under any upstream issue)
-  const fallbackReply = generateSmartEducationalFallback(query, contextUrl);
+  const fallbackReply = generateSmartEducationalFallback(query, contextUrl, finalMessages);
   return new Response(
     JSON.stringify({
       reply: fallbackReply,

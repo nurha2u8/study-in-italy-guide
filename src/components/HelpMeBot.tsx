@@ -120,7 +120,7 @@ export function HelpMeBot() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(13000),
+          signal: AbortSignal.timeout(8000),
         });
 
         if (response.ok) {
@@ -145,9 +145,9 @@ export function HelpMeBot() {
         }
       }
 
-      // 3. Guaranteed instant fallback: Verified topic-aware educational guidance
+      // 3. Guaranteed instant fallback: Verified topic-aware educational guidance with full context
       if (!botReply) {
-        botReply = generateSmartEducationalFallback(text, currentPath);
+        botReply = generateSmartEducationalFallback(text, currentPath, newMessages);
       }
 
       const botMsg: ChatMessage = {
@@ -161,7 +161,7 @@ export function HelpMeBot() {
       if (!isOpen) setHasUnread(true);
     } catch {
       // Even in the most extreme edge case, deliver verified educational advice
-      const fallbackReply = generateSmartEducationalFallback(text, currentPath);
+      const fallbackReply = generateSmartEducationalFallback(text, currentPath, newMessages);
       const botMsg: ChatMessage = {
         id: "b-" + Date.now(),
         role: "assistant",

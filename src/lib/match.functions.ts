@@ -69,10 +69,15 @@ const SYNONYMS: Record<string, string[]> = {
   it: ["information technology", "computer", "telecommunications"],
   data: ["data science", "analytics", "statistics", "computer science"],
   business: ["management", "economics", "finance", "marketing", "administration"],
+  marketing: ["marketing", "management", "business", "commerce", "brand", "digital", "communication", "consumer"],
+  market: ["marketing", "management", "business", "commerce"],
+  brand: ["marketing", "brand", "communication", "management"],
+  digital: ["marketing", "computer", "data", "media", "management"],
+  entrepreneurship: ["business", "management", "innovation", "startup", "entrepreneurship"],
   commerce: ["economics", "finance", "business", "accounting"],
   econ: ["economics", "finance", "business"],
   finance: ["accounting", "economics", "banking", "finance"],
-  management: ["business", "administration", "economics", "governance"],
+  management: ["business", "administration", "economics", "governance", "marketing"],
   cyber: ["cybersecurity", "security", "computer", "networking"],
   bio: ["biology", "biotechnology", "biomedical", "molecular"],
   biotech: ["biotechnology", "bioengineering", "molecular", "bioinformatics"],
@@ -84,6 +89,17 @@ const SYNONYMS: Record<string, string[]> = {
   architecture: ["design", "urban", "landscape", "building"],
   law: ["legal", "governance", "international relations", "policy"],
   pharma: ["pharmacy", "pharmaceutical", "chemistry", "biotechnology"],
+  // Bengali keywords
+  "মার্কেটিং": ["marketing", "management", "business", "commerce"],
+  "মার্কেট": ["marketing", "business", "commerce"],
+  "ম্যানেজমেন্ট": ["management", "business", "administration"],
+  "বিজনেস": ["business", "management", "commerce"],
+  "কম্পিউটার": ["computer science", "software", "informatics"],
+  "সিএস": ["computer science", "software", "informatics"],
+  "সফটওয়্যার": ["software", "computer science", "programming"],
+  "মেডিকেল": ["medicine", "medical", "surgery", "health"],
+  "মেডিসিন": ["medicine", "medical", "surgery"],
+  "ইঞ্জিনিয়ারিং": ["engineering", "mechanical", "civil", "electronic"],
 };
 
 function scoreMatch(progName: string, queryTokens: string[], queryPhrase: string): { score: number; matchedWords: string[] } {
@@ -129,7 +145,7 @@ function localMatchCatalog(
   interests: string,
   location: string
 ): { id: number; reason: string }[] {
-  const normInterests = interests.toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim();
+  const normInterests = interests.toLowerCase().replace(/[^a-z0-9\s\u0980-\u09FF]/g, " ").trim();
   const rawTokens = normInterests.split(/\s+/).filter(Boolean);
   const cleanTokens = rawTokens.filter((t) => !STOPWORDS.has(t));
 
