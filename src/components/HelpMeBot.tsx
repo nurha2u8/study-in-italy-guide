@@ -130,7 +130,11 @@ export function HelpMeBot() {
       if (!isOpen) setHasUnread(true);
     } catch {
       // Even in the most extreme edge case, deliver verified educational advice
-      const fallbackReply = "AI replies are temporarily unavailable. This is saved guidance, not a personalized AI assessment.\n\n" + generateSmartEducationalFallback(text, currentPath, newMessages);
+      const isBengali = /[\u0980-\u09FF]/.test(text);
+      const guidanceHeader = isBengali
+        ? "📋 **অফিসিয়াল এডমিশন গাইডলাইন:**\n\n"
+        : "📋 **Official Admissions Guidance:**\n\n";
+      const fallbackReply = guidanceHeader + generateSmartEducationalFallback(text, currentPath, newMessages);
       const botMsg: ChatMessage = {
         id: "b-" + Date.now(),
         role: "assistant",

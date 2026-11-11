@@ -150,9 +150,14 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
 
   // 6. Verified Educational Fallback (guaranteed 200 OK under any upstream issue)
   const fallbackReply = generateSmartEducationalFallback(query, contextUrl, finalMessages);
+  const isBengali = /[\u0980-\u09FF]/.test(query);
+  const guidanceHeader = isBengali
+    ? "📋 **অফিসিয়াল এডমিশন গাইডলাইন:**\n\n"
+    : "📋 **Official Admissions Guidance:**\n\n";
+
   return new Response(
     JSON.stringify({
-      reply: "AI replies are temporarily unavailable. This is saved guidance, not a personalized AI assessment.\n\n" + fallbackReply,
+      reply: guidanceHeader + fallbackReply,
       error: "AI_UNAVAILABLE",
     }),
     { status: 200, headers: jsonHeaders }

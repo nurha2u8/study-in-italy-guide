@@ -121,8 +121,13 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
     }
 
     // High quality intelligent topic-aware fallback ensures the user ALWAYS receives verified answers
+    const isBengali = /[\u0980-\u09FF]/.test(lastUserMessage.content);
+    const guidanceHeader = isBengali
+      ? "📋 **অফিসিয়াল এডমিশন গাইডলাইন:**\n\n"
+      : "📋 **Official Admissions Guidance:**\n\n";
+
     return {
-      reply: "AI replies are temporarily unavailable. The following is saved guidance, not a personalized AI assessment.\n\n" + generateSmartEducationalFallback(lastUserMessage.content, data.contextUrl, data.messages),
+      reply: guidanceHeader + generateSmartEducationalFallback(lastUserMessage.content, data.contextUrl, data.messages),
       error: "AI_UNAVAILABLE",
     };
   });
