@@ -15,6 +15,7 @@ export interface CallRow {
   portal_url: string | null;
   tutorial_url?: string | null;
   status?: string | null;
+  days_left?: number | null;
   notes: string | null;
   verified?: boolean;
   source_url?: string | null;

@@ -53,7 +53,7 @@ export const Route = createFileRoute("/deadlines")({
 export function Page() {
   const { data } = useSuspenseQuery(callsQuery);
   const [q, setQ] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "upcoming">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "upcoming" | "closed">("all");
   const [callRoundFilter, setCallRoundFilter] = useState<string>("all");
   const [feeFilter, setFeeFilter] = useState<"all" | "free" | "low" | "high">("all");
   const [certFilter, setCertFilter] = useState<string>("all");
@@ -78,6 +78,7 @@ export function Page() {
       const st = callStatus(c);
       if (statusFilter === "open" && st !== "open") return false;
       if (statusFilter === "upcoming" && st !== "upcoming" && st !== "soon") return false;
+      if (statusFilter === "closed" && st !== "closed") return false;
 
       if (callRoundFilter !== "all") {
         if (!c.call_name.toLowerCase().includes(callRoundFilter.toLowerCase())) {
@@ -108,6 +109,7 @@ export function Page() {
   const totalCount = allCalls.length;
   const openCount = allCalls.filter((c) => callStatus(c) === "open").length;
   const upcomingCount = allCalls.filter((c) => callStatus(c) === "upcoming" || callStatus(c) === "soon").length;
+  const closedCount = allCalls.filter((c) => callStatus(c) === "closed").length;
   const freeCount = allCalls.filter((c) => parseFee(c.fee).isFree).length;
 
   return (
@@ -126,7 +128,7 @@ export function Page() {
             Italian University Admission Deadlines & Fees
           </h1>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Verified database of 84 Italian public university intake rounds. Cross-checked with official university admission portals, Universitaly, and Abroad With Shariar registry for Bangladesh & international applicants.
+            Real-time verified tracker of 84 Italian public university intake rounds. Cross-checked with official university admission portals, Universitaly, and Abroad With Shariar registry for Bangladesh & international applicants.
           </p>
         </div>
 
@@ -175,8 +177,8 @@ export function Page() {
           <p className="mt-1 text-xs font-bold text-blue-800">Upcoming Rounds</p>
         </div>
         <div className="rounded-2xl border border-border/80 bg-card p-4 text-center shadow-xs card-hover-lift">
-          <p className="text-3xl font-extrabold text-olive">{freeCount}</p>
-          <p className="mt-1 text-xs font-semibold text-muted-foreground">€0 Free Application</p>
+          <p className="text-3xl font-extrabold text-muted-foreground">{closedCount}</p>
+          <p className="mt-1 text-xs font-semibold text-muted-foreground">Closed / Next TBA</p>
         </div>
       </div>
 
@@ -239,8 +241,9 @@ export function Page() {
               className="w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
             >
               <option value="all">All Statuses ({totalCount})</option>
-              <option value="open">Open ({openCount})</option>
+              <option value="open">Open Now ({openCount})</option>
               <option value="upcoming">Upcoming ({upcomingCount})</option>
+              <option value="closed">Closed ({closedCount})</option>
             </select>
           </div>
 
@@ -451,18 +454,30 @@ export function Page() {
                       </td>
 
                       {/* Status */}
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-4 py-3 text-center whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                             st === "open"
                               ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              : "bg-blue-100 text-blue-800 border border-blue-200"
+                              : st === "upcoming"
+                              ? "bg-blue-100 text-blue-800 border border-blue-200"
+                              : "bg-muted text-muted-foreground border border-border/60"
                           }`}
                         >
                           {st === "open" && (
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
                           )}
-                          <span>{st === "open" ? "Open" : "Upcoming"}</span>
+                          <span>
+                            {st === "open"
+                              ? c.days_left != null && c.days_left >= 0
+                                ? `Open · ${c.days_left === 0 ? "closes today" : `${c.days_left}d left`}`
+                                : "Open"
+                              : st === "upcoming"
+                              ? c.days_left != null
+                                ? `Opens in ${c.days_left}d`
+                                : "Upcoming"
+                              : "Closed"}
+                          </span>
                         </span>
                       </td>
                     </tr>
