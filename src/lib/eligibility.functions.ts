@@ -243,7 +243,7 @@ export const checkEligibility = createServerFn({ method: "POST" })
       // Pre-evaluate with high-precision deterministic rules
       const localMatches = evaluateLocalEligibility(data, rows, uniMap);
 
-      // Fast AI enrichment with gpt-5.6-sol using pre-filtered candidates
+      // Fast AI enrichment with gpt-6.1-sol using pre-filtered candidates
       try {
         const topCandidates = localMatches.slice(0, 12);
         const catalog = topCandidates.map((m, id) => {
@@ -254,7 +254,7 @@ export const checkEligibility = createServerFn({ method: "POST" })
         const aiText = await callAgentRouter({
           prompt,
           instructions: "Compare student grades with Italian university requirements. fit must be one of: strong, possible, unclear, unlikely. Return strictly JSON.",
-          model: "gpt-5.6-sol"
+          model: process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol"
         });
         if (aiText) {
           const jsonMatch = aiText.match(/\{[\s\S]*\}/);

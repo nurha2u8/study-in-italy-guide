@@ -51,7 +51,7 @@ export async function readAgentRouterResponse(response: Response): Promise<strin
 }
 
 export const callAgentRouter = createServerOnlyFn(async ({
-  prompt, messages, instructions, model = "gpt-5.6-sol",
+  prompt, messages, instructions, model,
 }: {
   prompt?: string;
   messages?: MessageInput[];
@@ -61,6 +61,7 @@ export const callAgentRouter = createServerOnlyFn(async ({
   if (activeRequests >= MAX_CONCURRENT_REQUESTS) return null;
   activeRequests++;
   try {
+  const selectedModel = model || process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol";
   const keys = (process.env["AGENTROUTER_API_KEYS"] || process.env["AGENTROUTER_API_KEY"] || "")
     .split(",").map(key => key.trim()).filter(Boolean);
   if (!keys.length) {
@@ -71,14 +72,26 @@ export const callAgentRouter = createServerOnlyFn(async ({
   const bengali = /[\u0980-\u09FF]/.test(typeof input === "string" ? input : input.map(m => m.content).join(" "));
   const languageInstruction = bengali ? "\nRespond in natural Bengali. Preserve official programme names and links. Never invent requirements, deadlines or guaranteed scholarships." : "";
   const started = Date.now();
-  for (const key of keys.slice(0, 2)) {
+  for (const key of keys.slice(0, 3)) {
     const remaining = 45000 - (Date.now() - started);
     if (remaining <= 0) break;
     try {
       const response = await fetch("https://agentrouter.org/v1/responses", {
         method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
-        body: JSON.stringify({ model, input, instructions: (instructions || "") + languageInstruction, stream: true, store: false, max_output_tokens: 2048 }),
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+          "User-Agent": "RooCode/3.54.0",
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+          input,
+          instructions: (instructions || "") + languageInstruction,
+          stream: true,
+          store: false,
+          max_output_tokens: 2048,
+        }),
         signal: AbortSignal.timeout(remaining),
       });
       if (!response.ok) {

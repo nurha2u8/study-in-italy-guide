@@ -4,10 +4,13 @@ import type { Database } from "@/integrations/supabase/types";
 import { reviewSubmissionSchema, reportSubmissionSchema, consultationSubmissionSchema } from "./submission-schemas";
 import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayloadSize } from "./rate-limiter";
 
+const DEFAULT_SUPABASE_URL = "https://khmmjhnwqgnvaqzngriy.supabase.co";
+const DEFAULT_SUPABASE_KEY = "sb_publishable_O2aftWEcZlE1eERl3_Pn6w_HRmpMv1M";
+
 function getSubmissionSupabaseClient() {
-  const url = process.env["SUPABASE_URL"];
+  const url = process.env["SUPABASE_URL"] || DEFAULT_SUPABASE_URL;
   // Prioritize service role key if configured; otherwise use publishable key
-  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"] || DEFAULT_SUPABASE_KEY;
 
   if (!url || !key) return null;
 

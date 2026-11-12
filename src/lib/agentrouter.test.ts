@@ -31,7 +31,7 @@ describe("AgentRouter transport", () => {
       headers: { "content-type": "text/event-stream" },
     }))).toBe("Official source");
   });
-  it("preserves Bengali input and uses a server-side streaming request", async () => {
+  it("preserves Bengali input, includes recognized client header, and uses gpt-6.1-sol default", async () => {
     vi.stubEnv("AGENTROUTER_API_KEY", "test-only-credential"); vi.stubEnv("AGENTROUTER_API_KEYS", "");
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ output_text: "উত্তর" }), { headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetcher);
@@ -40,7 +40,19 @@ describe("AgentRouter transport", () => {
     const init = fetcher.mock.calls[0]?.[1] as RequestInit;
     expect(JSON.parse(String(init.body)).input).toEqual(messages);
     expect(JSON.parse(String(init.body)).stream).toBe(true);
+    expect(JSON.parse(String(init.body)).model).toBe("gpt-6.1-sol");
+    expect((init.headers as Record<string, string>)["User-Agent"]).toBe("RooCode/3.54.0");
     expect(fetcher.mock.calls[0]?.[0]).toBe("https://agentrouter.org/v1/responses");
+  });
+  it("rotates through configured keys upon 401/402/429 rate limits", async () => {
+    vi.stubEnv("AGENTROUTER_API_KEYS", "key-1, key-2, key-3");
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response("rate-limited", { status: 429 }))
+      .mockResolvedValueOnce(new Response("exhausted", { status: 402 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: "Success on key 3" }), { headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetcher);
+    expect(await callAgentRouter({ prompt: "Study in Italy" })).toBe("Success on key 3");
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
   it("does not retry policy or malformed-request errors against alternate domains", async () => {
     vi.stubEnv("AGENTROUTER_API_KEY", "test-only-credential"); vi.stubEnv("AGENTROUTER_API_KEYS", "");

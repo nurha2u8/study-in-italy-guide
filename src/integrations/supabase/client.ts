@@ -45,15 +45,20 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
   };
 }
 
+const DEFAULT_SUPABASE_URL = "https://khmmjhnwqgnvaqzngriy.supabase.co";
+const DEFAULT_SUPABASE_KEY = "sb_publishable_O2aftWEcZlE1eERl3_Pn6w_HRmpMv1M";
+
 export function getSupabaseCredentials(): { url: string | undefined; key: string | undefined } {
   const url =
     (typeof import.meta !== 'undefined' && import.meta.env?.['VITE_SUPABASE_URL']) ||
-    (typeof process !== 'undefined' ? process.env['SUPABASE_URL'] || process.env['VITE_SUPABASE_URL'] : undefined);
+    (typeof process !== 'undefined' ? process.env['SUPABASE_URL'] || process.env['VITE_SUPABASE_URL'] : undefined) ||
+    DEFAULT_SUPABASE_URL;
   const key =
     (typeof import.meta !== 'undefined' && import.meta.env?.['VITE_SUPABASE_PUBLISHABLE_KEY']) ||
     (typeof process !== 'undefined'
       ? process.env['SUPABASE_PUBLISHABLE_KEY'] || process.env['VITE_SUPABASE_PUBLISHABLE_KEY']
-      : undefined);
+      : undefined) ||
+    DEFAULT_SUPABASE_KEY;
   return { url, key };
 }
 
