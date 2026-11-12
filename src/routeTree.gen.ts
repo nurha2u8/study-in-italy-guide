@@ -12,12 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CentsSeatTrackerRouteImport } from './routes/cents-seat-tracker'
-import { Route as CentsTrackerRouteImport } from './routes/cents-tracker'
 import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as CitiesRouteImport } from './routes/cities'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as CostCalculatorRouteImport } from './routes/cost-calculator'
-import { Route as DeadlineRouteImport } from './routes/deadline'
 import { Route as DeadlinesRouteImport } from './routes/deadlines'
 import { Route as EligibilityRouteImport } from './routes/eligibility'
 import { Route as ErasmusRouteImport } from './routes/erasmus'
@@ -49,11 +47,6 @@ const CentsSeatTrackerRoute = CentsSeatTrackerRouteImport.update({
   path: '/cents-seat-tracker',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CentsTrackerRoute = CentsTrackerRouteImport.update({
-  id: '/cents-tracker',
-  path: '/cents-tracker',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ChecklistRoute = ChecklistRouteImport.update({
   id: '/checklist',
   path: '/checklist',
@@ -72,11 +65,6 @@ const ConsultationRoute = ConsultationRouteImport.update({
 const CostCalculatorRoute = CostCalculatorRouteImport.update({
   id: '/cost-calculator',
   path: '/cost-calculator',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DeadlineRoute = DeadlineRouteImport.update({
-  id: '/deadline',
-  path: '/deadline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeadlinesRoute = DeadlinesRouteImport.update({
@@ -159,12 +147,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cents-seat-tracker': typeof CentsSeatTrackerRoute
-  '/cents-tracker': typeof CentsTrackerRoute
   '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/cost-calculator': typeof CostCalculatorRoute
-  '/deadline': typeof DeadlineRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -185,12 +171,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cents-seat-tracker': typeof CentsSeatTrackerRoute
-  '/cents-tracker': typeof CentsTrackerRoute
   '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/cost-calculator': typeof CostCalculatorRoute
-  '/deadline': typeof DeadlineRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -212,12 +196,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cents-seat-tracker': typeof CentsSeatTrackerRoute
-  '/cents-tracker': typeof CentsTrackerRoute
   '/checklist': typeof ChecklistRoute
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/cost-calculator': typeof CostCalculatorRoute
-  '/deadline': typeof DeadlineRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -240,12 +222,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/cents-seat-tracker'
-    | '/cents-tracker'
     | '/checklist'
     | '/cities'
     | '/consultation'
     | '/cost-calculator'
-    | '/deadline'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -266,12 +246,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/cents-seat-tracker'
-    | '/cents-tracker'
     | '/checklist'
     | '/cities'
     | '/consultation'
     | '/cost-calculator'
-    | '/deadline'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -292,12 +270,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/cents-seat-tracker'
-    | '/cents-tracker'
     | '/checklist'
     | '/cities'
     | '/consultation'
     | '/cost-calculator'
-    | '/deadline'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -319,12 +295,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   CentsSeatTrackerRoute: typeof CentsSeatTrackerRoute
-  CentsTrackerRoute: typeof CentsTrackerRoute
   ChecklistRoute: typeof ChecklistRoute
   CitiesRoute: typeof CitiesRoute
   ConsultationRoute: typeof ConsultationRoute
   CostCalculatorRoute: typeof CostCalculatorRoute
-  DeadlineRoute: typeof DeadlineRoute
   DeadlinesRoute: typeof DeadlinesRoute
   EligibilityRoute: typeof EligibilityRoute
   ErasmusRoute: typeof ErasmusRoute
@@ -365,13 +339,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CentsSeatTrackerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cents-tracker': {
-      id: '/cents-tracker'
-      path: '/cents-tracker'
-      fullPath: '/cents-tracker'
-      preLoaderRoute: typeof CentsTrackerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/checklist': {
       id: '/checklist'
       path: '/checklist'
@@ -398,13 +365,6 @@ declare module '@tanstack/react-router' {
       path: '/cost-calculator'
       fullPath: '/cost-calculator'
       preLoaderRoute: typeof CostCalculatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/deadline': {
-      id: '/deadline'
-      path: '/deadline'
-      fullPath: '/deadline'
-      preLoaderRoute: typeof DeadlineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/deadlines': {
@@ -519,12 +479,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   CentsSeatTrackerRoute: CentsSeatTrackerRoute,
-  CentsTrackerRoute: CentsTrackerRoute,
   ChecklistRoute: ChecklistRoute,
   CitiesRoute: CitiesRoute,
   ConsultationRoute: ConsultationRoute,
   CostCalculatorRoute: CostCalculatorRoute,
-  DeadlineRoute: DeadlineRoute,
   DeadlinesRoute: DeadlinesRoute,
   EligibilityRoute: EligibilityRoute,
   ErasmusRoute: ErasmusRoute,

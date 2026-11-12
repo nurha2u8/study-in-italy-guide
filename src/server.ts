@@ -103,10 +103,13 @@ export default {
       }
     }
 
-    // Direct URL Redirects (e.g., /deadline -> /deadlines)
+    // Direct URL Redirects (e.g., /deadline -> /deadlines, /cents-tracker -> /cents-seat-tracker)
     const url = new URL(request.url);
     if (url.pathname === "/deadline" || url.pathname === "/deadline/") {
       return applySecurityHeaders(Response.redirect(new URL("/deadlines", request.url), 301));
+    }
+    if (url.pathname === "/cents-tracker" || url.pathname === "/cents-tracker/") {
+      return applySecurityHeaders(Response.redirect(new URL("/cents-seat-tracker", request.url), 301));
     }
 
     // Direct High-Speed API Route: /api/bot (Permanent, immune to Seroval/hash mismatch)

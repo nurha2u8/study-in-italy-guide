@@ -63,11 +63,11 @@ export function formatCgpaDisplay(cgpa?: string): string {
  * Format raw English language certificate requirements into readable badges
  */
 export function formatEnglishDisplay(english?: string): string {
-  if (!english) return "MOI / IELTS";
+  if (!english) return "MOI (Uni) / IELTS 6.0 (Visa)";
   const lower = english.trim().toLowerCase();
-  if (lower.includes("ielts required")) return "IELTS Required (B2)";
-  if (lower.includes("proficiency") && lower.includes("ielts")) return "MOI Accepted / IELTS";
-  if (lower.includes("proficiency") || lower.includes("moi")) return "MOI Accepted (No IELTS)";
-  if (lower.includes("different")) return "MOI or IELTS (By Program)";
+  if (lower.includes("ielts required")) return "IELTS Required (Min. B2)";
+  if (lower.includes("proficiency") && lower.includes("ielts")) return "MOI for Uni / IELTS for Visa";
+  if (lower.includes("proficiency") || lower.includes("moi")) return "MOI for Uni / IELTS 6.0 for Visa";
+  if (lower.includes("different")) return "MOI (Uni) / IELTS 6.0 (Visa)";
   return english;
 }

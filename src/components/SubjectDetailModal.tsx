@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { getSubjectIntelligence } from "@/data/subject-details";
 import { bySlug, formatCgpaDisplay, formatEnglishDisplay } from "@/data/universities";
+import { BRAND } from "@/data/brand";
 
 export interface SubjectDetailModalProps {
   isOpen: boolean;
@@ -40,17 +41,17 @@ export function SubjectDetailModal({
 
   // Normalized display level
   const displayLevel =
-    level.toLowerCase().startsWith("bach")
-      ? "Bachelor's Degree (3 Years)"
-      : level.toLowerCase().startsWith("phd")
-      ? "PhD Research Doctorate (3 Years)"
-      : "Master's Degree (2 Years)";
+    info.level === "Bachelor"
+      ? "Bachelor's Degree (3 Years · 180 ECTS)"
+      : info.level === "PhD"
+      ? "PhD Research Doctorate (3 Years · Funded)"
+      : "Master's Degree (2 Years · 120 ECTS)";
 
   // Prefilled WhatsApp link
   const waMessage = encodeURIComponent(
     `Hello Euro-Bangla Student Helpline, I would like to evaluate my eligibility for studying "${subjectName}" (${displayLevel}) in Italy under the 100% DSU Scholarship. Could you please guide me?`
   );
-  const waUrl = `https://wa.me/8801750868846?text=${waMessage}`;
+  const waUrl = `${BRAND.whatsappUrl}?text=${waMessage}`;
 
   return (
     <div
@@ -107,6 +108,17 @@ export function SubjectDetailModal({
                 Programme Overview & Curriculum Focus
               </h3>
             </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-md bg-primary/10 px-2.5 py-0.5 font-bold text-primary border border-primary/20">
+                {info.overview.degreeType}
+              </span>
+              <span className="rounded-md bg-muted px-2.5 py-0.5 font-semibold text-foreground border border-border/60">
+                {info.overview.credits}
+              </span>
+              <span className="rounded-md bg-muted px-2.5 py-0.5 font-semibold text-muted-foreground border border-border/60">
+                {info.overview.duration}
+              </span>
+            </div>
             <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-foreground font-medium">
               {info.overview.description}
             </p>
@@ -125,9 +137,12 @@ export function SubjectDetailModal({
                 ))}
               </div>
             </div>
+            <p className="mt-3 text-[11px] text-muted-foreground">
+              Official Reference: <span className="font-semibold text-foreground">{info.overview.officialFramework}</span>
+            </p>
           </div>
 
-          {/* Section 2: Target Audience & Eligibility */}
+          {/* Section 2: Target Audience & Admission Eligibility */}
           <div className="rounded-xl border border-border/70 bg-background/60 p-4 sm:p-5 shadow-sm">
             <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
               <span className="text-lg">🎯</span>
@@ -139,10 +154,31 @@ export function SubjectDetailModal({
               {info.targetAudience.description}
             </p>
 
+            {/* Level-Specific Alert Banner */}
+            {info.level === "Bachelor" && (
+              <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
+                <span className="font-bold">⚠️ Bachelor's Admission Invariants:</span> Requires strict 12 years of formal schooling (HSC / A-Levels). Official IELTS Academic score (minimum 6.0 overall) is strictly required by the Embassy of Italy in Dhaka (English Medium of Instruction / MOI is <em>never</em> accepted for undergraduate admissions). Entrance tests (CISIA English TOLC-I / TOLC-E / TOLC-F, SAT, or IMAT) are mandatory for Italian public universities.
+              </div>
+            )}
+            {info.level === "Master" && (
+              <div className="mt-3 rounded-lg border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-900 dark:text-blue-200">
+                <span className="font-bold">🎓 Master's Admission Invariants:</span> Requires a recognized 3-4 year Bachelor's degree (minimum 180 ECTS). While universities may issue an offer letter with an English Medium of Instruction (MOI) certificate, <strong>IELTS Academic 6.0 overall is mandatory at the Italian Embassy in Dhaka</strong> to obtain the National Type D Student Visa.
+              </div>
+            )}
+            {info.level === "PhD" && (
+              <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200">
+                <span className="font-bold">🔬 Doctoral Fellowship Invariants:</span> Italian PhD positions funded under MUR Ministerial Decree 247/2022 provide a <strong>100% tuition waiver plus a statutory net monthly living stipend (€1,200–€1,650/month)</strong>. Admission requires a recognized 2-year Master's degree (120 ECTS) and a research proposal.
+              </div>
+            )}
+
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg bg-muted/60 p-3 border border-border/40">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                  Eligible Bachelor Degrees:
+                  {info.level === "Bachelor"
+                    ? "Eligible Higher Secondary Streams (12 Years):"
+                    : info.level === "PhD"
+                    ? "Eligible Postgraduate Degrees (Master's):"
+                    : "Eligible Undergraduate Degrees (BSc / BBA):"}
                 </p>
                 <ul className="mt-1.5 space-y-1 text-xs text-foreground font-medium">
                   {info.targetAudience.eligibleDegrees.map((deg, idx) => (
@@ -156,11 +192,19 @@ export function SubjectDetailModal({
 
               <div className="rounded-lg bg-muted/60 p-3 border border-border/40">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
-                  Recommended CGPA & Prerequisites:
+                  {info.level === "Bachelor"
+                    ? "High School GPA & Entrance Tests:"
+                    : info.level === "PhD"
+                    ? "Funding & Selection Procedure:"
+                    : "Degree CGPA & Curricular Match:"}
                 </p>
                 <p className="mt-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                   {info.targetAudience.recommendedCgpa}
                 </p>
+                <div className="mt-2 text-xs text-foreground font-medium">
+                  <span className="text-muted-foreground">Entrance / Selection: </span>
+                  <span>{info.targetAudience.entranceExam}</span>
+                </div>
                 <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                   {info.targetAudience.prerequisites.map((p, idx) => (
                     <li key={idx} className="flex items-start gap-1.5">
@@ -309,7 +353,13 @@ export function SubjectDetailModal({
                       </div>
 
                       <div className="mt-2 flex items-center justify-between border-t border-border/40 pt-1.5 text-[10px] text-muted-foreground">
-                        <span>{formatCgpaDisplay(uni.cgpa)}</span>
+                        <span>
+                          {info.level === "Bachelor"
+                            ? "12-Yr GPA + TOLC"
+                            : info.level === "PhD"
+                            ? "100% Tax-Free Stipend"
+                            : formatCgpaDisplay(uni.cgpa)}
+                        </span>
                         <span className="font-semibold text-primary group-hover:underline">
                           View Guide →
                         </span>
