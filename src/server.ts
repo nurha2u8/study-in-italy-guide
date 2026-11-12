@@ -94,7 +94,13 @@ export default {
         const body = await readLimitedBody(request, maxBytes);
         const headers = new Headers(request.headers);
         headers.delete("content-length");
-        request = new Request(request, { headers, body });
+        request = new Request(request.url, {
+          method: request.method,
+          headers,
+          body,
+          signal: request.signal,
+          redirect: request.redirect,
+        });
       } catch (error) {
         return applySecurityHeaders(new Response(error instanceof RequestBodyError ? error.message : "Invalid request body", {
           status: error instanceof RequestBodyError ? error.status : 400,

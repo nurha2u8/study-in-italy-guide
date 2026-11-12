@@ -66,7 +66,7 @@ describe("request boundary", () => {
   it("accepts an exact byte boundary and rebuilds a consumed request", async () => {
     const original = new Request("https://example.com/api/bot", { method: "POST", body: "abc" });
     const bytes = await readLimitedBody(original, 3);
-    const rebuilt = new Request(original, { body: bytes });
+    const rebuilt = new Request(original.url, { method: original.method, headers: original.headers, body: bytes });
     expect(await rebuilt.text()).toBe("abc");
   });
 
