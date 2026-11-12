@@ -1,4 +1,12 @@
-export interface GuideSection { h: string; p?: string[]; steps?: string[]; list?: string[]; template?: string }
+export interface GuideSection {
+  h: string;
+  p?: string[];
+  steps?: string[];
+  list?: string[];
+  template?: string;
+  table?: { headers: string[]; rows: string[][] };
+  warning?: string;
+}
 export interface Guide {
   slug: string; title: string; category: "Before you apply" | "Applying" | "Visa & documents" | "Arriving" | "Living in Italy";
   summary: string; sections: GuideSection[]; links: { label: string; url: string }[];
@@ -116,27 +124,37 @@ export const guides: Guide[] = [
     slug: "student-visa", title: "Italian student visa (Type D) checklist & Embassy requirements", category: "Visa & documents",
     summary: "Official Embassy & VFS Dhaka document checklist, mandatory IELTS 6.0 rule, Type D application forms, and submission guidelines.",
     sections: [
-      { h: "CRITICAL EMBASSY REQUIREMENT: IELTS 6.0 Mandatory", list: [
-        "Mandatory IELTS 6.0: Even if your Italian university granted an admission offer letter based on an English Medium of Instruction (MOI) certificate or an interview waiver, the Embassy of Italy in Dhaka and VFS Global strictly mandate an official IELTS Academic certificate with a minimum overall score of 6.0 (or equivalent official TOEFL iBT score) for National Type D Study Visa applications.",
-        "Visa refusal risk: Submitting an application relying solely on MOI without an IELTS 6.0 score regularly leads to visa refusal or application suspension at the Embassy of Italy in Dhaka.",
-        "Validity: Ensure your IELTS test report form (TRF) is valid throughout your visa processing period."
-      ] },
-      { h: "Official Embassy & VFS Checklist Downloads (PDF)", list: [
-        "Checklist for Study (University Pre-Enrolment): For bachelor's, master's and single cycle degrees.",
-        "Checklist for Study (internship, tirocinio): For clinical or vocational internships in Italy.",
-        "Checklist for Study (single courses, student exchange and post-graduation): For Erasmus, exchange semesters, and post-grad specializations.",
-        "Checklist for Study (Vocational Training): For recognized Italian technical and vocational institutions.",
-        "Long Term Visa Application Form (Type D, >90 days): Mandatory application form for all degree students."
-      ] },
-      { h: "Submission Rules at VFS Global Italy Center", list: [
-        "Passport validity: Your passport must be valid for at least 6 months from the date of submission, with at least two blank pages.",
-        "A4 Photocopy Set: Bring one complete photocopy set of all submitted documents on standard A4 size paper to reduce submission time at the center.",
-        "Application Form format: Print the Long Term Type D form on A4 paper. Complete all fields legibly in English/Italian using block capital letters and sign it identically to your passport.",
-        "Recent Photographs: Two identical passport-size colour photographs (35x40mm or 35x45mm) on a clean white background, taken within the last 6 months."
-      ] },
+      {
+        h: "Mandatory Embassy Requirement: IELTS 6.0 Minimum",
+        warning: "IELTS 6.0 is Mandatory for the Embassy of Italy in Dhaka! Even if an Italian public university accepted an English Medium of Instruction (MOI) certificate or granted an interview waiver during academic pre-evaluation, the Embassy of Italy in Dhaka and VFS Global strictly enforce an official IELTS Academic score of at least 6.0 overall (or certified TOEFL iBT equivalent) for the National Type D Study Visa. Applying for a visa relying solely on an MOI without meeting this threshold is one of the leading causes of visa refusals or administrative holds in Bangladesh.",
+        list: [
+          "Mandatory IELTS 6.0: The Embassy of Italy in Dhaka and VFS Global strictly enforce an official IELTS Academic score of at least 6.0 overall (or certified TOEFL iBT equivalent).",
+          "Visa refusal risk: Submitting an application relying solely on an MOI without meeting this threshold is one of the leading causes of visa refusals or administrative holds in Bangladesh.",
+          "Validity: Ensure your IELTS test report form (TRF) is valid throughout your visa submission and processing window."
+        ]
+      },
+      {
+        h: "Essential Submission Rules (Embassy & VFS Center)",
+        list: [
+          "A4 Photocopy Set: Applicants must bring a complete matching set of photocopies of all documents on standard A4 size paper to reduce queue and submission time at the VFS center.",
+          "Passport Validity: The applicant's passport must be valid for at least 6 months from the date of submission at the VFS center, with at least two blank pages.",
+          "Application Form: Must be printed on A4 paper, filled out legibly in Latin block letters, and signed identically to the passport.",
+          "Recent Photographs: Two identical passport-size colour photographs (35x40mm or 35x45mm) on a clean white background, taken within the last 6 months."
+        ]
+      },
+      {
+        h: "Official Embassy & VFS Checklist Downloads (PDF)",
+        list: [
+          "Checklist for Study (University Pre-Enrolment): Mandatory checklist for Bachelor's, Master's and single cycle degree applicants.",
+          "Checklist for Study (Internship / Tirocinio): For vocational or curriculum clinical internships.",
+          "Checklist for Study (Single Courses, Student Exchange & Post-Graduation): For exchange programs, Erasmus, and post-grad courses.",
+          "Checklist for Study (Vocational Training): For accredited Italian technical and vocational institutions.",
+          "Long Term (Type D, >90 Days) Visa Application Form: The official statutory visa application form to be printed on A4 paper."
+        ]
+      },
       { h: "Document Dossier for Type D Study Visa", list: [
-        "1. Valid passport (+ A4 photocopies of bio pages and previous visas).",
-        "2. Long Term (Type D) Visa Application Form (printed on A4 paper and signed).",
+        "1. Valid passport (valid for at least 6 months + A4 photocopies of bio pages and previous visas).",
+        "2. Long Term (Type D, >90 Days) Visa Application Form (printed on A4 paper and signed).",
         "3. Validated Universitaly pre-enrolment summary (Riepilogo) validated for the Embassy of Italy in Dhaka.",
         "4. University admission / offer letter from an Italian public university.",
         "5. Mandatory English proficiency: Official IELTS TRF (minimum 6.0 overall) or TOEFL iBT.",
@@ -158,11 +176,12 @@ export const guides: Guide[] = [
       ] },
     ],
     links: [
-      { label: "Download University Pre-Enrolment Checklist (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/6EJ2OKgv0gUVkTPBrrFKH2/6846d8e569a0b1420c2047af1bc2244e/Study_-_University_pre-enrolment.pdf" },
-      { label: "Download Long Term Type D Visa Form (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/5AanIIEbAj8M0u9U5q5gc4/a7fb40356daf586dadb5fc5abbdb3e5b/visa-d-long-term.pdf" },
-      { label: "Download Internship / Tirocinio Checklist (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/6JrqGCgUEzKs8lEw33B0Lh/45c90ef3e9165026e9efbb0022d5e365/study_-_internship.pdf" },
-      { label: "Download Single Courses & Exchange Checklist (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/6gjHrbFijnoGZmkDvsvG5V/71496088024153f68a784e8823851367/Study_-_single_course.pdf" },
-      { label: "Download Vocational Training Checklist (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/7yZgg15nOHGTIXXxiTHTzz/d178a321bcf5431d123a6f9da1d6dac3/Study_-_vocational_training.pdf" },
+      { label: "Checklist for Study (University Pre-Enrolment) (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/6EJ2OKgv0gUVkTPBrrFKH2/6846d8e569a0b1420c2047af1bc2244e/Study_-_University_pre-enrolment.pdf" },
+      { label: "Long Term (Type D, >90 Days) Visa Application Form (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/5AanIIEbAj8M0u9U5q5gc4/a7fb40356daf586dadb5fc5abbdb3e5b/visa-d-long-term.pdf" },
+      { label: "Checklist for Study (Internship / Tirocinio) (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/6JrqGCgUEzKs8lEw33B0Lh/45c90ef3e9165026e9efbb0022d5e365/study_-_internship.pdf" },
+      { label: "Checklist for Study (Single Courses, Student Exchange & Post-Graduation) (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/6gjHrbFijnoGZmkDvsvG5V/71496088024153f68a784e8823851367/Study_-_single_course.pdf" },
+      { label: "Checklist for Study (Vocational Training) (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/7yZgg15nOHGTIXXxiTHTzz/d178a321bcf5431d123a6f9da1d6dac3/Study_-_vocational_training.pdf" },
+      { label: "Declaration of Value (DOV) vs CIMEA: Full Guide & Application Process", url: "/guides/declaration-of-value-dov" },
       { label: "Official Italian Visa Portal (Visto per l'Italia)", url: "https://vistoperitalia.esteri.it/" }
     ],
   },
@@ -170,34 +189,47 @@ export const guides: Guide[] = [
     slug: "declaration-of-value-dov", title: "Declaration of Value (DOV) vs CIMEA: Full Guide & Application Process", category: "Visa & documents",
     summary: "What is DOV (Dichiarazione di Valore), why it is required, DOV vs CIMEA differences, and the step-by-step attestation process for Bangladeshi and South Asian students.",
     sections: [
-      { h: "What is a Declaration of Value (DOV / Dichiarazione di Valore)?", p: [
-        "A Declaration of Value (Dichiarazione di Valore in loco - DOV) is an official informational and legal document issued exclusively by the competent Italian diplomatic mission (Embassy or Consulate) in the country where your educational degree was awarded.",
-        "It describes the local legal status of the awarding institution, the official duration of the curriculum (e.g. 12 years of primary and secondary schooling for HSC, 4-year university honours degree for Bachelor's), the entry requirements, and the equivalent level of study within the Italian national educational framework (e.g., Laurea Triennale, Laurea Magistrale).",
-        "Important: A DOV is an evaluative document of legal standing; it does not convert foreign grades or guarantee automatic professional licensing, but certifies that your academic degree qualifies you for university study in Italy."
+      { h: "What is DOV (Dichiarazione di Valore)?", p: [
+        "A Declaration of Value (Dichiarazione di Valore in loco - DOV) is an official legal and evaluative document issued exclusively by the competent diplomatic mission (Embassy or Consulate of Italy) in the country where your qualification was awarded (e.g., the Embassy of Italy in Dhaka).",
+        "It certifies the legal validity and accreditation of the awarding educational institution, the cumulative duration of prior schooling (e.g., 12 years of primary and secondary education for SSC + HSC; 4-year bachelor's degree), and the equivalent academic level within the Italian National Qualifications Framework (Laurea Triennale, Laurea Magistrale).",
+        "A DOV is an evaluative document of legal standing; it confirms academic eligibility for university enrolment in Italy."
       ] },
-      { h: "Why is DOV Needed for Italy?", list: [
-        "Italian University Matriculation: Italian law requires all foreign qualifications to undergo verification before a student can be officially enrolled (matriculated) as a degree student.",
-        "Proof of 12 Years of Schooling: For Bachelor's admission, Italian universities mandate a minimum of 12 years of cumulative primary and secondary education (e.g., SSC + HSC). The DOV explicitly certifies that this 12-year requirement has been completed.",
+      { h: "Why is DOV Needed?", list: [
+        "Italian University Matriculation: Under Italian educational law, foreign degrees must be legally recognized before a student can be formally matriculated (officially enrolled) at an Italian public university.",
+        "Proof of 12 Years of Schooling: For Bachelor's admission, Italian universities mandate a minimum of 12 years of cumulative primary and secondary education (SSC + HSC). The DOV explicitly certifies that this 12-year requirement has been completed.",
         "Verification for Master's: For Master's (Laurea Magistrale), the DOV verifies that your foreign Bachelor's degree corresponds to at least a 3-year first-cycle Italian university degree.",
-        "Consular Study Visa Processing: The Embassy of Italy requires verified academic documentation (either DOV or CIMEA) to confirm legitimate academic eligibility before issuing the National Type D Study Visa."
+        "Consular Study Visa Processing: It serves as evidence of academic legitimacy for the Italian Embassy when issuing the National Type D study visa."
       ] },
-      { h: "DOV vs CIMEA: Key Differences & Comparison", list: [
-        "Issuing Authority: DOV is issued by the Italian Embassy/Consulate in your home country (e.g. Embassy of Italy in Dhaka). CIMEA is issued online by the official Italian ENIC-NARIC centre (Centro di Informazione sulla Mobilità e le Equivalenze Accademiche).",
-        "Submission Format: DOV is a physical paper document with embassy consular seals, ribbons, and certified translations. CIMEA is a 100% digital PDF featuring blockchain QR code verification stored in your personal Diplome wallet.",
-        "Required Attestations: DOV requires multi-tier physical attestations (Education Board, UGC/Ministry of Education, Ministry of Foreign Affairs MOFA, and sworn Italian translation). CIMEA only requires high-resolution colour scans of original certificates and transcripts uploaded online.",
-        "Turnaround Time: DOV processing typically takes 4–12+ weeks depending on consular appointment backlogs in Dhaka. CIMEA generally processes within 15–30 working days (or 7 working days with urgent processing).",
-        "Cost Comparison: DOV is issued free of consular fees for study purposes (though local board attestation, MOFA fees, and translator charges apply). CIMEA charges €150–€300 depending on service packages and whether your university has a discount agreement.",
-        "Acceptance: The Embassy of Italy in Dhaka accepts BOTH DOV and CIMEA for study visa applications. Almost all 47 Italian public universities accept CIMEA; if time is short, CIMEA is strongly recommended."
-      ] },
-      { h: "Step-by-Step DOV Application Process (Dhaka, Bangladesh)", steps: [
-        "Step 1 - Collect Academic Credentials: Gather your original certificates and official mark sheets/transcripts (SSC and HSC for Bachelor's; Bachelor's degree certificate and semester transcripts for Master's).",
-        "Step 2 - Board & Ministry of Education Attestation: For secondary schooling, submit SSC/HSC documents to your respective Education Board (BISE) for verification, followed by the Ministry of Education. For university degrees, obtain registrar verification, University Grants Commission (UGC) endorsement, and Ministry of Education attestation.",
-        "Step 3 - Ministry of Foreign Affairs (MOFA) Legalization: Submit all original attested documents and sets of photocopies to the Ministry of Foreign Affairs (MOFA) in Segunbagicha, Dhaka, for official consular legalization stamps.",
-        "Step 4 - Sworn Italian Translation: Have all MOFA-attested certificates and mark sheets translated into Italian by an Embassy-recognized certified translator or accredited translation agency.",
-        "Step 5 - Book DOV Appointment on VFS Global: Access the VFS Global Italy Dhaka portal and schedule an appointment under the 'Legalization / Declaration of Value' category.",
-        "Step 6 - Submit at VFS Center: Attend your appointment with original MOFA-legalized documents, Italian translations, passport copy (valid for at least 6 months), Italian university admission offer letter or Universitaly summary, and the completed DOV request form.",
-        "Step 7 - Receive Legalized DOV: Once the Embassy consular department finalizes the verification, collect the physical Declaration of Value document with attached legalized translations from VFS."
-      ] },
+      {
+        h: "DOV vs CIMEA Comparison",
+        table: {
+          headers: ["Feature", "Declaration of Value (DOV)", "CIMEA Diplome"],
+          rows: [
+            ["Issuing Authority", "Embassy of Italy in Dhaka (Consular Section)", "CIMEA (Italian ENIC-NARIC Centre)"],
+            ["Format", "Physical paper with consular stamps & seals", "100% digital PDF with cryptographic blockchain QR code"],
+            ["Required Attestations", "Board + Ministry of Education + MOFA + Italian translation", "Clear colour scans of original certificates uploaded online"],
+            ["Processing Time", "4–12+ weeks (subject to VFS legalisation slots)", "15–30 working days (or 7 days express)"],
+            ["Consular Fees", "€0 (Free) for study purposes (only local attestation/translation costs)", "~€150–€300 (depending on university discount code)"],
+            ["Acceptance", "Accepted by the Embassy and all public universities", "Accepted by the Embassy in Dhaka and all 47 public universities"],
+          ]
+        },
+        list: [
+          "Acceptance: The Embassy of Italy in Dhaka accepts BOTH DOV and CIMEA for study visa applications.",
+          "Recommendation: Almost all 47 Italian public universities accept CIMEA; if time before pre-enrolment cutoffs is short, CIMEA is strongly recommended."
+        ]
+      },
+      {
+        h: "Step-by-Step DOV Application Process (for Bangladesh)",
+        steps: [
+          "Step 1 – Academic Document Collection: Gather original certificates and semester-wise transcripts (SSC & HSC for Bachelor's applicants; Bachelor's degree certificate & official transcripts for Master's applicants).",
+          "Step 2 – Board & Ministry of Education Attestation: For SSC & HSC: Attest at the issuing Education Board (BISE), then submit to the Ministry of Education (Shikkha Bhaban, Dhaka). For Bachelor's: Attest with your University Registrar, the University Grants Commission (UGC), and the Ministry of Education.",
+          "Step 3 – Ministry of Foreign Affairs (MOFA) Legalization: Submit all original certificates, transcripts, and photocopies to the Consular Section of the Ministry of Foreign Affairs (MOFA, Segunbagicha, Dhaka) for official apostille/legalization stamps.",
+          "Step 4 – Sworn Italian Translation: Translate all MOFA-legalized documents into Italian through an Embassy-authorized certified translation agency.",
+          "Step 5 – Book Legalization Appointment at VFS Global: Schedule an appointment on the VFS Global Italy Dhaka portal under the 'Legalization / Declaration of Value' category.",
+          "Step 6 – Submission at VFS Center: Submit the original MOFA-attested documents, Italian translations, passport copy (valid for at least 6 months), university offer letter or Universitaly summary, and one matching set of A4 photocopies.",
+          "Step 7 – Collection: Receive the sealed, consular-legalized Declaration of Value from VFS once verified by the Embassy."
+        ]
+      },
       { h: "Important DOV Rules & Common Mistakes", list: [
         "Strict Name Matching: Ensure your name, parents' names, and date of birth match character-for-character across your passport, National ID (NID), and educational certificates. Any discrepancy requires an official affidavit or certificate correction prior to submission.",
         "Passport 6-Month Rule: Your passport must be valid for at least 6 months from the date of submission at VFS.",

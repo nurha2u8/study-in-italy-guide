@@ -150,35 +150,52 @@ function Checklist() {
         {/* Critical Embassy IELTS Notice */}
         <div className="mt-4 rounded-2xl border border-destructive/30 bg-destructive/10 p-4">
           <div className="flex items-start gap-3">
-            <span className="text-lg">⚠️</span>
-            <div className="text-xs leading-relaxed text-destructive-foreground">
-              <strong className="font-bold text-destructive">Embassy Requirement Warning: IELTS 6.0 Mandatory!</strong>
-              <p className="mt-1 text-muted-foreground">
-                Even if your Italian university accepted an English Medium of Instruction (MOI) certificate during the academic pre-evaluation, the <strong>Embassy of Italy in Dhaka and VFS Global strictly mandate an IELTS Academic score of at least 6.0 overall</strong> (or official TOEFL iBT equivalent) for the National Type D Study Visa application. Submitting an application without IELTS 6.0 frequently results in visa refusal.
+            <span className="text-xl">⚠️</span>
+            <div className="text-xs sm:text-sm leading-relaxed text-destructive-foreground">
+              <strong className="font-bold text-destructive uppercase tracking-wide">
+                WARNING: IELTS 6.0 is Mandatory for the Embassy of Italy in Dhaka!
+              </strong>
+              <p className="mt-1 text-foreground">
+                Even if an Italian public university accepted an English Medium of Instruction (MOI) certificate or granted an interview waiver during academic pre-evaluation, the <strong>Embassy of Italy in Dhaka and VFS Global strictly enforce an official IELTS Academic score of at least 6.0 overall</strong> (or certified TOEFL iBT equivalent) for the National Type D Study Visa. Applying for a visa relying solely on an MOI without meeting this threshold is one of the leading causes of visa refusals or administrative holds in Bangladesh.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Special Submission Notes */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 text-xs">
-          <div className="flex items-start gap-2 rounded-xl bg-background/80 border p-3">
-            <span className="text-primary font-bold">📌</span>
-            <div>
-              <strong className="font-bold text-foreground">A4 Photocopy Set Required:</strong>
-              <p className="text-muted-foreground mt-0.5">
-                Please bring a complete set of photocopy documents on standard A4 size paper to reduce your submission time at the VFS center.
-              </p>
+        {/* Essential Submission Rules (Embassy & VFS Center) */}
+        <div className="mt-4">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-2">
+            Essential Submission Rules (Embassy & VFS Center)
+          </h3>
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
+            <div className="flex items-start gap-2.5 rounded-xl bg-background/80 border p-3.5 shadow-2xs">
+              <span className="text-primary font-bold text-base">📑</span>
+              <div>
+                <strong className="font-bold text-foreground">A4 Photocopy Set:</strong>
+                <p className="text-muted-foreground mt-0.5">
+                  Applicants must bring a complete matching set of photocopies of all documents on standard A4 size paper to reduce queue and submission time at the VFS center.
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-start gap-2 rounded-xl bg-background/80 border p-3">
-            <span className="text-primary font-bold">🛂</span>
-            <div>
-              <strong className="font-bold text-foreground">Special Passport Note:</strong>
-              <p className="text-muted-foreground mt-0.5">
-                Passport must be valid for at least <strong>6 months</strong> from the date of submission at the VFS Global Italy center.
-              </p>
+            <div className="flex items-start gap-2.5 rounded-xl bg-background/80 border p-3.5 shadow-2xs">
+              <span className="text-primary font-bold text-base">🛂</span>
+              <div>
+                <strong className="font-bold text-foreground">Passport Validity:</strong>
+                <p className="text-muted-foreground mt-0.5">
+                  The applicant's passport must be valid for at least <strong>6 months</strong> from the date of submission at the VFS center, with at least two blank pages.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-xl bg-background/80 border p-3.5 shadow-2xs">
+              <span className="text-primary font-bold text-base">📝</span>
+              <div>
+                <strong className="font-bold text-foreground">Application Form:</strong>
+                <p className="text-muted-foreground mt-0.5">
+                  Must be printed on A4 paper, filled out legibly in Latin block letters, and signed identically to the passport.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -186,7 +203,7 @@ function Checklist() {
         {/* PDF Download Links Grid */}
         <div className="mt-6">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-3">
-            Download Official Visa Application Forms & PDF Checklists
+            Official Embassy & VFS Dhaka Documents & Checklists
           </h3>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             <a
@@ -197,7 +214,7 @@ function Checklist() {
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
-                <span className="truncate">Checklist: University Pre-Enrolment</span>
+                <span className="truncate">Checklist for Study (University Pre-Enrolment) (PDF)</span>
               </div>
               <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
             </a>
@@ -210,7 +227,7 @@ function Checklist() {
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-base group-hover:scale-110 transition-transform">📝</span>
-                <span className="truncate">Long Term (Type D) Visa Form (A4)</span>
+                <span className="truncate">Long Term (Type D, &gt;90 Days) Visa Application Form (PDF)</span>
               </div>
               <span className="text-[10px] uppercase font-bold text-primary-foreground bg-primary px-2 py-0.5 rounded-md ml-2 shrink-0 group-hover:bg-background group-hover:text-primary">PDF ↗</span>
             </a>
@@ -223,7 +240,7 @@ function Checklist() {
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
-                <span className="truncate">Checklist: Internship (Tirocinio)</span>
+                <span className="truncate">Checklist for Study (Internship / Tirocinio) (PDF)</span>
               </div>
               <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
             </a>
@@ -236,7 +253,7 @@ function Checklist() {
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
-                <span className="truncate">Checklist: Single Courses & Exchange</span>
+                <span className="truncate">Checklist for Study (Single Courses, Exchange) (PDF)</span>
               </div>
               <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
             </a>
@@ -249,20 +266,20 @@ function Checklist() {
             >
               <div className="flex items-center gap-2.5 truncate">
                 <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
-                <span className="truncate">Checklist: Vocational Training</span>
+                <span className="truncate">Checklist for Study (Vocational Training) (PDF)</span>
               </div>
               <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
             </a>
 
             <Link
               to="/guides/declaration-of-value-dov"
-              className="flex items-center justify-between rounded-xl border bg-background p-3.5 text-xs font-bold text-foreground hover:border-primary hover:bg-secondary/40 transition group shadow-sm"
+              className="flex items-center justify-between rounded-xl border border-olive/30 bg-olive/5 p-3.5 text-xs font-bold text-olive hover:bg-olive hover:text-white transition group shadow-sm"
             >
               <div className="flex items-center gap-2.5 truncate">
-                <span className="text-base text-amber-500 group-hover:scale-110 transition-transform">📜</span>
-                <span className="truncate">How to Apply for DOV (Step-by-Step)</span>
+                <span className="text-base group-hover:scale-110 transition-transform">⚖️</span>
+                <span className="truncate">DOV vs CIMEA: Full Guide & Process</span>
               </div>
-              <span className="text-[10px] uppercase font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md ml-2 shrink-0">GUIDE →</span>
+              <span className="text-[10px] uppercase font-bold bg-olive/10 group-hover:bg-white group-hover:text-olive px-2 py-0.5 rounded-md ml-2 shrink-0">Guide →</span>
             </Link>
           </div>
         </div>
