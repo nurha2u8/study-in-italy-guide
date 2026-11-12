@@ -36,3 +36,4 @@ use the editor.
 - Individual programme requirements live separately in src/data/programme-requirements.json with per-page source/date and original scope; render through the shared Requirements component so guide and university pages agree, and never backfill unknown scores from university-wide data.
 - Chatbot requests use one TanStack server-function call and the shared server-only AgentRouter transport; never embed provider keys or disguise saved fallback guidance as a live model answer.
 - Use the shared Button control for chatbot actions; retain existing classes so repairs do not redesign the interface.
+- Student forms share Zod schemas with server handlers; handlers load the privileged client only after validation and spam checks and insert fixed columns and initial statuses, preventing public callers from exercising admin privileges.

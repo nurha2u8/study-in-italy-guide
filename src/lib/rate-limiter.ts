@@ -1,3 +1,4 @@
+import { createServerOnlyFn } from "@tanstack/react-start";
 /** Per-instance throttling. Edge and shared limits are required for distributed attacks. */
 
 export interface RateLimitConfig {
@@ -114,7 +115,7 @@ export function extractClientIp(headers?: Headers | Record<string, string | unde
 /**
  * Retrieves client IP from the current TanStack Start server execution context
  */
-export async function getClientIpFromContext(): Promise<string> {
+export const getClientIpFromContext = createServerOnlyFn(async (): Promise<string> => {
   try {
     const serverModule = await import("@tanstack/react-start/server");
     const trustedProxy = configuredProxy();
@@ -130,7 +131,7 @@ export async function getClientIpFromContext(): Promise<string> {
     // Context unavailable (e.g. during client hydration or testing)
   }
   return "anonymous-client";
-}
+});
 
 /**
  * Evaluates rate limit for a client IP under a specific security tier
