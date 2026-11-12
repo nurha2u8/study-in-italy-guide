@@ -1,13 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { guides, guideCategories } from "@/data/guides";
+import { useState, useMemo } from "react";
+import { guides, guideCategories, type Guide } from "@/data/guides";
+import { Search, BookOpen, ShieldCheck, ArrowRight, Sparkles } from "@/components/Icons";
 
 export const Route = createFileRoute("/guides/")({
   head: () => ({
     meta: [
-      { title: "Study in Italy guides – CIMEA, visa, codice fiscale, permit of stay" },
-      { name: "description", content: "Step-by-step guides: offer letter, CIMEA, Europass CV, cover letters, visa, codice fiscale, TRC, rent, transport and culture." },
-      { property: "og:title", content: "Study in Italy guides" },
-      { property: "og:description", content: "Everything you need from application to arrival." },
+      { title: "Official Study in Italy Guides & Step-by-Step Tutorials (AY 2026/27)" },
+      {
+        name: "description",
+        content:
+          "Complete collection of 22 verified step-by-step guides for studying in Italy: CIMEA Diplome, Declaration of Value (DOV), student visa checklist (IELTS 6.0), DSU regional scholarship, Permesso di Soggiorno, and fully funded PhDs.",
+      },
+      { property: "og:title", content: "Official Study in Italy Guides & Step-by-Step Tutorials" },
+      {
+        property: "og:description",
+        content: "Step-by-step consular and university guides: DOV, CIMEA, student visa, scholarships, and arrival procedures.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -15,23 +24,208 @@ export const Route = createFileRoute("/guides/")({
   component: Page,
 });
 
-function Page() {
+export function Page() {
+  const [q, setQ] = useState("");
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+
+  const filtered = useMemo(() => {
+    return guides.filter((g) => {
+      if (activeCategory !== "All" && g.category !== activeCategory) {
+        return false;
+      }
+      if (q.trim()) {
+        const query = q.toLowerCase().trim();
+        const text = `${g.title} ${g.summary} ${g.category} ${g.sections.map((s) => s.h).join(" ")}`.toLowerCase();
+        return text.includes(query);
+      }
+      return true;
+    });
+  }, [q, activeCategory]);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="text-4xl font-bold">Guides</h1>
-      {guideCategories.map((cat) => (
-        <section key={cat} className="mt-10">
-          <h2 className="text-2xl font-bold text-olive">{cat}</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {guides.filter((g) => g.category === cat).map((g) => (
-              <Link key={g.slug} to="/guides/$slug" params={{ slug: g.slug }} className="rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft">
-                <h3 className="text-lg font-semibold">{g.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{g.summary}</p>
-              </Link>
-            ))}
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+      {/* Header */}
+      <div className="max-w-3xl">
+        <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-primary shadow-2xs">
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>Official Knowledge Base & Tutorials</span>
+        </div>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          Study in Italy Step-by-Step Guides
+        </h1>
+        <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
+          Comprehensive, consular-aligned instructions for international students: university applications, DOV vs CIMEA recognition, mandatory IELTS rules, DSU scholarships, and post-arrival settlement.
+        </p>
+      </div>
+
+      {/* Mandatory Requirements Alert Banner (No Misinformation) */}
+      <div className="mt-8 overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-r from-muted/80 via-card to-muted/80 p-5 shadow-xs">
+        <div className="flex flex-col gap-3">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <span>Essential Consular & Academic Standards</span>
           </div>
-        </section>
-      ))}
+          <div className="grid gap-3 text-xs leading-relaxed sm:grid-cols-3">
+            <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 text-sky-950 dark:bg-sky-950/20 dark:text-sky-200">
+              <strong className="block text-sky-900 dark:text-sky-300 font-bold">🎓 Bachelor's (12-Yr HSC)</strong>
+              <p className="mt-1">
+                Evaluated on <strong>High School GPA</strong> (not CGPA). <strong>IELTS Academic is strictly mandatory</strong> (min. 5.5–6.0). MOI is NEVER accepted for Bachelor's.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-purple-200 bg-purple-50/70 p-3.5 text-purple-950 dark:bg-purple-950/20 dark:text-purple-200">
+              <strong className="block text-purple-900 dark:text-purple-300 font-bold">🏛️ Master's & Visa Rule</strong>
+              <p className="mt-1">
+                Evaluated on <strong>Degree CGPA</strong>. Universities accept English MOI for offer letters, but <strong>IELTS 6.0 is strictly mandatory for the Italian Embassy in Dhaka study visa</strong>.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-emerald-950 dark:bg-emerald-950/20 dark:text-emerald-200">
+              <strong className="block text-emerald-900 dark:text-emerald-300 font-bold">📜 DOV vs CIMEA</strong>
+              <p className="mt-1">
+                Both the <strong>Declaration of Value (DOV)</strong> and <strong>CIMEA Diplome</strong> are officially accepted by the Embassy in Dhaka and all 47 Italian public universities.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Search and Category Filter Controls */}
+      <div className="mt-8 flex flex-col gap-4">
+        {/* Search Input */}
+        <div className="relative max-w-lg">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search guides (e.g. visa, cimea, dov, dsu, phd, ielts, gpa)..."
+            className="w-full rounded-2xl border border-border bg-card pl-11 pr-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
+          />
+        </div>
+
+        {/* Category Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {["All", ...guideCategories].map((cat) => {
+            const count = cat === "All" ? guides.length : guides.filter((g) => g.category === cat).length;
+            const active = activeCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all btn-interactive ${
+                  active
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "border border-border/80 bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                <span>{cat}</span>
+                <span className="ml-1.5 opacity-70 font-semibold">({count})</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Guide Cards Grid */}
+      <div className="mt-8">
+        <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
+          <span>Showing <strong className="text-foreground">{filtered.length}</strong> of {guides.length} guides</span>
+          {(q || activeCategory !== "All") && (
+            <button
+              onClick={() => {
+                setQ("");
+                setActiveCategory("All");
+              }}
+              className="text-primary hover:underline font-bold"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((g) => {
+            const isFeatured = ["phd-in-italy", "declaration-of-value-dov", "student-visa", "scholarship-dsu", "application-requirements-documents"].includes(g.slug);
+            return (
+              <Link
+                key={g.slug}
+                to="/guides/$slug"
+                params={{ slug: g.slug }}
+                className={`group flex flex-col justify-between rounded-3xl border bg-card p-5 shadow-soft transition-all card-hover-lift ${
+                  isFeatured ? "border-primary/40 bg-gradient-to-b from-card to-primary/5" : "border-border/80"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-olive border border-border/60">
+                      {g.category}
+                    </span>
+                    {isFeatured && (
+                      <span className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[9px] font-black uppercase text-primary">
+                        Essential
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="mt-3 text-base sm:text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors leading-snug">
+                    {g.title}
+                  </h2>
+                  <p className="mt-2 text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                    {g.summary}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3 text-xs">
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    {g.sections.length} detailed sections
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-bold text-primary group-hover:translate-x-1 transition-transform">
+                    <span>Read tutorial</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Empty State */}
+        {filtered.length === 0 && (
+          <div className="mt-8 rounded-3xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
+            <BookOpen className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
+            <h3 className="mt-3 text-base font-bold text-foreground">No matching guides found</h3>
+            <p className="mt-1 text-xs text-muted-foreground max-w-md mx-auto">
+              We couldn't find any guides matching "{q}". Try searching for broader terms like "visa", "cimea", "dov", "scholarship", or "phd".
+            </p>
+            <button
+              onClick={() => {
+                setQ("");
+                setActiveCategory("All");
+              }}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-5 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 transition btn-interactive"
+            >
+              Reset search
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Helpline Contact Footer Banner */}
+      <div className="mt-14 rounded-3xl border border-border/80 bg-muted/40 p-6 shadow-2xs card-hover-lift">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-foreground">Need personalized guidance on your application?</h3>
+            <p className="text-xs text-muted-foreground">
+              Our team assists students with university choice, CIMEA/DOV document checking, and Italian Embassy visa appointments.
+            </p>
+          </div>
+          <Link
+            to="/consultation"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full wa-brand-btn px-6 py-2.5 text-xs font-bold text-white shadow-xs whitespace-nowrap btn-interactive"
+          >
+            <span>Get Free Student Consultation</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

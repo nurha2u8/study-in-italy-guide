@@ -117,36 +117,99 @@ function Index() {
         </div>
       </section>
 
+      {/* Official Guides & Tutorials Section */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <div className="flex items-end justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-primary">Official Guides & Tutorials</p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Your journey</h2>
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-primary">
+              <span className="h-2 w-2 rounded-full bg-primary inline-block"></span>
+              <span>Official Guides & Step-by-Step Tutorials</span>
+            </div>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              Your Complete Pathway to Italy
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+              Verified, consular-aligned instructions for admissions, scholarships, legalisations, and student visas.
+            </p>
           </div>
-          <Link to="/guides" className="text-xs sm:text-sm font-semibold text-primary hover:underline">All guides ({guides.length}) →</Link>
+          <Link to="/guides" className="text-xs sm:text-sm font-bold text-primary hover:underline whitespace-nowrap btn-interactive">
+            Explore All Guides ({guides.length}) →
+          </Link>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            guides.find(g => g.slug === "phd-in-italy"),
-            guides.find(g => g.slug === "declaration-of-value-dov"),
-            guides.find(g => g.slug === "student-visa"),
-            guides.find(g => g.slug === "scholarship-dsu"),
-            guides.find(g => g.slug === "offer-letter"),
-            guides.find(g => g.slug === "how-to-contact-universities"),
-          ].filter((g): g is typeof guides[0] => Boolean(g)).map((g, i) => (
-            <Link key={g.slug} to="/guides/$slug" params={{ slug: g.slug }} className="group rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft flex flex-col justify-between">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-olive">{String(i + 1).padStart(2, "0")} · {g.category}</p>
-                <h3 className="mt-2 text-base sm:text-lg font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors leading-snug">{g.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{g.summary}</p>
-              </div>
-              <span className="mt-4 inline-flex items-center text-xs font-bold text-primary group-hover:translate-x-1 transition-transform">Read guide →</span>
-            </Link>
-          ))}
+            {
+              guide: guides.find((g) => g.slug === "phd-in-italy"),
+              badge: "100% FUNDED",
+              badgeColor: "bg-emerald-100 text-emerald-900 border-emerald-200",
+            },
+            {
+              guide: guides.find((g) => g.slug === "declaration-of-value-dov"),
+              badge: "DOV vs CIMEA",
+              badgeColor: "bg-blue-100 text-blue-900 border-blue-200",
+            },
+            {
+              guide: guides.find((g) => g.slug === "student-visa"),
+              badge: "IELTS 6.0 MANDATORY",
+              badgeColor: "bg-rose-100 text-rose-900 border-rose-200",
+            },
+            {
+              guide: guides.find((g) => g.slug === "scholarship-dsu"),
+              badge: "€7k–€8.5k/YR + WAIVER",
+              badgeColor: "bg-amber-100 text-amber-900 border-amber-200",
+            },
+            {
+              guide: guides.find((g) => g.slug === "application-requirements-documents"),
+              badge: "GPA / CGPA RULES",
+              badgeColor: "bg-purple-100 text-purple-900 border-purple-200",
+            },
+            {
+              guide: guides.find((g) => g.slug === "offer-letter"),
+              badge: "ADMISSION CALLS",
+              badgeColor: "bg-sky-100 text-sky-900 border-sky-200",
+            },
+          ]
+            .filter((item): item is { guide: (typeof guides)[0]; badge: string; badgeColor: string } => Boolean(item.guide))
+            .map(({ guide: g, badge, badgeColor }, i) => (
+              <Link
+                key={g.slug}
+                to="/guides/$slug"
+                params={{ slug: g.slug }}
+                className="group rounded-3xl border border-border/80 bg-card p-5 transition-all card-hover-lift flex flex-col justify-between shadow-soft"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-olive">
+                      {String(i + 1).padStart(2, "0")} · {g.category}
+                    </p>
+                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-black border uppercase tracking-wide ${badgeColor}`}>
+                      {badge}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-base sm:text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors leading-snug">
+                    {g.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                    {g.summary}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs">
+                  <span className="font-semibold text-muted-foreground">Step-by-step tutorial</span>
+                  <span className="inline-flex items-center font-bold text-primary group-hover:translate-x-1 transition-transform">
+                    Read guide →
+                  </span>
+                </div>
+              </Link>
+            ))}
         </div>
+
         <div className="mt-6 text-center">
-          <Link to="/guides" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-2.5 text-xs font-bold text-foreground hover:bg-muted hover:border-primary/40 transition shadow-2xs">
-            <span>Explore all {guides.length} step-by-step guides (CIMEA, Visa, DOV, DSU, PhD)</span>
+          <Link
+            to="/guides"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-2.5 text-xs font-bold text-foreground hover:bg-muted hover:border-primary/40 transition shadow-2xs btn-interactive"
+          >
+            <span>Explore all {guides.length} step-by-step guides (CIMEA, Visa, DOV, DSU, PhD, Permesso)</span>
             <span>→</span>
           </Link>
         </div>

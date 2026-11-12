@@ -45,31 +45,114 @@ export const guides: Guide[] = [
     slug: "offer-letter", title: "How to get a university offer (admission) letter", category: "Applying",
     summary: "From pre-evaluation to acceptance letter: the full process used by most Italian public universities.",
     sections: [
-      { h: "Steps", steps: ["Shortlist programmes taught in English (see our Universities and Subjects pages).", "Check the call (bando) on the university portal: windows, fee, required documents and CGPA.", "Prepare documents: passport, transcripts, degree certificate, CV (Europass), motivation letter, English certificate / MOI, recommendation letters if required.", "Create an account on the university application portal and submit the pre-evaluation with the application fee.", "Attend an interview if invited (often online).", "Receive the admission / conditional acceptance letter by email or in your portal account.", "Pre-enrol on Universitaly selecting the same programme – the university validates it.", "Use the validated Universitaly summary + offer letter for your visa appointment."] },
-      { h: "Multiple calls", p: ["Most universities run 2–3 (sometimes up to 6) calls. Apply in the first call when possible: places for non-EU students are limited and visa appointments fill fast. Check the live Deadlines page for open calls."] },
+      { h: "Steps", steps: [
+        "Shortlist programmes taught in English (see our Universities and Subjects pages).",
+        "Check the call (bando) on the university portal: intake windows, application fee, academic cutoff (High School GPA for Bachelor's, University CGPA for Master's), and language rules.",
+        "Prepare documents: valid passport, academic transcripts, degree certificate (or provisional/expected graduation letter), Europass CV, motivation letter, and English certificate (IELTS Academic mandatory for Bachelor's; MOI accepted by universities for Master's pre-evaluation).",
+        "Create an account on the university application portal (DreamApply, Esse3, or custom portal) and submit the pre-evaluation before the call deadline.",
+        "Attend an academic interview if invited (conducted online via MS Teams / Zoom).",
+        "Receive the official admission / conditional offer letter by email or portal dashboard.",
+        "Pre-enrol on Universitaly selecting the admitted programme – the university validates your file directly to the Embassy of Italy.",
+        "Use the validated Universitaly summary (Riepilogo) + offer letter + mandatory IELTS 6.0 for your visa file."
+      ] },
+      { h: "Multiple calls & deadlines", p: [
+        "Most Italian public universities run 2 to 4 intake calls per academic year. Non-EU quotas fill rapidly, so applying in the 1st or 2nd Call maximizes your chances of securing an admission slot, university housing, and a timely visa appointment."
+      ] },
     ],
     links: [{ label: "Universitaly pre-enrolment", url: "https://www.universitaly.it/" }],
   },
   {
     slug: "apply-through-portal", title: "How to apply for a Bachelor's or Master's through the university portal", category: "Applying",
-    summary: "Account, form, uploads, fee and submission – how online application portals (DreamApply, Apply@Unipd, Unito, etc.) work.",
+    summary: "Account, form, uploads, fee and submission – how online application portals (DreamApply, Esse3, Apply@Unipd, Unito, etc.) work.",
     sections: [
-      { h: "Before you start", list: ["Pick 3–6 programmes and open each one's call (bando) – it states the windows (1st/2nd/3rd call), fee, documents and minimum requirements.", "Check your status: 'non-EU citizen living abroad' (needs a visa) – choose this category in every portal.", "Scan every document as a clear colour PDF, one file per document, named like 'Surname_Transcript.pdf'.", "Use a personal email you check daily – all results and interview invites come there."] },
-      { h: "Step by step", steps: ["Open the university's international application portal (link on each university page) and create an account with your name exactly as in your passport.", "Verify your email and log in.", "Choose the programme and intake (A.Y. 2027/28). Some portals let you add several programmes in one application, ranked by priority.", "Fill in personal data, contact details and passport number.", "Enter your education: SSC/HSC for Bachelor's, Bachelor's degree for Master's – institution, dates, grading scale, CGPA and (for Master's) the list of courses/credits if asked.", "Enter English proficiency: test name, date and scores, or select 'Medium of Instruction' if the university accepts it.", "Upload the required documents (see the checklist guide).", "Pay the application fee if any (often €0–€100, by card or PagoPA) and upload the receipt if asked.", "Review everything, then press Submit before the deadline (Italian time, CET/CEST). A saved draft is NOT an application.", "Watch your email and portal for: request of extra documents, an online interview, or the result (admitted / conditionally admitted / not admitted).", "If admitted: accept the offer in the portal, then pre-enrol on Universitaly for the visa."] },
-      { h: "Tips", list: ["Apply in the first call when you can – non-EU places are limited and visa appointments fill quickly.", "If your final degree isn't finished yet, most portals let you apply with your latest transcript and a 'expected graduation' letter.", "Keep a screenshot/PDF of the submitted application.", "Never pay an agent to 'guarantee' admission – only the university decides."] },
+      { h: "Before you start", list: [
+        "Pick 3–6 programmes and open each one's call (bando) – it states the windows (1st/2nd/3rd call), fee, documents and minimum requirements.",
+        "Check your status: select 'Non-EU citizen living abroad (requiring study visa)' in every portal.",
+        "Scan every document as a clear colour PDF, one file per document, named like 'Surname_Transcript.pdf'.",
+        "Use a personal email you check daily – all results, interview invites, and portal messages arrive there."
+      ] },
+      { h: "Step by step", steps: [
+        "Open the university's international application portal (direct links verified on each university page) and register with your full name exactly as shown in your passport.",
+        "Verify your email and log in to the application portal dashboard.",
+        "Choose the degree level and intake: Bachelor's (Laurea Triennale) or Master's (Laurea Magistrale) for A.Y. 2026/27.",
+        "Fill in personal data, permanent contact address, and passport number (passport must have at least 6 months validity).",
+        "Enter your education history: For Bachelor's, enter High School GPA (12-Year SSC + HSC / A-Levels) — do not enter CGPA. For Master's, enter your university Bachelor's degree CGPA (out of 4.00) and curricular ECTS credits.",
+        "Enter English proficiency: For Bachelor's, enter official IELTS Academic score (minimum 5.5–6.0). For Master's, enter IELTS or select 'English Medium of Instruction' if your university curriculum was taught in English.",
+        "Upload required documents: passport bio page, certified transcripts, degree certificate, Europass CV, and motivation letter.",
+        "Pay the application fee if required (€0 to €50 via international card or PagoPA) and save the transaction receipt.",
+        "Review all uploaded fields and press Submit before the deadline (Italian CET/CEST). A draft application is NOT submitted.",
+        "Watch your portal dashboard for evaluation updates, interview scheduling, or additional document requests.",
+        "Once admitted: accept the offer in the portal, then pre-enrol on Universitaly for embassy verification."
+      ] },
+      { h: "Tips & precautions", list: [
+        "Apply in the earliest possible call – non-EU visa quota seats are allocated on a first-come, first-evaluated basis.",
+        "If you are in your final year of Bachelor's, apply with your 7th semester transcript and an official Expected Graduation Letter.",
+        "Never use unverified third-party agents who claim 'guaranteed admission' — Italian public universities evaluate applications strictly on merit and committee review."
+      ] },
     ],
     links: [{ label: "Universitaly", url: "https://www.universitaly.it/" }, { label: "Study in Italy (Ministry)", url: "https://studyinitaly.esteri.it/" }],
   },
   {
     slug: "application-requirements-documents", title: "Requirements & document checklist for Bachelor's and Master's", category: "Applying",
-    summary: "What universities usually ask for – academic, English and documents – with a printable checklist.",
+    summary: "Academic GPA/CGPA cutoffs, mandatory IELTS rules, MOI restrictions, and official document checklist for Italian universities.",
     sections: [
-      { h: "Bachelor's – usual requirements", list: ["12 years of schooling (SSC + HSC or equivalent A-levels).", "Minimum grades if the call sets one (check the programme).", "English: IELTS (often 5.5–6.0), TOEFL, Duolingo if accepted, or MOI where allowed.", "Entrance test for many programmes: SAT, TOLC/English TOLC, IMAT (medicine) or the university's own test."] },
-      { h: "Master's – usual requirements", list: ["A 3 or 4-year Bachelor's degree in a related field (some programmes ask for a minimum number of credits in specific subjects).", "CGPA – some programmes publish a minimum, others rank you on your full profile.", "English: IELTS (often 6.0–6.5, sometimes 'no band less than' 5.5/6.0), TOEFL, or MOI where accepted.", "Sometimes GRE/GMAT, a portfolio or an interview."] },
-      { h: "Document checklist", list: ["☐ Valid passport (bio page)", "☐ SSC & HSC certificates and mark sheets", "☐ Bachelor's degree certificate & full transcript (for Master's)", "☐ Provisional certificate / expected-graduation letter if not finished", "☐ Course descriptions / syllabus (some Master's programmes)", "☐ English certificate (IELTS/TOEFL) or Medium of Instruction letter", "☐ Europass CV", "☐ Motivation letter / statement of purpose", "☐ 1–2 recommendation letters (if required)", "☐ Entrance test score (SAT/TOLC/GRE) if required", "☐ Passport-size photo", "☐ Application fee receipt (if any)", "☐ Later for enrolment & visa: CIMEA Statement of Comparability + Verification (or Declaration of Value), Universitaly summary, offer letter"] },
-      { h: "Translations & attestation", p: ["Documents not in English or Italian need certified translations. Some universities and the embassy also want attested copies – in Bangladesh this usually means Education Board / university and Ministry of Foreign Affairs attestation. Always follow the specific call and the embassy's current list."] },
+      {
+        h: "Bachelor's (Undergraduate) – Crucial Admission Rules",
+        warning: "MOI is strictly NOT accepted for Bachelor's degrees in Italy. You must provide an official IELTS Academic score (minimum 5.5–6.0 overall; Italian Embassy in Dhaka strictly enforces 6.0). Academic assessment is based on 12-Year High School GPA (SSC + HSC), NOT university CGPA.",
+        list: [
+          "12 Years of Formal Schooling: Mandatory minimum 12 years (SSC + HSC or A-Levels). If you have fewer years, you must complete 1–2 years of university credits or an accredited Foundation Year.",
+          "Academic Metric: Evaluated on High School GPA (from SSC and HSC marks in Bangladesh or equivalent) — not CGPA.",
+          "English Requirement: IELTS Academic is strictly MANDATORY (minimum 5.5–6.0 overall; Italian Embassy in Dhaka requires 6.0 minimum). English MOI from high school boards is never accepted.",
+          "Entrance Tests: CISIA English TOLC (TOLC-E for Economics, TOLC-I for Engineering, TOLC-F for Sciences), SAT, or IMAT for Medicine."
+        ]
+      },
+      {
+        h: "Master's (Postgraduate) – Crucial Admission Rules",
+        warning: "While Italian university admission committees accept English Medium of Instruction (MOI) for issuing your academic offer letter, the Embassy of Italy in Dhaka strictly requires an official IELTS Academic score (minimum 6.0) for your National Type D study visa. MOI alone will not secure your study visa.",
+        list: [
+          "Undergraduate Degree: A recognized 3 or 4-year Bachelor's degree (minimum 180–240 ECTS) in a related discipline.",
+          "Academic Metric: Evaluated on University CGPA (typically minimum 2.80–3.20 out of 4.00) plus curricular prerequisite match (ECTS credits in foundational subjects).",
+          "English for University Offer Letter: University admissions frequently accept an official English Medium of Instruction (MOI) certificate from your graduating university.",
+          "English for Embassy Study Visa: IELTS Academic (minimum 6.0 overall) is STRICTLY MANDATORY for the Embassy of Italy in Dhaka.",
+          "Curricular Syllabus: Some competitive engineering and economics faculties require course syllabus / module descriptions for credit mapping."
+        ]
+      },
+      {
+        h: "Master Document Checklist",
+        list: [
+          "☐ Valid passport (must have at least 6 months validity from appointment date)",
+          "☐ SSC & HSC certificates and marksheets (showing High School GPA)",
+          "☐ Bachelor's degree certificate & complete semester-wise transcripts (showing CGPA, for Master's applicants)",
+          "☐ Provisional certificate or Expected Graduation Letter (if degree is pending completion)",
+          "☐ Course descriptions / detailed syllabus (for Master's curricular evaluation)",
+          "☐ Official IELTS Academic Test Report Form (mandatory for Bachelor's admission & mandatory 6.0 for Embassy visa)",
+          "☐ English Medium of Instruction (MOI) certificate (accepted by university faculties for Master's admission only)",
+          "☐ Europass formatted CV (PDF format)",
+          "☐ Motivation letter / Statement of Purpose (SOP)",
+          "☐ 1–2 Academic recommendation letters (on institutional letterhead with official stamps)",
+          "☐ Entrance test report (CISIA English TOLC, SAT, GRE) where required by the Bando",
+          "☐ Validated Universitaly pre-enrolment summary (Riepilogo)",
+          "☐ Legalized academic qualification: Declaration of Value (DOV) from the Italian Embassy OR CIMEA Statement of Comparability + Verification",
+          "☐ Financial solvency documents (6-month bank statement showing €6,000–€8,500/year, sponsor affidavit, tax clearance, FRC)",
+          "☐ Valid Schengen travel health insurance (€30,000 emergency medical coverage)",
+          "☐ Confirmed accommodation proof in Italy (residence contract, tenancy agreement, or host declaration)",
+          "☐ Verifiable flight itinerary / dummy ticket with active PNR"
+        ]
+      },
+      {
+        h: "Attestations & Translations",
+        p: [
+          "All educational documents from Bangladesh must be attested by the Education Board / University Registrar, the Ministry of Education, and the Consular Section of the Ministry of Foreign Affairs (MOFA, Dhaka).",
+          "For the Declaration of Value (DOV) and Embassy visa file, documents in Bengali must be accompanied by certified Italian translations produced by embassy-recognized translation agencies."
+        ]
+      },
     ],
-    links: [{ label: "Universitaly", url: "https://www.universitaly.it/" }, { label: "CIMEA", url: "https://www.cimea.it/EN/" }, { label: "Visa – Visto per l'Italia", url: "https://vistoperitalia.esteri.it/" }],
+    links: [
+      { label: "Universitaly Official Portal", url: "https://www.universitaly.it/" },
+      { label: "CIMEA Diplome Portal", url: "https://www.cimea-diplome.it/" },
+      { label: "DOV vs CIMEA Legalisation Guide", url: "/guides/declaration-of-value-dov" },
+      { label: "Embassy Study Visa Checklist (PDF)", url: "https://assets.ctfassets.net/xxg4p8gt3sg6/6EJ2OKgv0gUVkTPBrrFKH2/6846d8e569a0b1420c2047af1bc2244e/Study_-_University_pre-enrolment.pdf" }
+    ],
   },
   {
     slug: "what-is-cimea", title: "What is CIMEA and why you need it", category: "Applying",
@@ -255,12 +338,52 @@ export const guides: Guide[] = [
   },
   {
     slug: "permesso-di-soggiorno", title: "How to apply for the Permit of Stay (TRC / Permesso di Soggiorno)", category: "Arriving",
-    summary: "Within 8 working days of arrival you must request your residence permit for study.",
+    summary: "Within 8 working days of arrival in Italy, you must apply for your student residence permit via Poste Italiane.",
     sections: [
-      { h: "Steps", steps: ["Collect the yellow 'kit' at a post office with a 'Sportello Amico' (many universities give it at the Welcome desk).", "Fill in Form 1 (Modulo 1) – your university helpdesk often helps.", "Attach copies: all passport pages, visa, admission letter / enrolment, insurance, financial proof, codice fiscale.", "Buy a €16 revenue stamp (marca da bollo) at a tobacco shop.", "Submit the unsealed envelope at the post office; pay the permit fee + postal fee (check current amounts).", "Keep the receipt (ricevuta) – it is your temporary permit.", "Go to the Questura appointment (date on the receipt / SMS) for fingerprints.", "Collect the electronic card (PSE) when notified – track it on the Polizia di Stato portal."] },
-      { h: "Tips", list: ["Some cities (e.g. Milan, Bologna, Padua) have a university-Questura fast track – check your Welcome Office.", "Renew the permit before it expires, showing exam credits passed."] },
+      {
+        h: "Mandatory 8 Working Days Rule",
+        warning: "Italian immigration law strictly requires every non-EU student entering with a National Type D study visa to file their residence permit application within 8 working days of arrival in Italy. Do not delay this step.",
+        list: [
+          "Deadline: File within 8 working days from the date of the entry stamp in your passport.",
+          "Where to go: Any post office (Poste Italiane) featuring a 'Sportello Amico' desk.",
+          "Kit Giallo: Collect the free yellow envelope kit (Kit Giallo per Permesso di Soggiorno) from the post office or your university Welcome Desk."
+        ]
+      },
+      {
+        h: "Step-by-Step Application Process",
+        steps: [
+          "1. Collect the Kit Giallo: Ask for 'Kit per permesso di soggiorno per motivi di studio' at any Sportello Amico post office counter.",
+          "2. Complete Modulo 1: Fill in Modulo 1 in black ink using Latin capital block letters (leave Modulo 2 blank, as that is only for work permits). Your university international welcome desk can assist you with filling out the codes.",
+          "3. Buy a Marca da Bollo: Purchase a €16 revenue stamp (Marca da Bollo) at any local tobacco shop (Tabaccheria / 'T' sign) and stick it on the designated space on page 1 of Modulo 1.",
+          "4. Prepare Required Photocopies (Do NOT staple): Photocopy of passport photo page + Italian visa page + entry stamp, university admission / enrolment certificate, proof of health insurance, validated Universitaly summary, and proof of financial means.",
+          "5. Submit at Poste Italiane: Take the unsealed envelope with all documents to the Sportello Amico counter. Pay the electronic permit postal slip (€70.46 for a 1-year student permit) + €30 postal counter service fee.",
+          "6. Safeguard the Ricevuta (Postal Receipt): The postal operator returns an official Ricevuta with an insured holographic barcode. This receipt is your legal temporary residence document in Italy.",
+          "7. Fingerprinting at the Questura: The postal operator will hand you a printed appointment letter with the exact date, time, and address of the Immigration Office (Questura) for fingerprinting (Fotosegnalamento).",
+          "8. Attend Questura Appointment: Bring 4 passport-size photographs, your original passport, the Ricevuta, and originals of all submitted documents.",
+          "9. Electronic Permesso Collection: Track your card status on portaleimmigrazione.it using the User ID and Password printed on your postal receipt. Once ready, pick up your plastic electronic residence card (PSE) from the Questura."
+        ]
+      },
+      {
+        h: "Legal Rights & Travel with the Ricevuta",
+        list: [
+          "Full Legal Status: The postal receipt (Ricevuta) legally confirms lawful stay in Italy while awaiting the physical card.",
+          "Essential Formalities: You can sign long-term housing contracts, register for healthcare (SSN), open bank accounts, and work part-time (up to 20 hrs/week) with the Ricevuta.",
+          "Travel to Home Country: You can travel between Italy and Bangladesh (or your home country) with the Ricevuta and your valid passport + visa. Crucial: You must use direct flights or transit through non-Schengen hubs (e.g. Istanbul, Doha, Dubai); do NOT transit via other Schengen airports (e.g. Frankfurt, Paris, Vienna) on a postal receipt."
+        ]
+      },
+      {
+        h: "Annual Permit Renewal",
+        list: [
+          "File for renewal 60 days before expiration.",
+          "To renew for the second year, Italian law requires passing at least 1 university exam (or earning at least 5–6 CFU) in your first academic year, and 2 exams (minimum 20 CFU) in subsequent years."
+        ]
+      }
     ],
-    links: [{ label: "Polizia di Stato – permit status", url: "https://questure.poliziadistato.it/stranieri" }, { label: "Portale Immigrazione", url: "https://www.portaleimmigrazione.it/" }],
+    links: [
+      { label: "Polizia di Stato – Check Permit Status", url: "https://questure.poliziadistato.it/stranieri" },
+      { label: "Portale Immigrazione (Track Application)", url: "https://www.portaleimmigrazione.it/" },
+      { label: "Poste Italiane – Sportello Amico Finder", url: "https://www.poste.it/" }
+    ],
   },
   {
     slug: "airport-to-city", title: "How to reach your city from the airport", category: "Arriving",
@@ -297,23 +420,68 @@ export const guides: Guide[] = [
   },
   {
     slug: "scholarship-dsu", title: "How to apply for the regional scholarship (DSU)", category: "Applying",
-    summary: "Step-by-step application for the need-based regional scholarship, tuition waiver, free housing and meals.",
+    summary: "Complete guide to Italy's regional scholarships: 100% tuition waiver, up to €7,000–€8,500/year cash stipend, free meals, and student housing.",
     sections: [
-      { h: "Step by step", steps: [
-        "Find your agency: each region (sometimes each university) has its own DSU agency – see the Scholarships page.",
-        "Collect family documents from your home country (previous calendar year): income of each family member, property / land ownership (or 'no property' certificate), family composition certificate.",
-        "Get them translated into Italian and legalised / apostilled at the Italian embassy, or as the agency's call (bando) specifies. Some agencies accept English.",
-        "Register on the agency portal once the call opens (usually July) and get your login (often via the university credentials or SPID once in Italy).",
-        "Get an 'ISEE parificato' from an authorised CAF if your agency asks for it (many CAFs work online for students abroad).",
-        "Fill in the online application: choose scholarship + accommodation + canteen, upload documents, submit before the deadline.",
-        "Check the provisional ranking (graduatoria), usually published in September–October, and accept the accommodation if offered.",
-        "Keep your enrolment, permit of stay and required credits (e.g. 20 CFU by 10 August for 1st year) to receive the 2nd instalment.",
-      ] },
-      { h: "What you get", list: ["Yearly grant (amount depends on region and income).", "Tuition fee waiver.", "Free or discounted canteen meals and housing in DSU residences."] },
-      { h: "Documents", list: ["Family income and property certificates from your home country, translated and legalised (or 'ISEE parificato' through a CAF).", "Family composition certificate.", "Passport and admission letter."] },
-      { h: "Main agencies", list: ["Lombardy: each university (e.g. PoliMi, UniMi, Pavia EDiSU)", "Veneto: ESU Padova / Venezia / Verona", "Emilia-Romagna: ER.GO", "Tuscany: DSU Toscana", "Lazio: DiSCo", "Piedmont: EDISU Piemonte", "Campania: ADISURC", "Sicily: ERSU Palermo / Catania / Messina"] },
+      {
+        h: "What is the Regional DSU Scholarship?",
+        p: [
+          "DSU (Diritto allo Studio Universitario) is Italy's constitutional right-to-education scholarship program. Every Italian region funds a dedicated regional agency (e.g. ER.GO, ESU, DSU Toscana, DiSCo, EDISU) to provide need-based scholarships to university students.",
+          "Unlike merit-only scholarships with very few seats, DSU is primarily need-based (calculated through the family financial indicator called ISEE Parificato). Most Bangladeshi and South Asian students with standard middle-class or lower family incomes easily qualify for the full scholarship band."
+        ]
+      },
+      {
+        h: "What Does the Scholarship Provide?",
+        list: [
+          "1. 100% University Tuition Fee Waiver (Esonero Totale Tasse): You pay €0 tuition fees (only ~€140–€160 regional tax, which is frequently refunded).",
+          "2. Free Daily Meals: 1 or 2 free nutritious meals per day at campus cafeterias (Mensa) via an app or student electronic badge.",
+          "3. Free University Accommodation: A reserved single or double room in university student dormitories (or €200–€350/month rent contribution if dormitories are full).",
+          "4. Annual Cash Stipend: International students classified as 'Fuori Sede' (non-resident students living away from family) receive between €6,500 and €8,500+ per year deposited directly into their Italian bank account in two instalments."
+        ]
+      },
+      {
+        h: "Step-by-Step Application Timeline",
+        steps: [
+          "Step 1 – Check Agency & Call: Identify your region's agency (e.g. ER.GO for Emilia-Romagna, ESU for Veneto, DSU Toscana for Tuscany, DiSCo for Lazio, EDISU for Piedmont). Regional calls (Bandi) publish between June and July.",
+          "Step 2 – Collect Family Documents: Gather official documents from the previous calendar year: Family Composition Certificate (FRC), Income Certificate of each earning family member, Real Estate / Property Certificate (with area in square meters, or a No-Property certificate), and Bank Balance Certificate showing movable assets as of December 31.",
+          "Step 3 – Attestation & Translation: Attest the family documents at the issuing government offices and the Ministry of Foreign Affairs (MOFA, Dhaka). Translate all documents into Italian through an embassy-recognized certified translator.",
+          "Step 4 – Obtain ISEE Parificato: Submit your legalized Italian-translated family dossier to an authorized Italian tax assistance center (CAF) online or in Italy to calculate your ISEE Parificato certificate (threshold is typically under €25,000–€27,000).",
+          "Step 5 – Submit Online Application: Register on the regional DSU portal before the annual deadline (usually late August to early September). Select: Scholarship (Borsa di Studio) + Accommodation (Alloggio) + Canteen (Mensa).",
+          "Step 6 – Review Graduatoria (Rankings): Provisional rankings (Graduatoria provvisoria) are published in September/October, followed by final rankings (Graduatoria definitiva).",
+          "Step 7 – Maintain Academic Credits (CFU): To receive the second instalment (paid in spring/summer) and renew for your next year, Italian law requires earning minimum credits (usually 20 CFU by August 10 of your first academic year)."
+        ]
+      },
+      {
+        h: "Essential Documents for ISEE Parificato",
+        list: [
+          "Family Composition / Family Registration Certificate (FRC) detailing all family members.",
+          "Annual Gross Income Certificate of each earning family member for the preceding calendar year.",
+          "Property Certificate stating the square meters of the family residence (or Certificate of Non-Ownership from the Land Office).",
+          "Bank Balance & Liquid Assets Certificate for all family bank accounts as of December 31 of the previous year.",
+          "Valid Passport and University Admission / Pre-enrolment summary."
+        ]
+      },
+      {
+        h: "Main Regional DSU Agencies",
+        list: [
+          "Emilia-Romagna: ER.GO (Bologna, Ferrara, Modena, Parma)",
+          "Veneto: ESU Padova (Padua), ESU Venezia (Venice), ESU Verona (Verona)",
+          "Lombardy: EDiSU Pavia (Pavia), and university-specific DSU offices at PoliMi, UniMi, Bicocca",
+          "Tuscany: DSU Toscana (Florence, Pisa, Siena)",
+          "Lazio: DiSCo Lazio (Sapienza, Tor Vergata, Roma Tre)",
+          "Piedmont: EDISU Piemonte (PoliTo, UniTo)",
+          "Liguria: ALiSEO (Genoa)",
+          "Marche: ERDIS Marche (Ancona, Macerata, Camerino, Urbino)",
+          "Sicily: ERSU Palermo / ERSU Catania / ERSU Messina"
+        ]
+      }
     ],
-    links: [{ label: "DSU Toscana", url: "https://www.dsu.toscana.it/" }, { label: "ER.GO", url: "https://www.er-go.it/" }, { label: "DiSCo Lazio", url: "https://www.laziodisco.it/" }],
+    links: [
+      { label: "ER.GO (Emilia-Romagna)", url: "https://www.er-go.it/" },
+      { label: "ESU Padova (Veneto)", url: "https://www.esu.pd.it/" },
+      { label: "DSU Toscana (Tuscany)", url: "https://www.dsu.toscana.it/" },
+      { label: "DiSCo Lazio (Rome)", url: "https://www.laziodisco.it/" },
+      { label: "EDISU Piemonte (Turin)", url: "https://www.edisu.piemonte.it/" }
+    ],
   },
   {
     slug: "culture", title: "Italian culture & student life", category: "Living in Italy",
