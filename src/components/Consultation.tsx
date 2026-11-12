@@ -1,3 +1,4 @@
+import { consultationSubmissionSchema } from "@/lib/submission-schemas";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +40,8 @@ export function ConsultationForm() {
     if (f.name.trim().length < 2 || f.phone.trim().length < 6) {
       return setMsg({ ok: false, t: "Please enter your name and a phone / WhatsApp number." });
     }
+    const validation = consultationSubmissionSchema.safeParse({ ...f, hp_website: hpWebsite });
+    if (!validation.success) return setMsg({ ok: false, t: validation.error.issues[0]?.message ?? "Please check your details." });
     setBusy(true);
 
     const lines = [
@@ -56,10 +59,10 @@ export function ConsultationForm() {
     ].filter(Boolean).join("\n");
 
     const waUrl = `${BRAND.whatsappUrl}?text=${encodeURIComponent(lines)}`;
-    setWaLink(waUrl);
+
 
     try {
-      await submitConsultationRequest({
+      const result = await submitConsultationRequest({
         data: {
           name: f.name.trim(),
           phone: f.phone.trim(),
@@ -74,10 +77,16 @@ export function ConsultationForm() {
           hp_website: hpWebsite,
         },
       });
-    } catch (err) {
-      console.warn("Could not record consultation request via server:", err);
+      if (!result.success) {
+        setBusy(false);
+        return setMsg({ ok: false, t: result.error || "Could not save your request. Please try again." });
+      }
+    } catch {
+      setBusy(false);
+      return setMsg({ ok: false, t: "Could not save your request. Please try again." });
     }
     setBusy(false);
+    setWaLink(waUrl);
 
     // Automatically trigger WhatsApp in browser
     if (typeof window !== "undefined") {
