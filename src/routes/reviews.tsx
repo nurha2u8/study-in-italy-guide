@@ -1,3 +1,4 @@
+import { reviewSubmissionSchema } from "@/lib/submission-schemas";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -32,6 +33,8 @@ function Page() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const validation = reviewSubmissionSchema.safeParse({ ...f, hp_website: hpWebsite });
+    if (!validation.success) return setMsg(validation.error.issues[0]?.message ?? "Please check your details.");
     setBusy(true);
     setMsg("");
 

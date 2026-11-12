@@ -1,3 +1,4 @@
+import { reportSubmissionSchema } from "@/lib/submission-schemas";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,8 @@ export function ReportProgram({ slug }: { slug: string }) {
     e.preventDefault();
     setMsg("");
     if (f.details.trim().length < 5) return setMsg("Please describe the problem (at least 5 characters).");
+    const validation = reportSubmissionSchema.safeParse({ ...f, slug, hp_website: hpWebsite });
+    if (!validation.success) return setMsg(validation.error.issues[0]?.message ?? "Please check your details.");
     setBusy(true);
 
     try {
