@@ -146,7 +146,7 @@
     "open_date_str": "12-Jan-2027",
     "deadline_str": "25-Feb-2027",
     "status": "Upcoming",
-    "apply_url": "https://www15.ceda.polimi.it/aunicaaccount2/aunicaaccount2/controller/registrazione/ss/SSRegistrazionePasso1.do?jaf_currentWFID=main&#038;EVN_INIZIO=evento&#038;polij_step=0&#038;__pj0=0&#038;__pj1=ec4ba0704c511917b5170d590c2654c2",
+    "apply_url": "https://www15.ceda.polimi.it/aunicaaccount2/aunicaaccount2/controller/registrazione/ss/SSRegistrazionePasso1.do?jaf_currentWFID=main&EVN_INIZIO=evento&polij_step=0&__pj0=0&__pj1=ec4ba0704c511917b5170d590c2654c2",
     "tutorial_url": null
   },
   {

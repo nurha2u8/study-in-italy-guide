@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { callAgentRouter, type MessageInput } from "@/lib/agentrouter";
+import { getServerEnv } from "@/lib/server-env";
 import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayloadSize } from "@/lib/rate-limiter";
 import {
   SYSTEM_INSTRUCTIONS,
@@ -110,7 +111,7 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
       const aiReply = await callAgentRouter({
         messages: messagesInput,
         instructions: contextualInstructions,
-        model: process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol",
+        model: getServerEnv("AGENTROUTER_MODEL") || "gpt-6-astra",
       });
 
       if (aiReply && aiReply.trim()) {

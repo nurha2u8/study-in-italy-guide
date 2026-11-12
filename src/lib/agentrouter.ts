@@ -1,6 +1,7 @@
 import { readLimitedBody } from "./request-security";
 /** AgentRouter Responses transport. Credentials are read only inside a server-only boundary. */
 import { createServerOnlyFn } from "@tanstack/react-start";
+import { getServerEnv } from "@/lib/server-env";
 
 export interface MessageInput {
   role: "user" | "assistant" | "system";
@@ -61,9 +62,9 @@ export const callAgentRouter = createServerOnlyFn(async ({
   if (activeRequests >= MAX_CONCURRENT_REQUESTS) return null;
   activeRequests++;
   try {
-  let selectedModel = model || process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol";
-  const reasoningEffort = process.env["AGENTROUTER_REASONING_EFFORT"] || "low";
-  const keys = (process.env["AGENTROUTER_API_KEYS"] || process.env["AGENTROUTER_API_KEY"] || "")
+  let selectedModel = model || getServerEnv("AGENTROUTER_MODEL") || "gpt-6.1-sol";
+  const reasoningEffort = getServerEnv("AGENTROUTER_REASONING_EFFORT") || (selectedModel.includes("astra") ? "medium" : "low");
+  const keys = (getServerEnv("AGENTROUTER_API_KEYS") || getServerEnv("AGENTROUTER_API_KEY") || "")
     .split(",").map(key => key.trim()).filter(Boolean);
   if (!keys.length) {
     console.warn("AgentRouter unavailable: configure a secure connection.");

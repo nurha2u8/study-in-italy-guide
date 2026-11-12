@@ -368,7 +368,7 @@ function RootComponent() {
       </header>
 
       {/* Main Content Area (with bottom padding on mobile so content isn't covered by bottom tab bar) */}
-      <main className="min-h-[calc(100vh-280px)] pb-20 lg:pb-0">
+      <main className="min-h-[calc(100vh-280px)] pb-28 lg:pb-0">
         <Outlet />
       </main>
 

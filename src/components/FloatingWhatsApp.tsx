@@ -12,7 +12,7 @@ export function FloatingWhatsApp() {
       ref={ref}
       style={style}
       {...dragProps}
-      className={`fixed bottom-5 left-4 sm:bottom-6 sm:left-6 z-40 select-none ${
+      className={`fixed bottom-[74px] left-3 sm:bottom-6 sm:left-6 z-40 select-none ${
         isDragging ? "cursor-grabbing opacity-90 scale-105" : "cursor-grab"
       }`}
       title="Drag to reposition anywhere on screen"
@@ -24,9 +24,9 @@ export function FloatingWhatsApp() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Direct WhatsApp Counselor (Draggable)"
-        className="group relative flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2.5 text-xs font-bold shadow-xl animate-pulse-ring-wa transition-transform active:scale-95 btn-interactive"
+        className="group relative flex h-12 w-12 sm:h-auto sm:w-auto items-center justify-center sm:justify-start gap-2 rounded-full wa-brand-btn p-0 sm:px-4 sm:py-2.5 text-xs font-bold shadow-xl animate-pulse-ring-wa transition-transform active:scale-95 btn-interactive"
       >
-        <WhatsAppIcon className="h-4 w-4 fill-current shrink-0" />
+        <WhatsAppIcon className="h-5 w-5 sm:h-4 sm:w-4 fill-current shrink-0" />
         <span className="hidden sm:inline font-extrabold tracking-tight">WhatsApp Help</span>
         {/* Subtle drag handle dots */}
         <span

@@ -268,7 +268,7 @@ export function HelpMeBot() {
         ref={launcherDrag.ref}
         style={launcherDrag.style}
         {...launcherDrag.dragProps}
-        className={`fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 select-none ${
+        className={`fixed bottom-[74px] right-3 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2 select-none ${
           launcherDrag.isDragging ? "cursor-grabbing opacity-90 scale-105" : "cursor-grab"
         }`}
         title="Drag to reposition anywhere on screen"
@@ -294,18 +294,18 @@ export function HelpMeBot() {
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close Help Me Bot" : "Open Help Me Bot"}
-          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-all duration-300 hover:scale-108 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/20 btn-interactive"
+          className="relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl transition-all duration-300 hover:scale-108 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/20 btn-interactive"
         >
           {/* Active online pulse ring */}
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4">
+          <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 sm:h-4 sm:w-4">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-background"></span>
+            <span className="relative inline-flex rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 bg-emerald-500 border-2 border-background"></span>
           </span>
 
           {isOpen ? (
-            <CloseIcon className="h-6 w-6 stroke-[2.5]" />
+            <CloseIcon className="h-5 w-5 sm:h-6 sm:w-6 stroke-[2.5]" />
           ) : (
-            <Bot className="h-7 w-7" />
+            <Bot className="h-6 w-6 sm:h-7 sm:w-7" />
           )}
 
           {hasUnread && !isOpen && (
@@ -322,7 +322,7 @@ export function HelpMeBot() {
           role="dialog"
           aria-modal="false"
           aria-label="Help Me Bot Chat"
-          className="fixed bottom-20 right-3 sm:right-6 z-50 flex flex-col w-[94vw] sm:w-[420px] max-w-[420px] h-[580px] max-h-[82vh] rounded-3xl border border-border/80 bg-card/95 text-card-foreground shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 fade-in duration-200 overflow-hidden"
+          className="fixed bottom-[74px] right-2 left-2 sm:left-auto sm:right-6 z-50 flex flex-col w-auto sm:w-[420px] max-w-[420px] h-[550px] max-h-[calc(100dvh-88px)] sm:max-h-[82vh] rounded-3xl border border-border/80 bg-card/95 text-card-foreground shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 fade-in duration-200 overflow-hidden"
         >
           {/* Draggable Header */}
           <div

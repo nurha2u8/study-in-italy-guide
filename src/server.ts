@@ -4,6 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleBotApiRequest } from "./lib/bot-api";
 import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./lib/request-security";
+import { setRuntimeEnv } from "./lib/server-env";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -72,17 +73,9 @@ function applySecurityHeaders(response: Response): Response {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    // Populate process.env from Cloudflare Worker env bindings if available
+    // Populate runtime env bindings from Cloudflare Worker/Pages env
     if (env && typeof env === "object") {
-      try {
-        for (const [key, value] of Object.entries(env as Record<string, unknown>)) {
-          if (typeof value === "string" && !process.env[key]) {
-            process.env[key] = value;
-          }
-        }
-      } catch {
-        // Ignore in strict immutable environments
-      }
+      setRuntimeEnv(env);
     }
 
     if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {

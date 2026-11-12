@@ -1,4 +1,5 @@
 import { createServerOnlyFn } from "@tanstack/react-start";
+import { getServerEnv } from "@/lib/server-env";
 /** Per-instance throttling. Edge and shared limits are required for distributed attacks. */
 
 export interface RateLimitConfig {
@@ -64,8 +65,10 @@ export interface RateLimitCheckResult {
 export type TrustedProxy = "none" | "cloudflare" | "forwarded";
 
 function configuredProxy(): TrustedProxy {
-  const value = typeof process !== "undefined" ? process.env["TRUSTED_PROXY_HEADERS"] : undefined;
-  return value === "cloudflare" || value === "forwarded" ? value : "none";
+  const value = typeof process !== "undefined" ? (process.env["TRUSTED_PROXY_HEADERS"] || getServerEnv("TRUSTED_PROXY_HEADERS")) : getServerEnv("TRUSTED_PROXY_HEADERS");
+  if (value === "cloudflare" || value === "forwarded" || value === "none") return value;
+  // Cloudflare Pages / Workers is the primary hosting platform; default to "cloudflare"
+  return "cloudflare";
 }
 
 function normalizeIp(value: string | undefined): string | undefined {

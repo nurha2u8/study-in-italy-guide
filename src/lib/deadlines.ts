@@ -1,5 +1,20 @@
 export type CallStatus = "open" | "soon" | "upcoming" | "closed" | "tba";
 
+/**
+ * Safely decodes common HTML entities (e.g. &#038;, &amp;, &quot;) into clean plain text.
+ */
+export function decodeHtmlEntities(str: string | null | undefined): string {
+  if (!str) return "";
+  return str
+    .replace(/&#038;/g, "&")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
 export interface CallRow {
   id: string;
   num?: number;

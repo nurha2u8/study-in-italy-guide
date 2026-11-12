@@ -198,7 +198,7 @@ export function Page() {
                     <div className="flex items-center justify-between">
                       <span>Bachelor's Req:</span>
                       <span className="font-semibold text-sky-800 dark:text-sky-300">
-                        High School GPA · IELTS Mandatory
+                        12-Yr GPA · IELTS Mandatory (No MOI)
                       </span>
                     </div>
                     <div className="flex items-center justify-between">

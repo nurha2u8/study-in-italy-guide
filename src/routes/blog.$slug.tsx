@@ -240,21 +240,25 @@ function Page() {
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Bachelor's Cutoff</span>
-                  <span className="font-bold text-sky-800 dark:text-sky-300">GPA · IELTS Mandatory</span>
+                  <span className="font-bold text-sky-800 dark:text-sky-300 text-right">
+                    12-Yr GPA · IELTS Only (No MOI)
+                  </span>
                 </div>
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">Master's CGPA</span>
-                  <span className="font-bold text-primary">{formatCgpaDisplay(u.cgpa)}</span>
+                  <span className="text-muted-foreground">Master's Cutoff</span>
+                  <span className="font-bold text-primary text-right">
+                    CGPA {formatCgpaDisplay(u.cgpa)}
+                  </span>
                 </div>
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">English Proof</span>
-                  <span className="font-bold text-foreground truncate max-w-[150px]" title={u.english}>
+                  <span className="text-muted-foreground">Uni English Proof</span>
+                  <span className="font-bold text-foreground truncate max-w-[150px] text-right" title={u.english}>
                     {formatEnglishDisplay(u.english)}
                   </span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Embassy Visa Rule</span>
-                  <span className="font-bold text-destructive">IELTS 6.0 Mandatory</span>
+                  <span className="font-bold text-destructive text-right">IELTS 6.0 Min Mandatory</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Scholarship</span>

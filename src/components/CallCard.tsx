@@ -1,4 +1,4 @@
-import { callStatus, daysLeft, STATUS_LABEL, parseFee, type CallRow, type CallStatus } from "@/lib/deadlines";
+import { callStatus, daysLeft, STATUS_LABEL, parseFee, decodeHtmlEntities, type CallRow, type CallStatus } from "@/lib/deadlines";
 import { bySlug } from "@/data/universities";
 import { Link } from "@tanstack/react-router";
 import { ShieldCheck, HelpCircle, ExternalLink, ArrowRight, Check, Sparkles } from "@/components/Icons";
@@ -43,21 +43,21 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
     <div className={`flex flex-col justify-between rounded-3xl border border-border/80 bg-card p-5 shadow-soft card-hover-lift transition-all ${s === "closed" ? "opacity-75" : ""}`}>
       <div>
         {/* Header with Title & Live Status */}
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="max-w-[75%]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
             {showUni && (
               u ? (
-                <Link to="/blog/$slug" params={{ slug: u.slug }} className="font-display text-lg font-bold text-foreground hover:text-primary transition-colors line-clamp-1">
-                  {uniTitle}
+                <Link to="/blog/$slug" params={{ slug: u.slug }} className="font-display text-base sm:text-lg font-bold text-foreground hover:text-primary transition-colors line-clamp-2">
+                  {decodeHtmlEntities(uniTitle)}
                 </Link>
               ) : (
-                <span className="font-display text-lg font-bold text-foreground line-clamp-1">
-                  {uniTitle}
+                <span className="font-display text-base sm:text-lg font-bold text-foreground line-clamp-2">
+                  {decodeHtmlEntities(uniTitle)}
                 </span>
               )
             )}
             <p className="mt-0.5 text-xs font-semibold text-muted-foreground">
-              {call.call_name}{u ? ` · ${u.city}` : ""}
+              {decodeHtmlEntities(call.call_name)}{u ? ` · ${u.city}` : ""}
             </p>
           </div>
           <StatusBadge status={s} />
@@ -136,7 +136,11 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
           </div>
         </div>
 
-        {call.notes && <p className="mt-3 text-xs text-muted-foreground leading-relaxed line-clamp-2">{call.notes}</p>}
+        {call.notes && (
+          <p className="mt-3 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+            {decodeHtmlEntities(call.notes)}
+          </p>
+        )}
       </div>
 
       {/* Footer Actions: Guide Link & Official Portal Button */}
