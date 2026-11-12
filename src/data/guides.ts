@@ -232,7 +232,7 @@ export const guides: Guide[] = [
           "3-year doctoral research degree (EQF Level 8) awarded as 'Dottorato di Ricerca', globally recognized across academia and industry.",
           "100% Fully Funded: Every standard doctoral position with scholarship (posto con borsa) receives a statutory tax-free monthly stipend.",
           "Active integration in European research networks: Horizon Europe, PNRR, Marie Skłodowska-Curie partnerships, and joint dual-degrees (co-tutelle de thèse).",
-          "Full social rights: Free Italian national healthcare (SSN), social security contributions (INPS Gestione Separata), and pension credits.",
+          "Social security & healthcare: Enrollment in INPS Gestione Separata for pension contributions and parental protections. Non-EU doctoral fellows with a study permit can register voluntarily with the Italian National Health Service (SSN) for an annual statutory student fee (approx. €700/year under current regulations) or purchase private health insurance, depending on university guidelines.",
           "Complete tuition waiver: You pay zero university tuition (only ~€140–€160/year regional stamp duty, often reimbursed).",
         ],
       },
@@ -249,8 +249,8 @@ export const guides: Guide[] = [
         h: "Eligibility & Academic Requirements",
         list: [
           "Master's Degree: 2-year Master's degree (Laurea Magistrale, 120 ECTS) or recognized foreign equivalent following a 3–4 year Bachelor's (total 5 years of university education).",
-          "Graduating Students Allowed: You can apply even before finishing your Master's, provided you defend your thesis before October 31 of the intake year.",
-          "English Proficiency: Most PhD programs are conducted 100% in English. B2 or C1 proficiency is required (IELTS 6.0–6.5+, TOEFL 80+, or Medium of Instruction / MOI certificate).",
+          "Graduating Students Allowed: Many calls allow pending Master's students to apply provided you obtain your degree before the specific deadline in that university's call (usually between September 30 and October 31 of the intake year). Always verify the exact cutoff in the official Bando.",
+          "English Proficiency: Most PhD programs are conducted 100% in English. B2 or C1 proficiency is required (IELTS 6.0–6.5+, TOEFL 80+, or Medium of Instruction / MOI certificate). Some disciplines may require Italian language skills.",
           "No Age Limits: Italian public university doctoral admissions have strictly no age limit.",
         ],
       },
@@ -286,7 +286,7 @@ export const guides: Guide[] = [
       {
         h: "Visa, Italian Permesso & Career Advantages",
         list: [
-          "Simplified Visa: Your official admission letter and scholarship award decree (decreto di ammissione con borsa) prove complete financial solvency, exempting you from standard student bank balance requirements at the Embassy/VFS.",
+          "Visa Financial Documentation: The official scholarship award decree (decreto di ammissione con borsa) serves as strong proof of financial subsistence. However, embassies (such as the Embassy of Italy in Dhaka) still require applicants to submit standard financial solvency evidence, sponsor documents, and family bank records per their official student visa checklist.",
           "Permesso di Soggiorno: Apply for a Permit of Stay for Study or Scientific Research (Permesso per Studio / Ricerca) within 8 working days in Italy.",
           "Post-PhD 1-Year Job Search Visa: Italian immigration law allows PhD graduates to obtain a 12-month permit to seek work or establish a startup (Permesso di Soggiorno per Ricerca Lavoro o Imprenditorialità), paving the way for EU permanent residency.",
         ],

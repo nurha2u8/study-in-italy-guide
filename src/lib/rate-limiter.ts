@@ -98,16 +98,17 @@ export function extractClientIp(headers?: Headers | Record<string, string | unde
     return normalizeIp(getHeader("cf-connecting-ip")) ?? "default-edge-client";
   }
 
-  // X-Forwarded-For (take the first IP in the list)
+  // Prefer X-Real-IP when trustedProxy is forwarded (tamper-proof single value set directly by reverse proxy)
+  const realIp = trustedProxy === "forwarded" ? normalizeIp(getHeader("x-real-ip")) : undefined;
+  if (realIp) return realIp.trim();
+
+  // X-Forwarded-For fallback
   const forwarded = trustedProxy === "forwarded" ? getHeader("x-forwarded-for") : undefined;
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
     const normalized = normalizeIp(first);
     if (normalized) return normalized;
   }
-
-  const realIp = trustedProxy === "forwarded" ? normalizeIp(getHeader("x-real-ip")) : undefined;
-  if (realIp) return realIp.trim();
 
   return "default-edge-client";
 }

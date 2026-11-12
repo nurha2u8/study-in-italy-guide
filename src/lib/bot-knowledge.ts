@@ -118,8 +118,99 @@ export function generateSmartEducationalFallback(
   // Detect Bengali language in either current message or conversation history
   const isBengali = /[\u0980-\u09FF]/.test(query) || /[\u0980-\u09FF]/.test(priorUserText);
 
-  // 1. Specific university inquiry
+  // 1. PhD / Doctorate (Dottorato di Ricerca) Inquiry
+  // Check PhD before generic university overview so queries like "PhD at Padua" or "Padua PhD" get specialized doctoral guidance
+  const isDirectPhd =
+    q.includes("phd") ||
+    q.includes("dottorato") ||
+    q.includes("doctorate") ||
+    q.includes("doctoral") ||
+    q.includes("পিএইচডি") ||
+    q.includes("ডক্টরেট") ||
+    q.includes("research proposal") ||
+    q.includes("bando di dottorato");
+
+  const isMasterOrBachelorExplicit =
+    q.includes("master") ||
+    q.includes("bachelor") ||
+    q.includes("মাস্টার্স") ||
+    q.includes("ব্যাচেলর") ||
+    q.includes("undergraduate") ||
+    q.includes("hsc");
+
+  const isPhd = isDirectPhd || (!isMasterOrBachelorExplicit && fullContext.includes("phd") && (q.includes("stipend") || q.includes("eligibility") || q.includes("apply") || q.includes("interview") || q.includes("supervisor")));
+
   const matchedUnis = findRelevantUniversities(query);
+
+  if (isPhd) {
+    const uniPrefixBn = matchedUnis.length > 0 ? `**${matchedUnis[0]!.name}** সহ ` : "";
+    const uniPrefixEn = matchedUnis.length > 0 ? ` at **${matchedUnis[0]!.name}** and` : "";
+
+    if (isBengali) {
+      return `${uniPrefixBn}ইতালির সরকারি বিশ্ববিদ্যালয়ে পিএইচডি (Dottorato di Ricerca) ও ১০০% ফান্ডেড স্কলারশিপের বিস্তারিত তথ্য:
+
+🎓 **ইতালিয়ান পিএইচডি ডিগ্রির প্রধান সুবিধাসমূহ:**
+• **ডিগ্রির মান ও সময়কাল:** ৩ বছর মেয়াদী ডক্টরেট ডিগ্রি (EQF Level 8), যা বিশ্বব্যাপী সমাদৃত ও ইউরোপীয় ইউনিয়নে স্বীকৃত।
+• **১০০% টিউশন ফি ফ্রি:** পিএইচডি শিক্ষার্থীদের কোনো প্রকার টিউশন ফি দিতে হয় না।
+• **ট্যাক্স-ফ্রি মাসিক ভাতা (Stipend):** সরকারি নিয়ম (MUR Decree 247/2022) অনুযায়ী প্রতিটি ফান্ডেড পিএইচডি পজিশনে প্রতি মাসে সম্পূর্ণ করমুক্ত **€1,200 থেকে €1,650 (প্রায় ১,৫০,০০০ – ২,১০,০০০ টাকা)** সরাসরি ব্যাংক অ্যাকাউন্টে জমা হয়!
+• **বিদেশ রিসার্চ বোনাস (+50% এক্সট্রা):** পিএইচডি চলাকালীন ইতালি ব্যতীত অন্য যেকোনো দেশে (সর্বোচ্চ ১২ মাস) গবেষণার কাজে গেলে মাসিক বৃত্তির ওপর অতিরিক্ত **৫০% বৃদ্ধি (মাসে অতিরিক্ত প্রায় €600 বা ৭৫,০০০ টাকা)** প্রদান করা হয়।
+• **বার্ষিক রিসার্চ বাজেট:** কনফারেন্স, ট্রাভেল ও জার্নাল পাবলিকেশনের জন্য প্রতি বছর কমপক্ষে **€1,624 (প্রায় ২ লাখ টাকা)** অতিরিক্ত গবেষণা বাজেট বরাদ্দ থাকে।
+• **স্বাস্থ্যসেবা ও সুরক্ষা:** INPS Gestione Separata-এর আওতায় পেনশন ও সামাজিক সুরক্ষা। নন-ইইউ শিক্ষার্থীরা নামমাত্র ফি বা প্রাইভেট হেলথ ইন্স্যুরেন্সের মাধ্যমে স্বাস্থ্যসেবা পেতে পারেন।
+
+📋 **যোগ্যতা ও আবেদনের শর্তাবলী:**
+1. **শিক্ষাগত যোগ্যতা:** ২ বছরের মাস্টার্স ডিগ্রি (120 ECTS বা সমমান)। যারা মাস্টার্স শেষ করছেন, তারাও আবেদন করতে পারেন যদি নির্দিষ্ট বিশ্ববিদ্যালয়ের কলের ডেডলাইনের মধ্যে (সাধারণত ৩০ সেপ্টেম্বর বা ৩১ অক্টোবরের মধ্যে) ডিগ্রি সম্পন্ন হয়।
+2. **ইংরেজি প্রফিসিয়েন্সি:** বেশিরভাগ প্রোগ্রাম সম্পূর্ণ ইংরেজিতে পরিচালিত হয় (IELTS 6.0–6.5 বা MOI সাধারণত গৃহীত)। তবে কিছু প্রোগ্রাম ইতালিয়ান ভাষায় হতে পারে, এবং ভিসার ক্ষেত্রে দূতাবাস নির্দেশিকা (যেমন ঢাকাস্থ ইতালি দূতাবাস) যাচাই করা জরুরি।
+3. **কোনো বয়সসীমা নেই:** ইতালির পাবলিক বিশ্ববিদ্যালয়ে পিএইচডি ভর্তিতে বয়সের কোনো সীমাবদ্ধতা নেই।
+
+🗓️ **আবেদনের সময়সূচি ও সিলেকশন প্রক্রিয়া:**
+• প্রতি বছর **মার্চ থেকে জুলাই** মাসের মধ্যে বিশ্ববিদ্যালয়গুলো তাদের অফিশিয়াল *Bando di Dottorato* প্রকাশ করে, এবং নভেম্বর থেকে সেশন শুরু হয়।
+• **প্রয়োজনীয় ডকুমেন্টস:** ৩–৫ পৃষ্ঠার রিসার্চ প্রপোজাল (Progetto di Ricerca), একাডেমিক সিভি (Europass বা standard), ১–২টি রেকমেন্ডেশন লেটার এবং মাস্টার্স ট্রান্সক্রিপ্ট/CIMEA।
+• **সিলেকশন ধাপ:** (১) কোয়ালিফিকেশন ও প্রপোজাল স্কোরিং (Stage 1), এবং (২) অনলাইন ইন্টারভিউ/মৌখিক ডিফেন্স (MS Teams বা Zoom-এ ইংরেজিতে)।
+
+🏛️ **শীর্ষস্থানীয় পিএইচডি ইনস্টিটিউশন:**
+• Politecnico di Milano ও Politecnico di Torino (ইঞ্জিনিয়ারিং ও টেকনোলজি)
+• University of Bologna, University of Padua, Sapienza Rome ও University of Milan
+• Scuola Normale Superiore di Pisa ও Scuola Superiore Sant'Anna (বিশ্বমানের এলিট ডক্টরাল স্কুল, যেখানে অতিরিক্ত আবাসন ও খাবার সুবিধা থাকে)
+• National PhD Programmes: কৃত্রিম বুদ্ধিমত্তা (PhD-AI.it) ও সাস্টেইনেবল ডেভেলপমেন্ট (PhD-SDC)।
+
+💡 **ভিসা ও আর্থিক প্রমাণ:** অফিসিয়াল স্কলারশিপ ডিক্রি (Decreto di ammissione con borsa) ফান্ডিংয়ের প্রধান প্রমাণ হিসেবে কাজ করে। তবে দূতাবাস (যেমন ঢাকাস্থ ইতালি দূতাবাস) তাদের স্টুডেন্ট ভিসা চেকলিস্ট অনুযায়ী ব্যাংক ব্যালেন্স ও স্পন্সর সংক্রান্ত সাধারণ আর্থিক প্রমাণপত্রও চাইতে পারে। পিএইচডি শেষে ১ বছরের পোস্ট-স্টাডি ওয়ার্ক পারমিট (Permesso per Ricerca Lavoro) নিয়ে ইউরোপে ক্যারিয়ার গড়া যায়।
+
+সম্পূর্ণ আবেদন পদ্ধতি ও প্রপোজাল গাইডলাইন দেখতে আমাদের [PhD in Italy Guide](/guides/phd-in-italy) ভিজিট করুন অথবা জরুরি পরামর্শের জন্য হোয়াটসঅ্যাপে (+880 1410-005623) মেসেজ দিন!`;
+    }
+
+    return `Italian public universities${uniPrefixEn} offer world-class, 100% fully funded PhD programmes (Dottorato di Ricerca) with generous monthly stipends and comprehensive research support:
+
+🎓 **Core Highlights & Funding:**
+• **3-Year Research Doctorate (EQF Level 8):** Globally accredited across academia, research laboratories, and European industry.
+• **100% Tuition Fee Exemption:** Complete waiver of annual university tuition fees.
+• **Tax-Free Monthly Stipend:** Under MUR Ministerial Decree 247/2022, standard doctoral scholarships provide approx. **€1,200 to €1,250 net/month**. PNRR and industry-backed grants reach **€1,400 to €1,650+ net/month** deposited tax-free into your Italian bank account.
+• **+50% Stipend Increase for Research Abroad:** If you conduct research, lab experiments, or archival work outside Italy (up to 12 months, or 18 in co-tutelle), your monthly grant legally increases by **50% (approx. +€600/month extra)**.
+• **Annual Research Budget:** Every PhD candidate receives a dedicated research budget of at least 10% of the scholarship (approx. **€1,624/year**) for international conferences, travel, hardware, and open-access publishing.
+• **Social Security & Healthcare:** Full INPS Gestione Separata pension contributions; voluntary SSN health coverage or private health insurance applies per institutional guidance.
+
+📋 **Eligibility & Entry Requirements:**
+1. **Academic Degree:** A 2-year Master's degree (Laurea Magistrale / 120 ECTS or foreign equivalent following a 3–4 year Bachelor's).
+2. **Graduating Students Welcome:** Pending graduates can apply provided they complete their degree by the deadline specified in that university's call (usually by September 30 or October 31).
+3. **English Proficiency:** English-taught programmes require B2/C1 proficiency (IELTS 6.0–6.5+, TOEFL 80+, or Medium of Instruction / MOI certificate). Verify if your target consulate (e.g. Italian Embassy in Dhaka) specifically asks for IELTS for visa processing.
+4. **No Age Limit:** Strictly zero age restrictions for doctoral admissions in Italy.
+
+🗓️ **Application Timeline & Selection:**
+• **Intake Calls (Bandi di Dottorato):** Annual calls for applications are published between **March and July** for enrollment beginning in November (Cycles 40, 41, 42).
+• **Required Dossier:** 3–5 page Research Proposal (*Progetto di Ricerca*), Academic CV (Europass or standard format), 1–2 Reference Letters, and Master's Transcripts/CIMEA.
+• **Evaluation Stages:** Stage 1 is the assessment of qualifications & proposal (scored out of 40–60 pts); shortlisted candidates proceed to Stage 2: an online interview/oral defense conducted via MS Teams or Zoom in English.
+
+🏛️ **Top Doctoral Institutions:**
+• **Engineering & Tech:** Politecnico di Milano, Politecnico di Torino, University of Bologna.
+• **Comprehensive Sciences:** University of Padua, Sapienza University of Rome, University of Milan, University of Pisa.
+• **Elite Research Schools:** Scuola Normale Superiore di Pisa (SNS), Scuola Superiore Sant'Anna, SISSA Trieste (offering higher stipends and free student housing/meals).
+• **National PhDs:** Inter-university PhDs in Artificial Intelligence (PhD-AI.it), Sustainable Development (PhD-SDC), and Space Science.
+
+💡 **Visa Financial Documentation:** The official scholarship award decree serves as primary evidence of financial support. However, embassies (including the Embassy of Italy in Dhaka) still require standard financial solvency documents and bank statements per their official checklist. Upon graduation, Italy grants a 1-year post-study job search visa (*Permesso di Soggiorno per Ricerca Lavoro*).
+
+Read our complete step-by-step [PhD in Italy Guide](/guides/phd-in-italy) or message our helpline on WhatsApp (+880 1410-005623) for research proposal review!`;
+  }
+
+  // 1b. Specific university inquiry
   if (
     matchedUnis.length > 0 &&
     !q.includes("best university") &&
@@ -158,83 +249,6 @@ export function generateSmartEducationalFallback(
 • **Regional Scholarship:** Eligible for 100% regional DSU scholarship (tuition waiver + annual cash grant up to €8,500)
 
 Explore the full program catalog and intake rounds on our [${u.name} Guide](/blog/${u.slug}). Would you like me to evaluate your profile for this university?`;
-  }
-
-  // 1b. PhD / Doctorate (Dottorato di Ricerca) Inquiry
-  const isPhd =
-    fullContext.includes("phd") ||
-    fullContext.includes("dottorato") ||
-    fullContext.includes("doctorate") ||
-    fullContext.includes("doctoral") ||
-    fullContext.includes("পিএইচডি") ||
-    fullContext.includes("ডক্টরেট") ||
-    fullContext.includes("গবেষণা") ||
-    fullContext.includes("research proposal") ||
-    fullContext.includes("bando di dottorato");
-
-  if (isPhd) {
-    if (isBengali) {
-      return `ইতালির সরকারি বিশ্ববিদ্যালয়ে পিএইচডি (Dottorato di Ricerca) ও ১০০% ফান্ডেড স্কলারশিপের বিস্তারিত তথ্য:
-
-🎓 **ইতালিয়ান পিএইচডি ডিগ্রির প্রধান সুবিধাসমূহ:**
-• **ডিগ্রির মান ও সময়কাল:** ৩ বছর মেয়াদী ডক্টরেট ডিগ্রি (EQF Level 8), যা বিশ্বব্যাপী সমাদৃত ও ইউরোপীয় ইউনিয়নে স্বীকৃত।
-• **১০০% টিউশন ফি ফ্রি:** পিএইচডি শিক্ষার্থীদের কোনো প্রকার টিউশন ফি দিতে হয় না।
-• **ট্যাক্স-ফ্রি মাসিক ভাতা (Stipend):** সরকারি নিয়ম (MUR Decree 247/2022) অনুযায়ী প্রতিটি ফান্ডেড পিএইচডি পজিশনে প্রতি মাসে সম্পূর্ণ করমুক্ত **€1,200 থেকে €1,650 (প্রায় ১,৫০,০০০ – ২,১০,০০০ টাকা)** সরাসরি ব্যাংক অ্যাকাউন্টে জমা হয়!
-• **বিদেশ রিসার্চ বোনাস (+50% এক্সট্রা):** পিএইচডি চলাকালীন ইতালি ব্যতীত অন্য যেকোনো দেশে (সর্বোচ্চ ১২ মাস) গবেষণার কাজে গেলে মাসিক বৃত্তির ওপর অতিরিক্ত **৫০% বৃদ্ধি (মাসে অতিরিক্ত প্রায় €600 বা ৭৫,০০০ টাকা)** প্রদান করা হয়।
-• **বার্ষিক রিসার্চ বাজেট:** কনফারেন্স, ট্রাভেল ও জার্নাল পাবলিকেশনের জন্য প্রতি বছর কমপক্ষে **€1,624 (প্রায় ২ লাখ টাকা)** অতিরিক্ত গবেষণা বাজেট বরাদ্দ থাকে।
-• **বিনামূল্যে জাতীয় স্বাস্থ্যসেবা (SSN):** বিনামূল্যে ইতালির স্বাস্থ্যবীমা কার্ড ও পেনশন কন্ট্রিবিউশন প্রদান করা হয়।
-
-📋 **যোগ্যতা ও আবেদনের শর্তাবলী:**
-1. **শিক্ষাগত যোগ্যতা:** ২ বছরের মাস্টার্স ডিগ্রি (120 ECTS বা সমমান)। যারা চলতি বছরের ৩১ অক্টোবরের মধ্যে মাস্টার্স থিসিস ডিফেন্স করবেন, তারাও আবেদন করতে পারবেন!
-2. **ইংরেজি প্রফিসিয়েন্সি:** প্রোগ্রামগুলো সম্পূর্ণ ইংরেজিতে পরিচালিত হয়। IELTS 6.0–6.5 বা পূর্ববর্তী বিশ্ববিদ্যালয়ের MOI সার্টিফিকেট গ্রহণযোগ্য।
-3. **কোনো বয়সসীমা নেই:** ইতালির পাবলিক বিশ্ববিদ্যালয়ে পিএইচডি ভর্তিতে বয়সের কোনো সীমাবদ্ধতা নেই।
-
-🗓️ **আবেদনের সময়সূচি ও সিলেকশন প্রক্রিয়া:**
-• প্রতি বছর **মার্চ থেকে জুলাই** মাসের মধ্যে বিশ্ববিদ্যালয়গুলো তাদের অফিশিয়াল *Bando di Dottorato* প্রকাশ করে, এবং নভেম্বর থেকে সেশন শুরু হয়।
-• **প্রয়োজনীয় ডকুমেন্টস:** ৩–৫ পৃষ্ঠার রিসার্চ প্রপোজাল (Progetto di Ricerca), একাডেমিক সিভি (Europass বা standard), ১–২টি রেকমেন্ডেশন লেটার এবং মাস্টার্স ট্রান্সক্রিপ্ট/CIMEA।
-• **সিলেকশন ধাপ:** (১) কোয়ালিফিকেশন ও প্রপোজাল স্কোরিং (Stage 1), এবং (২) অনলাইন ইন্টারভিউ/মৌখিক ডিফেন্স (MS Teams বা Zoom-এ ইংরেজিতে)।
-
-🏛️ **শীর্ষস্থানীয় পিএইচডি ইনস্টিটিউশন:**
-• Politecnico di Milano ও Politecnico di Torino (ইঞ্জিনিয়ারিং ও টেকনোলজি)
-• University of Bologna, University of Padua, Sapienza Rome ও University of Milan
-• Scuola Normale Superiore di Pisa ও Scuola Superiore Sant'Anna (বিশ্বমানের এলিট ডক্টরাল স্কুল, যেখানে অতিরিক্ত আবাসন ও খাবার সুবিধা থাকে)
-• National PhD Programmes: কৃত্রিম বুদ্ধিমত্তা (PhD-AI.it) ও সাস্টেইনেবল ডেভেলপমেন্ট (PhD-SDC)।
-
-💡 **ভিসা সুবিধা:** পিএইচডির অফিসিয়াল অ্যাডমিশন ডিক্রি (Decreto di ammissione con borsa) থাকায় এম্বাসিতে আলাদা কোনো ব্যক্তিগত ব্যাংক সলভেন্সি দেখাতে হয় না। পিএইচডি শেষে ১ বছরের পোস্ট-স্টাডি ওয়ার্ক পারমিট (Permesso per Ricerca Lavoro) নিয়ে ইউরোপে ক্যারিয়ার গড়া যায়।
-
-সম্পূর্ণ আবেদন পদ্ধতি ও প্রপোজাল গাইডলাইন দেখতে আমাদের [PhD in Italy Guide](/guides/phd-in-italy) ভিজিট করুন অথবা জরুরি পরামর্শের জন্য হোয়াটসঅ্যাপে (+880 1410-005623) মেসেজ দিন!`;
-    }
-
-    return `Italian public universities offer world-class, 100% fully funded PhD programmes (Dottorato di Ricerca) with generous monthly stipends and comprehensive research support:
-
-🎓 **Core Highlights & Funding:**
-• **3-Year Research Doctorate (EQF Level 8):** Globally accredited across academia, research laboratories, and European industry.
-• **100% Tuition Fee Exemption:** Complete waiver of annual university tuition fees.
-• **Tax-Free Monthly Stipend:** Under MUR Ministerial Decree 247/2022, standard doctoral scholarships provide approx. **€1,200 to €1,250 net/month**. PNRR and industry-backed grants reach **€1,400 to €1,650+ net/month** deposited tax-free into your Italian bank account.
-• **+50% Stipend Increase for Research Abroad:** If you conduct research, lab experiments, or archival work outside Italy (up to 12 months, or 18 in co-tutelle), your monthly grant legally increases by **50% (approx. +€600/month extra)**.
-• **Annual Research Budget:** Every PhD candidate receives a dedicated research budget of at least 10% of the scholarship (approx. **€1,624/year**) for international conferences, travel, hardware, and open-access publishing.
-• **Full Social & Healthcare Rights:** Free Italian national healthcare (SSN) coverage, Italian social security contributions (INPS Gestione Separata), and parental leave.
-
-📋 **Eligibility & Entry Requirements:**
-1. **Academic Degree:** A 2-year Master's degree (Laurea Magistrale / 120 ECTS or foreign equivalent following a 3–4 year Bachelor's).
-2. **Graduating Students Welcome:** You can apply even if your Master's thesis defense is pending, provided you graduate before October 31 of the intake year!
-3. **English Proficiency:** English-taught programmes require B2/C1 proficiency (IELTS 6.0–6.5+, TOEFL 80+, or Medium of Instruction / MOI certificate).
-4. **No Age Limit:** Strictly zero age restrictions for doctoral admissions in Italy.
-
-🗓️ **Application Timeline & Selection:**
-• **Intake Calls (Bandi di Dottorato):** Annual calls for applications are published between **March and July** for enrollment beginning in November (Cycles 40, 41, 42).
-• **Required Dossier:** 3–5 page Research Proposal (*Progetto di Ricerca*), Academic CV (Europass or standard format), 1–2 Reference Letters, and Master's Transcripts/CIMEA.
-• **Evaluation Stages:** Stage 1 is the assessment of qualifications & proposal (scored out of 40–60 pts); shortlisted candidates proceed to Stage 2: an online interview/oral defense conducted via MS Teams or Zoom in English.
-
-🏛️ **Top Doctoral Institutions:**
-• **Engineering & Tech:** Politecnico di Milano, Politecnico di Torino, University of Bologna.
-• **Comprehensive Sciences:** University of Padua, Sapienza University of Rome, University of Milan, University of Pisa.
-• **Elite Research Schools:** Scuola Normale Superiore di Pisa (SNS), Scuola Superiore Sant'Anna, SISSA Trieste (offering higher stipends and free student housing/meals).
-• **National PhDs:** Inter-university PhDs in Artificial Intelligence (PhD-AI.it), Sustainable Development (PhD-SDC), and Space Science.
-
-💡 **Visa Advantage:** The official scholarship decree satisfies financial solvency at the Italian Embassy/VFS—no heavy frozen bank deposits required. Upon graduation, Italy grants a 1-year post-study job search visa (*Permesso di Soggiorno per Ricerca Lavoro*).
-
-Read our complete step-by-step [PhD in Italy Guide](/guides/phd-in-italy) or message our helpline on WhatsApp (+880 1410-005623) for research proposal review!`;
   }
 
   // 2. Profile or Subject Search: Marketing Department Focus

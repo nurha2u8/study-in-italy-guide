@@ -81,7 +81,7 @@ export const submitReview = createServerFn({ method: "POST" })
     try {
       const client = getSubmissionSupabaseClient();
       if (!client) {
-        return { success: true };
+        return { success: false, error: "Review service is temporarily unavailable. Please try again later." };
       }
 
       const { error } = await client.from("reviews").insert({
@@ -148,7 +148,7 @@ export const submitProgramReport = createServerFn({ method: "POST" })
     try {
       const client = getSubmissionSupabaseClient();
       if (!client) {
-        return { success: true };
+        return { success: false, error: "Report service is temporarily unavailable. Please try again later." };
       }
 
       const { error } = await client.from("program_reports").insert({
