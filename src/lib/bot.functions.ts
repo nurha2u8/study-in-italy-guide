@@ -5,6 +5,7 @@ import { checkRateLimit, SECURITY_TIERS, getClientIpFromContext, validatePayload
 import {
   SYSTEM_INSTRUCTIONS,
   NON_STUDY_REFUSAL_MESSAGE,
+  NON_STUDY_REFUSAL_MESSAGE_BN,
   isExplicitNonStudyTopic,
   findRelevantUniversities,
   generateSmartEducationalFallback,
@@ -79,9 +80,10 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
     const query = lastUserMessage.content.toLowerCase();
 
     // Fast local heuristic to block explicit non-study topics immediately
-    if (isExplicitNonStudyTopic(query)) {
+    if (isExplicitNonStudyTopic(query, data.messages)) {
+      const isBengali = /[\u0980-\u09FF]/.test(lastUserMessage.content);
       return {
-        reply: NON_STUDY_REFUSAL_MESSAGE,
+        reply: isBengali ? NON_STUDY_REFUSAL_MESSAGE_BN : NON_STUDY_REFUSAL_MESSAGE,
       };
     }
 
@@ -108,7 +110,7 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
       const aiReply = await callAgentRouter({
         messages: messagesInput,
         instructions: contextualInstructions,
-        model: process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol",
+        model: process.env["AGENTROUTER_MODEL"] || "gpt-6-astra",
       });
 
       if (aiReply && aiReply.trim()) {

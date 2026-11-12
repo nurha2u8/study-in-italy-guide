@@ -67,15 +67,30 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <h2 className="text-3xl font-bold">Your journey</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {guides.map((g, i) => (
-            <Link key={g.slug} to="/guides/$slug" params={{ slug: g.slug }} className="group rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft">
-              <p className="text-xs font-bold uppercase tracking-wider text-olive">{String(i + 1).padStart(2, "0")} · {g.category}</p>
-              <h3 className="mt-2 text-lg font-semibold group-hover:text-primary">{g.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{g.summary}</p>
+        <div className="flex items-end justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-primary">Official Guides & Tutorials</p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Your journey</h2>
+          </div>
+          <Link to="/guides" className="text-xs sm:text-sm font-semibold text-primary hover:underline">All guides ({guides.length}) →</Link>
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {guides.slice(0, 6).map((g, i) => (
+            <Link key={g.slug} to="/guides/$slug" params={{ slug: g.slug }} className="group rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft flex flex-col justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-olive">{String(i + 1).padStart(2, "0")} · {g.category}</p>
+                <h3 className="mt-2 text-base sm:text-lg font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">{g.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{g.summary}</p>
+              </div>
+              <span className="mt-4 inline-flex items-center text-xs font-bold text-primary group-hover:translate-x-1 transition-transform">Read guide →</span>
             </Link>
           ))}
+        </div>
+        <div className="mt-6 text-center">
+          <Link to="/guides" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-2.5 text-xs font-bold text-foreground hover:bg-muted hover:border-primary/40 transition shadow-2xs">
+            <span>Explore all {guides.length} step-by-step guides (CIMEA, Visa, DOV, DSU, PhD)</span>
+            <span>→</span>
+          </Link>
         </div>
       </section>
       <HomeExtras />

@@ -4,6 +4,7 @@ import { checkRateLimit, SECURITY_TIERS, extractClientIp, validatePayloadSize } 
 import {
   SYSTEM_INSTRUCTIONS,
   NON_STUDY_REFUSAL_MESSAGE,
+  NON_STUDY_REFUSAL_MESSAGE_BN,
   isExplicitNonStudyTopic,
   findRelevantUniversities,
   generateSmartEducationalFallback
@@ -107,10 +108,11 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
   const query = lastUserMessage.content;
 
   // 3. Strict Non-Study Guardrail Refusal
-  if (isExplicitNonStudyTopic(query)) {
+  if (isExplicitNonStudyTopic(query, finalMessages)) {
+    const isBengali = /[\u0980-\u09FF]/.test(query);
     return new Response(
       JSON.stringify({
-        reply: NON_STUDY_REFUSAL_MESSAGE,
+        reply: isBengali ? NON_STUDY_REFUSAL_MESSAGE_BN : NON_STUDY_REFUSAL_MESSAGE,
       }),
       { status: 200, headers: jsonHeaders }
     );
@@ -139,12 +141,12 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
     content: m.content,
   }));
 
-  // 5. Query AgentRouter with Fast gpt-6.1-sol & Fallbacks
+  // 5. Query AgentRouter with Advanced gpt-6-astra & Fallbacks
   try {
     const aiReply = await callAgentRouter({
       messages: messagesInput,
       instructions: contextualInstructions,
-      model: process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol",
+      model: process.env["AGENTROUTER_MODEL"] || "gpt-6-astra",
     });
 
     if (aiReply && aiReply.trim()) {

@@ -82,8 +82,9 @@ const ELIGIBILITY = [
   {
     t: "PhD & beyond",
     icon: Sparkles,
-    d: "After a master's degree. PhD calls are published once a year by each university with funded positions — check the university's own portal.",
-    to: "/universities",
+    d: "100% fully funded doctoral research (Dottorato di Ricerca) with €1,200–€1,650/month tax-free stipends, PNRR calls, research proposals and supervisor outreach.",
+    to: "/guides/phd-in-italy",
+    badge: "100% FUNDED",
   },
 ] as const;
 
@@ -159,10 +160,17 @@ export function HomeExtras() {
                 className="group rounded-2xl border bg-card p-5 card-hover-lift"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">{e.t}</h3>
+                  <div className="flex items-center justify-between gap-2 flex-1 min-w-0">
+                    <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">{e.t}</h3>
+                    {"badge" in e && Boolean(e.badge) && (
+                      <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[9px] font-extrabold tracking-wider whitespace-nowrap">
+                        {e.badge}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{e.d}</p>
               </Link>

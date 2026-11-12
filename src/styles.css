@@ -42,6 +42,8 @@
 }
 
 :root {
+  --font-display: "Plus Jakarta Sans", "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --radius: 0.9rem;
   --background: oklch(0.975 0.014 80);
   --foreground: oklch(0.24 0.03 40);
@@ -76,8 +78,16 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  body { background-color: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
-  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.025em; font-weight: 700; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans, "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display, "Plus Jakarta Sans", "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
 }
 
 @utility shadow-soft { box-shadow: var(--shadow-soft); }
