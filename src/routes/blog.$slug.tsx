@@ -13,6 +13,7 @@ import { BRAND } from "@/data/brand";
 import scholarships from "@/data/scholarships.json";
 import { getUniversityImage } from "@/data/university-images";
 import { SubjectDetailModal } from "@/components/SubjectDetailModal";
+import { WhatsAppIcon, UniversityPortalIcon, ExternalLink } from "@/components/Icons";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params, context }) => {
@@ -202,31 +203,33 @@ function Page() {
                   href={u.source_url || u.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow hover:opacity-95"
+                  className="inline-flex items-center gap-2 rounded-full portal-brand-btn px-5 py-2.5 text-sm font-bold shadow-soft btn-interactive"
                 >
-                  🌐 Official Application Portal ↗
+                  <UniversityPortalIcon className="h-4 w-4 shrink-0" />
+                  <span>Official Application Portal ↗</span>
                 </a>
                 <a
                   href={NATIONAL.universitalyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-background px-5 py-2.5 text-sm font-semibold text-primary hover:bg-muted"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-background px-5 py-2.5 text-sm font-bold text-primary hover:bg-muted btn-interactive"
                 >
-                  🎓 Universitaly Pre-enrolment ↗
+                  <span>🎓 Universitaly Pre-enrolment ↗</span>
                 </a>
                 <a
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-[#20ba59]"
+                  className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-5 py-2.5 text-sm font-bold shadow-soft btn-interactive"
                 >
-                  💬 WhatsApp Consultation
+                  <WhatsAppIcon className="h-4 w-4 fill-current shrink-0" />
+                  <span>WhatsApp Admissions</span>
                 </a>
               </div>
             </div>
 
             {/* Quick Summary Pill Box */}
-            <div className="w-full rounded-2xl border bg-muted/30 p-5 md:w-80">
+            <div className="w-full rounded-2xl border bg-muted/30 p-5 md:w-80 shadow-xs">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Admission Summary</h3>
               <div className="mt-3 divide-y divide-border/60 text-sm">
                 <div className="flex justify-between py-2">
@@ -236,12 +239,22 @@ function Page() {
                   </span>
                 </div>
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">CGPA Cutoff</span>
+                  <span className="text-muted-foreground">Bachelor's Cutoff</span>
+                  <span className="font-bold text-sky-800 dark:text-sky-300">GPA · IELTS Mandatory</span>
+                </div>
+                <div className="flex justify-between py-2">
+                  <span className="text-muted-foreground">Master's CGPA</span>
                   <span className="font-bold text-primary">{formatCgpaDisplay(u.cgpa)}</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">English Proof</span>
-                  <span className="font-bold text-foreground">{formatEnglishDisplay(u.english)}</span>
+                  <span className="font-bold text-foreground truncate max-w-[150px]" title={u.english}>
+                    {formatEnglishDisplay(u.english)}
+                  </span>
+                </div>
+                <div className="flex justify-between py-2">
+                  <span className="text-muted-foreground">Embassy Visa Rule</span>
+                  <span className="font-bold text-destructive">IELTS 6.0 Mandatory</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted-foreground">Scholarship</span>

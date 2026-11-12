@@ -432,7 +432,7 @@ function RootComponent() {
                   href={BRAND.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2 text-xs font-bold text-white transition btn-interactive"
+                  className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2 text-xs font-bold text-white transition btn-interactive shadow-xs"
                 >
                   <WhatsAppIcon className="h-4 w-4 fill-current shrink-0" />
                   <span>WhatsApp Helpline</span>
@@ -441,11 +441,20 @@ function RootComponent() {
                   href={BRAND.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-blue-600/20 border border-blue-500/30 px-4 py-1.5 text-xs font-bold text-blue-400 hover:bg-blue-600/30 transition btn-interactive"
+                  className="inline-flex items-center gap-2 rounded-full fb-brand-btn px-4 py-2 text-xs font-bold text-white transition btn-interactive shadow-xs"
                 >
-                  <FacebookIcon className="h-3.5 w-3.5 fill-current shrink-0" />
-                  <span>Official Facebook Community</span>
+                  <FacebookIcon className="h-4 w-4 fill-current shrink-0" />
+                  <span>Facebook Community Hub</span>
                 </a>
+                <div className="flex items-center gap-2 pt-1 text-[11px] text-stone-400">
+                  <a href={`tel:${BRAND.phoneIt.replace(/\s/g, "")}`} className="hover:text-white transition underline">
+                    {BRAND.phoneIt}
+                  </a>
+                  <span>·</span>
+                  <a href={`mailto:${BRAND.email}`} className="hover:text-white transition underline truncate max-w-[170px]">
+                    {BRAND.email}
+                  </a>
+                </div>
               </div>
             </div>
 

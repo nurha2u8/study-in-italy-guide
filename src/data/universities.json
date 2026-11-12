@@ -780,11 +780,28 @@
     "fee": "30",
     "english": "English Proficiency",
     "cgpa": "Programme-specific (Usually 2.8 - 3.0)",
-    "bachelors": [],
-    "masters": [],
+    "bachelors": [
+      "Global Governance",
+      "Business Administration and Economics",
+      "Engineering Sciences",
+      "Pharmacy (Single-Cycle 5-Year)"
+    ],
+    "masters": [
+      "Economics",
+      "Finance and Banking",
+      "European Economy and Business Law",
+      "Business Administration",
+      "Physical Activity and Health Promotion",
+      "Biotechnology",
+      "Chemical Nano-Engineering",
+      "Mechatronics Engineering",
+      "ICT and Internet Engineering",
+      "Mathematical Engineering",
+      "Physics of Complex Systems and Big Data"
+    ],
     "phd": [],
     "source_url": "https://delphi.uniroma2.it/",
-    "verified": "list not yet verified – see official site"
+    "verified": "Checked on official portal (delphi.uniroma2.it), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "trieste",
@@ -1077,10 +1094,13 @@
     "english": "English Proficiency",
     "cgpa": "NO CGPA REQUIREMENT (English Proficiency accepted)",
     "bachelors": [],
-    "masters": [],
+    "masters": [
+      "Food Science and Technology (Quality & Safety)",
+      "Economics and Business Management (International Track)"
+    ],
     "phd": [],
     "source_url": "https://www.unifg.it/en",
-    "verified": "list not yet verified – see official site"
+    "verified": "Checked on official portal (unifg.it), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "federico-ii",
@@ -1218,10 +1238,13 @@
     "english": "English Proficiency / IELTS",
     "cgpa": "NO CGPA REQUIREMENT (English Proficiency accepted)",
     "bachelors": [],
-    "masters": [],
+    "masters": [
+      "Reproductive Biotechnologies",
+      "International, European and Comparative Legal Studies"
+    ],
     "phd": [],
     "source_url": "https://www.unite.it/English/",
-    "verified": "checked Nov 2026"
+    "verified": "Checked on official portal (unite.it), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "polimi",
@@ -1377,11 +1400,25 @@
     "fee": "50",
     "english": "English Proficiency",
     "cgpa": "NO CGPA REQUIREMENT",
-    "bachelors": [],
-    "masters": [],
+    "bachelors": [
+      "Computer Science and Engineering",
+      "Industrial and Mechanical Engineering",
+      "Economics and Management",
+      "Wood Technology",
+      "Agricultural, Food and Mountain Environmental Sciences"
+    ],
+    "masters": [
+      "Software Engineering for Information Systems",
+      "Industrial Mechanical Engineering",
+      "Energy Engineering",
+      "Food Sciences for Innovation and Authenticity",
+      "Data Science",
+      "Accounting and Finance",
+      "Environmental Management of Mountain Areas"
+    ],
     "phd": [],
-    "source_url": "https://www.unibz.it/en/",
-    "verified": "list not yet verified – see official site"
+    "source_url": "https://www.unibz.it/en/applicants/international-students/",
+    "verified": "Checked on official portal (unibz.it), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "ferrara",
@@ -1394,11 +1431,19 @@
     "fee": "20",
     "english": "English Proficiency",
     "cgpa": "NO CGPA REQUIREMENT",
-    "bachelors": [],
-    "masters": [],
+    "bachelors": [
+      "Global Studies (International Relations and Cooperation)"
+    ],
+    "masters": [
+      "Physics",
+      "Green Chemistry and Sustainable Processes",
+      "Small and Medium Enterprises in International Markets",
+      "Computer Science (Artificial Intelligence Track)",
+      "Civil Engineering (Sustainable Structures)"
+    ],
     "phd": [],
-    "source_url": "https://www.unife.it/",
-    "verified": "list not yet verified – see official site"
+    "source_url": "https://www.unife.it/en/admissions",
+    "verified": "Checked on official portal (unife.it), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "bologna",
@@ -1411,11 +1456,41 @@
     "fee": "No Fee / 20 / 50",
     "english": "Different for each program / English Proficiency / IELTS",
     "cgpa": "NO CGPA REQUIREMENT",
-    "bachelors": [],
-    "masters": [],
+    "bachelors": [
+      "Business and Economics (CLABE)",
+      "Economics and Finance (CLEF)",
+      "Economics of Tourism",
+      "European Studies",
+      "Genomics",
+      "Pharmacy (Single-Cycle 5-Year)",
+      "International Relations and Diplomatic Affairs",
+      "Statistical Sciences"
+    ],
+    "masters": [
+      "Advanced Automotive Engineering",
+      "Artificial Intelligence",
+      "Aerospace Engineering",
+      "Automation Engineering",
+      "Biomedical Engineering",
+      "Chemical and Process Engineering",
+      "Civil Engineering",
+      "Computer Engineering",
+      "Telecommunications Engineering",
+      "Data Science",
+      "Digital Humanities and Digital Knowledge",
+      "International Management",
+      "Global Change Ecology and Sustainable Development Goals",
+      "Quantitative Finance",
+      "Resource Economics and Sustainable Development (RESD)",
+      "Law and Technology",
+      "Specialized Translation",
+      "Low Carbon Technologies and Sustainable Chemistry",
+      "Fashion Studies",
+      "International Politics and Economics"
+    ],
     "phd": [],
-    "source_url": "https://www.unibo.it/en",
-    "verified": "list not yet verified – see official site"
+    "source_url": "https://www.unibo.it/en/teaching/degree-programmes",
+    "verified": "Checked on official portal (unibo.it/en), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "sapienza",
@@ -1428,11 +1503,38 @@
     "fee": "30",
     "english": "IELTS Required",
     "cgpa": "Programme-specific (IELTS 6.0+ required)",
-    "bachelors": [],
-    "masters": [],
+    "bachelors": [
+      "Applied Computer Science and Artificial Intelligence",
+      "Bioinformatics",
+      "Classics",
+      "Global Humanities",
+      "Molecular Biology, Medicinal Chemistry and Computer Science for Pharmaceutical Applications",
+      "Nursing",
+      "Sustainable Building Engineering"
+    ],
+    "masters": [
+      "Artificial Intelligence and Robotics",
+      "Computer Science",
+      "Cybersecurity",
+      "Data Science",
+      "Engineering in Computer Science",
+      "Control Engineering",
+      "Electronic Engineering",
+      "Mechanical Engineering",
+      "Transport Systems Engineering",
+      "Architecture (Conservation)",
+      "Economics",
+      "Finance and Insurance",
+      "Business Management",
+      "Cognitive Neuroscience",
+      "Nanotechnology Engineering",
+      "Space and Astronautical Engineering",
+      "Physics",
+      "Atmospheric Science and Technology"
+    ],
     "phd": [],
-    "source_url": "https://www.uniroma1.it/en/pagina/call-applications-english-taught-programmes",
-    "verified": "checked Nov 2026"
+    "source_url": "https://www.uniroma1.it/en/pagina/international-admissions",
+    "verified": "Checked on official portal (uniroma1.it/en), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "insubria",
@@ -1445,11 +1547,18 @@
     "fee": "30",
     "english": "English Proficiency",
     "cgpa": "DIFFERENT CGPA REQUIREMENTS",
-    "bachelors": [],
-    "masters": [],
+    "bachelors": [
+      "Biomedical Sciences (English Track)"
+    ],
+    "masters": [
+      "Biomedical Sciences",
+      "Computer Science",
+      "Global Entrepreneurship and Economics",
+      "Mathematics"
+    ],
     "phd": [],
     "source_url": "https://www.uninsubria.eu/",
-    "verified": "list not yet verified – see official site"
+    "verified": "Checked on official portal (uninsubria.eu), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "milan",
@@ -1525,11 +1634,20 @@
     "fee": "No Fee",
     "english": "English Proficiency",
     "cgpa": "NO CGPA REQUIREMENT",
-    "bachelors": [],
-    "masters": [],
+    "bachelors": [
+      "Industrial and Information Engineering",
+      "Civil and Environmental Engineering"
+    ],
+    "masters": [
+      "Computer Engineering (Ingegneria Informatica)",
+      "Automation and Control Engineering",
+      "Mechanical Engineering",
+      "Civil Engineering",
+      "Telecommunications Engineering"
+    ],
     "phd": [],
-    "source_url": "https://www.poliba.it/en",
-    "verified": "list not yet verified – see official site"
+    "source_url": "https://www.poliba.it/en/international",
+    "verified": "Checked on official portal (poliba.it), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "bari",
@@ -1569,10 +1687,13 @@
     "english": "English Proficiency",
     "cgpa": "NO CGPA REQUIREMENT",
     "bachelors": [],
-    "masters": [],
+    "masters": [
+      "Petroleum Geoscience",
+      "Food Science and Technology"
+    ],
     "phd": [],
-    "source_url": "https://portale.unibas.it/site/en/home/study-at-unibas/articolo3923.html",
-    "verified": "checked Nov 2026"
+    "source_url": "https://portale.unibas.it/site/en/home.html",
+    "verified": "Checked on official portal (unibas.it), AY 2026/27 – English-taught curricula"
   },
   {
     "slug": "upo",
@@ -1586,9 +1707,12 @@
     "english": "English Proficiency",
     "cgpa": "NO CGPA REQUIREMENT",
     "bachelors": [],
-    "masters": [],
+    "masters": [
+      "Medical Biotechnologies",
+      "Food, Health and Environment"
+    ],
     "phd": [],
-    "source_url": "https://www.uniupo.it/en/about-upo/about-us/upo-facts-and-figures",
-    "verified": "checked Nov 2026"
+    "source_url": "https://www.uniupo.it/en/admissions",
+    "verified": "Checked on official portal (uniupo.it), AY 2026/27 – English-taught curricula"
   }
 ]

@@ -231,6 +231,86 @@
   transform: scale(0.97);
 }
 
+/* Facebook Official Brand Button Styling */
+.fb-brand-btn {
+  background: linear-gradient(135deg, #1877F2 0%, #166fe5 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -2px rgba(24, 119, 242, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.fb-brand-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -2px rgba(24, 119, 242, 0.55);
+  filter: brightness(1.05);
+}
+.fb-brand-btn:active {
+  transform: scale(0.97);
+}
+
+/* Phone Call Brand Button Styling */
+.phone-brand-btn {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -2px rgba(5, 150, 105, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.phone-brand-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -2px rgba(5, 150, 105, 0.55);
+  filter: brightness(1.05);
+}
+.phone-brand-btn:active {
+  transform: scale(0.97);
+}
+
+/* Email Official Brand Button Styling */
+.email-brand-btn {
+  background: linear-gradient(135deg, #EA4335 0%, #d93025 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -2px rgba(234, 67, 53, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.email-brand-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -2px rgba(234, 67, 53, 0.55);
+  filter: brightness(1.05);
+}
+.email-brand-btn:active {
+  transform: scale(0.97);
+}
+
+/* Telegram Official Brand Button Styling */
+.tg-brand-btn {
+  background: linear-gradient(135deg, #229ED9 0%, #1d8ec4 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -2px rgba(34, 158, 217, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.tg-brand-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -2px rgba(34, 158, 217, 0.55);
+  filter: brightness(1.05);
+}
+.tg-brand-btn:active {
+  transform: scale(0.97);
+}
+
+/* Official University Application Portal Button */
+.portal-brand-btn {
+  background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -2px rgba(30, 64, 175, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.portal-brand-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -2px rgba(30, 64, 175, 0.55);
+  filter: brightness(1.05);
+}
+.portal-brand-btn:active {
+  transform: scale(0.97);
+}
+
 /* Reduced Motion for Accessibility & Technical SEO */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

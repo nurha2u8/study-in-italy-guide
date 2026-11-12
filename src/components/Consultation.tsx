@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { submitConsultationRequest } from "@/lib/submissions.functions";
 import { BRAND } from "@/data/brand";
 import logo from "@/assets/euro-bangla-logo.png";
-import { WhatsAppIcon, FacebookIcon, Phone, Mail, MapPin, ExternalLink, Send } from "@/components/Icons";
+import { WhatsAppIcon, FacebookIcon, PhoneBrandIcon, EmailBrandIcon, Phone, Mail, MapPin, ExternalLink, Send } from "@/components/Icons";
 
 const empty = { name: "", phone: "", email: "", city: "", level: "Master's", last_degree: "", cgpa: "", english_test: "", intake: "", message: "" };
 const inp = "rounded-xl border border-border/80 bg-background px-3.5 py-2.5 font-normal focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs";
@@ -115,16 +115,16 @@ export function ConsultationForm() {
           <p className="mt-3 text-xs italic text-muted-foreground">{BRAND.motto}</p>
           <ul className="mt-5 grid gap-2.5 text-xs">
             <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-primary shrink-0" />
-              <span>Italy: <a href={`tel:${BRAND.phoneIt.replace(/\s/g, "")}`} className="font-bold text-primary hover:underline">{BRAND.phoneIt}</a></span>
+              <PhoneBrandIcon className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>Italy Helpline: <a href={`tel:${BRAND.phoneIt.replace(/\s/g, "")}`} className="font-bold text-foreground hover:text-primary hover:underline">{BRAND.phoneIt}</a></span>
             </li>
             <li className="flex items-center gap-2">
               <WhatsAppIcon className="h-4 w-4 text-[#25D366] shrink-0 fill-current" />
               <span>WhatsApp: <a href={BRAND.whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-[#25D366] hover:underline">{BRAND.whatsapp}</a></span>
             </li>
             <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-primary shrink-0" />
-              <span><a href={`mailto:${BRAND.email}`} className="font-semibold text-foreground hover:underline break-all">{BRAND.email}</a></span>
+              <EmailBrandIcon className="h-4 w-4 text-[#EA4335] shrink-0 fill-current" />
+              <span>Official Email: <a href={`mailto:${BRAND.email}`} className="font-semibold text-foreground hover:underline break-all">{BRAND.email}</a></span>
             </li>
             <li className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-olive shrink-0" />
@@ -132,9 +132,45 @@ export function ConsultationForm() {
             </li>
             <li className="flex items-center gap-2">
               <FacebookIcon className="h-4 w-4 text-[#1877F2] shrink-0 fill-current" />
-              <span><a href={BRAND.facebook} target="_blank" rel="noopener noreferrer" className="font-bold text-[#1877F2] hover:underline flex items-center gap-1">Facebook Community <ExternalLink className="h-3 w-3 inline" /></a></span>
+              <span>Facebook Group: <a href={BRAND.facebook} target="_blank" rel="noopener noreferrer" className="font-bold text-[#1877F2] hover:underline flex items-center gap-1">Community Hub <ExternalLink className="h-3 w-3 inline" /></a></span>
             </li>
           </ul>
+
+          {/* Quick Platform Connect Action Buttons */}
+          <div className="mt-6 flex flex-wrap gap-2 pt-2">
+            <a
+              href={BRAND.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full wa-brand-btn px-3.5 py-1.5 text-xs font-bold shadow-xs btn-interactive"
+            >
+              <WhatsAppIcon className="h-3.5 w-3.5 fill-current" />
+              <span>WhatsApp</span>
+            </a>
+            <a
+              href={BRAND.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full fb-brand-btn px-3.5 py-1.5 text-xs font-bold shadow-xs btn-interactive"
+            >
+              <FacebookIcon className="h-3.5 w-3.5 fill-current" />
+              <span>Facebook</span>
+            </a>
+            <a
+              href={`tel:${BRAND.phoneIt.replace(/\s/g, "")}`}
+              className="inline-flex items-center gap-1.5 rounded-full phone-brand-btn px-3.5 py-1.5 text-xs font-bold shadow-xs btn-interactive"
+            >
+              <PhoneBrandIcon className="h-3.5 w-3.5 fill-current" />
+              <span>Call Italy</span>
+            </a>
+            <a
+              href={`mailto:${BRAND.email}`}
+              className="inline-flex items-center gap-1.5 rounded-full email-brand-btn px-3.5 py-1.5 text-xs font-bold shadow-xs btn-interactive"
+            >
+              <EmailBrandIcon className="h-3.5 w-3.5 fill-current" />
+              <span>Email Us</span>
+            </a>
+          </div>
         </div>
         <form onSubmit={submit} className="grid gap-3.5 text-xs sm:grid-cols-2">
           {/* Honeypot field for bot mitigation */}

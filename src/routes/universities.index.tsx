@@ -196,13 +196,19 @@ export function Page() {
 
                   <div className="mt-3.5 space-y-1.5 text-xs text-muted-foreground">
                     <div className="flex items-center justify-between">
-                      <span>CGPA Cutoff:</span>
+                      <span>Bachelor's Req:</span>
+                      <span className="font-semibold text-sky-800 dark:text-sky-300">
+                        High School GPA · IELTS Mandatory
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Master's Cutoff:</span>
                       <span className="font-semibold text-foreground">
                         {formatCgpaDisplay(u.cgpa)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>English Certificate:</span>
+                      <span>Language Proof:</span>
                       <span className="font-semibold text-foreground truncate max-w-[170px]" title={u.english}>
                         {formatEnglishDisplay(u.english)}
                       </span>
@@ -211,10 +217,19 @@ export function Page() {
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t pt-3 text-xs">
-                  <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-foreground">
-                    {totalProgs > 0 ? `${totalProgs} English Programmes` : "Programmes Available"}
-                  </span>
-                  <span className="font-semibold text-primary transition group-hover:translate-x-0.5">
+                  <div className="flex items-center gap-1.5">
+                    {u.bachelors?.length > 0 && (
+                      <span className="rounded-full bg-sky-100 text-sky-900 border border-sky-200 px-2 py-0.5 text-[10px] font-bold">
+                        {u.bachelors.length} BSc
+                      </span>
+                    )}
+                    {u.masters?.length > 0 && (
+                      <span className="rounded-full bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 text-[10px] font-bold">
+                        {u.masters.length} MSc
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-bold text-primary transition group-hover:translate-x-0.5">
                     View Guide →
                   </span>
                 </div>
