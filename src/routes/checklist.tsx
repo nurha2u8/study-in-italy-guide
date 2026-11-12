@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, useMemo, useEffect, useRef } from "react";
 import rawUnis from "@/data/universities.json";
@@ -122,6 +122,150 @@ function Checklist() {
         <p className="mt-3 text-base text-muted-foreground leading-relaxed">
           Select your target Italian university and current application stage. Generate a complete, chronological step-by-step checklist linked to official portals (Universitaly, CIMEA, VFS Global, Questura, Agenzia delle Entrate, and DSU).
         </p>
+      </div>
+
+      {/* Official Embassy in Dhaka & VFS Checklists Download Card */}
+      <div className="mt-8 rounded-3xl border-2 border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-soft md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-sm">
+              🇮🇹
+            </span>
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Official Documents Required</span>
+              <h2 className="text-xl font-extrabold text-foreground tracking-tight sm:text-2xl">
+                Embassy of Italy & VFS Global Study Checklists & Forms
+              </h2>
+            </div>
+          </div>
+          <Link
+            to="/guides/declaration-of-value-dov"
+            className="inline-flex items-center gap-1.5 rounded-full bg-secondary text-primary px-4 py-2 text-xs font-bold hover:bg-primary hover:text-primary-foreground transition shadow-sm"
+          >
+            <span>DOV vs CIMEA Guide</span>
+            <span>→</span>
+          </Link>
+        </div>
+
+        {/* Critical Embassy IELTS Notice */}
+        <div className="mt-4 rounded-2xl border border-destructive/30 bg-destructive/10 p-4">
+          <div className="flex items-start gap-3">
+            <span className="text-lg">⚠️</span>
+            <div className="text-xs leading-relaxed text-destructive-foreground">
+              <strong className="font-bold text-destructive">Embassy Requirement Warning: IELTS 6.0 Mandatory!</strong>
+              <p className="mt-1 text-muted-foreground">
+                Even if your Italian university accepted an English Medium of Instruction (MOI) certificate during the academic pre-evaluation, the <strong>Embassy of Italy in Dhaka and VFS Global strictly mandate an IELTS Academic score of at least 6.0 overall</strong> (or official TOEFL iBT equivalent) for the National Type D Study Visa application. Submitting an application without IELTS 6.0 frequently results in visa refusal.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Special Submission Notes */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 text-xs">
+          <div className="flex items-start gap-2 rounded-xl bg-background/80 border p-3">
+            <span className="text-primary font-bold">📌</span>
+            <div>
+              <strong className="font-bold text-foreground">A4 Photocopy Set Required:</strong>
+              <p className="text-muted-foreground mt-0.5">
+                Please bring a complete set of photocopy documents on standard A4 size paper to reduce your submission time at the VFS center.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2 rounded-xl bg-background/80 border p-3">
+            <span className="text-primary font-bold">🛂</span>
+            <div>
+              <strong className="font-bold text-foreground">Special Passport Note:</strong>
+              <p className="text-muted-foreground mt-0.5">
+                Passport must be valid for at least <strong>6 months</strong> from the date of submission at the VFS Global Italy center.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* PDF Download Links Grid */}
+        <div className="mt-6">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-3">
+            Download Official Visa Application Forms & PDF Checklists
+          </h3>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <a
+              href="https://assets.ctfassets.net/xxg4p8gt3sg6/6EJ2OKgv0gUVkTPBrrFKH2/6846d8e569a0b1420c2047af1bc2244e/Study_-_University_pre-enrolment.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between rounded-xl border bg-background p-3.5 text-xs font-bold text-foreground hover:border-primary hover:bg-secondary/40 transition group shadow-sm"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
+                <span className="truncate">Checklist: University Pre-Enrolment</span>
+              </div>
+              <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
+            </a>
+
+            <a
+              href="https://assets.ctfassets.net/xxg4p8gt3sg6/5AanIIEbAj8M0u9U5q5gc4/a7fb40356daf586dadb5fc5abbdb3e5b/visa-d-long-term.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between rounded-xl border-2 border-primary/40 bg-primary/5 p-3.5 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition group shadow-sm"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <span className="text-base group-hover:scale-110 transition-transform">📝</span>
+                <span className="truncate">Long Term (Type D) Visa Form (A4)</span>
+              </div>
+              <span className="text-[10px] uppercase font-bold text-primary-foreground bg-primary px-2 py-0.5 rounded-md ml-2 shrink-0 group-hover:bg-background group-hover:text-primary">PDF ↗</span>
+            </a>
+
+            <a
+              href="https://assets.ctfassets.net/xxg4p8gt3sg6/6JrqGCgUEzKs8lEw33B0Lh/45c90ef3e9165026e9efbb0022d5e365/study_-_internship.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between rounded-xl border bg-background p-3.5 text-xs font-bold text-foreground hover:border-primary hover:bg-secondary/40 transition group shadow-sm"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
+                <span className="truncate">Checklist: Internship (Tirocinio)</span>
+              </div>
+              <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
+            </a>
+
+            <a
+              href="https://assets.ctfassets.net/xxg4p8gt3sg6/6gjHrbFijnoGZmkDvsvG5V/71496088024153f68a784e8823851367/Study_-_single_course.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between rounded-xl border bg-background p-3.5 text-xs font-bold text-foreground hover:border-primary hover:bg-secondary/40 transition group shadow-sm"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
+                <span className="truncate">Checklist: Single Courses & Exchange</span>
+              </div>
+              <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
+            </a>
+
+            <a
+              href="https://assets.ctfassets.net/xxg4p8gt3sg6/7yZgg15nOHGTIXXxiTHTzz/d178a321bcf5431d123a6f9da1d6dac3/Study_-_vocational_training.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between rounded-xl border bg-background p-3.5 text-xs font-bold text-foreground hover:border-primary hover:bg-secondary/40 transition group shadow-sm"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <span className="text-base text-primary group-hover:scale-110 transition-transform">📄</span>
+                <span className="truncate">Checklist: Vocational Training</span>
+              </div>
+              <span className="text-[10px] uppercase font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md ml-2 shrink-0">PDF ↗</span>
+            </a>
+
+            <Link
+              to="/guides/declaration-of-value-dov"
+              className="flex items-center justify-between rounded-xl border bg-background p-3.5 text-xs font-bold text-foreground hover:border-primary hover:bg-secondary/40 transition group shadow-sm"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <span className="text-base text-amber-500 group-hover:scale-110 transition-transform">📜</span>
+                <span className="truncate">How to Apply for DOV (Step-by-Step)</span>
+              </div>
+              <span className="text-[10px] uppercase font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md ml-2 shrink-0">GUIDE →</span>
+            </Link>
+          </div>
+        </div>
       </div>
 
       {/* Generation Form */}

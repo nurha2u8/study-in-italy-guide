@@ -62,6 +62,7 @@ export const callAgentRouter = createServerOnlyFn(async ({
   activeRequests++;
   try {
   const selectedModel = model || process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol";
+  const reasoningEffort = process.env["AGENTROUTER_REASONING_EFFORT"] || "medium";
   const keys = (process.env["AGENTROUTER_API_KEYS"] || process.env["AGENTROUTER_API_KEY"] || "")
     .split(",").map(key => key.trim()).filter(Boolean);
   if (!keys.length) {
@@ -88,6 +89,7 @@ export const callAgentRouter = createServerOnlyFn(async ({
           model: selectedModel,
           input,
           instructions: (instructions || "") + languageInstruction,
+          reasoning: { effort: reasoningEffort },
           stream: true,
           store: false,
           max_output_tokens: 2048,

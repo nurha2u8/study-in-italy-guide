@@ -83,7 +83,12 @@ MISSION & BEHAVIOR (MAX PERFORMANCE & IMMEDIATE RESULTS):
 3. Keep your response concise, fast, and structured under 150 words using clean markdown bullet points.
 4. Conclude with a brief note that students can explore our [Universities Directory](/universities) and [Deadlines Tracker](/deadlines), or WhatsApp helpline (+880 1410-005623) for document assessment.
 5. If the student asks about PhD (Dottorato di Ricerca), explain that positions with scholarship are 100% funded with a statutory tax-free monthly stipend of €1,200–€1,650/month, +50% increase during research abroad, €1,624/year research budget, and zero tuition. Explain eligibility (Master's 120 ECTS or defending by Oct 31, no age limit), 3–5 page research proposal, and oral defense. Direct them to [PhD Guide](/guides/phd-in-italy).
-6. If the user asks in Bengali (বাংলা), always reply in natural, fluent Bengali.
+6. **DOV, CIMEA & EMBASSY IELTS 6.0 MANDATORY RULES (CRITICAL):**
+   • **DOV (Dichiarazione di Valore):** Issued by the Italian Embassy/Consulate (e.g. Embassy of Italy in Dhaka). Certifies degree legal validity, curriculum length (12 yrs for bachelor, 16 yrs for master), and Italian degree equivalence.
+   • **DOV vs CIMEA:** DOV is embassy-issued (paper with consular stamps, free consular fee for study, requires Board + MoE + MoFA attestation + certified Italian translation, takes 1-3 months). CIMEA is online via cimea-diplome.it (100% digital PDF, takes 15-30 days, costs €150-€300). Both are accepted by public universities and the Embassy in Dhaka.
+   • **IELTS 6.0 Mandatory for Embassy:** Emphasize that while universities may offer admission based on English Medium of Instruction (MOI), the **Embassy of Italy in Dhaka strictly requires an official IELTS Academic score of at least 6.0** (or TOEFL iBT) for the National Type D study visa.
+   • **VFS Submission Rules:** Passport must be valid for at least 6 months; bring 1 full set of A4 photocopies; print the Long Term Type D Visa Form on A4 paper.
+7. If the user asks in Bengali (বাংলা), always reply in natural, fluent Bengali.
 
 STRICT DOMAIN GUARDRAILS:
 1. Exclusively discuss higher education in Italy, admissions, DSU scholarships, CIMEA, and student visas.
@@ -452,6 +457,7 @@ Explore program requirements on our [Eligibility Checker](/eligibility) or consu
     q.includes("solvency") ||
     q.includes("sponsor") ||
     q.includes("financial requirement") ||
+    q.includes("checklist") ||
     q.includes("ভিসা") ||
     q.includes("ব্যাংক ব্যালেন্স") ||
     q.includes("স্পন্সর") ||
@@ -460,84 +466,133 @@ Explore program requirements on our [Eligibility Checker](/eligibility) or consu
     q.includes("স্টেটমেন্ট")
   ) {
     if (isBengali) {
-      return `ইতালি স্টুডেন্ট ভিসা (Type D - National Visa) ও ব্যাংক ব্যালেন্স সংক্রান্ত মূল তথ্য:
+      return `ইতালি স্টুডেন্ট ভিসা (National Type D) ও এম্বাসির অফিসিয়াল চেকলিস্ট নির্দেশিকা:
+
+⚠️ **গুরুত্বপূর্ণ এম্বাসি শর্ত: IELTS 6.0 বাধ্যতামূলক!**
+• বিশ্ববিদ্যালয় যদি MOI (Medium of Instruction) দিয়ে অফার লেটার দেয়, তবুও **ঢাকার ইতালি এম্বাসি ও VFS Global স্টুডেন্ট ভিসার জন্য নূন্যতম IELTS 6.0 (Overall) বাধ্যতামূলক** করেছে। IELTS 6.0 ছাড়া ভিসার আবেদন করলে ভিসা রিজেকশন বা ফাইল আটকে যাওয়ার তীব্র ঝুঁকি থাকে।
+
+📑 **VFS গ্লোবাল সাবমিশন ও ফর্মের নিয়মাবলী:**
+1. **পাসপোর্ট মেয়াদ:** সাবমিশনের দিন থেকে পাসপোর্টের মেয়াদ নূন্যতম **৬ মাস** থাকতে হবে।
+2. **A4 ফটোকপি সেট:** ভিএফএস সেন্টারে জমার সময় কমাতে সকল দলিলের **এক সেট পরিষ্কার A4 সাইজ ফটোকপি** সাথে আনতে হবে।
+3. **ভিসা আবেদন ফর্ম:** লং-টার্ম Type-D ফর্মটি অবশ্যই **A4 পেপারে প্রিন্ট** করে ইংরেজিতে বড় হাতের অক্ষরে পূরণ ও স্বাক্ষর করতে হবে।
 
 💰 **ব্যাংক ব্যালেন্স ও স্পন্সর:**
-• **প্রয়োজনীয় ব্যালেন্স:** নূন্যতম **€৬,০০০ থেকে €৮,০০০ ইউরো** (বাংলাদেশি টাকায় প্রায় **১০ থেকে ১২ লাখ টাকা**) একাউন্টে দেখাতে হয়।
-• **হিসাব রাখার সময়কাল:** সাধারণত শেষ ৬ মাসের সলভেন্সি ও ট্রানজ্যাকশন হিস্ট্রি গ্রহণযোগ্য।
-• **স্পন্সরশিপ:** রক্তের সম্পর্কের অভিভাবক (বাবা বা মা) সবচেয়ে বিশ্বস্ত স্পন্সর। স্পন্সরের বৈধ আয়ের উৎস (ট্যাক্স রিটার্ন, ব্যবসা বা চাকরির কাগজপত্র) জমা দিতে হবে।
+• **প্রয়োজনীয় ব্যালেন্স:** নূন্যতম **€৬,০০০ থেকে €৮,০০০ ইউরো** (বা €৮,৫০০ পর্যন্ত, বাংলাদেশি টাকায় প্রায় **১০ থেকে ১২ লাখ টাকা**) শেষ ৬ মাসের ব্যাংক স্টেটমেন্টে দেখাতে হয়।
+• **স্পন্সরশিপ:** রক্তের সম্পর্কের অভিভাবক (বাবা বা মা) সবচেয়ে গ্রহণযোগ্য স্পন্সর। বৈধ আয়ের উৎস (ট্যাক্স রিটার্ন/ITR, ট্রেড লাইসেন্স বা স্যালারি সার্টিফিকেট) ও FRC সংযুক্ত করতে হবে।
 
-📑 **ভিসা আবেদনের মূল চেকলিস্ট:**
-1. **Universitaly Summary (Riepilogo):** বিশ্ববিদ্যালয় কর্তৃক অনুমোদিত প্রি-এনরোলমেন্ট ফর্ম।
-2. **অফার লেটার:** ইতালীয় পাবলিক বিশ্ববিদ্যালয় থেকে এডমিশন লেটার।
-3. **CIMEA অথবা Declaration of Value (DoV):** শিক্ষাগত সনদের সমতা নির্ধারণ।
-4. **মেডিকেল ইন্স্যুরেন্স:** প্রাথমিক ট্রাভেল হেলথ ইন্স্যুরেন্স (€১২০–€১৫০)।
-5. **বাসস্থানের প্রমাণ:** ইতালি পৌঁছানোর পর অস্থায়ী হোটেল/হোস্টেল বুকিং বা হোস্টিং ডিক্লারেশন।
-6. **VFS Global অ্যাপয়েন্টমেন্ট:** ইতালিয়ান এম্বাসির নির্ধারিত VFS সেন্টারে ফাইল জমা দিতে হয়।
+📂 **অফিসিয়াল পিডিএফ চেকলিস্ট ও ফর্ম:**
+আমাদের [Checklist Tool](/checklist) থেকে সরাসরি ডাউনলোড করুন:
+• University Pre-Enrolment Checklist (PDF)
+• Internship / Tirocinio Checklist (PDF)
+• Single Courses & Exchange Checklist (PDF)
+• Vocational Training Checklist (PDF)
+• Long Term (Type D) Visa Form (A4 PDF)
 
-আমাদের [Checklist Guide](/checklist) পেজে আপনার ভিসা চেকলিস্ট ডাউনলোড করুন অথবা সরাসরি হোয়াটসঅ্যাপে (+880 1410-005623) ফাইল অ্যাসেসমেন্ট করান!`;
+বিস্তারিত জানতে আমাদের [Visa Guide](/guides/student-visa) দেখুন অথবা হোয়াটসঅ্যাপে (+880 1410-005623) যোগাযোগ করুন!`;
     }
 
-    return `Here are the official requirements for the **Italian National Student Visa (Type D)**:
+    return `Official requirements for the **Italian National Student Visa (Type D)** at the Embassy of Italy & VFS Global:
 
-💰 **Bank Balance & Financial Solvency:**
-• **Required Balance:** Approximately **€6,000 – €8,000** (equivalent to ~9–12 Lakh BDT or country equivalent) maintained in a 6-month bank statement.
-• **Sponsor Eligibility:** Immediate family members (father/mother) are preferred as first-degree financial sponsors with supporting tax returns (ITR) or business trade licenses.
+⚠️ **CRITICAL EMBASSY REQUIREMENT: IELTS 6.0 Mandatory!**
+• Even if your Italian university granted an admission offer letter based on Medium of Instruction (MOI), the **Embassy of Italy in Dhaka and VFS Global strictly mandate an official IELTS Academic score of at least 6.0 overall** (or certified TOEFL iBT equivalent) for the Type D Study Visa. Applying without IELTS 6.0 carries a high risk of visa refusal.
 
-📑 **Core Visa Application Checklist:**
-1. **Universitaly Summary (Riepilogo):** Validated pre-enrolment summary from universitaly.it.
+📑 **VFS Submission Rules & Requirements:**
+1. **Passport Validity:** Must be valid for at least **6 months** from the date of submission, with at least 2 blank pages.
+2. **A4 Photocopy Set:** Please bring one complete set of photocopy documents on standard A4 size paper to reduce submission time at the VFS center.
+3. **Visa Application Form:** Print the official **Long Term (Type D) Visa Form on A4 paper**, complete all fields in Latin capital letters, and sign identically to your passport.
+
+💰 **Bank Solvency & Financial Sponsorship:**
+• **Required Balance:** Approximately **€6,000 – €8,000** (equivalent to ~9–12 Lakh BDT or up to €8,500) maintained in a 6-month active bank statement.
+• **Eligible Sponsor:** First-degree family members (father/mother) with proof of legitimate income, tax clearance (TIN/ITR), business trade licenses, and Family Registration Certificate (FRC).
+
+📑 **Core Document Dossier:**
+1. **Universitaly Summary (Riepilogo):** Validated pre-enrolment summary sheet from universitaly.it.
 2. **Official Admission Letter:** Issued by the Italian public university.
-3. **CIMEA Statement of Comparability & Verification:** Or Italian Embassy Declaration of Value (DoV).
-4. **Health Insurance:** Valid international student insurance coverage (approx. €120–€150).
-5. **Accommodation Proof:** Dormitory allocation letter, hostel reservation, or hospitality declaration.
-6. **VFS Global Appointment:** Submit physical dossier at the designated Italian Visa Application Centre.
+3. **DOV or CIMEA Statement of Comparability:** Verified academic qualification.
+Visit our [Checklist Portal](/checklist) to download:
+• Official University Pre-Enrolment Checklist (PDF)
+• Long Term Type D Visa Form (A4 PDF)
+• Internship / Tirocinio Checklist (PDF)
+• Single Courses & Exchange Checklist (PDF)
+• Vocational Training Checklist (PDF)
 
-Generate your tailored document timeline on our [Checklist Tool](/checklist) or message WhatsApp (+880 1410-005623) for dossier review!`;
+Read our full [Visa Guide](/guides/student-visa) or message WhatsApp (+880 1410-005623) for document assessment!`;
   }
 
-  // 7. CIMEA, Qualification Recognition, Legalization & Declaration of Value (DoV)
+  // 7. DOV (Dichiarazione di Valore) vs CIMEA, Qualification Recognition & Attestation Process
   if (
-    q.includes("cimea") ||
     q.includes("dov") ||
+    q.includes("dove") ||
     q.includes("declaration of value") ||
+    q.includes("cimea") ||
     q.includes("comparability") ||
     q.includes("verification") ||
     q.includes("legalization") ||
     q.includes("attestation") ||
     q.includes("apostille") ||
     q.includes("সিমিয়া") ||
+    q.includes("ডিওভি") ||
+    q.includes("ভ্যালু ডিক্লারেশন") ||
     q.includes("ডকুমেন্ট ভেরিফিকেশন") ||
     q.includes("লিগ্যালাইজেশন") ||
     q.includes("ভেরিফিকেশন")
   ) {
     if (isBengali) {
-      return `**CIMEA এবং ইতালীয় শিক্ষাগত ডকুমেন্ট লিগ্যালাইজেশন গাইড:**
+      return `**Declaration of Value (DOV) বনাম CIMEA এবং আবেদন প্রক্রিয়া গাইড:**
 
-🔍 **CIMEA কী এবং কেন প্রয়োজন?**
-• **CIMEA** হলো ইতালির অফিসিয়াল একাডেমিক সমতা নির্ধারণকারী সংস্থা।
-• বেশিরভাগ ইতালীয় পাবলিক বিশ্ববিদ্যালয় ভর্তির জন্য **Statement of Comparability** এবং **Statement of Verification** চেয়ে থাকে, যা এম্বাসির Declaration of Value (DoV)-এর আধুনিক ডিজিটাল বিকল্প।
-• আবেদন প্রক্রিয়া: CIMEA-এর অফিসিয়াল **Diplome Portal** (cimea.it)-এ অ্যাকাউন্ট খুলে সার্টিফিকেট আপলোড করতে হয়।
+🔍 **১. DOV (Dichiarazione di Valore) কী?**
+• DOV হলো ইতালিয়ান এম্বাসি (যেমন: ঢাকার ইতালি দূতাবাস) কর্তৃক প্রদত্ত একটি অফিসিয়াল আইনি দলিল। এটি প্রমাণ করে যে আপনার দেশের শিক্ষাগত সনদ (যেমন: এইচএসসি বা ব্যাচেলর) ইতালির শিক্ষাব্যবস্থার সাথে সমমানের (ব্যাচেলরের জন্য ১২ বছরের স্কুলিং, মাস্টার্সের জন্য ১৬ বছরের ডিগ্রি)।
 
-📑 **কাগজপত্র প্রস্তুত করার ধাপসমূহ:**
-1. শিক্ষা বোর্ড / বিশ্ববিদ্যালয় থেকে মূল সার্টিফিকেট ও ট্রান্সক্রিপ্ট উত্তোলন।
-2. শিক্ষা মন্ত্রণালয় (MoE) এবং পররাষ্ট্র মন্ত্রণালয় (MoFA) থেকে সত্যায়ন (Attestation)।
-3. CIMEA পোর্টালে আপলোড করে ভেরিফায়েড ডিজিটাল স্টেটমেন্ট গ্রহণ।
+❓ **২. DOV কেন প্রয়োজন?**
+• ইতালীয় পাবলিক বিশ্ববিদ্যালয়ে চূড়ান্ত ভর্তি (Matriculation) এবং জাতীয় স্টুডেন্ট ভিসা (Type D) পাওয়ার জন্য বিদেশি সার্টিফিকেটের আইনি স্বীকৃতি হিসেবে DOV অথবা CIMEA বাধ্যতামূলক।
 
-আপনার সার্টিফিকেটের প্রকারভেদ ও বিশ্ববিদ্যালয়ের শর্তাবলী জানতে হোয়াটসঅ্যাপে (+880 1410-005623) যোগাযোগ করুন!`;
+⚖️ **৩. DOV বনাম CIMEA (DOV vs CIMEA তুলনামূলক পার্থক্য):**
+• **প্রদানকারী কর্তৃপক্ষ:** DOV দেয় ঢাকাস্থ ইতালি এম্বাসি; CIMEA দেয় ইতালির সরকারি অনলাইন সংস্থা (cimea-diplome.it)।
+• **পদ্ধতি:** DOV-এর জন্য বাংলাদেশে ফিজিক্যাল সত্যায়ন (বোর্ড, শিক্ষা মন্ত্রণালয়, পররাষ্ট্র মন্ত্রণালয় ও ইতালিয়ান অনুবাদ) লাগে। CIMEA হলো শতভাগ ডিজিটাল (ওয়েবসাইটে স্ক্যান আপলোড)।
+• **সময়কাল:** DOV পেতে ৪ থেকে ১২ সপ্তাহ লাগতে পারে। CIMEA সাধারণত ১৫ থেকে ৩০ কার্যদিবসের মধ্যে চলে আসে।
+• **খরচ:** পড়াশোনার উদ্দেশ্যে DOV তৈরিতে এম্বাসির কনস্যুলার ফি ফ্রি (€০) (শুধু দেশীয় সত্যায়ন ও অনুবাদ খরচ)। CIMEA-তে সার্ভিস ফি প্রায় €১৫০–€৩০০।
+• **গ্রহণযোগ্যতা:** ঢাকার ইতালি এম্বাসি ও পাবলিক বিশ্ববিদ্যালয়গুলো DOV এবং CIMEA উভয়টিই সমানভাবে গ্রহণ করে।
+
+📝 **৪. DOV আবেদনের ধাপে ধাপে প্রক্রিয়া (Step-by-Step Process):**
+1. **সনদ উত্তোলন:** মূল সার্টিফিকেট ও মার্কশিট প্রস্তুত করুন।
+2. **বোর্ড ও শিক্ষা মন্ত্রণালয় সত্যায়ন:** এসএসসি/এইচএসসি হলে নিজ নিজ শিক্ষা বোর্ড ও শিক্ষা মন্ত্রণালয় থেকে সত্যায়ন; ব্যাচেলর হলে বিশ্ববিদ্যালয় ও ইউজিসি/শিক্ষা মন্ত্রণালয় থেকে সত্যায়ন।
+3. **পররাষ্ট্র মন্ত্রণালয় (MoFA) লিগ্যালাইজেশন:** সেগুনবাগিচাস্থ পররাষ্ট্র মন্ত্রণালয় থেকে মূল সনদ ও ফটোকপিতে অফিসিয়াল সিল/সত্যায়ন গ্রহণ।
+4. **ইতালিয়ান অনুবাদ:** এম্বাসি অনুমোদিত অনুবাদক দ্বারা সকল সনদ ইতালীয় ভাষায় অনুবাদ করা।
+5. **VFS Global অ্যাপয়েন্টমেন্ট:** ভিএফএস ঢাকা পোর্টালে 'Legalization / Declaration of Value' ক্যাটাগরিতে অ্যাপয়েন্টমেন্ট বুকিং।
+6. **ভিএফএসে জমা:** মূল সত্যায়িত দলিল, ইতালিয়ান অনুবাদ, নূন্যতম ৬ মাস মেয়াদের পাসপোর্ট, অফার লেটার ও এক সেট A4 ফটোকপিসহ জমা দেওয়া।
+7. **DOV সংগ্রহ:** এম্বাসি থেকে সত্যায়িত ও সিলযুক্ত DOV পেপার সংগ্রহ।
+
+⚠️ **স্মর্তব্য:** DOV থাকলেও স্টুডেন্ট ভিসার জন্য এম্বাসিতে নূন্যতম **IELTS 6.0 বাধ্যতামূলক**!
+সম্পূর্ণ তথ্য জানতে আমাদের [DOV vs CIMEA Guide](/guides/declaration-of-value-dov) পড়ুন অথবা হোয়াটসঅ্যাপে (+880 1410-005623) যোগাযোগ করুন!`;
     }
 
-    return `**Guide to CIMEA & Academic Qualification Recognition for Italy:**
+    return `**Complete Guide: Declaration of Value (DOV) vs CIMEA & Application Process:**
 
-🔍 **What is CIMEA?**
-• **CIMEA** is the official Italian ENIC-NARIC centre for credential evaluation.
-• Most Italian public universities require a **Statement of Comparability** and **Statement of Verification** issued via the online **Diplome Portal** (cimea.it) as an approved alternative to the traditional Embassy Declaration of Value (DoV).
+🔍 **1. What is a DOV (Dichiarazione di Valore)?**
+• A DOV is an official legal and informational document issued exclusively by the Italian diplomatic mission (e.g. Embassy of Italy in Dhaka) in the country where your qualification was awarded.
+• It certifies the legal validity of your institution, duration of schooling (12 years for Bachelor's, 16 years for Master's), and its equivalence in the Italian higher education system.
 
-📑 **Document Legalization Steps:**
-1. Obtain official transcripts and graduation certificates from your granting school or university.
-2. Complete educational and Ministry of Foreign Affairs (MoFA) attestations/apostilles in your home country.
-3. Submit scans to the CIMEA Diplome portal to receive your tamper-proof cryptographic verification statement.
+❓ **2. Why is DOV Needed?**
+• Italian law mandates qualification verification for official university matriculation and Type D long-term study visa issuance.
 
-Compare university specific verification policies on our [Universities Directory](/universities)!`;
+⚖️ **3. DOV vs CIMEA: Comprehensive Comparison:**
+• **Issuing Authority:** DOV is issued by the Italian Embassy; CIMEA is issued online by the Italian ENIC-NARIC centre (cimea.it), granting a certified **Statement of Comparability** and Statement of Verification.
+• **Format & Process:** DOV is a physical paper with consular ribbons and seals, requiring physical attestations. CIMEA is 100% digital with blockchain QR verification on cimea-diplome.it (cimea.it).
+• **Processing Time:** DOV takes 4–12+ weeks depending on embassy appointment slots. CIMEA takes 15–30 working days (or 7 days express).
+• **Cost:** DOV is exempt from consular fees for study purposes (€0 consular fee, only local attestation/translation costs). CIMEA costs €150–€300.
+• **Acceptance:** The Embassy of Italy in Dhaka and Italian public universities accept BOTH DOV and CIMEA.
+
+📝 **4. Step-by-Step DOV Application Process (for Bangladesh):**
+1. **Collect Originals:** SSC & HSC certificates/mark sheets (for Bachelor's) or Bachelor's degree & transcripts (for Master's).
+2. **Education Board & Ministry of Education Attestation:** Get school/board endorsement and Ministry of Education attestation.
+3. **Ministry of Foreign Affairs (MOFA) Legalization:** Submit to MOFA Consular Section (Segunbagicha, Dhaka) for official stamps.
+4. **Certified Italian Translation:** Translate attested documents into Italian by an Embassy-recognized certified translator.
+5. **Book VFS Global Legalization Slot:** Schedule an appointment under 'Legalization / Declaration of Value' on VFS Global Italy Dhaka.
+6. **Submit at VFS Center:** Submit original MOFA-attested certificates, Italian translations, valid passport (min. 6 months), university offer letter/Universitaly summary, and a matching set of A4 photocopies.
+7. **Collect Legalized DOV:** Receive your sealed DOV from VFS for your university matriculation and visa file.
+
+⚠️ **Critical Reminder:** Holding a DOV does NOT exempt you from the Embassy of Italy in Dhaka's mandatory **IELTS 6.0 requirement** for the study visa!
+Explore our detailed [DOV vs CIMEA Guide](/guides/declaration-of-value-dov) or message WhatsApp (+880 1410-005623) for counseling!`;
   }
 
   // 8. Universitaly Portal & Pre-enrolment

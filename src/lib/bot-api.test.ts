@@ -151,14 +151,28 @@ describe("Bot API Endpoint Handler", () => {
     expect(res).toContain("DSU");
   });
 
-  it("answers student visa and bank balance queries with exact figures", () => {
+  it("answers student visa and bank balance queries with exact figures and IELTS 6 mandate", () => {
     const resEng = generateSmartEducationalFallback("how much bank balance is required for Italy student visa?");
     expect(resEng).toContain("€6,000 – €8,000");
     expect(resEng).toContain("Universitaly Summary");
+    expect(resEng).toContain("IELTS 6.0 Mandatory");
 
     const resBen = generateSmartEducationalFallback("ইতালি স্টুডেন্ট ভিসার জন্য কত ব্যাংক ব্যালেন্স লাগে?");
     expect(resBen).toContain("€৬,০০০ থেকে €৮,০০০ ইউরো");
     expect(resBen).toContain("১০ থেকে ১২ লাখ টাকা");
+    expect(resBen).toContain("IELTS 6.0 বাধ্যতামূলক");
+  });
+
+  it("answers DOV vs CIMEA and how to apply for DOV questions accurately", () => {
+    const resEng = generateSmartEducationalFallback("what is dov and how to apply for dov vs cimea?");
+    expect(resEng).toContain("Dichiarazione di Valore");
+    expect(resEng).toContain("Statement of Comparability");
+    expect(resEng).toContain("cimea.it");
+    expect(resEng).toContain("MOFA");
+
+    const resBen = generateSmartEducationalFallback("ডিওভি কি এবং কিভাবে ডিওভি আবেদন করতে হয়?");
+    expect(resBen).toContain("Declaration of Value");
+    expect(resBen).toContain("পররাষ্ট্র মন্ত্রণালয়");
   });
 
   it("answers CIMEA qualification recognition questions accurately", () => {

@@ -82,9 +82,9 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
   if (status === "researching" || status === "applied") {
     add(
       "2. Qualification Recognition & Universitaly",
-      "Apply for CIMEA Statement of Comparability & Verification",
-      "Register on the CIMEA Diplome portal to obtain your Statement of Comparability and Verification for Italian higher education enrollment.",
-      ["CIMEA", "Universitaly"]
+      "Obtain DOV (Declaration of Value) or CIMEA Statements",
+      "Apply for your Declaration of Value (DOV) via Education Board + MOFA attestation and VFS Dhaka, OR order digital Statement of Comparability + Verification on CIMEA Diplome (accepted by all 47 Italian public universities).",
+      ["CIMEA", "Universitaly", "Our guide"]
     );
     add(
       "2. Qualification Recognition & Universitaly",
@@ -114,6 +114,18 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
   if (status === "applied" || status === "offer" || status === "visa") {
     add(
       "4. Italian Student Visa (National Type D)",
+      "Verify mandatory IELTS 6.0 score (Embassy requirement)",
+      "Important: Even if the university offered admission based on English Medium of Instruction (MOI), the Embassy of Italy in Dhaka and VFS Global strictly enforce an IELTS Academic score of at least 6.0 (or TOEFL iBT equivalent) for Type D Study Visa applications.",
+      ["Visto per l'Italia", "Our guide"]
+    );
+    add(
+      "4. Italian Student Visa (National Type D)",
+      "Download official VFS Study Checklist & D-Type Form on A4 paper",
+      "Download the official Embassy/VFS study checklist and Long-Term Type D Visa Form. Print on standard A4 paper, prepare one complete photocopy set on A4 paper, and verify your passport is valid for at least 6 months.",
+      ["Visto per l'Italia", "Universitaly"]
+    );
+    add(
+      "4. Italian Student Visa (National Type D)",
       "Book embassy/consulate visa appointment at VFS Global",
       "Book your National Visa (Type D - Study) appointment at the Italian Embassy or official VFS Global Italy center in Dhaka.",
       ["Visto per l'Italia", "Universitaly"]
@@ -121,7 +133,7 @@ function generateLocalChecklist(u: Uni, level: string, status: Status, sources: 
     add(
       "4. Italian Student Visa (National Type D)",
       "Assemble financial solvency proof and accommodation dossier",
-      "Assemble required personal financial means (approx €6,000 in personal bank balance), valid passport, Universitaly summary sheet, and proof of initial accommodation in Italy.",
+      "Assemble required personal financial means (approx €6,000–€8,500 in personal bank balance), valid passport, Universitaly summary sheet, and proof of initial accommodation in Italy.",
       ["Visto per l'Italia", "housing"]
     );
   }

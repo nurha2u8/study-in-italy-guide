@@ -26,6 +26,7 @@ import {
   Phone,
   Mail,
   ExternalLink,
+  FileText,
 } from "@/components/Icons";
 
 interface RouterContext {
@@ -79,6 +80,7 @@ const PRIMARY_NAV = [
 const DROPDOWN_TOOLS_1 = [
   { to: "/cents-seat-tracker", label: "CEnT-S Seat Tracker", icon: Zap, iconColor: "text-amber-500", desc: "Live CISIA online exam slots", badge: "LIVE" },
   { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", icon: GraduationCap, iconColor: "text-primary", desc: "€1,200–€1,650/mo stipend & PNRR calls", badge: "NEW" },
+  { to: "/guides/declaration-of-value-dov", label: "DOV vs CIMEA Guide", icon: FileText, iconColor: "text-amber-500", desc: "Declaration of Value & legalisation process", badge: "HOT" },
   { to: "/cost-calculator", label: "Cost Calculator", icon: Coins, iconColor: "text-emerald-500", desc: "Living costs & tuition across 47 unis" },
   { to: "/finder", label: "AI Course Finder", icon: Search, iconColor: "text-blue-500", desc: "Match English-taught degree curricula" },
   { to: "/checklist", label: "Application Checklist", icon: CheckSquare, iconColor: "text-purple-500", desc: "Step-by-step document roadmap" },
@@ -327,6 +329,7 @@ function RootComponent() {
                   { to: "/deadlines", label: "Deadlines & Fees", icon: Calendar, badge: "LIVE" },
                   { to: "/scholarships", label: "Scholarships (DSU)", icon: Coins },
                   { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", icon: GraduationCap, badge: "NEW" },
+                  { to: "/guides/declaration-of-value-dov", label: "DOV vs CIMEA Legalisation", icon: FileText, badge: "HOT" },
                   { to: "/cost-calculator", label: "All Universities Cost Calculator", icon: Coins },
                   { to: "/cents-seat-tracker", label: "CEnT-S Live Seat Tracker", icon: Zap, badge: "LIVE" },
                   { to: "/finder", label: "AI Programme Finder", icon: Search },
