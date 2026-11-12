@@ -47,7 +47,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" },
     ],
@@ -72,6 +72,7 @@ const PRIMARY_NAV = [
   { to: "/universities", label: "Universities" },
   { to: "/deadlines", label: "Deadlines", badge: "Live" },
   { to: "/scholarships", label: "Scholarships" },
+  { to: "/guides/phd-in-italy", label: "PhD (Funded)", badge: "100%" },
   { to: "/cost-calculator", label: "Cost Calculator" },
   { to: "/cents-seat-tracker", label: "CEnT-S Tracker", badge: "LIVE" },
 ] as const;

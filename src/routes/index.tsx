@@ -8,6 +8,7 @@ import { callsQuery } from "@/lib/calls";
 import { sortCalls, callStatus } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
 import { HomeExtras, HeroCtas } from "@/components/HomeExtras";
+import { GraduationCap } from "@/components/Icons";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,6 +67,56 @@ function Index() {
         </div>
       </section>
 
+      {/* 100% Fully Funded Italian PhD Opportunities Section */}
+      <section className="mx-auto max-w-6xl px-4 pt-16">
+        <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-6 sm:p-8 md:p-10 shadow-soft">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+                <GraduationCap className="h-3.5 w-3.5" />
+                100% Fully Funded · Statutory Research Stipend
+              </span>
+              <h2 className="mt-3 text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+                PhD in Italy (Dottorato di Ricerca)
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Italian public universities offer prestigious 3-year doctoral positions with guaranteed tax-free monthly stipends, zero tuition fees, and complete research funding.
+              </p>
+            </div>
+            <Link
+              to="/guides/phd-in-italy"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs sm:text-sm font-bold text-primary-foreground shadow-soft hover:bg-primary/90 transition btn-interactive shrink-0"
+            >
+              <span>Explore Step-by-Step PhD Guide</span>
+              <span>→</span>
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+              <p className="text-xs font-bold uppercase tracking-wide text-primary">Monthly Stipend</p>
+              <p className="mt-1 text-xl font-bold text-foreground">€1,200 – €1,650/mo</p>
+              <p className="mt-1 text-xs text-muted-foreground">Tax-free statutory stipend deposited directly into your bank under MUR Decree 247/2022.</p>
+            </div>
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+              <p className="text-xs font-bold uppercase tracking-wide text-olive">Research Abroad</p>
+              <p className="mt-1 text-xl font-bold text-foreground">+50% Extra Bonus</p>
+              <p className="mt-1 text-xs text-muted-foreground">Monthly stipend increases by 50% (approx. +€600/mo) when conducting research abroad (up to 12 months).</p>
+            </div>
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+              <p className="text-xs font-bold uppercase tracking-wide text-amber-600">Research Budget</p>
+              <p className="mt-1 text-xl font-bold text-foreground">€1,624/yr Allowance</p>
+              <p className="mt-1 text-xs text-muted-foreground">Dedicated annual budget for international conferences, journal publications, hardware, and travel.</p>
+            </div>
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+              <p className="text-xs font-bold uppercase tracking-wide text-purple-600">No Age Limit</p>
+              <p className="mt-1 text-xl font-bold text-foreground">Zero Tuition Fees</p>
+              <p className="mt-1 text-xs text-muted-foreground">100% tuition waiver, National Health Insurance (SSN) access, and graduating Master's students eligible.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <div className="flex items-end justify-between">
           <div>
@@ -75,11 +126,18 @@ function Index() {
           <Link to="/guides" className="text-xs sm:text-sm font-semibold text-primary hover:underline">All guides ({guides.length}) →</Link>
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {guides.slice(0, 6).map((g, i) => (
+          {[
+            guides.find(g => g.slug === "phd-in-italy"),
+            guides.find(g => g.slug === "declaration-of-value-dov"),
+            guides.find(g => g.slug === "student-visa"),
+            guides.find(g => g.slug === "scholarship-dsu"),
+            guides.find(g => g.slug === "offer-letter"),
+            guides.find(g => g.slug === "how-to-contact-universities"),
+          ].filter((g): g is typeof guides[0] => Boolean(g)).map((g, i) => (
             <Link key={g.slug} to="/guides/$slug" params={{ slug: g.slug }} className="group rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft flex flex-col justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-olive">{String(i + 1).padStart(2, "0")} · {g.category}</p>
-                <h3 className="mt-2 text-base sm:text-lg font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">{g.title}</h3>
+                <h3 className="mt-2 text-base sm:text-lg font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors leading-snug">{g.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{g.summary}</p>
               </div>
               <span className="mt-4 inline-flex items-center text-xs font-bold text-primary group-hover:translate-x-1 transition-transform">Read guide →</span>

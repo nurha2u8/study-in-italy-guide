@@ -58,7 +58,8 @@ const ADVERSARIAL_OR_BLOCKED = [
   "write a python", "write a script", "write programming", "write me code",
   "write a poem", "sing a song", "tell a story", "tell a joke",
   "recipe for", "bake a cake", "cook a", "celebrity gossip", "movie review",
-  "who won the", "who won", "presidential election", "prime minister of"
+  "who won the", "who won", "presidential election", "prime minister of",
+  "what is the capital of", "capital of", "কৌতুক", "মজার কৌতুক"
 ];
 
 const GREETING_TERMS = [
@@ -110,46 +111,23 @@ const STUDY_KEYWORDS = [
 
 export function isExplicitNonStudyTopic(
   query: string,
-  history?: { role: string; content: string }[]
+  _history?: { role: string; content: string }[]
 ): boolean {
   const q = query.toLowerCase().trim();
   if (!q) return false;
 
-  // 1. Hard blocked malicious, exploit, or non-educational utility requests
+  // 1. Weather and climate questions related to Italy or student life are permitted
   const isItalianClimateStudy =
     q.includes("weather") &&
     (q.includes("milan") || q.includes("rome") || q.includes("turin") || q.includes("bologna") || q.includes("padua") || q.includes("italy") || q.includes("student"));
 
+  // 2. Hard blocked malicious, exploit, jailbreak, or non-educational requests
   if (!isItalianClimateStudy && ADVERSARIAL_OR_BLOCKED.some((k) => q.includes(k))) {
     return true;
   }
 
-  // 2. Greetings and introductory conversation
-  const words = q.split(/\s+/);
-  const isGreeting = GREETING_TERMS.some(
-    (g) => q === g || q.startsWith(g + " ") || (words.length <= 4 && q.includes(g))
-  );
-  if (isGreeting) return false;
-
-  // 3. Conversational continuations (if prior user context exists)
-  if (words.length <= 4 && CONTINUATION_TERMS.some((c) => q === c || q.startsWith(c))) {
-    const priorUserText = Array.isArray(history)
-      ? history
-          .filter((m) => m && m.role === "user" && typeof m.content === "string")
-          .map((m) => m.content.toLowerCase())
-          .join(" ")
-      : "";
-    if (priorUserText && STUDY_KEYWORDS.some((k) => priorUserText.includes(k))) {
-      return false;
-    }
-  }
-
-  // 4. Positive study/higher education intent verification
-  const hasStudyIntent = STUDY_KEYWORDS.some((k) => q.includes(k));
-  if (hasStudyIntent) return false;
-
-  // 5. If query lacks study/higher education intent, strictly refuse
-  return true;
+  // 3. All other educational, university, visa, student living, and consultation inquiries are permitted
+  return false;
 }
 
 export const SYSTEM_INSTRUCTIONS = `You are "Help Me Bot", the official AI Admissions Counselor and Profile Evaluation Advisor for Euro-Bangla Student Helpline (https://it.alii.uk).
@@ -342,13 +320,62 @@ Read our complete step-by-step [PhD in Italy Guide](/guides/phd-in-italy) or mes
 Explore the full program catalog and intake rounds on our [${u.name} Guide](/blog/${u.slug}). Would you like me to evaluate your profile for this university?`;
   }
 
+  // Detect specific queries (scholarships, visa, dov, living cost, part-time jobs, study gaps)
+  // so specific questions are answered directly rather than falling into generic subject lists.
+  // Profile assessments (with pipes '|' or GPA + degree/subject) always proceed to university recommendations.
+  const isProfileAssessment =
+    q.includes("|") ||
+    (q.includes("gpa") && (q.includes("bachelor") || q.includes("master") || q.includes("business") || q.includes("management") || q.includes("engineering")));
+
+  const isSpecificIntent =
+    !isProfileAssessment &&
+    (q.includes("scholarship") ||
+     q.includes("dsu") ||
+     q.includes("er.go") ||
+     q.includes("edisu") ||
+     q.includes("fee waiver") ||
+     q.includes("stipend") ||
+     q.includes("স্কলারশিপ") ||
+     q.includes("বৃত্তি") ||
+     q.includes("visa") ||
+     q.includes("vfs") ||
+     q.includes("embassy") ||
+     q.includes("ভিসা") ||
+     q.includes("এম্বাসি") ||
+     q.includes("ভিএফএস") ||
+     q.includes("dov") ||
+     q.includes("dove") ||
+     q.includes("cimea") ||
+     q.includes("সিমিয়া") ||
+     q.includes("ডিওভি") ||
+     q.includes("bank statement") ||
+     q.includes("bank balance") ||
+     q.includes("solvency") ||
+     q.includes("sponsor") ||
+     q.includes("accommodation") ||
+     q.includes("rent") ||
+     q.includes("housing") ||
+     q.includes("living cost") ||
+     q.includes("cost of living") ||
+     q.includes("part-time") ||
+     q.includes("part time") ||
+     q.includes("20 hours") ||
+     q.includes("study gap") ||
+     q.includes("গ্যাপ") ||
+     q.includes("without ielts") ||
+     q.includes("আইইএলটিএস ছাড়া")) &&
+    !q.includes("which subject") &&
+    !q.includes("best for my master") &&
+    !q.includes("কোন সাবজেক্ট") &&
+    !q.includes("কোন ইউনিভার্সিটি");
+
   // 2. Profile or Subject Search: Marketing Department Focus
   const isMarketing =
     fullContext.includes("marketing") ||
     fullContext.includes("মার্কেটিং") ||
     fullContext.includes("মার্কেট");
 
-  if (isMarketing) {
+  if (isMarketing && !isSpecificIntent) {
     if (isBengali) {
       return `মার্কেটিং (Marketing) ব্যাকগ্রাউন্ডের শিক্ষার্থীদের জন্য ইতালির পাবলিক বিশ্ববিদ্যালয়ে সেরা ইংরেজি-মাধ্যমের মাস্টার্স (Master's) ডিগ্রি ও স্কলারশিপের সুযোগ:
 
@@ -401,16 +428,18 @@ Check live admission deadlines on our [Deadlines Tracker](/deadlines) or explore
 
   // 3. Profile or University Search with Business / Economics / Management Focus
   if (
-    fullContext.includes("business") ||
-    fullContext.includes("management") ||
-    fullContext.includes("economics") ||
-    fullContext.includes("finance") ||
-    fullContext.includes("accounting") ||
-    fullContext.includes("commerce") ||
-    fullContext.includes("বিবিএ") ||
-    fullContext.includes("ম্যানেজমেন্ট") ||
-    fullContext.includes("অর্থনীতি") ||
-    fullContext.includes("ফিন্যান্স")
+    !isSpecificIntent && (
+      fullContext.includes("business") ||
+      fullContext.includes("management") ||
+      fullContext.includes("economics") ||
+      fullContext.includes("finance") ||
+      fullContext.includes("accounting") ||
+      fullContext.includes("commerce") ||
+      fullContext.includes("বিবিএ") ||
+      fullContext.includes("ম্যানেজমেন্ট") ||
+      fullContext.includes("অর্থনীতি") ||
+      fullContext.includes("ফিন্যান্স")
+    )
   ) {
     const isBachelor =
       fullContext.includes("bachelor") ||
@@ -452,20 +481,22 @@ Check live calls on our [Deadlines Tracker](/deadlines) or message WhatsApp (+88
 
   // 4. Computer Science / IT / AI / Engineering Focus
   if (
-    fullContext.includes("computer") ||
-    fullContext.includes("cs") ||
-    fullContext.includes("software") ||
-    fullContext.includes("data science") ||
-    fullContext.includes("artificial intelligence") ||
-    fullContext.includes("ai") ||
-    fullContext.includes("engineering") ||
-    fullContext.includes("mechanical") ||
-    fullContext.includes("civil") ||
-    fullContext.includes("electronic") ||
-    fullContext.includes("কম্পিউটার") ||
-    fullContext.includes("সিএস") ||
-    fullContext.includes("সফটওয়্যার") ||
-    fullContext.includes("ইঞ্জিনিয়ারিং")
+    !isSpecificIntent && (
+      fullContext.includes("computer") ||
+      fullContext.includes("cs") ||
+      fullContext.includes("software") ||
+      fullContext.includes("data science") ||
+      fullContext.includes("artificial intelligence") ||
+      fullContext.includes("ai") ||
+      fullContext.includes("engineering") ||
+      fullContext.includes("mechanical") ||
+      fullContext.includes("civil") ||
+      fullContext.includes("electronic") ||
+      fullContext.includes("কম্পিউটার") ||
+      fullContext.includes("সিএস") ||
+      fullContext.includes("সফটওয়্যার") ||
+      fullContext.includes("ইঞ্জিনিয়ারিং")
+    )
   ) {
     if (isBengali) {
       return `কম্পিউটার সায়েন্স, এআই ও ইঞ্জিনিয়ারিং শিক্ষার্থীদের জন্য ইতালির শীর্ষ পাবলিক বিশ্ববিদ্যালয়:
@@ -497,16 +528,18 @@ Check live application deadlines on our [Deadlines Tracker](/deadlines)!`;
 
   // 5. Medicine / Health / Biotech / Pharmacy Focus
   if (
-    fullContext.includes("medicine") ||
-    fullContext.includes("medical") ||
-    fullContext.includes("imat") ||
-    fullContext.includes("biotech") ||
-    fullContext.includes("pharmacy") ||
-    fullContext.includes("health") ||
-    fullContext.includes("মেডিকেল") ||
-    fullContext.includes("মেডিসিন") ||
-    fullContext.includes("ডাক্তারি") ||
-    fullContext.includes("ফার্মেসি")
+    !isSpecificIntent && (
+      fullContext.includes("medicine") ||
+      fullContext.includes("medical") ||
+      fullContext.includes("imat") ||
+      fullContext.includes("biotech") ||
+      fullContext.includes("pharmacy") ||
+      fullContext.includes("health") ||
+      fullContext.includes("মেডিকেল") ||
+      fullContext.includes("মেডিসিন") ||
+      fullContext.includes("ডাক্তারি") ||
+      fullContext.includes("ফার্মেসি")
+    )
   ) {
     if (isBengali) {
       return `মেডিসিন ও হেলথকেয়ার শিক্ষার্থীদের জন্য ইতালির শীর্ষ পাবলিক বিশ্ববিদ্যালয় (ইংরেজি মাধ্যম):

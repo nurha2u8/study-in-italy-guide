@@ -32,8 +32,8 @@ export function extractAgentRouterText(value: unknown): string {
   return text.trim();
 }
 
-export async function readAgentRouterResponse(response: Response): Promise<string> {
-  const rawText = new TextDecoder("utf-8", { fatal: true }).decode(await readLimitedBody(response, 65536, 45000));
+export async function readAgentRouterResponse(response: Response, maxBytes = 65536): Promise<string> {
+  const rawText = new TextDecoder("utf-8", { fatal: true }).decode(await readLimitedBody(response, maxBytes, 45000));
   if (!response.headers.get("content-type")?.includes("text/event-stream")) {
     return extractAgentRouterText(JSON.parse(rawText));
   }
@@ -61,8 +61,8 @@ export const callAgentRouter = createServerOnlyFn(async ({
   if (activeRequests >= MAX_CONCURRENT_REQUESTS) return null;
   activeRequests++;
   try {
-  const selectedModel = model || process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol";
-  const reasoningEffort = process.env["AGENTROUTER_REASONING_EFFORT"] || "medium";
+  let selectedModel = model || process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol";
+  const reasoningEffort = process.env["AGENTROUTER_REASONING_EFFORT"] || "low";
   const keys = (process.env["AGENTROUTER_API_KEYS"] || process.env["AGENTROUTER_API_KEY"] || "")
     .split(",").map(key => key.trim()).filter(Boolean);
   if (!keys.length) {
@@ -72,6 +72,7 @@ export const callAgentRouter = createServerOnlyFn(async ({
   const input = messages?.length ? messages : prompt || "";
   const bengali = /[\u0980-\u09FF]/.test(typeof input === "string" ? input : input.map(m => m.content).join(" "));
   const languageInstruction = bengali ? "\nRespond in natural Bengali. Preserve official programme names and links. Never invent requirements, deadlines or guaranteed scholarships." : "";
+
   const started = Date.now();
   for (const key of keys.slice(0, 3)) {
     const remaining = 45000 - (Date.now() - started);
@@ -98,11 +99,16 @@ export const callAgentRouter = createServerOnlyFn(async ({
       });
       if (!response.ok) {
         void response.body?.cancel().catch(() => {});
-        console.warn(`AgentRouter request failed (HTTP ${response.status}).`);
+        console.warn(`AgentRouter request failed (HTTP ${response.status} on model ${selectedModel}).`);
+        // If quota exhausted (402) on astra, automatically fall back to gpt-6.1-sol
+        if (response.status === 402 && selectedModel !== "gpt-6.1-sol") {
+          selectedModel = "gpt-6.1-sol";
+          continue;
+        }
         if (response.status === 401 || response.status === 402 || response.status === 429) continue;
         return null;
       }
-      const text = await readAgentRouterResponse(response);
+      const text = await readAgentRouterResponse(response, 262144);
       if (text) return text;
       console.warn("AgentRouter returned no assistant text.");
     } catch {

@@ -110,7 +110,7 @@ export const askHelpMeBot = createServerFn({ method: "POST" })
       const aiReply = await callAgentRouter({
         messages: messagesInput,
         instructions: contextualInstructions,
-        model: process.env["AGENTROUTER_MODEL"] || "gpt-6-astra",
+        model: process.env["AGENTROUTER_MODEL"] || "gpt-6.1-sol",
       });
 
       if (aiReply && aiReply.trim()) {
