@@ -8,15 +8,29 @@ import { callsQuery } from "@/lib/calls";
 import { sortCalls, callStatus } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
 import { HomeExtras, HeroCtas } from "@/components/HomeExtras";
-import { GraduationCap } from "@/components/Icons";
+import {
+  Building2,
+  MapPin,
+  Coins,
+  GraduationCap,
+  ArrowRight,
+  Sparkles,
+} from "@/components/Icons";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Euro-Bangla Student Helpline – Study in Italy: universities, deadlines & guides" },
-      { name: "description", content: "Compare 45+ Italian public universities, track open admission calls and follow step-by-step guides for CIMEA, visa, codice fiscale and permit of stay." },
+      { title: "Euro-Bangla Student Helpline – Study in Italy: Universities, Deadlines & Guides" },
+      {
+        name: "description",
+        content:
+          "Official guide to studying in Italy for international students: compare 47 public universities, live admission calls, 100% DSU scholarships, CIMEA, and mandatory IELTS 6.0 visa guidance.",
+      },
       { property: "og:title", content: "Euro-Bangla Student Helpline – Study in Italy" },
-      { property: "og:description", content: "Universities, live deadlines, cities and step-by-step guides for international students." },
+      {
+        property: "og:description",
+        content: "Universities, live deadlines, city living costs, and step-by-step guides for international students.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,52 +43,108 @@ function Index() {
   const { data } = useSuspenseQuery(callsQuery);
   const sorted = sortCalls(data);
   const openCount = data.filter((c) => callStatus(c) === "open").length;
-  const stats = [
-    { n: universities.length, l: "Universities" },
-    { n: byCity().length, l: "Cities" },
-    { n: byRegion().length, l: "Regions" },
-    { n: allSubjects().length, l: "Programmes" },
-  ];
+
   return (
     <>
+      {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden">
-        <img src={hero} alt="Italian university city at sunset" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src={hero}
+          alt="Historic Italian university architecture at sunset"
+          width={1600}
+          height={912}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <div className="absolute inset-0 bg-hero-gradient" />
-        <div className="relative mx-auto max-w-6xl px-4 py-24 text-cream md:py-36">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">Study in Italy · A.Y. 2027/28</p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-6xl">Your road to an Italian university, step by step.</h1>
-          <p className="mt-5 max-w-xl text-lg opacity-90">Universities, subjects, live admission calls, CIMEA, visa, codice fiscale, permit of stay, rent and city life — in one place.</p>
+        <div className="relative mx-auto max-w-6xl px-4 py-20 text-cream sm:py-28 md:py-36 space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-cream/15 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-cream border border-cream/25 shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
+            <span>Official Admissions Portal · A.Y. 2026/27 – 2027/28</span>
+          </div>
+
+          <h1 className="max-w-3xl text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight text-cream">
+            Your Trusted Pathway to Study in Italy, Step by Step.
+          </h1>
+
+          <p className="max-w-2xl text-base sm:text-lg opacity-90 leading-relaxed font-medium">
+            Explore 47 public universities, verified English-taught programmes, live admission deadlines,
+            100% DSU regional scholarships, CIMEA and DOV equivalence, and mandatory consular visa guidance — all in one unified portal.
+          </p>
+
           <HeroCtas openCount={openCount} />
         </div>
       </section>
 
-      <section className="mx-auto -mt-10 grid max-w-6xl grid-cols-2 gap-3 px-4 md:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.l} className="relative rounded-2xl bg-card p-5 text-center shadow-soft">
-            <p className="font-display text-3xl font-bold text-primary">{s.n}</p>
-            <p className="text-sm text-muted-foreground">{s.l}</p>
-          </div>
-        ))}
+      {/* 2. STATS OVERVIEW CARDS */}
+      <section className="mx-auto -mt-10 grid max-w-6xl grid-cols-2 gap-3.5 px-4 md:grid-cols-4">
+        {[
+          { n: universities.length, l: "Public Universities", icon: Building2, desc: "Across 20 Italian Regions" },
+          { n: byCity().length, l: "Student Cities", icon: MapPin, desc: "North, Central & Southern Italy" },
+          { n: byRegion().length, l: "Regional DSU Portals", icon: Coins, desc: "100% Tuition Waivers & Grants" },
+          { n: allSubjects().length, l: "English Programmes", icon: GraduationCap, desc: "Bachelor's, Master's & PhD" },
+        ].map((s) => {
+          const Icon = s.icon;
+          return (
+            <div
+              key={s.l}
+              className="group relative rounded-3xl border border-border/80 bg-card p-5 text-center shadow-soft card-hover-lift transition-all"
+            >
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-2 group-hover:scale-110 transition-transform">
+                <Icon className="h-5 w-5" />
+              </div>
+              <p className="font-display text-3xl sm:text-4xl font-black text-foreground">{s.n}</p>
+              <p className="mt-0.5 text-xs sm:text-sm font-bold text-foreground">{s.l}</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">{s.desc}</p>
+            </div>
+          );
+        })}
       </section>
 
+      {/* 3. LIVE ADMISSION CALLS & DEADLINES */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <div className="flex items-end justify-between">
-          <h2 className="text-3xl font-bold">Admissions right now</h2>
-          <Link to="/deadlines" className="text-sm font-semibold text-primary">All deadlines →</Link>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-primary">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+              </span>
+              <span>Live Admission Rounds · A.Y. 2026/27 Intake</span>
+            </div>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              Active University Deadlines & Calls
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+              Verified intake rounds open for international students: Bachelor's and Master's admissions, fees, and requirements.
+            </p>
+          </div>
+          <Link
+            to="/deadlines"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline btn-interactive whitespace-nowrap"
+          >
+            <span>Explore All Deadlines ({data.length})</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {sorted.slice(0, 6).map((c) => <CallCard key={c.id} call={c} />)}
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {sorted.slice(0, 6).map((c) => (
+            <CallCard key={c.id} call={c} />
+          ))}
         </div>
       </section>
 
-      {/* 100% Fully Funded Italian PhD Opportunities Section */}
+      {/* 4. 100% FULLY FUNDED ITALIAN PHD RESEARCH SECTION */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-6 sm:p-8 md:p-10 shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-primary">
                 <GraduationCap className="h-3.5 w-3.5" />
-                100% Fully Funded · Statutory Research Stipend
+                100% Fully Funded · Statutory Research Fellowship
               </span>
               <h2 className="mt-3 text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
                 PhD in Italy (Dottorato di Ricerca)
@@ -88,36 +158,44 @@ function Index() {
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs sm:text-sm font-bold text-primary-foreground shadow-soft hover:bg-primary/90 transition btn-interactive shrink-0"
             >
               <span>Explore Step-by-Step PhD Guide</span>
-              <span>→</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs card-hover-lift">
               <p className="text-xs font-bold uppercase tracking-wide text-primary">Monthly Stipend</p>
               <p className="mt-1 text-xl font-bold text-foreground">€1,200 – €1,650/mo</p>
-              <p className="mt-1 text-xs text-muted-foreground">Tax-free statutory stipend deposited directly into your bank under MUR Decree 247/2022.</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Tax-free statutory stipend deposited directly into your bank under MUR Decree 247/2022.
+              </p>
             </div>
-            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs card-hover-lift">
               <p className="text-xs font-bold uppercase tracking-wide text-olive">Research Abroad</p>
               <p className="mt-1 text-xl font-bold text-foreground">+50% Extra Bonus</p>
-              <p className="mt-1 text-xs text-muted-foreground">Monthly stipend increases by 50% (approx. +€600/mo) when conducting research abroad (up to 12 months).</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Monthly stipend increases by 50% (approx. +€600/mo) when conducting research abroad (up to 12 months).
+              </p>
             </div>
-            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs card-hover-lift">
               <p className="text-xs font-bold uppercase tracking-wide text-amber-600">Research Budget</p>
               <p className="mt-1 text-xl font-bold text-foreground">€1,624/yr Allowance</p>
-              <p className="mt-1 text-xs text-muted-foreground">Dedicated annual budget for international conferences, journal publications, hardware, and travel.</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Dedicated annual budget for international conferences, journal publications, hardware, and travel.
+              </p>
             </div>
-            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs">
+            <div className="rounded-2xl border border-border/80 bg-background/60 p-4 backdrop-blur-xs card-hover-lift">
               <p className="text-xs font-bold uppercase tracking-wide text-purple-600">No Age Limit</p>
               <p className="mt-1 text-xl font-bold text-foreground">Zero Tuition Fees</p>
-              <p className="mt-1 text-xs text-muted-foreground">100% tuition waiver, National Health Insurance (SSN) access, and graduating Master's students eligible.</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                100% tuition waiver, National Health Insurance (SSN) access, and open to graduating Master's students.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Official Guides & Tutorials Section */}
+      {/* 5. OFFICIAL GUIDES & STEP-BY-STEP TUTORIALS */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -132,8 +210,12 @@ function Index() {
               Verified, consular-aligned instructions for admissions, scholarships, legalisations, and student visas.
             </p>
           </div>
-          <Link to="/guides" className="text-xs sm:text-sm font-bold text-primary hover:underline whitespace-nowrap btn-interactive">
-            Explore All Guides ({guides.length}) →
+          <Link
+            to="/guides"
+            className="text-xs sm:text-sm font-bold text-primary hover:underline whitespace-nowrap btn-interactive inline-flex items-center gap-1"
+          >
+            <span>Explore All Guides ({guides.length})</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
@@ -210,11 +292,15 @@ function Index() {
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-2.5 text-xs font-bold text-foreground hover:bg-muted hover:border-primary/40 transition shadow-2xs btn-interactive"
           >
             <span>Explore all {guides.length} step-by-step guides (CIMEA, Visa, DOV, DSU, PhD, Permesso)</span>
-            <span>→</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </section>
+
+      {/* 6. EXTENDED FEATURES, TOOLS, ELIGIBILITY & FAQ */}
       <HomeExtras />
+
+      {/* 7. CONSULTATION BOOKING SECTION */}
       <ConsultationForm />
     </>
   );

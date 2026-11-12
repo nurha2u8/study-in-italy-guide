@@ -26,17 +26,17 @@ export function HeroCtas({ openCount }: { openCount: number }) {
           className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-bold text-primary-foreground shadow-lg hover:bg-primary/90 transition-all btn-interactive"
         >
           <GraduationCap className="h-5 w-5" />
-          <span>Book a free consultation</span>
+          <span>Book Free Consultation</span>
         </Link>
 
         <a
-          href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hi, I want to study in Italy. Can you guide me?")}`}
+          href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I am planning to study in Italy. Could you please evaluate my profile and guide me on admission and scholarships?")}`}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-6 py-3.5 font-bold transition-all btn-interactive"
         >
           <WhatsAppIcon className="h-5 w-5 fill-current" />
-          <span>WhatsApp us</span>
+          <span>Chat on WhatsApp</span>
         </a>
 
         <Link
@@ -47,13 +47,19 @@ export function HeroCtas({ openCount }: { openCount: number }) {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
           </span>
-          <span>{openCount} calls open now</span>
+          <span>{openCount} Calls Open Now</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
       <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold opacity-95 text-cream">
-        {["Admission", "CIMEA", "Scholarship", "Visa", "Arrival in Italy"].map((t) => (
+        {[
+          "Verified University Intakes",
+          "CIMEA & DOV Assistance",
+          "100% DSU Scholarships",
+          "Mandatory IELTS 6.0 Visa Guidance",
+          "Landing & Permesso Support",
+        ].map((t) => (
           <li key={t} className="inline-flex items-center gap-1.5">
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
               <Check className="h-3 w-3 stroke-[3]" />
@@ -68,88 +74,139 @@ export function HeroCtas({ openCount }: { openCount: number }) {
 
 const ELIGIBILITY = [
   {
-    t: "Bachelor's degree",
+    t: "Bachelor's Degree (Laurea Triennale)",
     icon: GraduationCap,
-    d: "After HSC / A-levels (12 years of schooling). Many Italian bachelor's programmes in English also ask for an entrance test such as SAT, TOLC or the university's own test.",
+    badge: "12-YEAR SCHOOLING",
+    badgeColor: "bg-sky-100 text-sky-900 border-sky-200",
+    d: "For applicants with 12 years of formal education (HSC / A-Levels / High School Diploma). Requires high school GPA (not CGPA), mandatory IELTS Academic (MOI is never accepted for undergraduate visas), and entrance examinations (CISIA English TOLC, SAT, or IMAT).",
     to: "/finder",
   },
   {
-    t: "Master's degree",
+    t: "Master's Degree (Laurea Magistrale)",
     icon: BookOpen,
-    d: "After a bachelor's degree in a related field. Universities check your subjects and credits, CGPA and English (IELTS, TOEFL or sometimes a Medium of Instruction letter).",
+    badge: "180 ECTS MINIMUM",
+    badgeColor: "bg-indigo-100 text-indigo-900 border-indigo-200",
+    d: "For university graduates holding a recognized 3–4 year Bachelor's degree. Requires degree CGPA and relevant academic credit match. English MOI is accepted by universities for admission; an official IELTS Academic 6.0 overall is strictly required by the Italian Embassy in Dhaka for the student visa.",
     to: "/finder",
   },
   {
-    t: "PhD & beyond",
+    t: "PhD Doctoral Research (Dottorato)",
     icon: Sparkles,
-    d: "100% fully funded doctoral research (Dottorato di Ricerca) with €1,200–€1,650/month tax-free stipends, PNRR calls, research proposals and supervisor outreach.",
+    badge: "100% FULLY FUNDED",
+    badgeColor: "bg-emerald-100 text-emerald-900 border-emerald-200",
+    d: "Prestigious 3-year doctoral research positions funded under MUR Ministerial Decree 247/2022. Guaranteed tax-free statutory monthly stipend (€1,200–€1,650/month), zero tuition fees, and annual conference travel allowances. Requires a 2-year Master's degree and research proposal.",
     to: "/guides/phd-in-italy",
-    badge: "100% FUNDED",
   },
 ] as const;
 
 const TOOLS = [
   {
-    t: "Programme Finder",
+    t: "Interactive Course Finder",
     icon: Search,
-    d: "Describe what you want to study — get matching English-taught programmes with official links.",
+    d: "Search and filter English-taught Bachelor's, Master's, and PhD programmes across all 47 Italian public universities with official curriculum links.",
     to: "/finder",
   },
   {
-    t: "My Checklist",
-    icon: CheckSquare,
-    d: "A personalised step-by-step plan from application to arrival, with sources.",
-    to: "/checklist",
+    t: "Cost & Budget Calculator",
+    icon: Coins,
+    d: "Calculate city living expenses, university fees, pre-departure visa costs in Bangladesh, and 100% DSU scholarship financial offsets.",
+    to: "/cost-calculator",
   },
   {
-    t: "Live deadlines",
+    t: "Live Admissions & Deadline Tracker",
     icon: Calendar,
-    d: "1st, 2nd and 3rd calls sorted by open, opening soon and closed.",
+    d: "Monitor 80+ verified 1st, 2nd, and 3rd admission rounds sorted by active open calls, upcoming deadlines, and application fees.",
     to: "/deadlines",
   },
   {
-    t: "Regional scholarships",
-    icon: Coins,
-    d: "DSU portals for every region with opening dates and status.",
+    t: "Personalised Application Checklist",
+    icon: CheckSquare,
+    d: "A tailored step-by-step roadmap from initial evaluation to CIMEA, Universitaly pre-enrolment, DSU, and VFS visa submission.",
+    to: "/checklist",
+  },
+  {
+    t: "Regional DSU Scholarship Hub",
+    icon: Sparkles,
+    d: "Official portals and deadlines for regional welfare agencies (ER.GO, DSU Toscana, EDISU Piemonte, LazioDiSCo, ALiSEO) offering €7,500–€8,500/year grants.",
     to: "/scholarships",
   },
   {
-    t: "University map",
+    t: "Campus & University Map",
     icon: MapPin,
-    d: "See every university by city and region across Italy.",
+    d: "Explore every public university campus across Italy categorized by city, region, cost of living tier, and regional scholarship body.",
     to: "/map",
-  },
-  {
-    t: "Erasmus & MAECI",
-    icon: Globe2,
-    d: "Fully funded options beyond regional scholarships.",
-    to: "/erasmus",
   },
 ] as const;
 
 const STEPS = [
-  ["Free consultation", "We listen to your goals, budget and background — online on WhatsApp or in Khulna & Rajshahi."],
-  ["Profile assessment", "CGPA, English test, gaps and documents — we tell you honestly where you stand."],
-  ["University selection", "A shortlist of public universities that fit your subject, budget and deadlines."],
-  ["Applications & CIMEA", "Portal applications, CV, cover letter, CIMEA and Universitaly pre-enrolment."],
-  ["Scholarship & visa", "Regional (DSU) scholarship file, visa documents, financial proof and embassy appointment."],
-  ["Arrival in Italy", "Codice fiscale, permit of stay, SIM, transport card, housing and part-time work rules."],
+  [
+    "Free Profile Evaluation",
+    "We evaluate your academic transcripts, graduation stream, IELTS scores, and study gaps thoroughly with transparent, honest feedback.",
+  ],
+  [
+    "University Shortlisting",
+    "A carefully targeted list of Italian public universities matching your degree background, budget tier, and admission deadlines.",
+  ],
+  [
+    "Application & Verification Dossier",
+    "Professional submission through official portals, including SOP/CV drafting, CIMEA equivalence verification, and Universitaly pre-enrolment.",
+  ],
+  [
+    "DSU Scholarship & Tuition Waiver",
+    "Preparation of foreign family income papers (ISEE Parificato) to secure 100% tuition waivers and up to €8,500/year living stipends.",
+  ],
+  [
+    "Embassy Visa File Preparation",
+    "Complete consular visa file assembly: sponsor bank solvency (~€6,000), mandatory IELTS 6.0, medical insurance, and VFS Dhaka submission.",
+  ],
+  [
+    "Post-Arrival Settlement in Italy",
+    "Guidance on Codice Fiscale, Permesso di Soggiorno kit, student bank accounts, city transit passes, and university matriculation.",
+  ],
 ] as const;
 
 const FAQ = [
-  ["Is the first consultation really free?", "Yes. The first consultation is free and there is no obligation to continue."],
-  ["Can I get guidance online?", "Yes. Most students talk to us on WhatsApp, phone or Facebook — you don't need to visit an office."],
-  ["Do you guarantee admission or a visa?", "No honest consultant can. Universities decide admission and the Italian embassy decides visas. We make sure your file is complete, correct and on time."],
-  ["Can I apply with a low CGPA?", "Often yes. Many Italian universities assess your whole profile, and requirements differ by programme. Check the entry requirements on each university page or ask us."],
-  ["Is IELTS compulsory?", "Not always. Some universities accept a Medium of Instruction (MOI) letter, but the embassy or scholarship may still prefer a test. Each university page shows what is published."],
-  ["How much money do I need?", "Public universities often charge low, income-based fees, and regional scholarships can cover fees, housing and a yearly grant. For the visa you must show proof of funds — the amount is set each year by the Italian authorities."],
+  [
+    "Is the initial consultation completely free?",
+    "Yes. The first consultation is 100% free with no commitment required. We evaluate your eligibility for Italian public universities and regional scholarships transparently.",
+  ],
+  [
+    "Can I receive full guidance remotely online?",
+    "Yes. Most of our students connect directly via WhatsApp, Google Meet, or phone from anywhere in Bangladesh or abroad. You do not need to visit an office in person.",
+  ],
+  [
+    "Do you guarantee university admission or a student visa?",
+    "No honest professional can guarantee admission or visa issuance. Italian public universities decide academic admissions independently, and the Embassy of Italy in Dhaka determines visa approvals based on official consular requirements. We ensure your documentation, curricular equivalence, and legalisations are complete, compliant, and submitted ahead of deadlines.",
+  ],
+  [
+    "Can I apply with a low CGPA or high school GPA?",
+    "Yes. Italian public universities evaluate complete academic dossiers. While competitive engineering and business programmes may prefer higher metrics, many universities admit candidates based on holistic profile strength and relevant course credits. Our advisors will identify universities aligned with your exact profile.",
+  ],
+  [
+    "Is an IELTS exam compulsory for studying in Italy?",
+    "Yes for the visa. While some Italian universities may issue an academic offer letter with an English Medium of Instruction (MOI) certificate for Master's programmes, the Embassy of Italy in Dhaka and VFS Global strictly enforce an official IELTS Academic score of at least 6.0 overall (or certified TOEFL iBT) for the National Type D Student Visa. For Bachelor's programmes, MOI is never accepted and IELTS is strictly mandatory.",
+  ],
+  [
+    "What is the total financial budget required to study in Italy?",
+    "Italian public universities charge income-based nominal fees (or only €156/year regional tax under the DSU scholarship). Regional DSU scholarships provide full tuition waivers, up to €7,500–€8,500/year in direct cash grants, and free daily canteen meals. For the visa application at the Embassy in Dhaka, you must show personal/sponsor financial proof of subsistence of approximately €6,000 (~8–10 Lakh BDT) kept securely in your own bank account.",
+  ],
 ] as const;
 
 export function HomeExtras() {
   return (
     <>
+      {/* Target Eligibility Pathways */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <h2 className="text-3xl font-bold">Can you apply?</h2>
+        <div className="flex flex-col gap-1 text-center sm:text-left">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">Academic Admission Framework</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            Academic Pathways & Eligibility Criteria
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Select your academic entry level to understand entry qualifications, language requirements, and scholarship provisions.
+          </p>
+        </div>
+
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {ELIGIBILITY.map((e) => {
             const Icon = e.icon;
@@ -157,30 +214,47 @@ export function HomeExtras() {
               <Link
                 key={e.t}
                 to={e.to}
-                className="group rounded-2xl border bg-card p-5 card-hover-lift"
+                className="group rounded-3xl border border-border/80 bg-card p-6 card-hover-lift flex flex-col justify-between shadow-soft"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0">
-                    <Icon className="h-5 w-5" />
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black border uppercase tracking-wide ${e.badgeColor}`}>
+                      {e.badge}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 flex-1 min-w-0">
-                    <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">{e.t}</h3>
-                    {"badge" in e && Boolean(e.badge) && (
-                      <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[9px] font-extrabold tracking-wider whitespace-nowrap">
-                        {e.badge}
-                      </span>
-                    )}
-                  </div>
+                  <h3 className="mt-4 text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                    {e.t}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {e.d}
+                  </p>
                 </div>
-                <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{e.d}</p>
+
+                <div className="mt-5 flex items-center justify-between border-t border-border/50 pt-3 text-xs font-bold text-primary">
+                  <span>Explore Suitable Programmes</span>
+                  <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                </div>
               </Link>
             );
           })}
         </div>
       </section>
 
+      {/* Comprehensive Admission Planning Suite */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <h2 className="text-3xl font-bold">Free tools no other consultant gives you</h2>
+        <div className="flex flex-col gap-1 text-center sm:text-left">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">Self-Evaluation & Tracking Tools</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            Complete Student Admission & Planning Suite
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Interactive, verified tools designed to streamline your admission research, deadlines, and financial planning.
+          </p>
+        </div>
+
         <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {TOOLS.map((t) => {
             const Icon = t.icon;
@@ -188,61 +262,94 @@ export function HomeExtras() {
               <Link
                 key={t.t}
                 to={t.to}
-                className="group rounded-2xl border border-border/60 bg-card p-5 card-hover-lift"
+                className="group rounded-3xl border border-border/80 bg-card p-5 card-hover-lift flex flex-col justify-between shadow-soft"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                    <Icon className="h-4.5 w-4.5" />
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
                   </div>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                  <h3 className="mt-3 text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                    {t.t}
+                  </h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {t.d}
+                  </p>
                 </div>
-                <h3 className="mt-3 font-bold text-foreground group-hover:text-primary transition-colors">{t.t}</h3>
-                <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{t.d}</p>
+
+                <div className="mt-4 pt-2 border-t border-border/40 text-[11px] font-bold text-primary group-hover:underline">
+                  Open Tool →
+                </div>
               </Link>
             );
           })}
         </div>
       </section>
 
+      {/* Step-by-Step Guidance Pathway */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <h2 className="text-3xl font-bold">How we help, start to finish</h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="flex flex-col gap-1 text-center sm:text-left">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">Admission Journey</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            How Euro-Bangla Supports Your Journey
+          </h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Structured, ethical support from initial profile evaluation to university matriculation and post-arrival settlement.
+          </p>
+        </div>
+
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {STEPS.map(([t, d], i) => (
-            <li key={t} className="rounded-2xl border bg-card p-5 card-hover-lift">
-              <span className="font-display text-3xl font-bold text-olive">{i + 1}</span>
-              <h3 className="mt-1 font-bold">{t}</h3>
-              <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{d}</p>
+            <li key={t} className="rounded-3xl border border-border/80 bg-card p-5 card-hover-lift shadow-soft space-y-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 font-display text-base font-black text-primary">
+                {i + 1}
+              </span>
+              <h3 className="text-base font-bold text-foreground">{t}</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{d}</p>
             </li>
           ))}
         </ol>
       </section>
 
+      {/* Student Feedback & Reviews Banner */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border/80 bg-gradient-to-r from-card via-background to-card p-6 sm:p-8 shadow-soft">
           <div>
-            <h2 className="text-2xl font-bold">Read what students say</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Real reviews from students who used this site — or leave your own.</p>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-foreground">Student Experiences & Verified Reviews</h2>
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+              Read authentic reviews from students who navigated Italian admissions and DSU scholarships with Euro-Bangla.
+            </p>
           </div>
           <Link
             to="/reviews"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground shadow-soft transition-all btn-interactive"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs sm:text-sm font-bold text-primary-foreground shadow-soft transition-all btn-interactive"
           >
-            <span>Student reviews</span>
+            <span>Read Student Reviews</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 pt-16">
-        <h2 className="text-3xl font-bold text-center">Frequently asked questions</h2>
-        <div className="mt-6 divide-y rounded-3xl border bg-card shadow-soft overflow-hidden">
+      {/* FAQ Accordion */}
+      <section className="mx-auto max-w-4xl px-4 pt-16">
+        <div className="text-center space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">Clear Answers</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground">Frequently Asked Questions</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Essential facts on admissions, visa criteria, regional scholarships, and financial budgets.
+          </p>
+        </div>
+
+        <div className="mt-6 divide-y divide-border/60 rounded-3xl border border-border/80 bg-card shadow-soft overflow-hidden">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group p-5 transition-colors hover:bg-muted/30">
-              <summary className="flex cursor-pointer items-center justify-between font-bold text-foreground group-open:text-primary list-none">
+              <summary className="flex cursor-pointer items-center justify-between font-bold text-foreground text-sm group-open:text-primary list-none">
                 <span>{q}</span>
-                <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 shrink-0 ml-2" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 shrink-0 ml-3" />
               </summary>
-              <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{a}</p>
+              <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">{a}</p>
             </details>
           ))}
         </div>
