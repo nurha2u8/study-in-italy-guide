@@ -102,6 +102,7 @@ export default {
           redirect: request.redirect,
         });
       } catch (error) {
+        console.error("Request boundary failure", error instanceof Error ? error.name + ": " + error.message : "Unknown error");
         return applySecurityHeaders(new Response(error instanceof RequestBodyError ? error.message : "Invalid request body", {
           status: error instanceof RequestBodyError ? error.status : 400,
           headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
