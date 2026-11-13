@@ -20,10 +20,12 @@ import { Route as DeadlinesRouteImport } from './routes/deadlines'
 import { Route as EligibilityRouteImport } from './routes/eligibility'
 import { Route as ErasmusRouteImport } from './routes/erasmus'
 import { Route as FinderRouteImport } from './routes/finder'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as RegionsRouteImport } from './routes/regions'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ScholarshipsRouteImport } from './routes/scholarships'
+import { Route as StudentRouteImport } from './routes/student'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -87,6 +89,11 @@ const FinderRoute = FinderRouteImport.update({
   path: '/finder',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
@@ -105,6 +112,11 @@ const ReviewsRoute = ReviewsRouteImport.update({
 const ScholarshipsRoute = ScholarshipsRouteImport.update({
   id: '/scholarships',
   path: '/scholarships',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentRoute = StudentRouteImport.update({
+  id: '/student',
+  path: '/student',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubjectsRoute = SubjectsRouteImport.update({
@@ -155,10 +167,12 @@ export interface FileRoutesByFullPath {
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
   '/finder': typeof FinderRoute
+  '/login': typeof LoginRoute
   '/map': typeof MapRoute
   '/regions': typeof RegionsRoute
   '/reviews': typeof ReviewsRoute
   '/scholarships': typeof ScholarshipsRoute
+  '/student': typeof StudentRoute
   '/subjects': typeof SubjectsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
@@ -179,10 +193,12 @@ export interface FileRoutesByTo {
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
   '/finder': typeof FinderRoute
+  '/login': typeof LoginRoute
   '/map': typeof MapRoute
   '/regions': typeof RegionsRoute
   '/reviews': typeof ReviewsRoute
   '/scholarships': typeof ScholarshipsRoute
+  '/student': typeof StudentRoute
   '/subjects': typeof SubjectsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
@@ -204,10 +220,12 @@ export interface FileRoutesById {
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
   '/finder': typeof FinderRoute
+  '/login': typeof LoginRoute
   '/map': typeof MapRoute
   '/regions': typeof RegionsRoute
   '/reviews': typeof ReviewsRoute
   '/scholarships': typeof ScholarshipsRoute
+  '/student': typeof StudentRoute
   '/subjects': typeof SubjectsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
@@ -230,10 +248,12 @@ export interface FileRouteTypes {
     | '/eligibility'
     | '/erasmus'
     | '/finder'
+    | '/login'
     | '/map'
     | '/regions'
     | '/reviews'
     | '/scholarships'
+    | '/student'
     | '/subjects'
     | '/blog/$slug'
     | '/guides/$slug'
@@ -254,10 +274,12 @@ export interface FileRouteTypes {
     | '/eligibility'
     | '/erasmus'
     | '/finder'
+    | '/login'
     | '/map'
     | '/regions'
     | '/reviews'
     | '/scholarships'
+    | '/student'
     | '/subjects'
     | '/blog/$slug'
     | '/guides/$slug'
@@ -278,10 +300,12 @@ export interface FileRouteTypes {
     | '/eligibility'
     | '/erasmus'
     | '/finder'
+    | '/login'
     | '/map'
     | '/regions'
     | '/reviews'
     | '/scholarships'
+    | '/student'
     | '/subjects'
     | '/blog/$slug'
     | '/guides/$slug'
@@ -303,10 +327,12 @@ export interface RootRouteChildren {
   EligibilityRoute: typeof EligibilityRoute
   ErasmusRoute: typeof ErasmusRoute
   FinderRoute: typeof FinderRoute
+  LoginRoute: typeof LoginRoute
   MapRoute: typeof MapRoute
   RegionsRoute: typeof RegionsRoute
   ReviewsRoute: typeof ReviewsRoute
   ScholarshipsRoute: typeof ScholarshipsRoute
+  StudentRoute: typeof StudentRoute
   SubjectsRoute: typeof SubjectsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
@@ -395,6 +421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FinderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/map': {
       id: '/map'
       path: '/map'
@@ -421,6 +454,13 @@ declare module '@tanstack/react-router' {
       path: '/scholarships'
       fullPath: '/scholarships'
       preLoaderRoute: typeof ScholarshipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student': {
+      id: '/student'
+      path: '/student'
+      fullPath: '/student'
+      preLoaderRoute: typeof StudentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subjects': {
@@ -487,10 +527,12 @@ const rootRouteChildren: RootRouteChildren = {
   EligibilityRoute: EligibilityRoute,
   ErasmusRoute: ErasmusRoute,
   FinderRoute: FinderRoute,
+  LoginRoute: LoginRoute,
   MapRoute: MapRoute,
   RegionsRoute: RegionsRoute,
   ReviewsRoute: ReviewsRoute,
   ScholarshipsRoute: ScholarshipsRoute,
+  StudentRoute: StudentRoute,
   SubjectsRoute: SubjectsRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,

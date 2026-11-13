@@ -78,6 +78,20 @@ export default {
       setRuntimeEnv(env);
     }
 
+    // 1. Anti-Hacking & Malicious Bot / Vulnerability Scanner Defense
+    const userAgent = (request.headers.get("user-agent") || "").toLowerCase();
+    const isMaliciousScanner = /sqlmap|nikto|acunetix|masscan|wpscan|nuclei|dirbuster|nmap|havij|nessus/i.test(userAgent);
+    if (isMaliciousScanner) {
+      return applySecurityHeaders(new Response("Access Denied: Malicious Scanner Signature Detected", { status: 403 }));
+    }
+
+    // 2. Reject suspicious probe paths immediately without invoking SSR
+    const url = new URL(request.url);
+    const probePatterns = /\.(env|git|svn|hg|php|asp|aspx|jsp|cgi|sh|bash)|(wp-admin|phpmyadmin|\.well-known\/traffic-advice)/i;
+    if (probePatterns.test(url.pathname)) {
+      return applySecurityHeaders(new Response("Not Found", { status: 404 }));
+    }
+
     if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
       if (!isAllowedRequestOrigin(request)) {
         return applySecurityHeaders(new Response("Forbidden", { status: 403 }));
@@ -104,7 +118,6 @@ export default {
     }
 
     // Direct URL Redirects (e.g., /deadline -> /deadlines, /cents-tracker -> /cents-seat-tracker)
-    const url = new URL(request.url);
     if (url.pathname === "/deadline" || url.pathname === "/deadline/") {
       return applySecurityHeaders(Response.redirect(new URL("/deadlines", request.url), 301));
     }

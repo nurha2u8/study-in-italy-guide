@@ -32,6 +32,17 @@ export {
   HelpCircle,
   RotateCcw,
   Sparkles as SparklesIcon,
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  Copy,
+  Plus,
+  Trash2,
+  Edit,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
 } from "lucide-react";
 
 /**

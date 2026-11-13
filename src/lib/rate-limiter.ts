@@ -50,6 +50,12 @@ export const SECURITY_TIERS = {
 
   // Form Submissions (Consultations & Reports): 6 submissions per 10 minutes
   FORM_SUBMISSION: { maxRequests: 6, windowMs: 10 * 60 * 1000, tierName: "Form Submissions" },
+
+  // Auth & Student Portal Login: 5 attempts per 2 minutes (brute-force defense)
+  AUTH_PORTAL: { maxRequests: 5, windowMs: 2 * 60 * 1000, tierName: "Authentication Security" },
+
+  // Sensitive Data & Credentials Vault: 20 requests per minute
+  CREDENTIALS_VAULT: { maxRequests: 20, windowMs: 60 * 1000, tierName: "Credentials Vault Protection" },
 } as const;
 
 export interface RateLimitCheckResult {

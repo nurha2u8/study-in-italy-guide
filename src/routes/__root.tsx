@@ -27,6 +27,8 @@ import {
   Mail,
   ExternalLink,
   FileText,
+  Lock,
+  ShieldCheck,
 } from "@/components/Icons";
 
 interface RouterContext {
@@ -79,6 +81,8 @@ const PRIMARY_NAV = [
 
 // Mega dropdown tools
 const DROPDOWN_TOOLS_1 = [
+  { to: "/student", label: "Paid Student Portal", icon: Lock, iconColor: "text-emerald-500", desc: "Credentials, applications & financials", badge: "PORTAL" },
+  { to: "/login", label: "Universal Portal Login", icon: ShieldCheck, iconColor: "text-blue-500", desc: "Student & staff sign in", badge: "SECURE" },
   { to: "/cents-seat-tracker", label: "CEnT-S Seat Tracker", icon: Zap, iconColor: "text-amber-500", desc: "Live CISIA online exam slots", badge: "LIVE" },
   { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", icon: GraduationCap, iconColor: "text-primary", desc: "€1,200–€1,650/mo stipend & PNRR calls", badge: "NEW" },
   { to: "/guides/declaration-of-value-dov", label: "DOV vs CIMEA Guide", icon: FileText, iconColor: "text-amber-500", desc: "Declaration of Value & legalisation process", badge: "HOT" },
@@ -251,6 +255,15 @@ function RootComponent() {
 
           {/* Desktop Action Buttons with Authentic Brand Logos */}
           <div className="hidden items-center gap-2.5 lg:flex shrink-0">
+            <Link
+              to="/student"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary px-3.5 py-1.5 text-xs font-bold shadow-2xs transition whitespace-nowrap btn-interactive"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Student Portal</span>
+              <span className="xl:hidden">Portal</span>
+            </Link>
+
             <a
               href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I would like free student consultation for studying in Italy.")}`}
               target="_blank"
@@ -316,6 +329,26 @@ function RootComponent() {
               >
                 <GraduationCap className="h-4 w-4 shrink-0" />
                 <span>Consultation</span>
+              </Link>
+            </div>
+
+            {/* Paid Student Portal & Staff Gateway */}
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/student"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 py-2.5 text-xs font-bold text-emerald-800 shadow-xs"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                <span>Student Portal</span>
+              </Link>
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-1.5 rounded-2xl border border-border bg-card py-2.5 text-xs font-bold text-foreground shadow-xs"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Portal Login</span>
               </Link>
             </div>
 
@@ -461,12 +494,15 @@ function RootComponent() {
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-white">Admissions & Tools</p>
               <ul className="mt-3 space-y-2 text-xs">
+                <li><Link to="/student" className="text-emerald-400 font-bold hover:underline flex items-center gap-1"><Lock className="h-3 w-3 inline" /> Paid Student Portal</Link></li>
+                <li><Link to="/login" className="hover:text-white transition">Portal Login Gateway</Link></li>
                 <li><Link to="/universities" className="hover:text-white transition">47 Public Universities</Link></li>
                 <li><Link to="/deadlines" className="hover:text-white transition">Live Deadlines & Fees</Link></li>
                 <li><Link to="/cost-calculator" className="hover:text-white transition">All Universities Cost Calculator</Link></li>
                 <li><Link to="/cents-seat-tracker" className="hover:text-white transition">CEnT-S Live Seat Tracker</Link></li>
                 <li><Link to="/finder" className="hover:text-white transition">AI Course Finder</Link></li>
                 <li><Link to="/checklist" className="hover:text-white transition">Step-by-Step Checklist</Link></li>
+                <li><Link to="/admin" className="hover:text-stone-400 text-stone-500 transition">Admin Center</Link></li>
               </ul>
             </div>
 
