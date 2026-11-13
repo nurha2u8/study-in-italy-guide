@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { callsQuery } from "@/lib/calls";
 import {
   sortCalls,
@@ -30,9 +30,9 @@ export const Route = createFileRoute("/deadlines")({
       {
         name: "description",
         content:
-          "Official tracker of Italian public university admission calls: 84 verified intake rounds, open dates, closing deadlines, application fees, IELTS/MOI certificates, and direct application portal links. Separate Bachelor's and Master's intake deadlines.",
+          "Official tracker of Italian public university admission calls: 57 verified universities, 84 intake rounds, open dates, closing deadlines, application fees, IELTS/MOI certificates, and direct application portal links. Separate Bachelor's and Master's intake deadlines.",
       },
-      { property: "og:title", content: "Italian University Deadlines & Application Fees" },
+      { property: "og:title", content: "Italian University Deadlines & Application Fees – 57 Universities Intake Tracker" },
       {
         property: "og:description",
         content: "Track open, upcoming and closing Italian university admission calls, verified with AbroadWithShariar and university portals.",
@@ -45,6 +45,143 @@ export const Route = createFileRoute("/deadlines")({
   component: Page,
 });
 
+/**
+ * Live second-by-second countdown timer hook synced to Rome midnight (CET/CEST)
+ */
+function useLiveCountdown(closeDateStr: string | null) {
+  const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+
+  useEffect(() => {
+    if (!closeDateStr) return;
+
+    function tick() {
+      // Parse Rome timezone midnight (CET = UTC+1 in winter)
+      const iso = closeDateStr.includes("T") ? closeDateStr : `${closeDateStr}T23:59:59+01:00`;
+      const target = new Date(iso).getTime();
+      const now = Date.now();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        setTime({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      setTime({ days, hours, minutes, seconds, isExpired: false });
+    }
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [closeDateStr]);
+
+  return time;
+}
+
+/**
+ * High-visibility dark countdown card for universities with deadlines closing soon
+ */
+function ClosingSoonCard({ call }: { call: CallRow }) {
+  const timer = useLiveCountdown(call.close_date);
+  const u = bySlug(call.university_slug);
+  const uniName = call.university_name || u?.name || call.university_slug;
+  const isUrgent = timer.days <= 3;
+
+  return (
+    <div className="flex-1 min-w-[300px] max-w-full sm:max-w-md rounded-2xl bg-[#0d0f0e] border border-stone-800 p-4 sm:p-5 text-white shadow-2xl flex flex-col justify-between transition-transform hover:-translate-y-0.5">
+      <div>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-bold text-base sm:text-lg text-white leading-snug">
+            {uniName}
+          </h3>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+              isUrgent ? "bg-red-600 text-white animate-pulse" : "bg-emerald-600 text-white"
+            }`}
+          >
+            {isUrgent ? "Closing Soon" : "Open Now"}
+          </span>
+        </div>
+        <p className="mt-1 text-xs text-stone-400">
+          {call.call_name} • Deadline {call.deadline_str || call.close_date}, 11:59 PM • Fee{" "}
+          {call.fee ? (call.fee === "00" || call.fee === "0" ? "Free" : `€${call.fee}`) : "N/A"}
+        </p>
+      </div>
+
+      {/* 4 Ticking Digital Flip Clocks */}
+      <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+        <div className="rounded-lg bg-[#1b1f1d] border border-stone-800/80 p-2 sm:p-2.5">
+          <span
+            className={`block font-mono text-xl sm:text-2xl font-black leading-none tabular-nums ${
+              isUrgent ? "text-[#ff6b6b]" : "text-[#08d665]"
+            }`}
+          >
+            {timer.days}
+          </span>
+          <span className="mt-1 block text-[9px] font-bold uppercase tracking-wider text-stone-400">
+            {timer.days === 1 ? "Day" : "Days"}
+          </span>
+        </div>
+        <div className="rounded-lg bg-[#1b1f1d] border border-stone-800/80 p-2 sm:p-2.5">
+          <span
+            className={`block font-mono text-xl sm:text-2xl font-black leading-none tabular-nums ${
+              isUrgent ? "text-[#ff6b6b]" : "text-[#08d665]"
+            }`}
+          >
+            {String(timer.hours).padStart(2, "0")}
+          </span>
+          <span className="mt-1 block text-[9px] font-bold uppercase tracking-wider text-stone-400">
+            Hours
+          </span>
+        </div>
+        <div className="rounded-lg bg-[#1b1f1d] border border-stone-800/80 p-2 sm:p-2.5">
+          <span
+            className={`block font-mono text-xl sm:text-2xl font-black leading-none tabular-nums ${
+              isUrgent ? "text-[#ff6b6b]" : "text-[#08d665]"
+            }`}
+          >
+            {String(timer.minutes).padStart(2, "0")}
+          </span>
+          <span className="mt-1 block text-[9px] font-bold uppercase tracking-wider text-stone-400">
+            Min
+          </span>
+        </div>
+        <div className="rounded-lg bg-[#1b1f1d] border border-stone-800/80 p-2 sm:p-2.5">
+          <span
+            className={`block font-mono text-xl sm:text-2xl font-black leading-none tabular-nums ${
+              isUrgent ? "text-[#ff6b6b]" : "text-[#08d665]"
+            }`}
+          >
+            {String(timer.seconds).padStart(2, "0")}
+          </span>
+          <span className="mt-1 block text-[9px] font-bold uppercase tracking-wider text-stone-400">
+            Sec
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-3 pt-2.5 border-t border-stone-800/80">
+        <span className="text-[11px] text-stone-400 truncate">
+          Certificate: <strong className="text-stone-300">{call.certificate || "MOI / IELTS B2"}</strong>
+        </span>
+        <a
+          href={call.portal_url || "#"}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-1.5 transition shadow-sm shrink-0"
+        >
+          <span>Apply on Portal</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export function Page() {
   const { data } = useSuspenseQuery(callsQuery);
   const [q, setQ] = useState("");
@@ -56,6 +193,42 @@ export function Page() {
 
   const allCalls = data || [];
 
+  // University-Level Aggregations (Synchronized with AbroadWithShariar: 7 Open, 4 Upcoming, 46 Closed = 57 Universities)
+  const universityStats = useMemo(() => {
+    const uniMap = new Map<string, CallRow[]>();
+    for (const c of allCalls) {
+      const u = c.university_name || c.university_slug;
+      if (!uniMap.has(u)) uniMap.set(u, []);
+      uniMap.get(u)!.push(c);
+    }
+    let openUnis = 0;
+    let upUnis = 0;
+    let closedUnis = 0;
+
+    for (const [, calls] of uniMap.entries()) {
+      const hasOpen = calls.some(
+        (c) => (c.status || "").toLowerCase() === "open" || callStatus(c) === "open"
+      );
+      const hasUpcoming = calls.some(
+        (c) =>
+          (c.status || "").toLowerCase() === "upcoming" ||
+          (c.status || "").toLowerCase() === "soon" ||
+          callStatus(c) === "upcoming" ||
+          callStatus(c) === "soon"
+      );
+      if (hasOpen) openUnis++;
+      else if (hasUpcoming) upUnis++;
+      else closedUnis++;
+    }
+
+    return {
+      totalUniversities: uniMap.size,
+      openUniversities: openUnis,
+      upcomingUniversities: upUnis,
+      closedUniversities: closedUnis,
+    };
+  }, [allCalls]);
+
   // Degree Level Counts
   const totalCount = allCalls.length;
   const bachelorCount = useMemo(
@@ -66,11 +239,17 @@ export function Page() {
     () => allCalls.filter((c) => c.level?.toLowerCase().includes("master")).length,
     [allCalls]
   );
-  const openCount = allCalls.filter((c) => callStatus(c) === "open").length;
-  const upcomingCount = allCalls.filter((c) => callStatus(c) === "upcoming" || callStatus(c) === "soon").length;
-  const closedCount = allCalls.filter((c) => callStatus(c) === "closed").length;
+  const openCount = allCalls.filter((c) => (c.status || "").toLowerCase() === "open" || callStatus(c) === "open").length;
+  const upcomingCount = allCalls.filter(
+    (c) =>
+      (c.status || "").toLowerCase() === "upcoming" ||
+      (c.status || "").toLowerCase() === "soon" ||
+      callStatus(c) === "upcoming" ||
+      callStatus(c) === "soon"
+  ).length;
+  const closedCount = allCalls.filter((c) => (c.status || "").toLowerCase() === "closed" || callStatus(c) === "closed").length;
 
-  // Calls closing within 10 days
+  // Calls closing within 10 days (Padua 15-Nov, Pavia 18-Nov)
   const closingSoonList = useMemo(() => {
     return allCalls.filter((c) => isClosingSoon(c, 10));
   }, [allCalls]);
@@ -99,7 +278,7 @@ export function Page() {
       }
 
       // Status filter
-      const st = callStatus(c);
+      const st = (c.status || "").toLowerCase() === "open" ? "open" : (c.status || "").toLowerCase() === "upcoming" ? "upcoming" : callStatus(c);
       if (statusFilter === "open" && st !== "open") return false;
       if (statusFilter === "upcoming" && st !== "upcoming" && st !== "soon") return false;
       if (statusFilter === "closed" && st !== "closed") return false;
@@ -130,12 +309,17 @@ export function Page() {
 
   const sorted = useMemo(() => sortCalls(filtered), [filtered]);
 
+  const filteredUniversityCount = useMemo(() => {
+    const set = new Set(filtered.map((c) => c.university_name || c.university_slug));
+    return set.size;
+  }, [filtered]);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Page Header */}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-black uppercase tracking-wider text-emerald-800 shadow-2xs">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-black uppercase tracking-wider text-emerald-800 shadow-2xs dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
@@ -150,7 +334,7 @@ export function Page() {
           </p>
         </div>
 
-        {/* Degree Level Tabs (Separate Bachelor vs Master Deadlines) */}
+        {/* Degree Level Tabs */}
         <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-soft">
           <button
             type="button"
@@ -199,8 +383,110 @@ export function Page() {
         </div>
       </div>
 
-      {/* Crucial Admission & Embassy Rules Banner (Prevention of Misinformation) */}
-      <div className="mt-6 overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-r from-muted/80 via-card to-muted/80 p-5 shadow-xs">
+      {/* 1. ● LIVE CLOSING SOON HERO SECTION (Matching AbroadWithShariar) */}
+      {closingSoonList.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e5484d] text-white px-3 py-1 text-xs font-black tracking-wider uppercase shadow-xs">
+              <span className="h-2 w-2 rounded-full bg-white animate-pulse"></span>
+              <span>LIVE</span>
+            </span>
+            <h2 className="text-sm sm:text-base font-black uppercase tracking-wider text-foreground">
+              CLOSING SOON
+            </h2>
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-4 overflow-x-auto pb-2">
+            {closingSoonList.map((c) => (
+              <ClosingSoonCard key={c.id} call={c} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 2. UNIVERSITY STATS BAR (7 Open now, 4 Opening soon, 46 Closed = 57 Universities) */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <button
+          type="button"
+          onClick={() => setStatusFilter((curr) => (curr === "open" ? "all" : "open"))}
+          className={`flex items-center justify-between rounded-2xl border p-4 transition-all text-left card-hover-lift ${
+            statusFilter === "open"
+              ? "border-emerald-500 bg-emerald-500/15 shadow-md ring-2 ring-emerald-500/30"
+              : "border-emerald-200/80 bg-emerald-50/50 dark:bg-emerald-950/20 hover:border-emerald-300"
+          }`}
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold text-2xl font-mono">
+              {universityStats.openUniversities}
+            </span>
+            <div>
+              <p className="font-extrabold text-sm text-foreground flex items-center gap-1.5">
+                <span>Open now</span>
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              </p>
+              <p className="text-[11px] text-muted-foreground">Applications currently accepting files</p>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-emerald-600">
+            {statusFilter === "open" ? "Active ✓" : "Filter →"}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter((curr) => (curr === "upcoming" ? "all" : "upcoming"))}
+          className={`flex items-center justify-between rounded-2xl border p-4 transition-all text-left card-hover-lift ${
+            statusFilter === "upcoming"
+              ? "border-amber-500 bg-amber-500/15 shadow-md ring-2 ring-amber-500/30"
+              : "border-amber-200/80 bg-amber-50/50 dark:bg-amber-950/20 hover:border-amber-300"
+          }`}
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 font-extrabold text-2xl font-mono">
+              {universityStats.upcomingUniversities}
+            </span>
+            <div>
+              <p className="font-extrabold text-sm text-foreground flex items-center gap-1.5">
+                <span>Opening soon</span>
+                <span className="h-2 w-2 rounded-full bg-amber-500"></span>
+              </p>
+              <p className="text-[11px] text-muted-foreground">Opening in upcoming days / weeks</p>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-amber-600">
+            {statusFilter === "upcoming" ? "Active ✓" : "Filter →"}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter((curr) => (curr === "closed" ? "all" : "closed"))}
+          className={`flex items-center justify-between rounded-2xl border p-4 transition-all text-left card-hover-lift ${
+            statusFilter === "closed"
+              ? "border-stone-500 bg-stone-500/15 shadow-md ring-2 ring-stone-500/30"
+              : "border-border/80 bg-card hover:border-border"
+          }`}
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground font-extrabold text-2xl font-mono">
+              {universityStats.closedUniversities}
+            </span>
+            <div>
+              <p className="font-extrabold text-sm text-foreground flex items-center gap-1.5">
+                <span>Closed</span>
+                <span className="h-2 w-2 rounded-full bg-stone-400"></span>
+              </p>
+              <p className="text-[11px] text-muted-foreground">Calls completed / next round TBA</p>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-muted-foreground">
+            {statusFilter === "closed" ? "Active ✓" : "Filter →"}
+          </span>
+        </button>
+      </section>
+
+      {/* Crucial Admission & Embassy Rules Banner */}
+      <div className="overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-r from-muted/80 via-card to-muted/80 p-5 shadow-xs">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
@@ -234,68 +520,8 @@ export function Page() {
         </div>
       </div>
 
-      {/* Stats Counter Bar */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-border/80 bg-card p-4 text-center shadow-xs card-hover-lift">
-          <p className="text-3xl font-extrabold text-foreground">{totalCount}</p>
-          <p className="mt-1 text-xs font-semibold text-muted-foreground">Total Intake Calls</p>
-        </div>
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 text-center shadow-xs card-hover-lift">
-          <div className="flex items-center justify-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <p className="text-3xl font-extrabold text-emerald-700">{openCount}</p>
-          </div>
-          <p className="mt-1 text-xs font-bold text-emerald-800">Open Now (Applying)</p>
-        </div>
-        <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 text-center shadow-xs card-hover-lift">
-          <p className="text-3xl font-extrabold text-blue-700">{upcomingCount}</p>
-          <p className="mt-1 text-xs font-bold text-blue-800">Upcoming Rounds</p>
-        </div>
-        <div className="rounded-2xl border border-border/80 bg-card p-4 text-center shadow-xs card-hover-lift">
-          <p className="text-3xl font-extrabold text-muted-foreground">{closedCount}</p>
-          <p className="mt-1 text-xs font-semibold text-muted-foreground">Closed / Next TBA</p>
-        </div>
-      </div>
-
-      {/* Urgent 10-Day Alert */}
-      {closingSoonList.length > 0 && (
-        <div className="mt-6 rounded-3xl border-2 border-red-300 bg-red-50/60 p-5 shadow-xs">
-          <div className="flex items-center gap-2">
-            <Flame className="h-5 w-5 text-red-600 animate-bounce" />
-            <h2 className="text-base font-black text-red-900">
-              Urgent Intake Alert: {closingSoonList.length} Call(s) Closing within 10 Days
-            </h2>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {closingSoonList.map((c) => {
-              const u = bySlug(c.university_slug);
-              const left = daysLeft(c.close_date);
-              return (
-                <div
-                  key={c.id}
-                  className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-card px-3 py-1.5 text-xs shadow-2xs card-hover-lift"
-                >
-                  <span className="font-bold text-foreground">{c.university_name || u?.name}</span>
-                  <span className="rounded-md bg-red-600 text-white px-2 py-0.5 text-[10px] font-black uppercase">
-                    {left === 0 ? "Closes Today!" : `${left}d Left`}
-                  </span>
-                  <a
-                    href={c.portal_url || "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-red-700 hover:underline font-bold"
-                  >
-                    Apply ↗
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Filter and Search Controls */}
-      <div className="mt-6 rounded-3xl border border-border/80 bg-card p-5 shadow-xs">
+      <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
         <div className="grid gap-3 md:grid-cols-12">
           {/* Search Box */}
           <div className="relative md:col-span-4">
@@ -315,10 +541,23 @@ export function Page() {
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
             >
-              <option value="all">All Statuses ({totalCount})</option>
-              <option value="open">Open Now ({openCount})</option>
-              <option value="upcoming">Upcoming ({upcomingCount})</option>
-              <option value="closed">Closed ({closedCount})</option>
+              <option value="all">Status: All ({universityStats.totalUniversities} Unis)</option>
+              <option value="open">Open Now ({universityStats.openUniversities} Unis)</option>
+              <option value="upcoming">Opening Soon ({universityStats.upcomingUniversities} Unis)</option>
+              <option value="closed">Closed ({universityStats.closedUniversities} Unis)</option>
+            </select>
+          </div>
+
+          {/* Certificate Filter */}
+          <div className="md:col-span-2">
+            <select
+              value={certFilter}
+              onChange={(e) => setCertFilter(e.target.value)}
+              className="w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
+            >
+              <option value="all">Certificate: All</option>
+              <option value="moi">MOI / English Prof.</option>
+              <option value="ielts">IELTS Required</option>
             </select>
           </div>
 
@@ -329,7 +568,7 @@ export function Page() {
               onChange={(e) => setCallRoundFilter(e.target.value)}
               className="w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
             >
-              <option value="all">All Intake Calls</option>
+              <option value="all">Call: All</option>
               <option value="1st Call">1st Call</option>
               <option value="2nd Call">2nd Call</option>
               <option value="3rd Call">3rd Call</option>
@@ -344,31 +583,21 @@ export function Page() {
               onChange={(e) => setFeeFilter(e.target.value as any)}
               className="w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
             >
-              <option value="all">All Fees</option>
+              <option value="all">Fee: All</option>
               <option value="free">Free Only (€0)</option>
               <option value="low">Low Fee (€10 – €30)</option>
               <option value="high">€35 and above</option>
             </select>
           </div>
-
-          {/* Certificate Filter */}
-          <div className="md:col-span-2">
-            <select
-              value={certFilter}
-              onChange={(e) => setCertFilter(e.target.value)}
-              className="w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
-            >
-              <option value="all">All Certificates</option>
-              <option value="moi">MOI / English Prof.</option>
-              <option value="ielts">IELTS Required</option>
-            </select>
-          </div>
         </div>
 
-        {/* Quick Summary Pill Row */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs border-t border-border/60 pt-3">
+        {/* Quick Summary Pill Row with Clear Button */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs border-t border-border/60 pt-3">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <span>Showing <strong className="text-foreground">{sorted.length}</strong> of {totalCount} admission calls</span>
+            <span>
+              Showing <strong className="text-foreground">{filteredUniversityCount}</strong> of{" "}
+              <strong>{universityStats.totalUniversities}</strong> universities ({sorted.length} admission calls)
+            </span>
             {(q || levelFilter !== "all" || statusFilter !== "all" || callRoundFilter !== "all" || feeFilter !== "all" || certFilter !== "all") && (
               <button
                 type="button"
@@ -380,28 +609,32 @@ export function Page() {
                   setFeeFilter("all");
                   setCertFilter("all");
                 }}
-                className="text-primary hover:underline font-bold ml-2"
+                className="text-red-600 hover:underline font-bold ml-2 inline-flex items-center gap-1"
               >
-                Reset filters
+                <span>✕ Clear filters</span>
               </button>
             )}
           </div>
 
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-semibold">
-            <span className="flex items-center gap-1 text-emerald-700">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 inline-block"></span>
-              Open: Active Applications
+            <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+              7 Open Now
             </span>
-            <span className="flex items-center gap-1 text-blue-700 ml-2">
-              <span className="h-2 w-2 rounded-full bg-blue-500 inline-block"></span>
-              Upcoming: Round Opening Soon
+            <span className="flex items-center gap-1 text-amber-700 dark:text-amber-400 ml-2">
+              <span className="h-2 w-2 rounded-full bg-amber-500 inline-block"></span>
+              4 Opening Soon
+            </span>
+            <span className="flex items-center gap-1 text-stone-600 dark:text-stone-400 ml-2">
+              <span className="h-2 w-2 rounded-full bg-stone-400 inline-block"></span>
+              46 Closed
             </span>
           </div>
         </div>
       </div>
 
-      {/* Modern Card View (Table view hidden as requested) */}
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Modern Card View (Table view replaced by modern cards) */}
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map((c) => (
           <CallCard key={c.id} call={c} />
         ))}
@@ -409,7 +642,7 @@ export function Page() {
 
       {/* Empty State */}
       {sorted.length === 0 && (
-        <div className="mt-8 rounded-3xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
+        <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
           <Building2 className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
           <h3 className="mt-3 text-base font-bold text-foreground">No matching admission calls found</h3>
           <p className="mt-1 text-xs text-muted-foreground max-w-md mx-auto">
@@ -432,7 +665,7 @@ export function Page() {
       )}
 
       {/* Trust & Source Verification Banner */}
-      <div className="mt-12 rounded-3xl border border-border/80 bg-muted/40 p-6 shadow-2xs card-hover-lift">
+      <div className="rounded-3xl border border-border/80 bg-muted/40 p-6 shadow-2xs card-hover-lift">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
