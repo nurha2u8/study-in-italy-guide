@@ -383,6 +383,54 @@
   animation: rainbow-border 4s ease infinite;
 }
 
+/* Page Route Loading Bar Animation */
+@keyframes loading-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-loading-indeterminate {
+  animation: loading-indeterminate 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes page-enter-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter-fade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Mobile Drawer Smooth Slide */
+@keyframes drawer-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-drawer-down {
+  animation: drawer-slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Reduced Motion for Accessibility & Technical SEO */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

@@ -73,6 +73,7 @@ const emptyCall = {
 };
 
 function AdminPage() {
+  const navigate = useNavigate();
   const [staffSession, setStaffSession] = useState<CoAdminUser | null>(null);
   const [supabaseUser, setSupabaseUser] = useState<SupabaseAuthUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -105,17 +106,51 @@ function AdminPage() {
     };
   }, []);
 
+  // Automatic redirect to /login if not authenticated
+  useEffect(() => {
+    if (!loading && !staffSession && !supabaseUser) {
+      const timer = setTimeout(() => {
+        navigate({ to: "/login" });
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, staffSession, supabaseUser, navigate]);
+
   if (loading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
-        <p className="text-sm font-bold text-muted-foreground">Verifying staff authority...</p>
+        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+          <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+          <span>Verifying administrative authorization...</span>
+        </div>
       </div>
     );
   }
 
-  // If not logged in as staff or supabase admin
+  // If not logged in as staff or supabase admin, show secure redirect screen
   if (!staffSession && !supabaseUser) {
-    return <AdminSignIn onAuthenticated={() => setStaffSession(StudentStore.getStaffSession())} />;
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
+        <div className="rounded-3xl border border-border/80 bg-card p-8 sm:p-12 text-center shadow-soft max-w-md w-full animate-in fade-in-50">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive mb-4">
+            <ShieldCheck className="h-7 w-7" />
+          </div>
+          <h2 className="text-xl font-extrabold text-foreground">Restricted Administrative Area</h2>
+          <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+            This control center requires verified counselor or administrator authentication. Redirecting to the secure login gateway...
+          </p>
+          <div className="mt-6">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 rounded-2xl bg-primary text-primary-foreground px-6 py-2.5 text-xs font-bold shadow-soft hover:opacity-90 transition btn-interactive"
+            >
+              <span>Go to Portal Login</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -127,123 +162,9 @@ function AdminPage() {
         supabase.auth.signOut();
         setStaffSession(null);
         setSupabaseUser(null);
+        navigate({ to: "/login" });
       }}
     />
-  );
-}
-
-function AdminSignIn({ onAuthenticated }: { onAuthenticated: () => void }) {
-  const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [pw, setPw] = useState("");
-  const [msg, setMsg] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMsg("");
-    setSubmitting(true);
-    try {
-      // 1. Check local staff credentials
-      const res = StudentStore.staffLogin(email, pw);
-      if (res.success && res.staff) {
-        onAuthenticated();
-        return;
-      }
-
-      // 2. Fallback to Supabase
-      const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
-      if (!error) {
-        onAuthenticated();
-        return;
-      }
-
-      setMsg(res.error || error?.message || "Invalid staff credentials.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <div className="rounded-3xl border border-border/80 bg-card p-8 shadow-soft">
-        <div className="flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-bold text-primary w-fit">
-          <ShieldCheck className="h-4 w-4" />
-          <span>Staff & Co-Admin Gateway</span>
-        </div>
-        <h1 className="mt-3 text-2xl font-black text-foreground">Sign In to Admin Portal</h1>
-        <p className="mt-1 text-xs text-muted-foreground">Authorized staff counselors and management only.</p>
-
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-foreground mb-1">Staff Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@eurobangla.com"
-              className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-foreground mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={pw}
-              onChange={(e) => setPw(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-            />
-          </div>
-
-          {msg && (
-            <div className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-xs font-bold text-destructive">
-              {msg}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground py-3 text-xs font-bold shadow-soft transition disabled:opacity-50 btn-interactive"
-          >
-            {submitting ? "Authenticating..." : "Sign In to Admin Panel"}
-          </button>
-        </form>
-
-        {/* Instant test demo accounts */}
-        <div className="mt-6 border-t border-border/60 pt-4">
-          <p className="text-[11px] font-black uppercase text-muted-foreground mb-2 flex items-center gap-1">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span>Instant Demo Staff Logins</span>
-          </p>
-          <div className="space-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                StudentStore.staffLogin("admin@eurobangla.com", "Admin@EuroBangla2026");
-                onAuthenticated();
-              }}
-              className="w-full text-left p-2.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground flex items-center justify-between"
-            >
-              <div>
-                <p className="font-bold text-foreground">Md Saiful Islam (Super Admin)</p>
-                <p className="text-[10px] text-muted-foreground">admin@eurobangla.com</p>
-              </div>
-              <span className="text-primary font-bold">1-Click Test ↗</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-6 text-center">
-          <Link to="/login" className="text-xs text-primary font-bold hover:underline">
-            ← Switch to Universal Login Page
-          </Link>
-        </div>
-      </div>
-    </div>
   );
 }
 

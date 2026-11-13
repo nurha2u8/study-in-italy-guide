@@ -188,6 +188,16 @@ function StudentPortalPage() {
     return () => window.removeEventListener("eb_store_updated", handleUpdate);
   }, []);
 
+  // Automatic redirect to /login if unauthenticated
+  useEffect(() => {
+    if (!loading && !student) {
+      const timer = setTimeout(() => {
+        navigate({ to: "/login" });
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, student, navigate]);
+
   const handleCopy = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
     setCopiedKey(key);
@@ -390,80 +400,26 @@ function StudentPortalPage() {
     );
   }
 
-  // Not Logged In View
+  // Unauthorized View with Auto-Redirect
   if (!student) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-border/80 bg-card p-8 sm:p-12 text-center shadow-soft">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 text-primary mb-6">
-            <Lock className="h-8 w-8" />
+      <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
+        <div className="rounded-3xl border border-border/80 bg-card p-8 sm:p-12 text-center shadow-soft max-w-md w-full animate-in fade-in-50">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-4">
+            <Lock className="h-7 w-7" />
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800 mb-4">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Euro-Bangla Paid Student Access Only</span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-foreground sm:text-4xl">
-            Student Application Credentials Portal
-          </h1>
-          <p className="mt-3 text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            This protected dashboard provides 100% transparency for our enrolled students. Sign in to view your dedicated application Gmail, university portal passwords, admission progress, and payment installments.
+          <h2 className="text-xl font-extrabold text-foreground">Authentication Required</h2>
+          <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+            This portal is restricted to enrolled Euro-Bangla paid students. Redirecting to the secure login gateway...
           </p>
-
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-6">
             <Link
               to="/login"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 text-sm font-bold shadow-soft transition btn-interactive"
+              className="inline-flex items-center gap-2 rounded-2xl bg-primary text-primary-foreground px-6 py-2.5 text-xs font-bold shadow-soft hover:opacity-90 transition btn-interactive"
             >
-              <span>Sign In to Student Portal</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>Go to Portal Login</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <a
-              href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hi Euro-Bangla, I am an enrolled paid student and need my portal login credentials.")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-background px-6 py-3 text-sm font-bold text-foreground hover:bg-muted transition"
-            >
-              <span>Request Credentials on WhatsApp</span>
-            </a>
-          </div>
-
-          {/* Quick Demo Test Logins */}
-          <div className="mt-10 rounded-2xl bg-muted/40 border border-border/60 p-5 text-left max-w-lg mx-auto">
-            <p className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              <span>Instant Demo Test Logins (1-Click)</span>
-            </p>
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  StudentStore.studentLogin("EB-2026-001", "Student@2026");
-                  loadStudentSession();
-                }}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-card border border-border text-xs font-semibold hover:border-primary transition"
-              >
-                <div>
-                  <p className="font-bold text-foreground">Tanvir Ahmed · Master's (Polimi & Padova)</p>
-                  <p className="text-[10px] text-muted-foreground">ID: EB-2026-001 · Pass: Student@2026</p>
-                </div>
-                <span className="text-primary font-bold">1-Click Test ↗</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  StudentStore.studentLogin("EB-2026-002", "Student@2026");
-                  loadStudentSession();
-                }}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-card border border-border text-xs font-semibold hover:border-primary transition"
-              >
-                <div>
-                  <p className="font-bold text-foreground">Sumaiya Jahan · Bachelor's (Bologna & Sapienza)</p>
-                  <p className="text-[10px] text-muted-foreground">ID: EB-2026-002 · Pass: Student@2026</p>
-                </div>
-                <span className="text-primary font-bold">1-Click Test ↗</span>
-              </button>
-            </div>
           </div>
         </div>
       </div>

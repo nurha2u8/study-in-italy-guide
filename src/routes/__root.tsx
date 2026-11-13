@@ -215,21 +215,39 @@ const MOBILE_BOTTOM_TABS = [
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const currentPath = useRouterState({ select: (s) => s.location.pathname });
+
+  // Global Route Navigation & Page Loading Animation
+  const routerState = useRouterState();
+  const isRouterPending = routerState.status === "pending";
+  const [isNavigating, setIsNavigating] = useState(false);
+  const currentPath = routerState.location.pathname;
+
+  useEffect(() => {
+    setIsNavigating(true);
+    const timer = setTimeout(() => setIsNavigating(false), 380);
+    return () => clearTimeout(timer);
+  }, [currentPath]);
+
+  const isPageLoading = isRouterPending || isNavigating;
 
   // Close menus on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setDropdownOpen(false);
+    setMobileSearch("");
   }, [currentPath]);
 
   // Handle escape key and click outside
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDropdownOpen(false);
+      if (e.key === "Escape") {
+        setDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -256,8 +274,65 @@ function RootComponent() {
     }, 180);
   };
 
+  // Flattened mobile all items for instant search
+  const allMobileNavItems = useMemo(() => {
+    return [
+      ...MEGA_COL_UNIVERSITIES.map((i) => ({ ...i, group: "Universities & Funding" })),
+      ...MEGA_COL_ADMISSIONS.map((i) => ({ ...i, group: "Admissions & Documents" })),
+      ...MEGA_COL_EXPLORE.map((i) => ({ ...i, group: "Explore Italy & Life" })),
+      {
+        to: "/deadlines",
+        label: "Live Deadlines & Fees",
+        desc: "Application intake rounds & deadlines countdown",
+        icon: Calendar,
+        iconColor: "text-amber-500",
+        badge: "LIVE",
+        badgeColor: "bg-amber-50 text-amber-800 border border-amber-200",
+        group: "Universities & Funding",
+      },
+      {
+        to: "/cents-seat-tracker",
+        label: "CEnT-S Live Seat Tracker",
+        desc: "Real-time @CASA & in-person exam seat openings",
+        icon: Zap,
+        iconColor: "text-emerald-500",
+        badge: "LIVE",
+        badgeColor: "bg-emerald-50 text-emerald-800 border border-emerald-200",
+        group: "Universities & Funding",
+      },
+      {
+        to: "/finder",
+        label: "AI Programme Finder",
+        desc: "Match English-taught courses matching your GPA",
+        icon: Search,
+        iconColor: "text-primary",
+        badge: "AI",
+        badgeColor: "bg-primary/10 text-primary border border-primary/20",
+        group: "Universities & Funding",
+      },
+    ];
+  }, []);
+
+  const filteredMobileItems = useMemo(() => {
+    if (!mobileSearch.trim()) return null;
+    const q = mobileSearch.toLowerCase();
+    return allMobileNavItems.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q)
+    );
+  }, [allMobileNavItems, mobileSearch]);
+
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Top Global Loading Bar Animation */}
+      {isPageLoading && (
+        <div className="fixed top-0 left-0 right-0 z-[100] h-1 bg-muted/40 overflow-hidden pointer-events-none">
+          <div className="h-full w-full bg-gradient-to-r from-primary via-amber-500 via-rose-500 to-emerald-500 animate-loading-indeterminate shadow-[0_0_14px_rgba(202,68,43,0.9)]" />
+        </div>
+      )}
+
       {/* Top Header Navigation */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-md transition-all">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
@@ -454,38 +529,8 @@ function RootComponent() {
                       </div>
                     </div>
 
-                    {/* Bottom Banner Strip for Student & Staff Portals */}
+                    {/* Bottom Clean Assistance Strip */}
                     <div className="border-t border-border/70 bg-muted/40 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to="/student"
-                          onClick={() => setDropdownOpen(false)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-all shadow-2xs group"
-                        >
-                          <Lock className="h-3.5 w-3.5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                          <span>Paid Student Portal</span>
-                          <span className="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[8px] font-extrabold">PORTAL</span>
-                        </Link>
-
-                        <Link
-                          to="/login"
-                          onClick={() => setDropdownOpen(false)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card hover:bg-muted text-foreground border border-border/80 text-xs font-bold transition-all shadow-2xs group"
-                        >
-                          <ShieldCheck className="h-3.5 w-3.5 text-blue-600 group-hover:scale-110 transition-transform" />
-                          <span>Portal Login</span>
-                        </Link>
-
-                        <Link
-                          to="/admin"
-                          onClick={() => setDropdownOpen(false)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card hover:bg-muted text-foreground border border-border/80 text-xs font-bold transition-all shadow-2xs group"
-                        >
-                          <User className="h-3.5 w-3.5 text-purple-600 group-hover:scale-110 transition-transform" />
-                          <span>Admin</span>
-                        </Link>
-                      </div>
-
                       <a
                         href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I need free consultation for studying in Italy.")}`}
                         target="_blank"
@@ -493,9 +538,19 @@ function RootComponent() {
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors group"
                       >
                         <WhatsAppIcon className="h-3.5 w-3.5 text-emerald-600 fill-current group-hover:scale-110 transition-transform" />
-                        <span>Need help choosing? WhatsApp Helpline</span>
+                        <span>Have questions about admissions? WhatsApp Admissions Helpline</span>
                         <ChevronRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                       </a>
+
+                      <Link
+                        to="/login"
+                        onClick={() => setDropdownOpen(false)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary transition-colors"
+                      >
+                        <Lock className="h-3 w-3 text-muted-foreground" />
+                        <span>Portal Login Gateway</span>
+                        <ChevronRight className="h-3 w-3" />
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -503,17 +558,8 @@ function RootComponent() {
             </div>
           </nav>
 
-          {/* Desktop Action Buttons with Authentic Brand Logos */}
+          {/* Desktop Action Buttons (Only Consultation, WhatsApp & Discreet Login) */}
           <div className="hidden items-center gap-2.5 lg:flex shrink-0">
-            <Link
-              to="/student"
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary px-3.5 py-1.5 text-xs font-bold shadow-2xs transition whitespace-nowrap btn-interactive"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">Student Portal</span>
-              <span className="xl:hidden">Portal</span>
-            </Link>
-
             <a
               href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I would like free student consultation for studying in Italy.")}`}
               target="_blank"
@@ -531,6 +577,15 @@ function RootComponent() {
             >
               <GraduationCap className="h-3.5 w-3.5 shrink-0" />
               <span>Free Consultation</span>
+            </Link>
+
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card hover:bg-muted text-foreground/80 hover:text-foreground px-3 py-1.5 text-xs font-bold shadow-2xs transition whitespace-nowrap btn-interactive"
+              title="Secure Client & Counselor Portal Login"
+            >
+              <Lock className="h-3.5 w-3.5 text-primary" />
+              <span>Portal Login</span>
             </Link>
           </div>
 
@@ -557,11 +612,13 @@ function RootComponent() {
           </div>
         </div>
 
-        {/* Mobile Slide-down Drawer Menu */}
+        {/* ============================================================== */}
+        {/* REBUILT MOBILE VIEWER "MORE" MENU DRAWER                       */}
+        {/* ============================================================== */}
         {mobileMenuOpen && (
-          <nav className="grid max-h-[80vh] overflow-y-auto border-t border-border/60 bg-background/98 backdrop-blur-xl px-4 py-5 lg:hidden gap-5 shadow-2xl animate-in slide-in-from-top-2 duration-200">
-            {/* Quick Actions at Top of Drawer */}
-            <div className="grid grid-cols-2 gap-2">
+          <nav className="fixed inset-x-0 top-16 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-border/70 bg-card/98 backdrop-blur-2xl px-4 py-5 lg:hidden shadow-2xl animate-drawer-down">
+            {/* Quick Action Banner at Top */}
+            <div className="grid grid-cols-2 gap-2 mb-4">
               <a
                 href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I need free consultation for studying in Italy.")}`}
                 target="_blank"
@@ -569,7 +626,7 @@ function RootComponent() {
                 className="flex items-center justify-center gap-2 rounded-2xl wa-brand-btn py-2.5 text-xs font-bold text-white shadow-sm"
               >
                 <WhatsAppIcon className="h-4 w-4 fill-current" />
-                <span>WhatsApp Helpline</span>
+                <span>WhatsApp Desk</span>
               </a>
 
               <Link
@@ -582,76 +639,244 @@ function RootComponent() {
               </Link>
             </div>
 
-            {/* Paid Student Portal & Staff Gateway */}
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                to="/student"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 py-2.5 text-xs font-bold text-emerald-800 shadow-xs"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                <span>Student Portal</span>
-              </Link>
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl border border-border bg-card py-2.5 text-xs font-bold text-foreground shadow-xs"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Portal Login</span>
-              </Link>
+            {/* Real-time Interactive Mobile Search Bar */}
+            <div className="relative mb-4">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                value={mobileSearch}
+                onChange={(e) => setMobileSearch(e.target.value)}
+                placeholder="Search universities, scholarships, guides..."
+                className="w-full rounded-2xl border border-border/80 bg-background/80 pl-10 pr-8 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary shadow-2xs"
+              />
+              {mobileSearch && (
+                <button
+                  type="button"
+                  onClick={() => setMobileSearch("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                >
+                  ✕
+                </button>
+              )}
             </div>
 
-            {/* Core Tools */}
-            <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground mb-2">
-                Main Admissions & Tools
-              </p>
-              <div className="grid gap-1">
-                {[
-                  { to: "/universities", label: "47 Public Universities", icon: Building2 },
-                  { to: "/deadlines", label: "Deadlines & Fees", icon: Calendar, badge: "LIVE" },
-                  { to: "/scholarships", label: "Scholarships (DSU)", icon: Coins },
-                  { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", icon: GraduationCap, badge: "NEW" },
-                  { to: "/guides/declaration-of-value-dov", label: "DOV vs CIMEA Legalisation", icon: FileText, badge: "HOT" },
-                  { to: "/cost-calculator", label: "All Universities Cost Calculator", icon: Coins },
-                  { to: "/cents-seat-tracker", label: "CEnT-S Live Seat Tracker", icon: Zap, badge: "LIVE" },
-                  { to: "/finder", label: "AI Programme Finder", icon: Search },
-                  { to: "/checklist", label: "Application Checklist", icon: CheckSquare },
-                  { to: "/erasmus", label: "Erasmus & Exchange", icon: Globe2 },
-                  { to: "/map", label: "Interactive Campus Map", icon: MapPin },
-                  { to: "/guides", label: "Guides & Visa Tutorials", icon: BookOpen },
-                  { to: "/reviews", label: "Student Reviews", icon: Star },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold hover:bg-muted text-foreground transition"
-                      activeProps={{ className: "bg-primary/10 text-primary font-bold" }}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 text-primary shrink-0" />
-                        <span>{item.label}</span>
-                      </div>
-                      {"badge" in item && (
-                        <span className="rounded-full bg-primary text-primary-foreground px-2 py-0.5 text-[9px] font-extrabold">
-                          {item.badge}
+            {/* Filtered Search Results View */}
+            {filteredMobileItems ? (
+              <div className="space-y-2 mb-6">
+                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1">
+                  Search Results ({filteredMobileItems.length})
+                </p>
+                {filteredMobileItems.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+                    No matching guides or tools found for "{mobileSearch}".
+                  </div>
+                ) : (
+                  filteredMobileItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-start gap-3 rounded-2xl p-3 bg-muted/40 hover:bg-muted border border-border/60 transition"
+                      >
+                        <span className="p-2 rounded-xl bg-card shrink-0">
+                          <Icon className={`h-4 w-4 ${item.iconColor || "text-primary"}`} />
                         </span>
-                      )}
-                    </Link>
-                  );
-                })}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="font-bold text-xs text-foreground truncate">{item.label}</p>
+                            {"badge" in item && (
+                              <span className="px-1.5 py-0.2 rounded-full text-[8px] font-extrabold bg-primary/10 text-primary">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">{item.desc}</p>
+                        </div>
+                      </Link>
+                    );
+                  })
+                )}
               </div>
-            </div>
+            ) : (
+              /* Full Categorized Sectioned Grid */
+              <div className="space-y-5 pb-6">
+                {/* 1. Universities & Funding Section */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 px-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                    <Building2 className="h-3.5 w-3.5 text-primary" />
+                    <span>Universities, Deadlines & CEnT-S</span>
+                  </div>
+                  <div className="grid gap-2">
+                    {[
+                      { to: "/universities", label: "47 Public Universities", desc: "Campuses, rankings & course catalogs", icon: Building2, badge: "47 Unis" },
+                      { to: "/deadlines", label: "Deadlines & Application Calls", desc: "Intake 2026/27 countdowns & admission fees", icon: Calendar, badge: "LIVE" },
+                      { to: "/cents-seat-tracker", label: "CEnT-S Live Seat Tracker", desc: "Real-time @CASA exam booking slots", icon: Zap, badge: "LIVE" },
+                      { to: "/finder", label: "AI Course Finder", desc: "Match degrees based on your background", icon: Search, badge: "AI" },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-start gap-3 rounded-2xl p-3 bg-muted/40 hover:bg-muted border border-border/60 transition"
+                        >
+                          <span className="p-2 rounded-xl bg-card shrink-0 shadow-2xs">
+                            <Icon className="h-4 w-4 text-primary" />
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-1">
+                              <p className="font-bold text-xs text-foreground truncate">{item.label}</p>
+                              {item.badge && (
+                                <span className="px-1.5 py-0.2 rounded-full text-[8px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                  {item.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.desc}</p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 2. Scholarships & Living Costs */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 px-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                    <Coins className="h-3.5 w-3.5 text-emerald-600" />
+                    <span>Scholarships & Living Costs</span>
+                  </div>
+                  <div className="grid gap-2">
+                    {[
+                      { to: "/scholarships", label: "DSU Scholarships (100% Free)", desc: "100% tuition waiver + €7,500–€8,500/yr living grant", icon: Coins, badge: "Full Ride" },
+                      { to: "/cost-calculator", label: "Living Cost & Budget Calculator", desc: "Simulate rent, food, travel and visa expenses", icon: Wallet, badge: "Interactive" },
+                      { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", desc: "Statutory €1,200–€1,650/mo salary & PNRR calls", icon: GraduationCap, badge: "Funded" },
+                      { to: "/erasmus", label: "Erasmus+ & European Mobility", desc: "Dual degrees, internships & EU grants", icon: Globe2, badge: "EU" },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-start gap-3 rounded-2xl p-3 bg-muted/40 hover:bg-muted border border-border/60 transition"
+                        >
+                          <span className="p-2 rounded-xl bg-card shrink-0 shadow-2xs">
+                            <Icon className="h-4 w-4 text-emerald-600" />
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-1">
+                              <p className="font-bold text-xs text-foreground truncate">{item.label}</p>
+                              {item.badge && (
+                                <span className="px-1.5 py-0.2 rounded-full text-[8px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                  {item.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.desc}</p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 3. Admissions Roadmap & Verification */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 px-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                    <FileText className="h-3.5 w-3.5 text-amber-600" />
+                    <span>Admissions & Verification</span>
+                  </div>
+                  <div className="grid gap-2">
+                    {[
+                      { to: "/checklist", label: "Application Checklist", desc: "Complete 14-item document guide", icon: CheckSquare, badge: "Roadmap" },
+                      { to: "/guides/declaration-of-value-dov", label: "DOV vs CIMEA Legalisation", desc: "Consular DoV, attestation & comparability", icon: FileText, badge: "Essential" },
+                      { to: "/eligibility", label: "Eligibility Checker", desc: "12-year schooling GPA & IELTS 6.0 criteria", icon: CheckCircle2, badge: "Check" },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-start gap-3 rounded-2xl p-3 bg-muted/40 hover:bg-muted border border-border/60 transition"
+                        >
+                          <span className="p-2 rounded-xl bg-card shrink-0 shadow-2xs">
+                            <Icon className="h-4 w-4 text-amber-600" />
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-1">
+                              <p className="font-bold text-xs text-foreground truncate">{item.label}</p>
+                              {item.badge && (
+                                <span className="px-1.5 py-0.2 rounded-full text-[8px] font-black bg-amber-50 text-amber-800 border border-amber-200">
+                                  {item.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.desc}</p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 4. Explore Italy & Community Guides */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 px-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                    <Compass className="h-3.5 w-3.5 text-sky-600" />
+                    <span>Explore Italy & Community</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { to: "/map", label: "Campus Map", icon: MapPin },
+                      { to: "/cities", label: "Browse Cities", icon: Building2 },
+                      { to: "/regions", label: "16 Regions", icon: Compass },
+                      { to: "/subjects", label: "Degree Classes", icon: BookOpen },
+                      { to: "/reviews", label: "Student Reviews", icon: Star },
+                      { to: "/guides", label: "Visa Guides", icon: BookOpen },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-xl p-2.5 bg-muted/30 hover:bg-muted border border-border/60 text-xs font-bold text-foreground transition"
+                        >
+                          <Icon className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Discreet Client Portal Gateway at Bottom */}
+                <div className="pt-2 border-t border-border/60">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-between rounded-2xl border border-border/80 bg-muted/40 p-3 text-xs font-bold text-foreground hover:bg-muted transition"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Lock className="h-4 w-4 text-primary" />
+                      <span>Portal Login Gateway</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </Link>
+                </div>
+              </div>
+            )}
           </nav>
         )}
       </header>
 
       {/* Main Content Area (with bottom padding on mobile so content isn't covered by bottom tab bar and floating helpers) */}
-      <main className="min-h-[calc(100vh-280px)] pb-36 sm:pb-32 lg:pb-0">
+      <main key={currentPath} className="min-h-[calc(100vh-280px)] pb-36 sm:pb-32 lg:pb-0 animate-page-enter">
         <Outlet />
       </main>
 
@@ -744,15 +969,13 @@ function RootComponent() {
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-white">Admissions & Tools</p>
               <ul className="mt-3 space-y-2 text-xs">
-                <li><Link to="/student" className="text-emerald-400 font-bold hover:underline flex items-center gap-1"><Lock className="h-3 w-3 inline" /> Paid Student Portal</Link></li>
-                <li><Link to="/login" className="hover:text-white transition">Portal Login Gateway</Link></li>
                 <li><Link to="/universities" className="hover:text-white transition">47 Public Universities</Link></li>
                 <li><Link to="/deadlines" className="hover:text-white transition">Live Deadlines & Fees</Link></li>
                 <li><Link to="/cost-calculator" className="hover:text-white transition">All Universities Cost Calculator</Link></li>
                 <li><Link to="/cents-seat-tracker" className="hover:text-white transition">CEnT-S Live Seat Tracker</Link></li>
                 <li><Link to="/finder" className="hover:text-white transition">AI Course Finder</Link></li>
                 <li><Link to="/checklist" className="hover:text-white transition">Step-by-Step Checklist</Link></li>
-                <li><Link to="/admin" className="hover:text-stone-400 text-stone-500 transition">Admin Center</Link></li>
+                <li><Link to="/login" className="hover:text-white text-stone-400 transition flex items-center gap-1.5"><Lock className="h-3 w-3 text-primary inline" /> Portal Login Gateway</Link></li>
               </ul>
             </div>
 
