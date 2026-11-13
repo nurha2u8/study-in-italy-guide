@@ -6,16 +6,21 @@ import {
   type UniversityApplicationCredential,
   type StudentActivityLog,
   type StudentProfileDetails,
+  type CimeaRequest,
+  type SavedExpenseBudget,
+  type StudentDocumentItem,
+  DEFAULT_DOCUMENT_CHECKLIST,
 } from "@/lib/student-store";
 import fallbackCalls from "@/data/calls.json";
-import { CallCard } from "@/components/CallCard";
-import { bySlug } from "@/data/universities";
+import { universities, bySlug } from "@/data/universities";
 import { decodeHtmlEntities, type CallRow } from "@/lib/deadlines";
+import { BRAND } from "@/data/brand";
 import {
   ShieldCheck,
   GraduationCap,
   Calendar,
   Coins,
+  Wallet,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -33,6 +38,12 @@ import {
   Sparkles,
   ArrowRight,
   Send,
+  Plus,
+  Trash2,
+  Edit,
+  Search,
+  WhatsAppIcon,
+  ChevronRight,
 } from "@/components/Icons";
 
 export const Route = createFileRoute("/student")({
@@ -40,14 +51,21 @@ export const Route = createFileRoute("/student")({
   head: () => ({
     meta: [
       { title: "Paid Student Admission Portal – Euro-Bangla Student Helpline" },
-      { name: "description", content: "Personalized portal for enrolled students: track university credentials, application statuses, financial installments, and deadlines." },
+      { name: "description", content: "Personalized portal for enrolled students: track university credentials, application statuses, financial installments, CIMEA requests, and deadlines." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: StudentPortalPage,
 });
 
-type TabType = "overview" | "credentials" | "deadlines" | "activity" | "profile";
+type TabType =
+  | "overview"          // Dashboard & Financials + CIMEA + Expense Calculator (Default)
+  | "university-select" // 1. University & Subjects Select
+  | "deadlines"         // 2. University Deadlines (based on selected)
+  | "credentials"       // University Credentials (auto-generated cards)
+  | "documents"         // 5. Submit Documents Checklist
+  | "activity"          // 3. Activity Log
+  | "profile";          // 4. About Me & Dedicated Application Gmail/Password
 
 function StudentPortalPage() {
   const navigate = useNavigate();
@@ -60,8 +78,46 @@ function StudentPortalPage() {
   const [visiblePassMap, setVisiblePassMap] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Profile edit state
-  const [profileForm, setProfileForm] = useState<StudentProfileDetails>({
+  // University Selection State
+  const [selectedUniSlug, setSelectedUniSlug] = useState<string>("");
+  const [selectedDegreeLevel, setSelectedDegreeLevel] = useState<"Bachelor" | "Master">("Master");
+  const [selectedSubject, setSelectedSubject] = useState<string>("");
+  const [customSubject, setCustomSubject] = useState<string>("");
+  const [uniSelectSuccess, setUniSelectSuccess] = useState<string | null>(null);
+
+  // CIMEA Request State
+  const [cimeaType, setCimeaType] = useState<"normal" | "urgent">("normal");
+  const [cimeaSubmitting, setCimeaSubmitting] = useState(false);
+  const [cimeaSuccess, setCimeaSuccess] = useState<string | null>(null);
+
+  // Student Expense Calculator State
+  const [monthlyRent, setMonthlyRent] = useState<number>(350);
+  const [monthlyFood, setMonthlyFood] = useState<number>(180);
+  const [monthlyTransport, setMonthlyTransport] = useState<number>(25);
+  const [monthlyMisc, setMonthlyMisc] = useState<number>(50);
+  const [oneTimeVisa, setOneTimeVisa] = useState<number>(120);
+  const [oneTimeFlight, setOneTimeFlight] = useState<number>(480);
+  const [oneTimeCimea, setOneTimeCimea] = useState<number>(300);
+  const [oneTimeAttestation, setOneTimeAttestation] = useState<number>(18000);
+  const [budgetSavedToast, setBudgetSavedToast] = useState(false);
+
+  // About Me Form State
+  const [aboutMeForm, setAboutMeForm] = useState({
+    name: "",
+    phone: "",
+    degreeLevel: "Master" as "Bachelor" | "Master",
+    targetYear: "2026/2027",
+    resultType: "BSc" as "HSC" | "BSc" | "A-Levels" | "Diploma",
+    resultGpa: "",
+    passingYear: "",
+    institution: "",
+    ieltsOverall: "",
+    ieltsListening: "",
+    ieltsReading: "",
+    ieltsWriting: "",
+    ieltsSpeaking: "",
+    applicationEmail: "",
+    applicationEmailPassword: "",
     passportNumber: "",
     passportExpiry: "",
     dateOfBirth: "",
@@ -70,17 +126,57 @@ function StudentPortalPage() {
     presentAddress: "",
     permanentAddress: "",
     emergencyContact: "",
-    documentsSubmitted: [],
     notes: "",
   });
-  const [profileSaved, setProfileSaved] = useState(false);
+  const [aboutMeSaved, setAboutMeSaved] = useState(false);
+
+  // Document Upload State
+  const [uploadDocName, setUploadDocName] = useState<Record<string, string>>({});
 
   // Sync session & data
   const loadStudentSession = () => {
     const s = StudentStore.getStudentSession();
     setStudent(s);
     if (s) {
-      setProfileForm(s.profile);
+      setSelectedDegreeLevel(s.degreeLevel);
+      setAboutMeForm({
+        name: s.name,
+        phone: s.phone,
+        degreeLevel: s.degreeLevel,
+        targetYear: s.targetYear,
+        resultType: s.academicBackground.resultType,
+        resultGpa: s.academicBackground.resultGpa,
+        passingYear: s.academicBackground.passingYear,
+        institution: s.academicBackground.institution,
+        ieltsOverall: s.academicBackground.ieltsOverall,
+        ieltsListening: s.academicBackground.ieltsNblt.listening,
+        ieltsReading: s.academicBackground.ieltsNblt.reading,
+        ieltsWriting: s.academicBackground.ieltsNblt.writing,
+        ieltsSpeaking: s.academicBackground.ieltsNblt.speaking,
+        applicationEmail: s.applicationEmail || "",
+        applicationEmailPassword: s.applicationEmailPassword || "",
+        passportNumber: s.profile?.passportNumber || "",
+        passportExpiry: s.profile?.passportExpiry || "",
+        dateOfBirth: s.profile?.dateOfBirth || "",
+        fatherName: s.profile?.fatherName || "",
+        motherName: s.profile?.motherName || "",
+        presentAddress: s.profile?.presentAddress || "",
+        permanentAddress: s.profile?.permanentAddress || "",
+        emergencyContact: s.profile?.emergencyContact || "",
+        notes: s.profile?.notes || "",
+      });
+
+      // Populate saved budget if available
+      if (s.savedExpenseBudget) {
+        setMonthlyRent(s.savedExpenseBudget.rentEur);
+        setMonthlyFood(s.savedExpenseBudget.foodEur);
+        setMonthlyTransport(s.savedExpenseBudget.transportEur);
+        setMonthlyMisc(s.savedExpenseBudget.miscEur);
+        setOneTimeVisa(s.savedExpenseBudget.oneTimeVisaEur);
+        setOneTimeFlight(s.savedExpenseBudget.oneTimeFlightEur);
+        setOneTimeCimea(s.savedExpenseBudget.oneTimeCimeaEur);
+        setOneTimeAttestation(s.savedExpenseBudget.oneTimeAttestationBdt);
+      }
     }
     setLoading(false);
   };
@@ -107,38 +203,181 @@ function StudentPortalPage() {
     navigate({ to: "/login" });
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  // University Selection Logic
+  const activeUniversity = useMemo(() => {
+    if (!selectedUniSlug) return null;
+    return bySlug(selectedUniSlug) || null;
+  }, [selectedUniSlug]);
+
+  const availableSubjectsForSelectedUni = useMemo(() => {
+    if (!activeUniversity) return [];
+    if (selectedDegreeLevel === "Bachelor") {
+      return activeUniversity.bachelors || [];
+    }
+    return activeUniversity.masters || [];
+  }, [activeUniversity, selectedDegreeLevel]);
+
+  const handleAddUniversityChoice = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!student) return;
-    const updated: PaidStudent = {
-      ...student,
-      profile: profileForm,
-    };
-    StudentStore.saveStudent(updated);
-    setStudent(updated);
-    setProfileSaved(true);
-    setTimeout(() => setProfileSaved(false), 3000);
+    if (!student || !activeUniversity) return;
+    const finalSubject = (selectedSubject === "__custom__" ? customSubject : selectedSubject).trim();
+    if (!finalSubject) {
+      alert("Please select or enter a subject/programme name.");
+      return;
+    }
+
+    const updated = StudentStore.selectUniversityAndSubject(
+      student.id,
+      activeUniversity.slug,
+      activeUniversity.name,
+      finalSubject,
+      activeUniversity.website
+    );
+
+    if (updated) {
+      setStudent(updated);
+      setUniSelectSuccess(`Successfully added ${activeUniversity.name} (${finalSubject}) to your selected universities!`);
+      setSelectedSubject("");
+      setCustomSubject("");
+      setTimeout(() => setUniSelectSuccess(null), 4000);
+    }
   };
 
-  const toggleDocumentCheck = (doc: string) => {
-    setProfileForm((prev) => {
-      const exists = prev.documentsSubmitted.includes(doc);
-      return {
-        ...prev,
-        documentsSubmitted: exists
-          ? prev.documentsSubmitted.filter((d) => d !== doc)
-          : [...prev.documentsSubmitted, doc],
-      };
-    });
+  const handleRemoveUniversityChoice = (slug: string, subjectName: string) => {
+    if (!student) return;
+    if (confirm(`Remove ${subjectName} from your selected universities list?`)) {
+      const updated = StudentStore.removeUniversityChoice(student.id, slug, subjectName);
+      if (updated) setStudent(updated);
+    }
+  };
+
+  // CIMEA Request Submission
+  const handleRequestCimea = () => {
+    if (!student) return;
+    setCimeaSubmitting(true);
+    const updated = StudentStore.requestCimea(student.id, cimeaType);
+    if (updated) {
+      setStudent(updated);
+      setCimeaSuccess(`CIMEA ${cimeaType.toUpperCase()} request registered successfully. Please proceed with payment confirmation.`);
+      setTimeout(() => setCimeaSuccess(null), 4000);
+    }
+    setCimeaSubmitting(false);
+  };
+
+  // Save Expense Budget Calculation
+  const handleSaveExpenseBudget = () => {
+    if (!student) return;
+    const totalMonthly = monthlyRent + monthlyFood + monthlyTransport + monthlyMisc;
+    const totalOneTime = oneTimeVisa + oneTimeFlight + oneTimeCimea;
+    const budget: SavedExpenseBudget = {
+      rentEur: monthlyRent,
+      foodEur: monthlyFood,
+      transportEur: monthlyTransport,
+      miscEur: monthlyMisc,
+      oneTimeVisaEur: oneTimeVisa,
+      oneTimeFlightEur: oneTimeFlight,
+      oneTimeCimeaEur: oneTimeCimea,
+      oneTimeAttestationBdt: oneTimeAttestation,
+      totalMonthlyEur: totalMonthly,
+      totalOneTimeEur: totalOneTime,
+      updatedAt: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+    };
+
+    const updated = StudentStore.saveExpenseBudget(student.id, budget);
+    if (updated) {
+      setStudent(updated);
+      setBudgetSavedToast(true);
+      setTimeout(() => setBudgetSavedToast(false), 3000);
+    }
+  };
+
+  // Save About Me Form
+  const handleSaveAboutMe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!student) return;
+
+    const updatedStudent: PaidStudent = {
+      ...student,
+      name: aboutMeForm.name,
+      phone: aboutMeForm.phone,
+      degreeLevel: aboutMeForm.degreeLevel,
+      targetYear: aboutMeForm.targetYear,
+      academicBackground: {
+        resultType: aboutMeForm.resultType,
+        resultGpa: aboutMeForm.resultGpa,
+        passingYear: aboutMeForm.passingYear,
+        institution: aboutMeForm.institution,
+        ieltsOverall: aboutMeForm.ieltsOverall,
+        ieltsNblt: {
+          listening: aboutMeForm.ieltsListening,
+          reading: aboutMeForm.ieltsReading,
+          writing: aboutMeForm.ieltsWriting,
+          speaking: aboutMeForm.ieltsSpeaking,
+        },
+      },
+      applicationEmail: aboutMeForm.applicationEmail,
+      applicationEmailPassword: aboutMeForm.applicationEmailPassword,
+      profile: {
+        passportNumber: aboutMeForm.passportNumber,
+        passportExpiry: aboutMeForm.passportExpiry,
+        dateOfBirth: aboutMeForm.dateOfBirth,
+        fatherName: aboutMeForm.fatherName,
+        motherName: aboutMeForm.motherName,
+        presentAddress: aboutMeForm.presentAddress,
+        permanentAddress: aboutMeForm.permanentAddress,
+        emergencyContact: aboutMeForm.emergencyContact,
+        documentsSubmitted: student.profile?.documentsSubmitted || [],
+        notes: aboutMeForm.notes,
+      },
+      activityLogs: [
+        {
+          id: `log-${Date.now()}`,
+          title: "About Me & Credentials Updated",
+          description: "Student updated personal profile, academic metrics, and dedicated application Gmail details.",
+          timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+          category: "system",
+        },
+        ...(student.activityLogs || []),
+      ],
+    };
+
+    StudentStore.saveStudent(updatedStudent);
+    setStudent(updatedStudent);
+    setAboutMeSaved(true);
+    setTimeout(() => setAboutMeSaved(false), 3500);
+  };
+
+  // Document Upload Status Update
+  const handleDocumentStatusUpdate = (docId: string, status: "Pending" | "Submitted" | "Verified") => {
+    if (!student) return;
+    const fileName = uploadDocName[docId] || "document_uploaded.pdf";
+    const updated = StudentStore.updateDocumentStatus(student.id, docId, status, fileName);
+    if (updated) setStudent(updated);
   };
 
   // Filter deadline calls matching this student's selected universities
   const studentCalls = useMemo(() => {
-    if (!student || !student.selectedUniversities) return [];
+    if (!student || !student.selectedUniversities || student.selectedUniversities.length === 0) return [];
     const selectedSlugs = new Set(student.selectedUniversities.map((u) => u.slug.toLowerCase()));
     const all = (fallbackCalls as CallRow[]) || [];
     return all.filter((c) => selectedSlugs.has(c.university_slug?.toLowerCase()));
   }, [student]);
+
+  const activeDocumentsList = useMemo(() => {
+    if (!student) return DEFAULT_DOCUMENT_CHECKLIST;
+    const baseList = student.documentsChecklist && student.documentsChecklist.length > 0
+      ? student.documentsChecklist
+      : DEFAULT_DOCUMENT_CHECKLIST;
+
+    if (student.degreeLevel === "Bachelor") {
+      return baseList.filter((d) => d.requiredFor !== "Master");
+    }
+    return baseList;
+  }, [student]);
+
+  const submittedDocsCount = useMemo(() => {
+    return activeDocumentsList.filter((d) => d.status === "Submitted" || d.status === "Verified").length;
+  }, [activeDocumentsList]);
 
   if (loading) {
     return (
@@ -151,7 +390,7 @@ function StudentPortalPage() {
     );
   }
 
-  // Not Logged In View: Protected Access Banner
+  // Not Logged In View
   if (!student) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
@@ -179,7 +418,7 @@ function StudentPortalPage() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <a
-              href="https://wa.me/8801410005623?text=Hi%20Euro-Bangla%2C%20I%20am%20an%20enrolled%20student%20and%20need%20my%20login%20credentials."
+              href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hi Euro-Bangla, I am an enrolled paid student and need my portal login credentials.")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-background px-6 py-3 text-sm font-bold text-foreground hover:bg-muted transition"
@@ -233,7 +472,7 @@ function StudentPortalPage() {
 
   // Enrolled Paid Student Logged-in View
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       {/* Top Student Header Card */}
       <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -257,7 +496,7 @@ function StudentPortalPage() {
                   {student.academicBackground.resultType}: {student.academicBackground.resultGpa}
                 </span>
                 <span>•</span>
-                <span>{student.academicBackground.institution}</span>
+                <span>{student.academicBackground.institution || "College/University"}</span>
                 <span>•</span>
                 <span className="inline-flex items-center gap-1 font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
                   IELTS {student.academicBackground.ieltsOverall} (L:{student.academicBackground.ieltsNblt.listening} R:{student.academicBackground.ieltsNblt.reading} W:{student.academicBackground.ieltsNblt.writing} S:{student.academicBackground.ieltsNblt.speaking})
@@ -268,11 +507,12 @@ function StudentPortalPage() {
 
           <div className="flex items-center gap-2.5 self-start md:self-center">
             <a
-              href={`https://wa.me/8801410005623?text=Hi%20Euro-Bangla%2C%20I%20am%20${encodeURIComponent(student.name)}%20(ID:%20${student.id}).`}
+              href={`${BRAND.whatsappUrl}?text=${encodeURIComponent(`Hi Euro-Bangla Admissions Desk, I am ${student.name} (ID: ${student.id}). I need assistance with my applications.`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full wa-brand-btn px-4 py-2 text-xs font-bold shadow-xs whitespace-nowrap btn-interactive"
+              className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2 text-xs font-bold shadow-xs whitespace-nowrap btn-interactive"
             >
+              <WhatsAppIcon className="h-4 w-4 fill-current" />
               <span>Admissions Desk WhatsApp</span>
             </a>
             <button
@@ -284,8 +524,9 @@ function StudentPortalPage() {
           </div>
         </div>
 
-        {/* Tab Navigation Menu */}
+        {/* OPTIONS MENU TABS (Requested Items 1 through 5 + Dashboard default) */}
         <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+          {/* Dashboard default */}
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
@@ -299,22 +540,24 @@ function StudentPortalPage() {
             <span>Dashboard & Financials</span>
           </button>
 
+          {/* Option 1: University select and subjects */}
           <button
             type="button"
-            onClick={() => setActiveTab("credentials")}
+            onClick={() => setActiveTab("university-select")}
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
-              activeTab === "credentials"
+              activeTab === "university-select"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
-            <Lock className="h-4 w-4" />
-            <span>University Credentials ({student.universityCredentials?.length || 0})</span>
+            <Building2 className="h-4 w-4" />
+            <span>1. University Select & Subjects</span>
             <span className="rounded-full bg-emerald-500 text-white px-1.5 py-0.2 text-[9px] font-black">
-              100% Transparent
+              {student.selectedUniversities?.length || 0} Chosen
             </span>
           </button>
 
+          {/* Option 2: University deadline */}
           <button
             type="button"
             onClick={() => setActiveTab("deadlines")}
@@ -325,9 +568,13 @@ function StudentPortalPage() {
             }`}
           >
             <Calendar className="h-4 w-4" />
-            <span>My Deadlines Card View ({student.selectedUniversities?.length || 0})</span>
+            <span>2. University Deadlines</span>
+            <span className="rounded-full bg-amber-500 text-stone-900 px-1.5 py-0.2 text-[9px] font-black">
+              {studentCalls.length} Live
+            </span>
           </button>
 
+          {/* Option 3: Activity log */}
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
@@ -338,9 +585,13 @@ function StudentPortalPage() {
             }`}
           >
             <Clock className="h-4 w-4" />
-            <span>Activity Log ({student.activityLogs?.length || 0})</span>
+            <span>3. Activity Log</span>
+            <span className="rounded-full bg-muted text-muted-foreground px-1.5 py-0.2 text-[9px] font-black">
+              {student.activityLogs?.length || 0}
+            </span>
           </button>
 
+          {/* Option 4: About me */}
           <button
             type="button"
             onClick={() => setActiveTab("profile")}
@@ -351,702 +602,1289 @@ function StudentPortalPage() {
             }`}
           >
             <User className="h-4 w-4" />
-            <span>About Me & Documents</span>
+            <span>4. About Me</span>
+          </button>
+
+          {/* Option 5: Submit documents */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("documents")}
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+              activeTab === "documents"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <FileText className="h-4 w-4" />
+            <span>5. Submit Documents</span>
+            <span className="rounded-full bg-blue-100 text-blue-800 border border-blue-200 px-1.5 py-0.2 text-[9px] font-black">
+              {submittedDocsCount}/{activeDocumentsList.length}
+            </span>
+          </button>
+
+          {/* Transparent University Credentials Vault */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("credentials")}
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+              activeTab === "credentials"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <Lock className="h-4 w-4" />
+            <span>University Credentials</span>
+            <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-1.5 py-0.2 text-[9px] font-black">
+              {student.universityCredentials?.length || 0}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* TAB 1: OVERVIEW & FINANCIALS */}
+      {/* ============================================================== */}
+      {/* TAB 1: DASHBOARD & FINANCIALS + CIMEA + EXPENSE CALCULATOR     */}
+      {/* ============================================================== */}
       {activeTab === "overview" && (
-        <div className="mt-8 space-y-6">
-          {/* Key Financial Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">Total Paid</span>
-                <span className="rounded-full bg-emerald-200 text-emerald-900 px-2 py-0.5 text-[10px] font-black">
-                  Verified
-                </span>
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {/* Financial Summary 4-Column Cards */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-extrabold uppercase tracking-wider text-muted-foreground">
+                Financial Fee Tracking & Payments
+              </h2>
+              <span className="text-xs text-muted-foreground font-semibold">
+                Currency: <strong className="text-foreground">{student.financials.currency}</strong>
+              </span>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {/* Total Package Fee */}
+              <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs">
+                <p className="text-xs font-bold text-muted-foreground">Total Service Fee</p>
+                <p className="mt-2 text-2xl font-black text-foreground">
+                  ৳{student.financials.totalServiceFee.toLocaleString()}
+                </p>
+                <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground font-semibold">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Comprehensive Admissions Dossier</span>
+                </div>
               </div>
-              <p className="mt-2 text-3xl font-black text-emerald-900">
-                ৳{student.financials.totalPaid.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs text-emerald-700">
-                Last payment: {student.financials.lastPaymentDate || "Verified"}
-              </p>
-            </div>
 
-            <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Total Service Fee</span>
-              <p className="mt-2 text-3xl font-black text-foreground">
-                ৳{student.financials.totalServiceFee.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Package: Full Admission + CIMEA + Visa Dossier
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-5 shadow-xs">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Total Due</span>
-              <p className="mt-2 text-3xl font-black text-amber-900">
-                ৳{student.financials.totalDue.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs text-amber-700">Payable across application milestones</p>
-            </div>
-
-            <div className="rounded-3xl border-2 border-rose-300 bg-rose-50/60 p-5 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-rose-800">Current Due</span>
-                {student.financials.currentDue > 0 ? (
-                  <span className="rounded-full bg-rose-200 text-rose-900 px-2 py-0.5 text-[10px] font-black animate-pulse">
-                    Action Needed
+              {/* Total Paid (User-requested prominent column) */}
+              <div className="rounded-3xl border border-emerald-300 bg-emerald-50/60 p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-extrabold text-emerald-900">Total Paid</p>
+                  <span className="rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[9px] font-black">
+                    VERIFIED
                   </span>
-                ) : (
-                  <span className="rounded-full bg-emerald-200 text-emerald-900 px-2 py-0.5 text-[10px] font-black">
-                    Clear
-                  </span>
-                )}
+                </div>
+                <p className="mt-2 text-2xl font-black text-emerald-800">
+                  ৳{student.financials.totalPaid.toLocaleString()}
+                </p>
+                <div className="mt-3 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                  <span>Last paid: {student.financials.lastPaymentDate || "Verified"}</span>
+                </div>
               </div>
-              <p className="mt-2 text-3xl font-black text-rose-900">
-                ৳{student.financials.currentDue.toLocaleString()}
-              </p>
-              <div className="mt-2">
-                <a
-                  href={`https://wa.me/8801410005623?text=Hi%20Euro-Bangla%2C%20I%20am%20${encodeURIComponent(student.name)}%20(ID:%20${student.id}).%20I%20want%20to%20clear%20my%20current%20installment%20of%20৳${student.financials.currentDue}.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-bold text-rose-800 hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Pay via bKash / Bank ↗</span>
-                </a>
+
+              {/* Total Due */}
+              <div className="rounded-3xl border border-amber-300 bg-amber-50/50 p-5 shadow-xs">
+                <p className="text-xs font-bold text-amber-900">Total Due</p>
+                <p className="mt-2 text-2xl font-black text-amber-800">
+                  ৳{student.financials.totalDue.toLocaleString()}
+                </p>
+                <div className="mt-3 text-[11px] text-amber-700 font-semibold">
+                  <span>Balance across remaining milestones</span>
+                </div>
+              </div>
+
+              {/* Current Due */}
+              <div className="rounded-3xl border border-rose-300 bg-rose-50/50 p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-rose-900">Current Due</p>
+                  <span className="rounded-full bg-rose-600 text-white px-2 py-0.5 text-[9px] font-black animate-pulse">
+                    ACTIVE
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-black text-rose-800">
+                  ৳{student.financials.currentDue.toLocaleString()}
+                </p>
+                <div className="mt-3 text-[11px] text-rose-700 font-semibold">
+                  <span>Due for upcoming university call submission</span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Quick Metrics Grid */}
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Building2 className="h-5 w-5" />
+          {/* CIMEA Verification Request Card */}
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                  <h3 className="text-lg font-black text-foreground">CIMEA Verification Desk</h3>
+                  <span className="rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-bold">
+                    Official Recognition
+                  </span>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">Applied Universities</h3>
-                  <p className="text-2xl font-extrabold text-foreground">{student.universityCredentials?.length || 0}</p>
-                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Statement of Comparability & Verification for Italian university enrollment and visa issuance in Dhaka.
+                </p>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">Portals registered and managed by consultancy</p>
+
+              {student.cimeaRequest && student.cimeaRequest.status !== "Not Requested" && (
+                <div className="inline-flex items-center gap-1.5 rounded-2xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-bold text-amber-800">
+                  <Clock className="h-3.5 w-3.5 text-amber-600" />
+                  <span>Status: {student.cimeaRequest.status}</span>
+                </div>
+              )}
             </div>
 
-            <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-800">
-                  <GraduationCap className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">Selected Degree Track</h3>
-                  <p className="text-lg font-extrabold text-foreground">{student.degreeLevel}'s Degree</p>
-                </div>
+            {cimeaSuccess && (
+              <div className="mt-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <span>{cimeaSuccess}</span>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {student.degreeLevel === "Bachelor"
-                  ? "Requires 12-Year GPA + Mandatory IELTS Academic 6.0"
-                  : "Requires 180 ECTS CGPA + Visa IELTS 6.0"}
-              </p>
-            </div>
+            )}
 
-            <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
-                  <Coins className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">DSU Scholarship Target</h3>
-                  <p className="text-lg font-extrabold text-foreground">100% Tuition + ~€7,500/yr</p>
-                </div>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">ISEE Parificato dossier preparation in progress</p>
-            </div>
-          </div>
+            {/* CIMEA Request Form & Status */}
+            <div className="mt-5 grid gap-6 md:grid-cols-2">
+              {/* Option Selector / Request Details */}
+              <div className="space-y-3">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Select CIMEA Processing Speed
+                </p>
 
-          {/* Academic Profile & Rules Guarantee */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
-            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
-              <span>Verified Educational Eligibility & Embassy Rule Compliance</span>
-            </h3>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl bg-muted/40 p-4 border border-border/60">
-                <p className="text-xs font-black uppercase text-muted-foreground">Academic Records</p>
-                <div className="mt-2 space-y-1.5 text-xs">
-                  <p><span className="text-muted-foreground">Degree Level:</span> <strong className="text-foreground">{student.degreeLevel}</strong></p>
-                  <p><span className="text-muted-foreground">Prior Qualification:</span> <strong className="text-foreground">{student.academicBackground.resultType} ({student.academicBackground.passingYear})</strong></p>
-                  <p><span className="text-muted-foreground">Institution:</span> <strong className="text-foreground">{student.academicBackground.institution}</strong></p>
-                  <p><span className="text-muted-foreground">Result Score:</span> <strong className="text-primary font-bold">{student.academicBackground.resultGpa}</strong></p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-muted/40 p-4 border border-border/60">
-                <p className="text-xs font-black uppercase text-muted-foreground">IELTS Academic Score & NBLT</p>
-                <div className="mt-2 space-y-1.5 text-xs">
-                  <p><span className="text-muted-foreground">Overall Band:</span> <strong className="text-primary font-black text-sm">{student.academicBackground.ieltsOverall}</strong></p>
-                  <div className="grid grid-cols-4 gap-2 pt-1">
-                    <div className="rounded-xl bg-card border border-border p-2 text-center">
-                      <p className="text-[10px] text-muted-foreground">Listening</p>
-                      <p className="font-bold text-foreground">{student.academicBackground.ieltsNblt.listening}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div
+                    onClick={() => setCimeaType("normal")}
+                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${
+                      cimeaType === "normal"
+                        ? "border-primary bg-primary/5 shadow-xs"
+                        : "border-border bg-background hover:bg-muted"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-foreground">Normal Processing</span>
+                      <span className="text-sm font-black text-primary">300€</span>
                     </div>
-                    <div className="rounded-xl bg-card border border-border p-2 text-center">
-                      <p className="text-[10px] text-muted-foreground">Reading</p>
-                      <p className="font-bold text-foreground">{student.academicBackground.ieltsNblt.reading}</p>
-                    </div>
-                    <div className="rounded-xl bg-card border border-border p-2 text-center">
-                      <p className="text-[10px] text-muted-foreground">Writing</p>
-                      <p className="font-bold text-foreground">{student.academicBackground.ieltsNblt.writing}</p>
-                    </div>
-                    <div className="rounded-xl bg-card border border-border p-2 text-center">
-                      <p className="text-[10px] text-muted-foreground">Speaking</p>
-                      <p className="font-bold text-foreground">{student.academicBackground.ieltsNblt.speaking}</p>
-                    </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Standard evaluation (~30 to 60 working days). Suitable for early intake planning.
+                    </p>
                   </div>
-                  <p className="text-[11px] font-semibold text-emerald-700 pt-1 flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Meets Italian Embassy Dhaka minimum requirement (IELTS 6.0 Academic).</span>
+
+                  <div
+                    onClick={() => setCimeaType("urgent")}
+                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${
+                      cimeaType === "urgent"
+                        ? "border-amber-500 bg-amber-500/5 shadow-xs"
+                        : "border-border bg-background hover:bg-muted"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-foreground">Urgent Fast-Track</span>
+                      <span className="text-sm font-black text-amber-600">400€</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Priority express (~15 working days). Recommended for approaching deadlines.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={handleRequestCimea}
+                    disabled={cimeaSubmitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 text-xs font-bold shadow-soft transition disabled:opacity-50 btn-interactive"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span>
+                      {student.cimeaRequest?.status === "Requested" || student.cimeaRequest?.status === "Payment Pending"
+                        ? "Update / Re-submit CIMEA Request"
+                        : `Submit CIMEA Request (${cimeaType === "urgent" ? "400€" : "300€"})`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Status & Payment Instructions */}
+              <div className="rounded-2xl border border-border/80 bg-muted/40 p-4 space-y-3">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Fee Payment & Instructions
+                </p>
+
+                <div className="text-xs space-y-2 text-foreground">
+                  <p>
+                    <strong>CIMEA Fee:</strong> Normal = <strong>300€</strong> | Urgent Fast-Track = <strong>400€</strong>.
+                  </p>
+                  <p className="text-muted-foreground text-[11px] leading-relaxed">
+                    Students are responsible for the official CIMEA portal evaluation fee. Payment can be made in EUR via international dual-currency card, or in BDT at the Euro-Bangla accounts desk.
                   </p>
                 </div>
+
+                {student.cimeaRequest && student.cimeaRequest.status !== "Not Requested" && (
+                  <div className="pt-2 border-t border-border/60">
+                    <p className="text-[11px] font-bold text-foreground mb-1">
+                      Current Request: <span className="text-primary">{student.cimeaRequest.serviceType.toUpperCase()} ({student.cimeaRequest.feeEur}€)</span>
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mb-3">
+                      {student.cimeaRequest.notes || "Awaiting fee verification."}
+                    </p>
+                    <a
+                      href={`${BRAND.whatsappUrl}?text=${encodeURIComponent(`Hi Euro-Bangla Helpline, I am ${student.name} (ID: ${student.id}). I am submitting payment confirmation for my CIMEA ${student.cimeaRequest.serviceType} fee (${student.cimeaRequest.feeEur}€).`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-xl wa-brand-btn px-4 py-2 text-xs font-bold text-white shadow-xs"
+                    >
+                      <WhatsAppIcon className="h-3.5 w-3.5 fill-current" />
+                      <span>Send CIMEA Payment Receipt via WhatsApp</span>
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Payment History Table */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
-            <h3 className="text-base font-bold text-foreground mb-4">Official Payment History & Receipts</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-muted text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2.5 rounded-l-xl">Date</th>
-                    <th className="px-4 py-2.5">Amount</th>
-                    <th className="px-4 py-2.5">Method</th>
-                    <th className="px-4 py-2.5">Receipt #</th>
-                    <th className="px-4 py-2.5 rounded-r-xl">Purpose / Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {student.financials.paymentHistory?.map((pay) => (
-                    <tr key={pay.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3 font-semibold text-foreground">{pay.date}</td>
-                      <td className="px-4 py-3 font-extrabold text-emerald-700">৳{pay.amount.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-muted-foreground">{pay.method}</td>
-                      <td className="px-4 py-3">
-                        <span className="rounded-md bg-muted px-2 py-1 font-mono text-[10px] font-bold text-foreground">
-                          {pay.receiptNumber}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">{pay.notes}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Student Expense & Living Budget Calculator */}
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600">
+                    <Wallet className="h-4 w-4" />
+                  </span>
+                  <h3 className="text-lg font-black text-foreground">Student Living Expense & Budget Calculator</h3>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Calculate and save your estimated monthly living costs in Italy and one-time setup expenses.
+                </p>
+              </div>
+
+              {budgetSavedToast && (
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 text-xs font-bold">
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Budget Saved to Your Profile!</span>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 grid gap-6 lg:grid-cols-3">
+              {/* Sliders: Monthly Living */}
+              <div className="space-y-4 lg:col-span-2">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+                  1. Monthly Living Costs in Italy (€ / Month)
+                </p>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-border bg-background p-3.5">
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span>Rent / Accommodation</span>
+                      <span className="text-primary font-black">€{monthlyRent}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="200"
+                      max="700"
+                      step="25"
+                      value={monthlyRent}
+                      onChange={(e) => setMonthlyRent(Number(e.target.value))}
+                      className="w-full accent-primary"
+                    />
+                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                      <span>Shared room (€200)</span>
+                      <span>Single room (€500+)</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-background p-3.5">
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span>Food & Groceries</span>
+                      <span className="text-primary font-black">€{monthlyFood}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="100"
+                      max="350"
+                      step="10"
+                      value={monthlyFood}
+                      onChange={(e) => setMonthlyFood(Number(e.target.value))}
+                      className="w-full accent-primary"
+                    />
+                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                      <span>Budget cooking (€120)</span>
+                      <span>Regular dining (€250)</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-background p-3.5">
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span>City Transport (Monthly Pass)</span>
+                      <span className="text-primary font-black">€{monthlyTransport}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="15"
+                      max="50"
+                      step="5"
+                      value={monthlyTransport}
+                      onChange={(e) => setMonthlyTransport(Number(e.target.value))}
+                      className="w-full accent-primary"
+                    />
+                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                      <span>Student subsidized (€20–€30)</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-background p-3.5">
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span>Phone, Internet & Misc</span>
+                      <span className="text-primary font-black">€{monthlyMisc}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="20"
+                      max="120"
+                      step="5"
+                      value={monthlyMisc}
+                      onChange={(e) => setMonthlyMisc(Number(e.target.value))}
+                      className="w-full accent-primary"
+                    />
+                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                      <span>Iliad / Fastweb SIM (~€10/mo)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground pt-2">
+                  2. One-Time Pre-Departure Expenses (€ / ৳)
+                </p>
+
+                <div className="grid gap-3 sm:grid-cols-4 text-xs">
+                  <div className="rounded-xl border border-border bg-background p-3">
+                    <p className="text-[10px] text-muted-foreground font-semibold">Visa & VFS Fee</p>
+                    <p className="font-bold text-foreground mt-1">€{oneTimeVisa}</p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background p-3">
+                    <p className="text-[10px] text-muted-foreground font-semibold">Flight to Italy</p>
+                    <p className="font-bold text-foreground mt-1">€{oneTimeFlight}</p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background p-3">
+                    <p className="text-[10px] text-muted-foreground font-semibold">CIMEA Fee</p>
+                    <p className="font-bold text-foreground mt-1">€{oneTimeCimea}</p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background p-3">
+                    <p className="text-[10px] text-muted-foreground font-semibold">Attestation & Trans.</p>
+                    <p className="font-bold text-foreground mt-1">৳{oneTimeAttestation.toLocaleString()}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Summary & Save Box */}
+              <div className="rounded-3xl border border-border/80 bg-muted/40 p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-3">
+                    Your Expense Forecast
+                  </p>
+
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-baseline border-b border-border/60 pb-2">
+                      <span className="text-xs text-muted-foreground">Estimated Monthly Cost:</span>
+                      <span className="text-xl font-black text-foreground">
+                        €{monthlyRent + monthlyFood + monthlyTransport + monthlyMisc} / mo
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-baseline border-b border-border/60 pb-2">
+                      <span className="text-xs text-muted-foreground">One-Time Pre-departure:</span>
+                      <span className="text-base font-extrabold text-foreground">
+                        €{oneTimeVisa + oneTimeFlight + oneTimeCimea} + ৳{oneTimeAttestation.toLocaleString()}
+                      </span>
+                    </div>
+
+                    {/* DSU Offset Callout */}
+                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs">
+                      <div className="flex items-center gap-1.5 font-black text-emerald-800">
+                        <Coins className="h-4 w-4 text-emerald-600" />
+                        <span>DSU Scholarship Coverage</span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-emerald-700 leading-relaxed">
+                        With 100% Tuition Waiver + <strong>€7,500–€8,500/year</strong> living grant & 1 free meal daily, your net living cost is almost <strong>€0/month</strong>!
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveExpenseBudget}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground py-2.5 text-xs font-bold shadow-soft transition btn-interactive"
+                  >
+                    <Check className="h-4 w-4" />
+                    <span>Save My Expense Budget</span>
+                  </button>
+                  {student.savedExpenseBudget && (
+                    <p className="text-[10px] text-center text-muted-foreground mt-1.5">
+                      Last saved on: {student.savedExpenseBudget.updatedAt}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 2: APPLIED UNIVERSITY CREDENTIALS (100% TRANSPARENCY) */}
-      {activeTab === "credentials" && (
-        <div className="mt-8 space-y-6">
-          {/* Dedicated Application Gmail Box */}
-          <div className="rounded-3xl border-2 border-primary/30 bg-primary/5 p-6 shadow-xs">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                  <Mail className="h-6 w-6" />
-                </div>
+      {/* ============================================================== */}
+      {/* TAB 2: UNIVERSITY & SUBJECTS SELECT (User Request #1)          */}
+      {/* ============================================================== */}
+      {activeTab === "university-select" && (
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="border-b border-border/60 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-foreground">Dedicated Application Gmail Account</h3>
-                    <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-black">
-                      100% Student Transparency
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground max-w-2xl leading-relaxed">
-                    This official email was created specifically for your Italian university applications. All university verification emails, portal account setups, and official admission letters arrive here. You own this account.
+                  <h2 className="text-xl font-black text-foreground">
+                    1. Select University & Degree Subjects
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Choose your Italian public universities and select courses filtered automatically based on your <strong>{student.degreeLevel}</strong> profile.
                   </p>
                 </div>
-              </div>
 
-              <a
-                href="https://mail.google.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-primary text-primary-foreground px-4 py-2 text-xs font-bold shadow-xs whitespace-nowrap btn-interactive"
-              >
-                <span>Open Gmail Inbox</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+                {/* Level Badge and Filter Toggle */}
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground font-semibold">Course Level:</span>
+                  <div className="inline-flex rounded-xl border border-border p-0.5 bg-muted/40 text-xs font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDegreeLevel("Bachelor")}
+                      className={`px-3 py-1 rounded-lg transition ${
+                        selectedDegreeLevel === "Bachelor"
+                          ? "bg-primary text-primary-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      Bachelor (Laurea)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDegreeLevel("Master")}
+                      className={`px-3 py-1 rounded-lg transition ${
+                        selectedDegreeLevel === "Master"
+                          ? "bg-primary text-primary-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      Master (Magistrale)
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Email & Password credential pills */}
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-2xl bg-card border border-border p-3">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Application Email</p>
-                  <p className="text-xs font-mono font-bold text-foreground mt-0.5">{student.applicationEmail}</p>
+            {uniSelectSuccess && (
+              <div className="mt-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-bold text-emerald-800 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <span>{uniSelectSuccess}</span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleCopy(student.applicationEmail, "gmail-email")}
-                  className="rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title="Copy Email"
+                  onClick={() => setActiveTab("credentials")}
+                  className="underline hover:text-emerald-950 font-black ml-2"
                 >
-                  {copiedKey === "gmail-email" ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                  View in Credentials →
                 </button>
               </div>
+            )}
 
-              <div className="flex items-center justify-between rounded-2xl bg-card border border-border p-3">
+            {/* Selection Form */}
+            <form onSubmit={handleAddUniversityChoice} className="mt-6 space-y-4 max-w-3xl">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {/* Step A: Select University */}
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Gmail Password</p>
-                  <p className="text-xs font-mono font-bold text-foreground mt-0.5">
-                    {showGmailPass ? student.applicationEmailPassword : "••••••••••••••••"}
+                  <label className="block text-xs font-bold text-foreground mb-1.5">
+                    Step A: Select University ({universities.length} Public Universities)
+                  </label>
+                  <select
+                    value={selectedUniSlug}
+                    onChange={(e) => {
+                      setSelectedUniSlug(e.target.value);
+                      setSelectedSubject("");
+                      setCustomSubject("");
+                    }}
+                    required
+                    className="w-full rounded-2xl border border-border bg-background px-3.5 py-2.5 text-xs text-foreground font-semibold focus:ring-2 focus:ring-primary shadow-2xs"
+                  >
+                    <option value="">-- Choose an Italian University --</option>
+                    {universities.map((u) => (
+                      <option key={u.slug} value={u.slug}>
+                        {u.name} ({u.city})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Step B: Select Programme */}
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1.5">
+                    Step B: Select English-Taught {selectedDegreeLevel} Subject
+                  </label>
+                  <select
+                    value={selectedSubject}
+                    onChange={(e) => setSelectedSubject(e.target.value)}
+                    disabled={!selectedUniSlug}
+                    required
+                    className="w-full rounded-2xl border border-border bg-background px-3.5 py-2.5 text-xs text-foreground font-semibold focus:ring-2 focus:ring-primary shadow-2xs disabled:opacity-50"
+                  >
+                    <option value="">
+                      {!selectedUniSlug
+                        ? "-- First select a university above --"
+                        : availableSubjectsForSelectedUni.length === 0
+                        ? "-- No direct English degrees listed (Choose custom) --"
+                        : `-- Choose from ${availableSubjectsForSelectedUni.length} available degrees --`}
+                    </option>
+                    {availableSubjectsForSelectedUni.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                    <option value="__custom__">+ Enter Custom / Other Subject Name</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Custom Subject Input if selected */}
+              {selectedSubject === "__custom__" && (
+                <div>
+                  <label className="block text-xs font-bold text-foreground mb-1">
+                    Enter Exact Degree Programme / Subject Name:
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={customSubject}
+                    onChange={(e) => setCustomSubject(e.target.value)}
+                    placeholder="e.g. MSc Sustainable Mobility Systems"
+                    className="w-full rounded-2xl border border-border bg-background px-3.5 py-2.5 text-xs text-foreground shadow-2xs"
+                  />
+                </div>
+              )}
+
+              {/* Submit Choice Button */}
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={!selectedUniSlug || (!selectedSubject && !customSubject)}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 text-xs font-bold shadow-soft transition disabled:opacity-50 btn-interactive"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Submit Application Choice</span>
+                </button>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  * Note: Submitting automatically initializes an official application credential card for this university, which our counselors will configure with your dedicated credentials.
+                </p>
+              </div>
+            </form>
+          </div>
+
+          {/* Currently Selected Universities Cards */}
+          <div className="space-y-4">
+            <h3 className="text-base font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+              <span>Your Selected Universities ({student.selectedUniversities?.length || 0})</span>
+              <span className="text-xs normal-case font-bold text-primary">
+                Saved & Synchronized with Admin Panel
+              </span>
+            </h3>
+
+            {(!student.selectedUniversities || student.selectedUniversities.length === 0) ? (
+              <div className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
+                <Building2 className="h-10 w-10 mx-auto text-muted-foreground/40 mb-2" />
+                <p className="text-xs font-bold">No universities selected yet.</p>
+                <p className="text-[11px] mt-1">Use the selector above to pick your dream Italian universities and courses.</p>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {student.selectedUniversities.map((u, idx) => (
+                  <div
+                    key={`${u.slug}-${idx}`}
+                    className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs flex flex-col justify-between card-hover-lift"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="rounded-full bg-primary/10 text-primary border border-primary/20 px-2.5 py-0.5 text-[10px] font-black">
+                          Choice #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveUniversityChoice(u.slug, u.subjectName)}
+                          className="text-muted-foreground hover:text-destructive p-1 rounded-lg transition"
+                          title="Remove Choice"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <h4 className="mt-3 text-sm font-extrabold text-foreground leading-snug">
+                        {u.universityName}
+                      </h4>
+                      <p className="mt-1 text-xs text-primary font-bold">
+                        {u.subjectName}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-[11px]">
+                      <span className="text-emerald-700 font-bold flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Credentials Generated</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("credentials")}
+                        className="text-primary font-bold hover:underline"
+                      >
+                        View Card →
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 3: UNIVERSITY DEADLINES (User Request #2 - Based on List)  */}
+      {/* ============================================================== */}
+      {activeTab === "deadlines" && (
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
+              <div>
+                <h2 className="text-xl font-black text-foreground">
+                  2. University Deadlines & Intake Rounds
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Official intake application deadlines for your selected universities ({student.selectedUniversities?.length || 0} chosen).
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("university-select")}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-primary/30 bg-primary/10 text-primary px-4 py-2 text-xs font-bold hover:bg-primary/20 transition self-start"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add / Manage Universities</span>
+              </button>
+            </div>
+
+            {studentCalls.length === 0 ? (
+              <div className="mt-8 rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center">
+                <Calendar className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
+                <h3 className="text-sm font-bold text-foreground">No Deadlines Found for Selected List</h3>
+                <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
+                  Select your universities in Step 1 to dynamically see all their upcoming rounds, fee schedules, and countdown timers.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("university-select")}
+                  className="mt-4 rounded-full bg-primary text-primary-foreground px-5 py-2 text-xs font-bold"
+                >
+                  Go to University Selector →
+                </button>
+              </div>
+            ) : (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {studentCalls.map((call) => (
+                  <CallCard key={call.id} call={call} />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 4: UNIVERSITY CREDENTIALS (Auto-created cards + Dedicated)  */}
+      {/* ============================================================== */}
+      {activeTab === "credentials" && (
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {/* Card A: Dedicated Application Gmail Created by Student */}
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-red-500/10 text-red-600">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <h3 className="text-base font-black text-foreground">Dedicated Application Gmail</h3>
+              </div>
+              <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-black">
+                100% TRANSPARENT
+              </span>
+            </div>
+
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+              This dedicated email account is shared between you and Euro-Bangla administration for official university portal logins, CIMEA, and Universitaly registrations.
+            </p>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-border bg-muted/40 p-3.5 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground">Application Gmail</p>
+                  <p className="font-extrabold text-foreground text-xs mt-0.5">
+                    {student.applicationEmail || "Not Set (Add in About Me)"}
+                  </p>
+                </div>
+                {student.applicationEmail && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(student.applicationEmail, "app-email")}
+                    className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground"
+                    title="Copy Email"
+                  >
+                    {copiedKey === "app-email" ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                  </button>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-border bg-muted/40 p-3.5 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground">Gmail Password</p>
+                  <p className="font-extrabold text-foreground text-xs mt-0.5 font-mono">
+                    {showGmailPass
+                      ? student.applicationEmailPassword || "Not Set"
+                      : "••••••••••••"}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setShowGmailPass(!showGmailPass)}
-                    className="rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-muted"
-                    title={showGmailPass ? "Hide Password" : "Show Password"}
+                    className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground"
+                    title="Toggle Password Visibility"
                   >
                     {showGmailPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(student.applicationEmailPassword, "gmail-pass")}
-                    className="rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-muted"
-                    title="Copy Password"
-                  >
-                    {copiedKey === "gmail-pass" ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-                  </button>
+                  {student.applicationEmailPassword && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(student.applicationEmailPassword, "app-pass")}
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground"
+                      title="Copy Password"
+                    >
+                      {copiedKey === "app-pass" ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
+
+            <div className="mt-3 text-right">
+              <button
+                type="button"
+                onClick={() => setActiveTab("profile")}
+                className="text-xs text-primary font-bold hover:underline"
+              >
+                Edit Dedicated Gmail & Password in About Me →
+              </button>
+            </div>
           </div>
 
-          {/* Applied University Portal Credentials List */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-lg font-bold text-foreground">Applied University Portals & Credentials</h3>
-                <p className="text-xs text-muted-foreground">
-                  Direct login credentials for every university admission portal where Euro-Bangla submitted your application.
-                </p>
+          {/* Card B+: University Application Portal Credentials */}
+          <div className="space-y-4">
+            <h3 className="text-base font-extrabold uppercase tracking-wider text-muted-foreground">
+              Official University Application Credentials ({student.universityCredentials?.length || 0})
+            </h3>
+
+            {(!student.universityCredentials || student.universityCredentials.length === 0) ? (
+              <div className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
+                <Lock className="h-10 w-10 mx-auto text-muted-foreground/40 mb-2" />
+                <p className="text-xs font-bold">No university credentials generated yet.</p>
+                <p className="text-[11px] mt-1">Select your universities in Step 1 to automatically generate credentials cards.</p>
               </div>
-              <span className="text-xs font-bold text-muted-foreground">
-                Total: {student.universityCredentials?.length || 0} Universities
-              </span>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {student.universityCredentials?.map((cred) => {
-                const isPassVisible = visiblePassMap[cred.id];
-                const statusStyles: Record<string, string> = {
-                  Submitted: "bg-blue-100 text-blue-900 border-blue-200",
-                  "Under Evaluation": "bg-amber-100 text-amber-900 border-amber-200",
-                  Pre_enrolled: "bg-purple-100 text-purple-900 border-purple-200",
-                  Admitted: "bg-emerald-100 text-emerald-900 border-emerald-200",
-                  Draft: "bg-stone-100 text-stone-800 border-stone-200",
-                };
-
-                return (
-                  <div
-                    key={cred.id}
-                    className="flex flex-col justify-between rounded-3xl border border-border/80 bg-card p-5 shadow-soft card-hover-lift"
-                  >
-                    <div>
-                      {/* University Name & Status Badge */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h4 className="text-base font-bold text-foreground">{cred.universityName}</h4>
-                          <p className="text-xs font-semibold text-primary">{cred.subjectName}</p>
-                        </div>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-black border ${
-                            statusStyles[cred.status] || "bg-muted text-foreground border-border"
-                          }`}
-                        >
-                          {cred.status}
-                        </span>
-                      </div>
-
-                      {/* Credentials Box */}
-                      <div className="mt-4 rounded-2xl bg-muted/40 p-3.5 border border-border/60 space-y-2.5 text-xs">
-                        {/* User ID */}
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground font-semibold">User ID / Username:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-foreground">
-                            <span>{cred.userId}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(cred.userId, `uid-${cred.id}`)}
-                              className="text-muted-foreground hover:text-foreground"
-                              title="Copy User ID"
-                            >
-                              {copiedKey === `uid-${cred.id}` ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Password */}
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground font-semibold">Portal Password:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-foreground">
-                            <span>{isPassVisible ? cred.password : "••••••••••••"}</span>
-                            <button
-                              type="button"
-                              onClick={() => togglePassVisibility(cred.id)}
-                              className="text-muted-foreground hover:text-foreground"
-                              title={isPassVisible ? "Hide" : "Show"}
-                            >
-                              {isPassVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(cred.password, `pw-${cred.id}`)}
-                              className="text-muted-foreground hover:text-foreground"
-                              title="Copy Password"
-                            >
-                              {copiedKey === `pw-${cred.id}` ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Application Fee & Deadline */}
-                        <div className="flex items-center justify-between pt-1 border-t border-border/40 text-[11px]">
-                          <span className="text-muted-foreground">App Fee: €{cred.applicationFeeEur ?? "0"}</span>
-                          <span className="text-muted-foreground">Deadline: {cred.deadline ?? "TBA"}</span>
-                        </div>
-                      </div>
-
-                      {/* Counselor Notes */}
-                      {cred.notes && (
-                        <p className="mt-3 text-xs text-muted-foreground leading-relaxed italic">
-                          "{cred.notes}"
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Portal Link Footer */}
-                    <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-muted-foreground">Updated: {cred.updatedAt}</span>
-                      <a
-                        href={cred.portalLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full portal-brand-btn px-3.5 py-1.5 font-bold text-white shadow-xs btn-interactive"
-                      >
-                        <span>Official Portal Login</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: SELECTED UNIVERSITIES & DEADLINES (CARD VIEW) */}
-      {activeTab === "deadlines" && (
-        <div className="mt-8 space-y-6">
-          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
-            <div className="max-w-2xl">
-              <h3 className="text-lg font-bold text-foreground">Your Selected Universities & Deadlines</h3>
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Below are the official admission calls and deadline cards for the specific universities selected for your profile. Intake rounds, fees, and IELTS requirements match official university portals.
-              </p>
-            </div>
-          </div>
-
-          {/* Render Call Cards */}
-          {studentCalls.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {studentCalls.map((call) => (
-                <CallCard key={call.id} call={call} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
-              <Building2 className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
-              <h4 className="mt-3 text-base font-bold text-foreground">No Admission Calls Found</h4>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Your selected universities may not have active published calls right now or are pending calendar updates.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 4: SUBJECT SELECTION & CONSULTANCY ACTIVITY LOG */}
-      {activeTab === "activity" && (
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          {/* Selected Universities List */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
-              <h3 className="text-base font-bold text-foreground mb-1">Your Target Universities & Subjects</h3>
-              <p className="text-xs text-muted-foreground mb-4">
-                Curated based on your educational background and career goals.
-              </p>
-
-              <div className="space-y-3">
-                {student.selectedUniversities?.map((u, i) => (
-                  <div key={i} className="rounded-2xl border border-border bg-muted/30 p-3.5">
-                    <p className="text-xs font-bold text-foreground">{u.universityName}</p>
-                    <p className="text-xs text-primary font-semibold mt-0.5">{u.subjectName}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 rounded-2xl bg-primary/5 border border-primary/20 p-4 text-xs text-muted-foreground">
-                <p className="font-bold text-foreground mb-1">Want to add another university?</p>
-                <p>Contact your dedicated counselor to evaluate curriculum alignment and TOLC/admission test dates.</p>
-                <a
-                  href={`https://wa.me/8801410005623?text=Hi%20Euro-Bangla%2C%20I%20am%20${encodeURIComponent(student.name)}%20(ID:%20${student.id}).%20I%20want%20to%20add%20a%20new%20university%20to%20my%20list.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-                >
-                  <span>Request University Addition on WhatsApp ↗</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Activity Log Timeline */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
-              <h3 className="text-base font-bold text-foreground mb-1">Consultancy Activity & Work Log</h3>
-              <p className="text-xs text-muted-foreground mb-6">
-                Chronological timeline of all admission tasks, document attestations, and portal submissions completed by Euro-Bangla staff on your behalf.
-              </p>
-
-              <div className="relative pl-6 border-l-2 border-primary/30 space-y-6">
-                {student.activityLogs?.map((log) => {
-                  const categoryBadge: Record<string, string> = {
-                    application: "bg-blue-100 text-blue-900",
-                    cimea: "bg-purple-100 text-purple-900",
-                    financial: "bg-emerald-100 text-emerald-900",
-                    dsu: "bg-amber-100 text-amber-900",
-                    visa: "bg-rose-100 text-rose-900",
-                    system: "bg-stone-100 text-stone-800",
-                  };
-
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {student.universityCredentials.map((cred) => {
+                  const isVisible = visiblePassMap[cred.id] || false;
                   return (
-                    <div key={log.id} className="relative">
-                      {/* Timeline dot */}
-                      <span className="absolute -left-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-background bg-primary"></span>
-                      
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-bold text-muted-foreground">{log.timestamp}</span>
-                        <span className={`rounded-full px-2 py-0.2 text-[10px] font-black uppercase ${categoryBadge[log.category] || "bg-muted text-foreground"}`}>
-                          {log.category}
-                        </span>
+                    <div
+                      key={cred.id}
+                      className="rounded-3xl border border-border/80 bg-card p-5 shadow-soft flex flex-col justify-between space-y-4 card-hover-lift"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-sm font-black text-foreground">{cred.universityName}</h4>
+                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
+                            cred.status === "Submitted" ? "bg-emerald-100 text-emerald-800" :
+                            cred.status === "Under Evaluation" ? "bg-blue-100 text-blue-800" :
+                            cred.status === "Admitted" ? "bg-purple-100 text-purple-800" :
+                            "bg-amber-100 text-amber-800"
+                          }`}>
+                            {cred.status}
+                          </span>
+                        </div>
+                        <p className="text-xs font-bold text-primary mt-1">{cred.subjectName}</p>
+
+                        {/* Credentials Data Box */}
+                        <div className="mt-4 rounded-2xl bg-muted/40 p-3 space-y-2 text-xs">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] text-muted-foreground">User ID / Username:</span>
+                            <div className="flex items-center gap-1 font-mono font-bold text-foreground">
+                              <span>{cred.userId}</span>
+                              {cred.userId !== "Pending Admin Entry" && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopy(cred.userId, `user-${cred.id}`)}
+                                  className="text-muted-foreground hover:text-foreground"
+                                >
+                                  {copiedKey === `user-${cred.id}` ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] text-muted-foreground">Portal Password:</span>
+                            <div className="flex items-center gap-1 font-mono font-bold text-foreground">
+                              <span>{isVisible ? cred.password : "••••••••••••"}</span>
+                              {cred.password !== "Pending Admin Entry" && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => togglePassVisibility(cred.id)}
+                                    className="text-muted-foreground hover:text-foreground"
+                                  >
+                                    {isVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(cred.password, `pass-${cred.id}`)}
+                                    className="text-muted-foreground hover:text-foreground"
+                                  >
+                                    {copiedKey === `pass-${cred.id}` ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {cred.notes && (
+                          <p className="mt-3 text-[11px] text-muted-foreground italic leading-snug">
+                            "{cred.notes}"
+                          </p>
+                        )}
                       </div>
-                      <h4 className="mt-1 text-sm font-bold text-foreground">{log.title}</h4>
-                      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{log.description}</p>
+
+                      <div className="pt-3 border-t border-border/60 flex items-center justify-between">
+                        <span className="text-[10px] text-muted-foreground">
+                          Updated: {cred.updatedAt}
+                        </span>
+                        {cred.portalLink && (
+                          <a
+                            href={cred.portalLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                          >
+                            <span>Open Portal</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 5: SUBMIT DOCUMENTS CHECKLIST (User Request #5)            */}
+      {/* ============================================================== */}
+      {activeTab === "documents" && (
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
+              <div>
+                <h2 className="text-xl font-black text-foreground">
+                  5. Admission Document Checklist & Submissions
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Checklist of mandatory academic, consular, and financial documents required for your Italian university application and embassy visa.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800 self-start">
+                <span>{submittedDocsCount} of {activeDocumentsList.length} Completed</span>
+              </div>
+            </div>
+
+            {/* Document Checklist Items */}
+            <div className="mt-6 space-y-3">
+              {activeDocumentsList.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="rounded-2xl border border-border bg-background p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:border-primary/40"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-xs font-bold text-foreground">{doc.title}</h4>
+                      <span className={`px-2 py-0.2 rounded-full text-[9px] font-black uppercase ${
+                        doc.status === "Verified" ? "bg-emerald-100 text-emerald-800 border border-emerald-200" :
+                        doc.status === "Submitted" ? "bg-blue-100 text-blue-800 border border-blue-200" :
+                        "bg-amber-100 text-amber-800 border border-amber-200"
+                      }`}>
+                        {doc.status}
+                      </span>
+                      <span className="text-[9px] text-muted-foreground">
+                        ({doc.requiredFor})
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">{doc.description}</p>
+                    {doc.fileName && (
+                      <p className="text-[10px] text-emerald-700 font-bold">
+                        Attached: {doc.fileName} {doc.submittedAt && `• on ${doc.submittedAt}`}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleDocumentStatusUpdate(doc.id, doc.status === "Submitted" ? "Pending" : "Submitted")}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                        doc.status === "Submitted" || doc.status === "Verified"
+                          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                          : "bg-muted text-muted-foreground hover:bg-muted/80"
+                      }`}
+                    >
+                      {doc.status === "Submitted" || doc.status === "Verified" ? "✓ Uploaded" : "Mark Uploaded"}
+                    </button>
+
+                    <a
+                      href={`${BRAND.whatsappUrl}?text=${encodeURIComponent(`Hello Euro-Bangla Admissions Desk! I am ${student.name} (ID: ${student.id}). I am submitting my ${doc.title} for application processing.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl wa-brand-btn px-3 py-1.5 text-xs font-bold text-white shadow-2xs"
+                      title="Send Document via WhatsApp"
+                    >
+                      <WhatsAppIcon className="h-3.5 w-3.5 fill-current" />
+                      <span>WhatsApp Submit</span>
+                    </a>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 5: ABOUT ME & DOCUMENT VAULT */}
+      {/* ============================================================== */}
+      {/* TAB 6: ACTIVITY LOG (User Request #3)                          */}
+      {/* ============================================================== */}
+      {activeTab === "activity" && (
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="border-b border-border/60 pb-3">
+              <h2 className="text-xl font-black text-foreground">3. Student Activity Log & Timeline</h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Chronological record of official submissions, fee confirmations, CIMEA requests, and counselor updates.
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-4">
+              {(!student.activityLogs || student.activityLogs.length === 0) ? (
+                <p className="text-xs text-muted-foreground">No activities logged yet.</p>
+              ) : (
+                student.activityLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex items-start gap-3 rounded-2xl border border-border bg-background p-4 shadow-2xs"
+                  >
+                    <span className={`p-2 rounded-xl shrink-0 ${
+                      log.category === "application" ? "bg-blue-500/10 text-blue-600" :
+                      log.category === "financial" ? "bg-emerald-500/10 text-emerald-600" :
+                      log.category === "cimea" ? "bg-amber-500/10 text-amber-600" :
+                      log.category === "dsu" ? "bg-purple-500/10 text-purple-600" :
+                      "bg-primary/10 text-primary"
+                    }`}>
+                      <Clock className="h-4 w-4" />
+                    </span>
+                    <div className="flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h4 className="text-xs font-bold text-foreground">{log.title}</h4>
+                        <span className="text-[10px] text-muted-foreground whitespace-nowrap">{log.timestamp}</span>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{log.description}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TAB 7: ABOUT ME & DEDICATED GMAIL/PASSWORD (User Request #4)   */}
+      {/* ============================================================== */}
       {activeTab === "profile" && (
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          {/* Personal Info Form */}
-          <div className="lg:col-span-7">
-            <form onSubmit={handleSaveProfile} className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                <h3 className="text-base font-bold text-foreground">Student Profile & Personal Dossier</h3>
-                {profileSaved && (
-                  <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Saved to your profile!</span>
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
+            <div className="border-b border-border/60 pb-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-black text-foreground">4. About Me & Application Credentials</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Update your personal details, academic metrics, and your dedicated application Gmail address.
+                  </p>
+                </div>
+                {aboutMeSaved && (
+                  <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 text-xs font-bold animate-in fade-in">
+                    ✓ Saved & Synced to Admin Panel!
                   </span>
                 )}
               </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Passport Number</label>
-                  <input
-                    type="text"
-                    value={profileForm.passportNumber}
-                    onChange={(e) => setProfileForm({ ...profileForm, passportNumber: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Passport Expiry Date</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 18 Jun 2031"
-                    value={profileForm.passportExpiry}
-                    onChange={(e) => setProfileForm({ ...profileForm, passportExpiry: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Date of Birth</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 14 Aug 2001"
-                    value={profileForm.dateOfBirth}
-                    onChange={(e) => setProfileForm({ ...profileForm, dateOfBirth: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Emergency Contact Phone</label>
-                  <input
-                    type="text"
-                    value={profileForm.emergencyContact}
-                    onChange={(e) => setProfileForm({ ...profileForm, emergencyContact: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Father's Name</label>
-                  <input
-                    type="text"
-                    value={profileForm.fatherName}
-                    onChange={(e) => setProfileForm({ ...profileForm, fatherName: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-foreground mb-1">Mother's Name</label>
-                  <input
-                    type="text"
-                    value={profileForm.motherName}
-                    onChange={(e) => setProfileForm({ ...profileForm, motherName: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Present Address in Bangladesh</label>
-                <input
-                  type="text"
-                  value={profileForm.presentAddress}
-                  onChange={(e) => setProfileForm({ ...profileForm, presentAddress: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Permanent Address</label>
-                <input
-                  type="text"
-                  value={profileForm.permanentAddress}
-                  onChange={(e) => setProfileForm({ ...profileForm, permanentAddress: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Counselor / Student Notes</label>
-                <textarea
-                  rows={2}
-                  value={profileForm.notes}
-                  onChange={(e) => setProfileForm({ ...profileForm, notes: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:ring-2 focus:ring-primary shadow-2xs"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 text-xs font-bold shadow-soft transition btn-interactive"
-              >
-                Save Profile Details
-              </button>
-            </form>
-          </div>
-
-          {/* Document Checklist & WhatsApp Upload */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
-              <h3 className="text-base font-bold text-foreground mb-1">Required Documents Checklist</h3>
-              <p className="text-xs text-muted-foreground mb-4">
-                Mark the documents you have submitted to our team for processing:
-              </p>
-
-              <div className="space-y-2">
-                {[
-                  "Passport Scan (Main Page)",
-                  "SSC Certificate & Marksheet",
-                  "HSC Certificate & Marksheet",
-                  "BSc Degree Certificate (For Master's)",
-                  "BSc Complete Academic Transcript (For Master's)",
-                  "IELTS Academic Official TRF (Mandatory IELTS 6.0)",
-                  "Curriculum Vitae (Europass Format)",
-                  "Statement of Purpose (SOP)",
-                  "Two Academic Recommendation Letters",
-                  "Birth Certificate (Attested)",
-                  "DSU ISEE Parificato Family Income Documents",
-                ].map((docName) => {
-                  const isChecked = profileForm.documentsSubmitted?.includes(docName);
-                  return (
-                    <label
-                      key={docName}
-                      className="flex items-center gap-2.5 p-2 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/40 cursor-pointer text-xs"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleDocumentCheck(docName)}
-                        className="rounded border-border text-primary focus:ring-primary h-4 w-4"
-                      />
-                      <span className={isChecked ? "font-bold text-foreground line-through opacity-80" : "text-foreground"}>
-                        {docName}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-
-              {/* Direct WhatsApp Document Submission Action */}
-              <div className="mt-6 rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
-                <h4 className="text-xs font-black uppercase tracking-wider text-emerald-800">
-                  Ready to send new documents?
-                </h4>
-                <p className="mt-1 text-xs text-emerald-900 leading-relaxed">
-                  Send your scanned PDF files directly to your assigned counselor on WhatsApp for attestation and portal upload.
-                </p>
-                <a
-                  href={`https://wa.me/8801410005623?text=Hello%20Euro-Bangla%20Team%2C%20I%20am%20${encodeURIComponent(student.name)}%20(Student%20ID%3A%20${student.id}).%20I%20am%20submitting%20my%20documents%20for%20Italian%20university%20admission.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl wa-brand-btn py-2.5 text-xs font-bold text-white shadow-xs btn-interactive"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>Send Documents via WhatsApp</span>
-                </a>
-              </div>
             </div>
+
+            <form onSubmit={handleSaveAboutMe} className="mt-6 space-y-6">
+              {/* KEY SECTION: Dedicated Application Gmail & Password */}
+              <div className="rounded-3xl border border-emerald-300 bg-emerald-50/40 p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-emerald-700" />
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+                    Dedicated Application Gmail & Password (For University Portals)
+                  </h3>
+                </div>
+                <p className="text-[11px] text-emerald-800 leading-relaxed">
+                  Provide your dedicated Gmail account created for Italy applications. Our admission counselors use this exact Gmail to register your university portals, CIMEA, and Universitaly dossiers for 100% mutual transparency.
+                </p>
+
+                <div className="grid gap-4 sm:grid-cols-2 pt-1">
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">
+                      Dedicated Application Gmail
+                    </label>
+                    <input
+                      type="email"
+                      value={aboutMeForm.applicationEmail}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, applicationEmail: e.target.value })}
+                      placeholder="e.g. yourname.italy2026@gmail.com"
+                      className="w-full rounded-2xl border border-border bg-background px-3.5 py-2 text-xs text-foreground shadow-2xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">
+                      Application Gmail Password
+                    </label>
+                    <input
+                      type="text"
+                      value={aboutMeForm.applicationEmailPassword}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, applicationEmailPassword: e.target.value })}
+                      placeholder="e.g. ItalyPortal2026#"
+                      className="w-full rounded-2xl border border-border bg-background px-3.5 py-2 text-xs text-foreground shadow-2xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Personal Details */}
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-3">
+                  Personal Details
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">Full Legal Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={aboutMeForm.name}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, name: e.target.value })}
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">WhatsApp Phone</label>
+                    <input
+                      type="text"
+                      required
+                      value={aboutMeForm.phone}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, phone: e.target.value })}
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">Applicant Degree Level</label>
+                    <select
+                      value={aboutMeForm.degreeLevel}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, degreeLevel: e.target.value as any })}
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground font-semibold"
+                    >
+                      <option value="Bachelor">Bachelor (12-Year + HSC GPA + IELTS 6.0 Mandatory)</option>
+                      <option value="Master">Master (180 ECTS CGPA + IELTS 6.0 for Visa)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">Passport Number</label>
+                    <input
+                      type="text"
+                      value={aboutMeForm.passportNumber}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, passportNumber: e.target.value })}
+                      placeholder="e.g. A04892150"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">Passport Expiry Date</label>
+                    <input
+                      type="text"
+                      value={aboutMeForm.passportExpiry}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, passportExpiry: e.target.value })}
+                      placeholder="DD/MM/YYYY"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">Date of Birth</label>
+                    <input
+                      type="text"
+                      value={aboutMeForm.dateOfBirth}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, dateOfBirth: e.target.value })}
+                      placeholder="DD/MM/YYYY"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Academic Metrics */}
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-3">
+                  Academic Metrics & IELTS Language Scores
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-4">
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">Result Type</label>
+                    <select
+                      value={aboutMeForm.resultType}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, resultType: e.target.value as any })}
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground font-semibold"
+                    >
+                      <option value="HSC">HSC (Higher Secondary)</option>
+                      <option value="BSc">BSc (Bachelor of Science)</option>
+                      <option value="A-Levels">A-Levels</option>
+                      <option value="Diploma">Polytechnic Diploma</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">GPA / CGPA Result</label>
+                    <input
+                      type="text"
+                      value={aboutMeForm.resultGpa}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, resultGpa: e.target.value })}
+                      placeholder="e.g. CGPA 3.35 / 4.00"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">Passing Year</label>
+                    <input
+                      type="text"
+                      value={aboutMeForm.passingYear}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, passingYear: e.target.value })}
+                      placeholder="e.g. 2024"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-foreground mb-1">College / University</label>
+                    <input
+                      type="text"
+                      value={aboutMeForm.institution}
+                      onChange={(e) => setAboutMeForm({ ...aboutMeForm, institution: e.target.value })}
+                      placeholder="e.g. Ahsanullah University"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                    />
+                  </div>
+                </div>
+
+                {/* IELTS Section */}
+                <div className="mt-3 rounded-2xl bg-muted/40 p-4 border border-border">
+                  <p className="text-xs font-bold text-foreground mb-2">IELTS Academic Scorecard (NBLT Breakdown)</p>
+                  <div className="grid grid-cols-5 gap-2 text-xs">
+                    <div>
+                      <span className="text-[10px] text-muted-foreground font-semibold">Overall</span>
+                      <input
+                        type="text"
+                        value={aboutMeForm.ieltsOverall}
+                        onChange={(e) => setAboutMeForm({ ...aboutMeForm, ieltsOverall: e.target.value })}
+                        placeholder="6.5"
+                        className="w-full rounded-lg border border-border bg-background p-1.5 text-center font-bold"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-muted-foreground font-semibold">Listening</span>
+                      <input
+                        type="text"
+                        value={aboutMeForm.ieltsListening}
+                        onChange={(e) => setAboutMeForm({ ...aboutMeForm, ieltsListening: e.target.value })}
+                        placeholder="6.5"
+                        className="w-full rounded-lg border border-border bg-background p-1.5 text-center"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-muted-foreground font-semibold">Reading</span>
+                      <input
+                        type="text"
+                        value={aboutMeForm.ieltsReading}
+                        onChange={(e) => setAboutMeForm({ ...aboutMeForm, ieltsReading: e.target.value })}
+                        placeholder="6.5"
+                        className="w-full rounded-lg border border-border bg-background p-1.5 text-center"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-muted-foreground font-semibold">Writing</span>
+                      <input
+                        type="text"
+                        value={aboutMeForm.ieltsWriting}
+                        onChange={(e) => setAboutMeForm({ ...aboutMeForm, ieltsWriting: e.target.value })}
+                        placeholder="6.0"
+                        className="w-full rounded-lg border border-border bg-background p-1.5 text-center"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-muted-foreground font-semibold">Speaking</span>
+                      <input
+                        type="text"
+                        value={aboutMeForm.ieltsSpeaking}
+                        onChange={(e) => setAboutMeForm({ ...aboutMeForm, ieltsSpeaking: e.target.value })}
+                        placeholder="6.5"
+                        className="w-full rounded-lg border border-border bg-background p-1.5 text-center"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="submit"
+                  className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 text-xs font-bold shadow-soft transition btn-interactive"
+                >
+                  Save About Me & Credentials
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

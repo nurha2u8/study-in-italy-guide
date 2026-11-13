@@ -46,6 +46,177 @@ export interface StudentProfileDetails {
   notes: string;
 }
 
+export interface CimeaRequest {
+  status: "Not Requested" | "Requested" | "Payment Pending" | "Payment Verified" | "Under Evaluation" | "Issued";
+  serviceType: "normal" | "urgent"; // normal = €300, urgent = €400
+  feeEur: number;
+  requestedAt?: string;
+  notes?: string;
+  receiptNumber?: string;
+}
+
+export interface SavedExpenseBudget {
+  rentEur: number;
+  foodEur: number;
+  transportEur: number;
+  miscEur: number;
+  oneTimeVisaEur: number;
+  oneTimeFlightEur: number;
+  oneTimeCimeaEur: number;
+  oneTimeAttestationBdt: number;
+  totalMonthlyEur: number;
+  totalOneTimeEur: number;
+  updatedAt: string;
+}
+
+export interface StudentDocumentItem {
+  id: string;
+  title: string;
+  description: string;
+  category: "academic" | "identity" | "language" | "visa";
+  requiredFor: "Bachelor & Master" | "Bachelor" | "Master";
+  status: "Pending" | "Submitted" | "Verified";
+  fileName?: string;
+  submittedAt?: string;
+}
+
+export const DEFAULT_DOCUMENT_CHECKLIST: StudentDocumentItem[] = [
+  {
+    id: "doc-passport",
+    title: "Valid International Passport",
+    description: "Scan of bio-data and signature page (valid for minimum 18–24 months)",
+    category: "identity",
+    requiredFor: "Bachelor & Master",
+    status: "Submitted",
+    fileName: "passport_scan_bio.pdf",
+    submittedAt: "10 Oct 2026",
+  },
+  {
+    id: "doc-ssc",
+    title: "SSC / 10th Certificate & Marksheet",
+    description: "Original certificates attested by respective Education Board and MOFA",
+    category: "academic",
+    requiredFor: "Bachelor & Master",
+    status: "Verified",
+    fileName: "ssc_certificate_marksheet.pdf",
+    submittedAt: "10 Oct 2026",
+  },
+  {
+    id: "doc-hsc",
+    title: "HSC / 12th Certificate & Marksheet",
+    description: "12-Year schooling proof mandatory for Italy, attested by Education Board & MOFA",
+    category: "academic",
+    requiredFor: "Bachelor & Master",
+    status: "Verified",
+    fileName: "hsc_certificate_marksheet.pdf",
+    submittedAt: "10 Oct 2026",
+  },
+  {
+    id: "doc-bsc-cert",
+    title: "BSc Degree Certificate / Provisional",
+    description: "Attested by University Registrar, UGC (University Grants Commission) and MOFA",
+    category: "academic",
+    requiredFor: "Master",
+    status: "Submitted",
+    fileName: "bsc_degree_certificate.pdf",
+    submittedAt: "12 Oct 2026",
+  },
+  {
+    id: "doc-bsc-transcript",
+    title: "BSc Complete 4-Year Academic Transcript",
+    description: "Semester-wise grades with 180+ ECTS credits equivalence",
+    category: "academic",
+    requiredFor: "Master",
+    status: "Submitted",
+    fileName: "bsc_complete_transcript.pdf",
+    submittedAt: "12 Oct 2026",
+  },
+  {
+    id: "doc-ielts",
+    title: "IELTS Academic Official Test Report Form (TRF)",
+    description: "Minimum IELTS 6.0 overall (mandatory for Dhaka Embassy Visa)",
+    category: "language",
+    requiredFor: "Bachelor & Master",
+    status: "Verified",
+    fileName: "ielts_academic_trf_6.5.pdf",
+    submittedAt: "14 Oct 2026",
+  },
+  {
+    id: "doc-cv",
+    title: "Curriculum Vitae (Europass Format)",
+    description: "Standard chronological Europass format with academic history and technical projects",
+    category: "academic",
+    requiredFor: "Bachelor & Master",
+    status: "Submitted",
+    fileName: "europass_cv_en.pdf",
+    submittedAt: "15 Oct 2026",
+  },
+  {
+    id: "doc-sop",
+    title: "Statement of Purpose / Motivation Letter",
+    description: "Course-specific motivation letter addressed to admissions committee",
+    category: "academic",
+    requiredFor: "Bachelor & Master",
+    status: "Submitted",
+    fileName: "statement_of_purpose.pdf",
+    submittedAt: "18 Oct 2026",
+  },
+  {
+    id: "doc-lor",
+    title: "Academic Recommendation Letters (LORs)",
+    description: "Two signed and stamped letters from university professors or college teachers",
+    category: "academic",
+    requiredFor: "Bachelor & Master",
+    status: "Submitted",
+    fileName: "academic_lors_combined.pdf",
+    submittedAt: "18 Oct 2026",
+  },
+  {
+    id: "doc-syllabus",
+    title: "Course Syllabus / Module Descriptions",
+    description: "Detailed subject syllabus for curricular evaluation by Italian faculties",
+    category: "academic",
+    requiredFor: "Master",
+    status: "Pending",
+  },
+  {
+    id: "doc-cimea",
+    title: "CIMEA Statement of Comparability / Verification",
+    description: "Official credential evaluation certificate from CIMEA DiploMe portal",
+    category: "academic",
+    requiredFor: "Bachelor & Master",
+    status: "Pending",
+  },
+  {
+    id: "doc-nid-birth",
+    title: "National ID (NID) / Birth Certificate",
+    description: "Government English certified birth certificate with MOFA attestation",
+    category: "identity",
+    requiredFor: "Bachelor & Master",
+    status: "Submitted",
+    fileName: "nid_smart_card_translated.pdf",
+    submittedAt: "20 Oct 2026",
+  },
+  {
+    id: "doc-bank",
+    title: "Bank Solvency Certificate & 6-Month Statement",
+    description: "Proof of financial funds (approx. €6,000+ equivalent balance for Visa in Dhaka)",
+    category: "visa",
+    requiredFor: "Bachelor & Master",
+    status: "Pending",
+  },
+  {
+    id: "doc-photos",
+    title: "Passport Size Photographs (35x45mm)",
+    description: "Recent Schengen standard photographs with white background",
+    category: "identity",
+    requiredFor: "Bachelor & Master",
+    status: "Submitted",
+    fileName: "passport_photo_schengen.jpg",
+    submittedAt: "20 Oct 2026",
+  },
+];
+
 export interface PaidStudent {
   id: string;
   name: string;
@@ -95,6 +266,9 @@ export interface PaidStudent {
   universityCredentials: UniversityApplicationCredential[];
   activityLogs: StudentActivityLog[];
   profile: StudentProfileDetails;
+  cimeaRequest?: CimeaRequest;
+  savedExpenseBudget?: SavedExpenseBudget;
+  documentsChecklist?: StudentDocumentItem[];
   createdAt: string;
   updatedAt: string;
 }
@@ -269,6 +443,28 @@ const INITIAL_STUDENTS: PaidStudent[] = [
       ],
       notes: "Student is aiming for Lombardy / Veneto DSU scholarship. Bank statement preparation starts December 2026.",
     },
+    cimeaRequest: {
+      status: "Under Evaluation",
+      serviceType: "normal",
+      feeEur: 300,
+      requestedAt: "22 Oct 2026",
+      receiptNumber: "CIMEA-EUR-8841",
+      notes: "BSc credentials uploaded to CIMEA DiploMe portal. Comparability statement expected by late November.",
+    },
+    savedExpenseBudget: {
+      rentEur: 350,
+      foodEur: 180,
+      transportEur: 25,
+      miscEur: 50,
+      oneTimeVisaEur: 120,
+      oneTimeFlightEur: 480,
+      oneTimeCimeaEur: 300,
+      oneTimeAttestationBdt: 18000,
+      totalMonthlyEur: 605,
+      totalOneTimeEur: 1050,
+      updatedAt: "08 Nov 2026",
+    },
+    documentsChecklist: DEFAULT_DOCUMENT_CHECKLIST,
     createdAt: "10 Sep 2026",
     updatedAt: "10 Nov 2026",
   },
@@ -381,6 +577,26 @@ const INITIAL_STUDENTS: PaidStudent[] = [
       ],
       notes: "Mandatory IELTS 6.0 is satisfied. Preparing for ER.GO (Bologna) regional scholarship.",
     },
+    cimeaRequest: {
+      status: "Not Requested",
+      serviceType: "normal",
+      feeEur: 300,
+      notes: "CIMEA not yet initiated. Considering DoV through Dhaka Embassy.",
+    },
+    savedExpenseBudget: {
+      rentEur: 320,
+      foodEur: 160,
+      transportEur: 22,
+      miscEur: 45,
+      oneTimeVisaEur: 120,
+      oneTimeFlightEur: 460,
+      oneTimeCimeaEur: 300,
+      oneTimeAttestationBdt: 15000,
+      totalMonthlyEur: 547,
+      totalOneTimeEur: 1005,
+      updatedAt: "02 Nov 2026",
+    },
+    documentsChecklist: DEFAULT_DOCUMENT_CHECKLIST.filter((d) => d.requiredFor !== "Master"),
     createdAt: "15 Oct 2026",
     updatedAt: "08 Nov 2026",
   },
@@ -585,5 +801,216 @@ export const StudentStore = {
     if (typeof window === "undefined") return;
     localStorage.removeItem(STORAGE_KEY_STAFF_SESSION);
     window.dispatchEvent(new Event("eb_store_updated"));
+  },
+
+  // Student University & Subject Selection with Auto-generated Credentials Card
+  selectUniversityAndSubject(
+    studentId: string,
+    universitySlug: string,
+    universityName: string,
+    subjectName: string,
+    portalLink?: string
+  ): PaidStudent | null {
+    const student = this.getStudentById(studentId);
+    if (!student) return null;
+
+    const alreadySelected = student.selectedUniversities.some(
+      (u) => u.slug === universitySlug && u.subjectName.toLowerCase() === subjectName.toLowerCase()
+    );
+
+    const newSelected = alreadySelected
+      ? student.selectedUniversities
+      : [...student.selectedUniversities, { slug: universitySlug, universityName, subjectName }];
+
+    const hasCred = student.universityCredentials.some(
+      (c) => c.universitySlug === universitySlug && c.subjectName.toLowerCase() === subjectName.toLowerCase()
+    );
+
+    const newCredentials = hasCred
+      ? student.universityCredentials
+      : [
+          ...student.universityCredentials,
+          {
+            id: `cred-${Date.now()}`,
+            universityName,
+            universitySlug,
+            subjectName,
+            portalLink: portalLink || `https://${universitySlug}.it`,
+            userId: "Pending Admin Entry",
+            password: "Pending Admin Entry",
+            status: "Draft",
+            deadline: "Upcoming 2026/27 Intake Call",
+            notes: `Selected by student on ${new Date().toLocaleDateString("en-GB")}. Waiting for counselor to create and configure official portal credentials.`,
+            updatedAt: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+          },
+        ];
+
+    const newLog: StudentActivityLog = {
+      id: `log-${Date.now()}`,
+      title: `Selected ${universityName}`,
+      description: `Student submitted application choice: ${subjectName}. Credentials card automatically initialized.`,
+      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+      category: "application",
+    };
+
+    const updated: PaidStudent = {
+      ...student,
+      selectedUniversities: newSelected,
+      universityCredentials: newCredentials,
+      activityLogs: [newLog, ...(student.activityLogs || [])],
+    };
+
+    this.saveStudent(updated);
+    return updated;
+  },
+
+  removeUniversityChoice(studentId: string, universitySlug: string, subjectName: string): PaidStudent | null {
+    const student = this.getStudentById(studentId);
+    if (!student) return null;
+    const updated: PaidStudent = {
+      ...student,
+      selectedUniversities: student.selectedUniversities.filter(
+        (u) => !(u.slug === universitySlug && u.subjectName.toLowerCase() === subjectName.toLowerCase())
+      ),
+      universityCredentials: student.universityCredentials.filter(
+        (c) => !(c.universitySlug === universitySlug && c.subjectName.toLowerCase() === subjectName.toLowerCase())
+      ),
+    };
+    this.saveStudent(updated);
+    return updated;
+  },
+
+  requestCimea(studentId: string, serviceType: "normal" | "urgent"): PaidStudent | null {
+    const student = this.getStudentById(studentId);
+    if (!student) return null;
+
+    const fee = serviceType === "urgent" ? 400 : 300;
+    const req: CimeaRequest = {
+      status: "Payment Pending",
+      serviceType,
+      feeEur: fee,
+      requestedAt: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+      notes: `Student requested ${serviceType.toUpperCase()} processing (€${fee}). Please complete payment or submit receipt.`,
+    };
+
+    const newLog: StudentActivityLog = {
+      id: `log-${Date.now()}`,
+      title: `CIMEA ${serviceType === "urgent" ? "Urgent Fast-Track" : "Normal"} Requested`,
+      description: `Requested CIMEA Statement of Comparability (${serviceType.toUpperCase()} - €${fee}). Status: Payment Pending.`,
+      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+      category: "cimea",
+    };
+
+    const updated: PaidStudent = {
+      ...student,
+      cimeaRequest: req,
+      activityLogs: [newLog, ...(student.activityLogs || [])],
+    };
+
+    this.saveStudent(updated);
+    return updated;
+  },
+
+  updateCimeaStatus(studentId: string, status: CimeaRequest["status"], notes?: string): PaidStudent | null {
+    const student = this.getStudentById(studentId);
+    if (!student || !student.cimeaRequest) return null;
+
+    const updatedReq: CimeaRequest = {
+      ...student.cimeaRequest,
+      status,
+      notes: notes || student.cimeaRequest.notes,
+    };
+
+    const newLog: StudentActivityLog = {
+      id: `log-${Date.now()}`,
+      title: `CIMEA Status: ${status}`,
+      description: notes || `CIMEA processing updated to ${status}.`,
+      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+      category: "cimea",
+    };
+
+    const updated: PaidStudent = {
+      ...student,
+      cimeaRequest: updatedReq,
+      activityLogs: [newLog, ...(student.activityLogs || [])],
+    };
+
+    this.saveStudent(updated);
+    return updated;
+  },
+
+  saveExpenseBudget(studentId: string, budget: SavedExpenseBudget): PaidStudent | null {
+    const student = this.getStudentById(studentId);
+    if (!student) return null;
+    const updated: PaidStudent = {
+      ...student,
+      savedExpenseBudget: budget,
+    };
+    this.saveStudent(updated);
+    return updated;
+  },
+
+  updateDocumentStatus(
+    studentId: string,
+    documentId: string,
+    status: "Pending" | "Submitted" | "Verified",
+    fileName?: string
+  ): PaidStudent | null {
+    const student = this.getStudentById(studentId);
+    if (!student) return null;
+
+    const list = student.documentsChecklist || DEFAULT_DOCUMENT_CHECKLIST;
+    const updatedList = list.map((item) => {
+      if (item.id === documentId) {
+        return {
+          ...item,
+          status,
+          fileName: fileName || item.fileName || "document_uploaded.pdf",
+          submittedAt: new Date().toLocaleDateString("en-GB"),
+        };
+      }
+      return item;
+    });
+
+    const doc = updatedList.find((d) => d.id === documentId);
+    const newLog: StudentActivityLog = {
+      id: `log-${Date.now()}`,
+      title: `Document ${status}: ${doc?.title || "File"}`,
+      description: `Document marked as ${status}. File: ${fileName || doc?.fileName || "Updated"}.`,
+      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+      category: "application",
+    };
+
+    const updated: PaidStudent = {
+      ...student,
+      documentsChecklist: updatedList,
+      activityLogs: [newLog, ...(student.activityLogs || [])],
+    };
+
+    this.saveStudent(updated);
+    return updated;
+  },
+
+  updateApplicationGmail(studentId: string, email: string, pass: string): PaidStudent | null {
+    const student = this.getStudentById(studentId);
+    if (!student) return null;
+
+    const newLog: StudentActivityLog = {
+      id: `log-${Date.now()}`,
+      title: "Dedicated Application Gmail Updated",
+      description: `Student provided/updated application Gmail (${email}) for official university portal access.`,
+      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+      category: "system",
+    };
+
+    const updated: PaidStudent = {
+      ...student,
+      applicationEmail: email,
+      applicationEmailPassword: pass,
+      activityLogs: [newLog, ...(student.activityLogs || [])],
+    };
+
+    this.saveStudent(updated);
+    return updated;
   },
 };
