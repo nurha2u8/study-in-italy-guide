@@ -1,6 +1,6 @@
 import { createRootRouteWithContext, Outlet, Link, HeadContent, Scripts, useRouterState } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import logo from "@/assets/euro-bangla-logo.png";
 import { BRAND } from "@/data/brand";
@@ -10,6 +10,7 @@ import {
   Building2,
   Calendar,
   Coins,
+  Wallet,
   Zap,
   Search,
   CheckSquare,
@@ -21,6 +22,7 @@ import {
   Menu as MenuIcon,
   X as CloseIcon,
   ChevronDown,
+  ChevronRight,
   WhatsAppIcon,
   FacebookIcon,
   Phone,
@@ -29,6 +31,10 @@ import {
   FileText,
   Lock,
   ShieldCheck,
+  CheckCircle2,
+  Compass,
+  Grid,
+  User,
 } from "@/components/Icons";
 
 interface RouterContext {
@@ -69,37 +75,133 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-// Streamlined desktop navigation (clean single-line labels, no awkward multi-line wrapping)
+// PC Desktop Navigation: strictly Deadlines, CEnT-S Tracker, Course Finder
 const PRIMARY_NAV = [
-  { to: "/universities", label: "Universities" },
   { to: "/deadlines", label: "Deadlines", badge: "Live" },
-  { to: "/scholarships", label: "Scholarships" },
-  { to: "/guides/phd-in-italy", label: "PhD (Funded)", badge: "100%" },
-  { to: "/cost-calculator", label: "Cost Calculator" },
   { to: "/cents-seat-tracker", label: "CEnT-S Tracker", badge: "LIVE" },
+  { to: "/finder", label: "Course Finder", badge: "AI" },
 ] as const;
 
-// Mega dropdown tools
-const DROPDOWN_TOOLS_1 = [
-  { to: "/student", label: "Paid Student Portal", icon: Lock, iconColor: "text-emerald-500", desc: "Credentials, applications & financials", badge: "PORTAL" },
-  { to: "/login", label: "Universal Portal Login", icon: ShieldCheck, iconColor: "text-blue-500", desc: "Student & staff sign in", badge: "SECURE" },
-  { to: "/cents-seat-tracker", label: "CEnT-S Seat Tracker", icon: Zap, iconColor: "text-amber-500", desc: "Live CISIA online exam slots", badge: "LIVE" },
-  { to: "/guides/phd-in-italy", label: "PhD in Italy (100% Funded)", icon: GraduationCap, iconColor: "text-primary", desc: "€1,200–€1,650/mo stipend & PNRR calls", badge: "NEW" },
-  { to: "/guides/declaration-of-value-dov", label: "DOV vs CIMEA Guide", icon: FileText, iconColor: "text-amber-500", desc: "Declaration of Value & legalisation process", badge: "HOT" },
-  { to: "/cost-calculator", label: "Cost Calculator", icon: Coins, iconColor: "text-emerald-500", desc: "Living costs & tuition across 47 unis" },
-  { to: "/finder", label: "AI Course Finder", icon: Search, iconColor: "text-blue-500", desc: "Match English-taught degree curricula" },
-  { to: "/checklist", label: "Application Checklist", icon: CheckSquare, iconColor: "text-purple-500", desc: "Step-by-step document roadmap" },
-  { to: "/erasmus", label: "Erasmus & Exchange", icon: Globe2, iconColor: "text-indigo-500", desc: "EMJM full grants & EU mobility", badge: "EU" },
-  { to: "/eligibility", label: "Eligibility Checker", icon: GraduationCap, iconColor: "text-rose-500", desc: "Evaluate CGPA & entry rules" },
+// Mega Menu Columns
+const MEGA_COL_UNIVERSITIES = [
+  {
+    to: "/universities",
+    label: "47 Public Universities",
+    desc: "Campuses, global rankings, course catalog & fees",
+    icon: Building2,
+    iconColor: "text-amber-500",
+    badge: "47+ Unis",
+    badgeColor: "bg-amber-50 text-amber-800 border border-amber-200",
+  },
+  {
+    to: "/scholarships",
+    label: "DSU Scholarships",
+    desc: "100% tuition waiver + €7,500–€8,500/yr living grant",
+    icon: Coins,
+    iconColor: "text-emerald-500",
+    badge: "Full Ride",
+    badgeColor: "bg-emerald-50 text-emerald-800 border border-emerald-200",
+  },
+  {
+    to: "/guides/phd-in-italy",
+    label: "PhD in Italy (100% Funded)",
+    desc: "Statutory €1,200–€1,650/mo salary & PNRR calls",
+    icon: GraduationCap,
+    iconColor: "text-primary",
+    badge: "Funded",
+    badgeColor: "bg-primary/10 text-primary border border-primary/20",
+  },
+  {
+    to: "/cost-calculator",
+    label: "Cost of Living Calculator",
+    desc: "Simulate rent, grocery, transport & total budget",
+    icon: Wallet,
+    iconColor: "text-blue-500",
+    badge: "Animated",
+    badgeColor: "bg-blue-50 text-blue-800 border border-blue-200",
+  },
 ];
 
-const DROPDOWN_TOOLS_2 = [
-  { to: "/map", label: "Campus Map", icon: MapPin, iconColor: "text-red-500", desc: "Explore 47 universities across Italy" },
-  { to: "/guides", label: "Guides & Tutorials", icon: BookOpen, iconColor: "text-amber-600", desc: "CIMEA, Universitaly, Visa & DoV" },
-  { to: "/cities", label: "Browse by City", icon: Building2, iconColor: "text-teal-600", desc: "40+ university cities & rent tiers" },
-  { to: "/regions", label: "Browse by Region", icon: MapPin, iconColor: "text-sky-600", desc: "16 Italian regions & DSU agencies" },
-  { to: "/subjects", label: "Browse by Subject", icon: GraduationCap, iconColor: "text-primary", desc: "Engineering, Business, Medicine & more" },
-  { to: "/reviews", label: "Student Reviews", icon: Star, iconColor: "text-yellow-500", desc: "Community ratings and advice" },
+const MEGA_COL_ADMISSIONS = [
+  {
+    to: "/guides/declaration-of-value-dov",
+    label: "DOV vs CIMEA Legalisation",
+    desc: "Consular DoV, attestation & CIMEA comparability",
+    icon: FileText,
+    iconColor: "text-amber-600",
+    badge: "Essential",
+    badgeColor: "bg-amber-50 text-amber-800 border border-amber-200",
+  },
+  {
+    to: "/eligibility",
+    label: "Academic Eligibility Checker",
+    desc: "Check 12-yr schooling GPA & IELTS 6.0 criteria",
+    icon: CheckCircle2,
+    iconColor: "text-rose-500",
+    badge: "Check",
+    badgeColor: "bg-rose-50 text-rose-800 border border-rose-200",
+  },
+  {
+    to: "/checklist",
+    label: "Application Checklist",
+    desc: "Document roadmap from registration to visa",
+    icon: CheckSquare,
+    iconColor: "text-purple-500",
+  },
+  {
+    to: "/erasmus",
+    label: "Erasmus+ & EU Exchange",
+    desc: "EMJM full grants, dual degrees & mobility",
+    icon: Globe2,
+    iconColor: "text-indigo-500",
+    badge: "EU",
+    badgeColor: "bg-indigo-50 text-indigo-800 border border-indigo-200",
+  },
+];
+
+const MEGA_COL_EXPLORE = [
+  {
+    to: "/map",
+    label: "Interactive Campus Map",
+    desc: "Geographic map of 47 universities across Italy",
+    icon: MapPin,
+    iconColor: "text-red-500",
+  },
+  {
+    to: "/cities",
+    label: "Browse by City",
+    desc: "40+ university cities & student rental costs",
+    icon: Building2,
+    iconColor: "text-teal-600",
+  },
+  {
+    to: "/regions",
+    label: "Browse by Region",
+    desc: "16 Italian regions & regional DSU agencies",
+    icon: Compass,
+    iconColor: "text-sky-600",
+  },
+  {
+    to: "/subjects",
+    label: "Browse by Degree Class",
+    desc: "Official MUR classifications (L-8, LM-18, etc.)",
+    icon: BookOpen,
+    iconColor: "text-primary",
+  },
+  {
+    to: "/reviews",
+    label: "Student Reviews",
+    desc: "Real experiences & feedback from scholars",
+    icon: Star,
+    iconColor: "text-yellow-500",
+  },
+  {
+    to: "/guides",
+    label: "Admissions & Visa Guides",
+    desc: "Universitaly, Codice Fiscale & Permesso guides",
+    icon: BookOpen,
+    iconColor: "text-amber-500",
+  },
 ];
 
 // Bottom mobile app tabbar links
@@ -114,6 +216,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const currentPath = useRouterState({ select: (s) => s.location.pathname });
 
   // Close menus on route change
@@ -121,6 +225,36 @@ function RootComponent() {
     setMobileMenuOpen(false);
     setDropdownOpen(false);
   }, [currentPath]);
+
+  // Handle escape key and click outside
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDropdownOpen(false);
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setDropdownOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      setDropdownOpen(false);
+    }, 180);
+  };
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -148,7 +282,7 @@ function RootComponent() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden items-center gap-1 xl:gap-1.5 text-xs font-bold lg:flex">
+          <nav className="hidden items-center gap-1.5 xl:gap-2 text-xs font-bold lg:flex">
             {PRIMARY_NAV.map((n) => (
               <Link
                 key={n.to}
@@ -166,86 +300,202 @@ function RootComponent() {
               </Link>
             ))}
 
-            {/* Desktop Mega Dropdown */}
+            {/* Desktop Animated Mega Dropdown */}
             <div
+              ref={dropdownRef}
               className="relative"
-              onMouseEnter={() => setDropdownOpen(true)}
-              onMouseLeave={() => setDropdownOpen(false)}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
             >
               <button
                 type="button"
                 onClick={() => setDropdownOpen((v) => !v)}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition shadow-2xs whitespace-nowrap btn-interactive ${
+                className={`group relative flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all shadow-2xs whitespace-nowrap btn-interactive ${
                   dropdownOpen
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border/80 bg-card text-foreground hover:bg-muted"
+                    ? "bg-primary text-primary-foreground shadow-md ring-2 ring-primary/20"
+                    : "border border-border/80 bg-card text-foreground hover:bg-muted hover:border-primary/40"
                 }`}
                 aria-expanded={dropdownOpen}
               >
+                <Grid className={`h-3.5 w-3.5 transition-transform duration-300 ${dropdownOpen ? "rotate-90 text-primary-foreground" : "text-primary group-hover:scale-110"}`} />
                 <span>More Tools</span>
-                <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`h-3 w-3 transition-transform duration-300 ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 top-full pt-2 z-50">
-                  <div className="w-[520px] rounded-3xl border border-border/80 bg-card/95 backdrop-blur-md p-4 shadow-2xl grid grid-cols-2 gap-4 animate-in fade-in zoom-in-95 duration-150">
-                    {/* Column 1: Core Assessment Tools */}
-                    <div className="space-y-1">
-                      <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                        Admissions & Assessment
+                <div className="absolute left-1/2 -translate-x-[42%] top-full pt-2.5 z-50">
+                  <div className="w-[840px] max-w-[94vw] rounded-3xl border border-border/80 bg-card/95 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.25)] overflow-hidden animate-mega-menu">
+                    {/* Animated rainbow gradient line */}
+                    <div className="h-1 w-full bg-gradient-to-r from-primary via-amber-500 via-rose-500 to-emerald-500 animate-rainbow"></div>
+
+                    {/* Header strip */}
+                    <div className="flex items-center justify-between px-6 py-3 border-b border-border/60 bg-muted/30">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">
+                          Study in Italy Admissions Ecosystem
+                        </span>
                       </div>
-                      {DROPDOWN_TOOLS_1.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <Link
-                            key={item.to}
-                            to={item.to}
-                            onClick={() => setDropdownOpen(false)}
-                            className="flex items-center justify-between rounded-xl p-2 text-xs font-medium hover:bg-muted transition text-foreground group"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <span className={`p-1.5 rounded-lg bg-muted/60 group-hover:bg-background transition-colors`}>
-                                <Icon className={`h-4 w-4 ${item.iconColor} group-hover:scale-110 transition-transform`} />
-                              </span>
-                              <div>
-                                <p className="font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{item.label}</p>
-                                <p className="text-[10px] text-muted-foreground line-clamp-1">{item.desc}</p>
-                              </div>
-                            </div>
-                            {"badge" in item && (
-                              <span className="rounded-full bg-primary text-primary-foreground px-1.5 py-0.2 text-[8px] font-extrabold shrink-0">
-                                {item.badge}
-                              </span>
-                            )}
-                          </Link>
-                        );
-                      })}
+                      <span className="text-[11px] font-semibold text-muted-foreground">
+                        47 Public Universities • Intake 2026/27 Active
+                      </span>
                     </div>
 
-                    {/* Column 2: Explore & Resources */}
-                    <div className="space-y-1 border-l border-border/60 pl-4">
-                      <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                        Explore Italy & Guides
+                    {/* 3 Columns */}
+                    <div className="p-5 grid grid-cols-3 gap-4.5">
+                      {/* Column 1: Universities & Funding */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                          <Building2 className="h-3.5 w-3.5 text-primary" />
+                          <span>Universities & Funding</span>
+                        </div>
+                        {MEGA_COL_UNIVERSITIES.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.to}
+                              to={item.to}
+                              onClick={() => setDropdownOpen(false)}
+                              className="group relative flex items-start gap-2.5 rounded-2xl p-2 transition-all duration-200 hover:bg-muted/80 border border-transparent hover:border-border/60 hover:-translate-y-0.5"
+                            >
+                              <span className="p-2 rounded-xl bg-muted/60 group-hover:bg-card group-hover:scale-110 group-hover:shadow-xs transition-all duration-200 shrink-0">
+                                <Icon className={`h-4 w-4 ${item.iconColor}`} />
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-1">
+                                  <p className="font-bold text-xs text-foreground leading-tight group-hover:text-primary transition-colors truncate">
+                                    {item.label}
+                                  </p>
+                                  {"badge" in item && (
+                                    <span className={`px-1.5 py-0.2 rounded-full text-[8px] font-extrabold shrink-0 ${item.badgeColor}`}>
+                                      {item.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[10px] text-muted-foreground leading-snug line-clamp-1 mt-0.5">
+                                  {item.desc}
+                                </p>
+                              </div>
+                              <ChevronRight className="h-3 w-3 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 opacity-0 group-hover:opacity-100 transition-all duration-200 shrink-0 self-center" />
+                            </Link>
+                          );
+                        })}
                       </div>
-                      {DROPDOWN_TOOLS_2.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <Link
-                            key={item.to}
-                            to={item.to}
-                            onClick={() => setDropdownOpen(false)}
-                            className="flex items-center gap-2.5 rounded-xl p-2 text-xs font-medium hover:bg-muted transition text-foreground group"
-                          >
-                            <span className={`p-1.5 rounded-lg bg-muted/60 group-hover:bg-background transition-colors`}>
-                              <Icon className={`h-4 w-4 ${item.iconColor} group-hover:scale-110 transition-transform`} />
-                            </span>
-                            <div>
-                              <p className="font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{item.label}</p>
-                              <p className="text-[10px] text-muted-foreground line-clamp-1">{item.desc}</p>
-                            </div>
-                          </Link>
-                        );
-                      })}
+
+                      {/* Column 2: Admissions & Roadmap */}
+                      <div className="space-y-1.5 border-l border-border/60 pl-4">
+                        <div className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                          <FileText className="h-3.5 w-3.5 text-amber-500" />
+                          <span>Admissions & Verification</span>
+                        </div>
+                        {MEGA_COL_ADMISSIONS.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.to}
+                              to={item.to}
+                              onClick={() => setDropdownOpen(false)}
+                              className="group relative flex items-start gap-2.5 rounded-2xl p-2 transition-all duration-200 hover:bg-muted/80 border border-transparent hover:border-border/60 hover:-translate-y-0.5"
+                            >
+                              <span className="p-2 rounded-xl bg-muted/60 group-hover:bg-card group-hover:scale-110 group-hover:shadow-xs transition-all duration-200 shrink-0">
+                                <Icon className={`h-4 w-4 ${item.iconColor}`} />
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-1">
+                                  <p className="font-bold text-xs text-foreground leading-tight group-hover:text-primary transition-colors truncate">
+                                    {item.label}
+                                  </p>
+                                  {"badge" in item && (
+                                    <span className={`px-1.5 py-0.2 rounded-full text-[8px] font-extrabold shrink-0 ${item.badgeColor}`}>
+                                      {item.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[10px] text-muted-foreground leading-snug line-clamp-1 mt-0.5">
+                                  {item.desc}
+                                </p>
+                              </div>
+                              <ChevronRight className="h-3 w-3 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 opacity-0 group-hover:opacity-100 transition-all duration-200 shrink-0 self-center" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+
+                      {/* Column 3: Explore Italy & Life */}
+                      <div className="space-y-1 border-l border-border/60 pl-4">
+                        <div className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                          <Compass className="h-3.5 w-3.5 text-sky-500" />
+                          <span>Explore Italy & Community</span>
+                        </div>
+                        {MEGA_COL_EXPLORE.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.to}
+                              to={item.to}
+                              onClick={() => setDropdownOpen(false)}
+                              className="group relative flex items-center gap-2.5 rounded-xl p-1.5 transition-all duration-200 hover:bg-muted/80 border border-transparent hover:border-border/60 hover:-translate-y-0.5"
+                            >
+                              <span className="p-1.5 rounded-lg bg-muted/60 group-hover:bg-card group-hover:scale-110 transition-all duration-200 shrink-0">
+                                <Icon className={`h-3.5 w-3.5 ${item.iconColor}`} />
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-bold text-xs text-foreground leading-tight group-hover:text-primary transition-colors truncate">
+                                  {item.label}
+                                </p>
+                                <p className="text-[10px] text-muted-foreground leading-none truncate mt-0.5">
+                                  {item.desc}
+                                </p>
+                              </div>
+                              <ChevronRight className="h-3 w-3 text-muted-foreground/40 group-hover:text-primary opacity-0 group-hover:opacity-100 transition-all shrink-0" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Bottom Banner Strip for Student & Staff Portals */}
+                    <div className="border-t border-border/70 bg-muted/40 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to="/student"
+                          onClick={() => setDropdownOpen(false)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-all shadow-2xs group"
+                        >
+                          <Lock className="h-3.5 w-3.5 text-emerald-600 group-hover:scale-110 transition-transform" />
+                          <span>Paid Student Portal</span>
+                          <span className="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[8px] font-extrabold">PORTAL</span>
+                        </Link>
+
+                        <Link
+                          to="/login"
+                          onClick={() => setDropdownOpen(false)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card hover:bg-muted text-foreground border border-border/80 text-xs font-bold transition-all shadow-2xs group"
+                        >
+                          <ShieldCheck className="h-3.5 w-3.5 text-blue-600 group-hover:scale-110 transition-transform" />
+                          <span>Portal Login</span>
+                        </Link>
+
+                        <Link
+                          to="/admin"
+                          onClick={() => setDropdownOpen(false)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card hover:bg-muted text-foreground border border-border/80 text-xs font-bold transition-all shadow-2xs group"
+                        >
+                          <User className="h-3.5 w-3.5 text-purple-600 group-hover:scale-110 transition-transform" />
+                          <span>Admin</span>
+                        </Link>
+                      </div>
+
+                      <a
+                        href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I need free consultation for studying in Italy.")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors group"
+                      >
+                        <WhatsAppIcon className="h-3.5 w-3.5 text-emerald-600 fill-current group-hover:scale-110 transition-transform" />
+                        <span>Need help choosing? WhatsApp Helpline</span>
+                        <ChevronRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                      </a>
                     </div>
                   </div>
                 </div>

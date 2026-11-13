@@ -43,6 +43,11 @@ export {
   CheckCircle2,
   AlertCircle,
   Clock,
+  Compass,
+  ChevronRight,
+  Grid,
+  Layers,
+  Sparkles as SparklesGlow,
 } from "lucide-react";
 
 /**

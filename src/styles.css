@@ -353,6 +353,36 @@
   animation: radar-ping 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
+/* Mega Dropdown Menu Premium Animations */
+@keyframes mega-menu-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-mega-menu {
+  animation: mega-menu-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top center;
+}
+
+@keyframes rainbow-border {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-rainbow {
+  background-size: 200% 200%;
+  animation: rainbow-border 4s ease infinite;
+}
+
 /* Reduced Motion for Accessibility & Technical SEO */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
