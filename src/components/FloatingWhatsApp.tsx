@@ -12,7 +12,7 @@ export function FloatingWhatsApp() {
       ref={ref}
       style={style}
       {...dragProps}
-      className={`fixed bottom-[74px] left-3 sm:bottom-6 sm:left-6 z-40 select-none ${
+      className={`hidden sm:block fixed sm:bottom-6 sm:left-6 z-40 select-none ${
         isDragging ? "cursor-grabbing opacity-90 scale-105" : "cursor-grab"
       }`}
       title="Drag to reposition anywhere on screen"

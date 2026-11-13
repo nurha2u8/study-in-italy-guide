@@ -382,7 +382,6 @@ function CentsSeatTracker() {
   const [filterMonth, setFilterMonth] = useState<string>("all");
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [lastSynced, setLastSynced] = useState<string>("Just now");
 
@@ -665,37 +664,15 @@ function CentsSeatTracker() {
               <span>Open seats only</span>
             </label>
 
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search university, city or exam..."
-                className="rounded-2xl border border-border bg-card pl-9 pr-3.5 py-2 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs w-48 sm:w-60"
+                className="rounded-2xl border border-border bg-card pl-9 pr-3.5 py-2 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs w-full sm:w-64"
               />
-            </div>
-
-            {/* View Mode Toggle */}
-            <div className="flex rounded-2xl bg-muted p-1 border border-border/60">
-              <button
-                type="button"
-                onClick={() => setViewMode("cards")}
-                className={`rounded-xl px-3 py-1 text-xs font-bold transition-all ${
-                  viewMode === "cards" ? "bg-card text-foreground shadow-2xs" : "text-muted-foreground"
-                }`}
-              >
-                Cards View
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("table")}
-                className={`rounded-xl px-3 py-1 text-xs font-bold transition-all ${
-                  viewMode === "table" ? "bg-card text-foreground shadow-2xs" : "text-muted-foreground"
-                }`}
-              >
-                Table View
-              </button>
             </div>
           </div>
         </div>
@@ -761,10 +738,9 @@ function CentsSeatTracker() {
         </div>
       </section>
 
-      {/* 5. SESSIONS DISPLAY: MODERN CARD SYSTEM (PRIMARY) & TABLE */}
-      {viewMode === "cards" ? (
-        <section className="space-y-4">
-          {filtered.length === 0 ? (
+      {/* 5. SESSIONS DISPLAY: MODERN RESPONSIVE CARD SYSTEM */}
+      <section className="space-y-4">
+        {filtered.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center space-y-3">
               <span className="text-3xl">🔍</span>
               <p className="font-bold text-foreground">No test sessions match your active filters.</p>
@@ -944,82 +920,6 @@ function CentsSeatTracker() {
             </div>
           )}
         </section>
-      ) : (
-        /* VIEW 2: COMPACT DATA TABLE */
-        <section className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-soft">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b bg-muted/60 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-5 py-3.5">University</th>
-                  <th className="px-4 py-3.5">Exam</th>
-                  <th className="px-4 py-3.5">City</th>
-                  <th className="px-4 py-3.5">Exam Date</th>
-                  <th className="px-4 py-3.5">Registration Closes</th>
-                  <th className="px-4 py-3.5">Mode</th>
-                  <th className="px-4 py-3.5">Seats Status</th>
-                  <th className="px-5 py-3.5 text-right">Official Booking</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {filtered.map((item) => (
-                  <tr key={item.id} className="hover:bg-muted/40 transition">
-                    <td className="px-5 py-3.5 font-bold text-foreground">
-                      <Link to="/blog/$slug" params={{ slug: item.slug }} className="hover:text-primary transition">
-                        {item.university}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className="inline-block rounded-md bg-primary/10 px-2 py-0.5 font-bold text-primary text-[10px]">
-                        {item.testType}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-muted-foreground">{item.city}</td>
-                    <td className="px-4 py-3.5 font-semibold text-foreground">📅 {item.testDate}</td>
-                    <td className="px-4 py-3.5 text-muted-foreground">{item.regCloseDate}</td>
-                    <td className="px-4 py-3.5">
-                      {item.mode === "at-home" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
-                          🏠 Online @CASA
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 border border-stone-200 px-2.5 py-0.5 text-[10px] font-semibold text-stone-700">
-                          🏛️ In-Person (Italy)
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      {item.status === "available" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                          ● {item.seats ? `${item.seats} Seats Open` : "Seats Available"}
-                        </span>
-                      ) : item.status === "full" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-                          ✕ Booked Full
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-[11px] text-muted-foreground">
-                          Closed
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <a
-                        href={item.bookingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-block rounded-full bg-secondary px-3.5 py-1.5 font-bold text-primary hover:bg-primary hover:text-primary-foreground transition text-[11px] shadow-sm"
-                      >
-                        Book on CISIA ↗
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
 
       {/* 6. CEnT-S & TOLC EXAM GUIDE & SAFE EXAM BROWSER SETUP */}
       <section className="grid gap-8 lg:grid-cols-2">

@@ -137,11 +137,11 @@ function RootComponent() {
               alt="Euro-Bangla Student Helpline"
               className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-background object-contain shadow-xs border border-border/50 group-hover:scale-105 transition-transform"
             />
-            <div className="flex flex-col">
-              <span className="text-base sm:text-lg font-extrabold tracking-tight">
+            <div className="flex flex-col leading-tight">
+              <span className="text-sm sm:text-lg font-extrabold tracking-tight">
                 Euro-<span className="text-olive">Bangla</span>
               </span>
-              <span className="hidden sm:inline-block text-[10px] font-semibold text-muted-foreground tracking-tight -mt-0.5">
+              <span className="text-[9px] sm:text-[10px] font-bold text-muted-foreground tracking-tight leading-none">
                 Student Helpline
               </span>
             </div>
@@ -400,8 +400,8 @@ function RootComponent() {
         )}
       </header>
 
-      {/* Main Content Area (with bottom padding on mobile so content isn't covered by bottom tab bar) */}
-      <main className="min-h-[calc(100vh-280px)] pb-28 lg:pb-0">
+      {/* Main Content Area (with bottom padding on mobile so content isn't covered by bottom tab bar and floating helpers) */}
+      <main className="min-h-[calc(100vh-280px)] pb-36 sm:pb-32 lg:pb-0">
         <Outlet />
       </main>
 
