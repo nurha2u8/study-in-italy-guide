@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { getSubjectIntelligence } from "@/data/subject-details";
 import { bySlug, formatCgpaDisplay, formatEnglishDisplay } from "@/data/universities";
@@ -19,6 +20,12 @@ export function SubjectDetailModal({
   level = "Master",
   universitySlugs = [],
 }: SubjectDetailModalProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Prevent body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
@@ -35,7 +42,7 @@ export function SubjectDetailModal({
     return undefined;
   }, [isOpen, onClose]);
 
-  if (!isOpen || !subjectName) return null;
+  if (!isOpen || !subjectName || !mounted) return null;
 
   const info = getSubjectIntelligence(subjectName, level);
 
@@ -53,11 +60,11 @@ export function SubjectDetailModal({
   );
   const waUrl = `${BRAND.whatsappUrl}?text=${waMessage}`;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -398,6 +405,7 @@ export function SubjectDetailModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

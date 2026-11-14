@@ -13,6 +13,7 @@ import {
 } from "@/lib/student-store";
 import fallbackCalls from "@/data/calls.json";
 import { CallCard } from "@/components/CallCard";
+import { SubjectDetailModal } from "@/components/SubjectDetailModal";
 import { universities, bySlug } from "@/data/universities";
 import { decodeHtmlEntities, type CallRow } from "@/lib/deadlines";
 import { BRAND } from "@/data/brand";
@@ -133,6 +134,13 @@ function StudentPortalPage() {
 
   // Document Upload State
   const [uploadDocName, setUploadDocName] = useState<Record<string, string>>({});
+
+  // Subject Detail Modal Preview State
+  const [selectedModalSubject, setSelectedModalSubject] = useState<{
+    name: string;
+    level: string;
+    unis: string[];
+  } | null>(null);
 
   // Sync session & data
   const loadStudentSession = () => {
@@ -1131,8 +1139,8 @@ function StudentPortalPage() {
                 </div>
               )}
 
-              {/* Submit Choice Button */}
-              <div className="pt-2">
+              {/* Submit Choice Button & Scope Preview */}
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
                   disabled={!selectedUniSlug || (!selectedSubject && !customSubject)}
@@ -1141,10 +1149,26 @@ function StudentPortalPage() {
                   <Plus className="h-4 w-4" />
                   <span>Submit Application Choice</span>
                 </button>
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  * Note: Submitting automatically initializes an official application credential card for this university, which our counselors will configure with your dedicated credentials.
-                </p>
+
+                {selectedSubject && selectedSubject !== "__custom__" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedModalSubject({
+                        name: selectedSubject,
+                        level: selectedDegreeLevel,
+                        unis: selectedUniSlug ? [selectedUniSlug] : [],
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-primary/10 hover:bg-primary/20 text-primary px-4 py-2.5 text-xs font-bold transition shadow-xs"
+                  >
+                    <span>📘 View Subject Overview & Scope ↗</span>
+                  </button>
+                )}
               </div>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                * Note: Submitting automatically initializes an official application credential card for this university, which our counselors will configure with your dedicated credentials.
+              </p>
             </form>
           </div>
 
@@ -1844,6 +1868,17 @@ function StudentPortalPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Interactive Subject Detail Modal */}
+      {selectedModalSubject && (
+        <SubjectDetailModal
+          isOpen={!!selectedModalSubject}
+          onClose={() => setSelectedModalSubject(null)}
+          subjectName={selectedModalSubject.name}
+          level={selectedModalSubject.level}
+          universitySlugs={selectedModalSubject.unis}
+        />
       )}
     </div>
   );

@@ -124,6 +124,31 @@ export default {
     if (url.pathname === "/cents-tracker" || url.pathname === "/cents-tracker/") {
       return applySecurityHeaders(Response.redirect(new URL("/cents-seat-tracker", request.url), 301));
     }
+    const subjectAliases = [
+      "/subject",
+      "/subject/",
+      "/subjects/",
+      "/subjects-overview",
+      "/subjects-overview/",
+      "/subject-overview",
+      "/subject-overview/",
+      "/subject-scope",
+      "/subject-scope/",
+      "/subjects-scope",
+      "/subjects-scope/",
+      "/scope-and-overview",
+      "/scope-and-overview/",
+      "/subjects/overview",
+      "/subjects/overview/",
+      "/subjects/scope",
+      "/subjects/scope/",
+      "/course-finder",
+      "/course-finder/",
+    ];
+    if (subjectAliases.includes(url.pathname)) {
+      const targetPath = url.pathname.includes("course-finder") ? "/finder" : "/subjects";
+      return applySecurityHeaders(Response.redirect(new URL(targetPath, request.url), 301));
+    }
 
     // Direct High-Speed API Route: /api/bot (Permanent, immune to Seroval/hash mismatch)
     if (url.pathname === "/api/bot") {

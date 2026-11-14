@@ -183,10 +183,12 @@ const MEGA_COL_EXPLORE = [
   },
   {
     to: "/subjects",
-    label: "Browse by Degree Class",
-    desc: "Official MUR classifications (L-8, LM-18, etc.)",
+    label: "Subjects Scope & Overview",
+    desc: "720+ English courses, curriculum, DSU & salaries",
     icon: BookOpen,
     iconColor: "text-primary",
+    badge: "720+ Courses",
+    badgeColor: "bg-primary/10 text-primary border border-primary/20",
   },
   {
     to: "/reviews",
@@ -835,7 +837,7 @@ function RootComponent() {
                       { to: "/map", label: "Campus Map", icon: MapPin },
                       { to: "/cities", label: "Browse Cities", icon: Building2 },
                       { to: "/regions", label: "16 Regions", icon: Compass },
-                      { to: "/subjects", label: "Degree Classes", icon: BookOpen },
+                      { to: "/subjects", label: "Subjects & Scope", icon: BookOpen },
                       { to: "/reviews", label: "Student Reviews", icon: Star },
                       { to: "/guides", label: "Visa Guides", icon: BookOpen },
                     ].map((item) => {
