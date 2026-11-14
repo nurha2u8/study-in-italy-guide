@@ -72,9 +72,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { name: "twitter:description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S tracker & visa." },
       { name: "twitter:image", content: "https://it.alii.uk/euro-bangla-logo.png" },
 
-      // Webmaster & Search Engine Verification Placeholders
-      { name: "google-site-verification", content: "YOUR_GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE" },
-      { name: "msvalidate.01", content: "YOUR_BING_WEBMASTER_VERIFICATION_CODE" },
+      // Webmaster & Search Engine Verification
+      { name: "google-site-verification", content: "47d144e14700aff9" },
+      { name: "msvalidate.01", content: "4A0060D7969FDE541A8778566566F9D5" },
     ],
     links: [
       { rel: "canonical", href: "https://it.alii.uk/" },
