@@ -12,6 +12,7 @@ import {
   DEFAULT_DOCUMENT_CHECKLIST,
 } from "@/lib/student-store";
 import fallbackCalls from "@/data/calls.json";
+import { CallCard } from "@/components/CallCard";
 import { universities, bySlug } from "@/data/universities";
 import { decodeHtmlEntities, type CallRow } from "@/lib/deadlines";
 import { BRAND } from "@/data/brand";

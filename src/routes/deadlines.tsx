@@ -53,10 +53,11 @@ function useLiveCountdown(closeDateStr: string | null) {
 
   useEffect(() => {
     if (!closeDateStr) return;
+    const dateStr = closeDateStr;
 
     function tick() {
       // Parse Rome timezone midnight (CET = UTC+1 in winter)
-      const iso = closeDateStr.includes("T") ? closeDateStr : `${closeDateStr}T23:59:59+01:00`;
+      const iso = dateStr.includes("T") ? dateStr : `${dateStr}T23:59:59+01:00`;
       const target = new Date(iso).getTime();
       const now = Date.now();
       const diff = target - now;

@@ -447,6 +447,24 @@ function CentsSeatTracker() {
     }, 600);
   }
 
+  const filtered = useMemo(() => {
+    return OFFICIAL_SESSIONS.filter((s) => {
+      if (filterMode !== "all" && s.mode !== filterMode) return false;
+      if (filterType !== "all" && s.testType !== filterType) return false;
+      if (filterMonth !== "all" && s.month !== filterMonth) return false;
+      if (onlyAvailable && s.status !== "available") return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        return s.university.toLowerCase().includes(q) || s.city.toLowerCase().includes(q) || s.testType.toLowerCase().includes(q);
+      }
+      return true;
+    });
+  }, [filterMode, filterType, filterMonth, onlyAvailable, searchQuery]);
+
+  const atHomeAvailableCount = useMemo(() => {
+    return OFFICIAL_SESSIONS.filter((s) => s.mode === "at-home" && s.status === "available").length;
+  }, []);
+
   function handleAlertSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!alertPhone.trim() && !alertEmail.trim()) {
@@ -555,7 +573,7 @@ function CentsSeatTracker() {
       { name: "Università Ca' Foscari Venezia", seats: 12, date: "26 Nov 2026", type: "CEnT-S" },
       { name: "Università degli studi di Trento", seats: 19, date: "27 Jan 2027", type: "CEnT-S" },
     ];
-    const pick = universities[Math.floor(Math.random() * universities.length)];
+    const pick = universities[Math.floor(Math.random() * universities.length)] || universities[0];
 
     setActiveAlertNotification({
       university: pick.name,
