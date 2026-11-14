@@ -20,16 +20,17 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Euro-Bangla Student Helpline – Study in Italy: Universities, Deadlines & Guides" },
+      { title: "Study in Italy – Admissions & Scholarships | Euro-Bangla" },
       {
         name: "description",
         content:
-          "Official guide to studying in Italy for international students: compare 47 public universities, live admission calls, 100% DSU scholarships, CIMEA, and mandatory IELTS 6.0 visa guidance.",
+          "Official guide to study in Italy: compare 47 public universities, live admission deadlines, 100% DSU scholarships, and visa requirements.",
       },
-      { property: "og:title", content: "Euro-Bangla Student Helpline – Study in Italy" },
+      { property: "og:title", content: "Study in Italy Admissions Guide | Euro-Bangla" },
       {
         property: "og:description",
-        content: "Universities, live deadlines, city living costs, and step-by-step guides for international students.",
+        content:
+          "Compare 47 Italian public universities, live admission deadlines, DSU scholarships, CEnT-S seat tracker and student visa guidance.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

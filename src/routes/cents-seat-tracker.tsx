@@ -35,16 +35,17 @@ import {
 export const Route = createFileRoute("/cents-seat-tracker")({
   head: () => ({
     meta: [
-      { title: "LIVE CEnT-S & TOLC Seat Tracker – CISIA Online Admissions Calendar & Universal Trace" },
+      { title: "LIVE CEnT-S & TOLC Seat Tracker | Euro-Bangla" },
       {
         name: "description",
         content:
-          "Real-time seat tracker for CISIA CEnT-S and TOLC @CASA at-home exams for Italian university admissions. Universal inter-university score portability validator, academic group suitability guide, instant seat status, opening alerts, and registration booking links.",
+          "Live seat availability tracker for CISIA CEnT-S and TOLC at-home exams for Italian university admissions with instant booking alerts.",
       },
-      { property: "og:title", content: "LIVE CEnT-S & TOLC Seat Tracker – Euro-Bangla Student Helpline" },
+      { property: "og:title", content: "LIVE CEnT-S & TOLC Seat Tracker | Euro-Bangla" },
       {
         property: "og:description",
-        content: "Monitor Italian university CEnT-S at-home test dates, available seats, academic group compatibility, and registration deadlines.",
+        content:
+          "Monitor Italian university CEnT-S at-home test dates, available seats, academic group compatibility, and registration deadlines.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

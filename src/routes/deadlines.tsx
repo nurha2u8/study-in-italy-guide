@@ -26,16 +26,17 @@ import {
 export const Route = createFileRoute("/deadlines")({
   head: () => ({
     meta: [
-      { title: "Italian University Deadlines & Fees (AY 2026/27 - 2027/28) – Live Admission Calls Tracker" },
+      { title: "Italian University Deadlines 2026/27 | Euro-Bangla" },
       {
         name: "description",
         content:
-          "Official tracker of Italian public university admission calls: 57 verified universities, 84 intake rounds, open dates, closing deadlines, application fees, IELTS/MOI certificates, and direct application portal links. Separate Bachelor's and Master's intake deadlines.",
+          "Track 47+ Italian public university admission deadlines, open calls, application fees, IELTS requirements and direct application portals.",
       },
-      { property: "og:title", content: "Italian University Deadlines & Application Fees – 57 Universities Intake Tracker" },
+      { property: "og:title", content: "Italian University Deadlines 2026/27 | Euro-Bangla" },
       {
         property: "og:description",
-        content: "Track open, upcoming and closing Italian university admission calls, verified with AbroadWithShariar and university portals.",
+        content:
+          "Track open, upcoming and closing Italian university admission calls, application fees, and intake requirements.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

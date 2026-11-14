@@ -46,16 +46,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Study in Italy – Admissions, DSU Scholarships & University Guides | Euro-Bangla" },
-      { name: "description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S seat tracker, CIMEA, visa and student living." },
+      { title: "Study in Italy – Admissions & Scholarships | Euro-Bangla" },
+      { name: "description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S tracker, CIMEA and visa." },
       { name: "keywords", content: "study in italy, DSU scholarship, CIMEA, CEnT-S, TOLC exam, Italian public universities, study abroad bangladesh, DOV, universitaly" },
       { name: "author", content: "Euro-Bangla Student Helpline" },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
 
       // Open Graph Tags for Social Sharing (WhatsApp, Facebook, LinkedIn)
       { property: "og:site_name", content: "Euro-Bangla Student Helpline" },
-      { property: "og:title", content: "Study in Italy – Admissions, DSU Scholarships & University Guides | Euro-Bangla" },
-      { property: "og:description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S seat tracker, CIMEA, visa and student living." },
+      { property: "og:title", content: "Study in Italy – Admissions & Scholarships | Euro-Bangla" },
+      { property: "og:description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S tracker, CIMEA and visa." },
       { property: "og:url", content: "https://it.alii.uk/" },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://it.alii.uk/euro-bangla-logo.png" },
@@ -68,7 +68,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
       // Twitter Cards
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Study in Italy – Admissions, DSU Scholarships & University Guides" },
+      { name: "twitter:title", content: "Study in Italy – Admissions & Scholarships" },
       { name: "twitter:description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S tracker & visa." },
       { name: "twitter:image", content: "https://it.alii.uk/euro-bangla-logo.png" },
 
