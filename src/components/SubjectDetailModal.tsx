@@ -68,7 +68,7 @@ export function SubjectDetailModal({
       onClick={onClose}
     >
       <div
-        className="relative flex flex-col w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl transition-all"
+        className="relative flex flex-col w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 bg-card text-card-foreground shadow-2xl transition-all my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Header */}
@@ -77,7 +77,7 @@ export function SubjectDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition hover:bg-muted hover:text-foreground cursor-pointer z-10"
           >
             ✕
           </button>

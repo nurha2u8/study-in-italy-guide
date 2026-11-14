@@ -231,15 +231,7 @@ function Page() {
         {visibleList.map((s) => (
           <div
             key={`${s.level}-${s.name}`}
-            role="button"
-            tabIndex={0}
             onClick={() => setSelectedSubject(s)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setSelectedSubject(s);
-              }
-            }}
             className="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs transition-all duration-200 hover:border-primary/60 hover:shadow-md hover:-translate-y-0.5 cursor-pointer text-left"
           >
             <div>
