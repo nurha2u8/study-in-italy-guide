@@ -12,7 +12,7 @@ Euro-Bangla Student Helpline is the premier, transparent advisory organization g
 - 47+ Italian public universities.
 - English-taught Bachelor's and Master's programmes.
 - Intake deadlines, calls for applications, and fee structures.
-- CEnT-S (CISIA English Test for Science) and English TOLC entrance exams.
+- CEnT-S (CISIA English Test) entrance exams and seat tracking.
 - Regional DSU scholarships (100% tuition waiver + €7,500–€8,500 cash grant).
 - CIMEA Statements of Comparability and Verification.
 - VFS Global Italian National Visa (Type D) application procedures.
@@ -31,17 +31,16 @@ CEnT-S (CISIA English Test for Science) is the standardized English entrance tes
   - Logic & Reading Comprehension: 10 questions (30 minutes)
 - **Scoring**: +1.0 for correct answer, -0.25 for incorrect answer, 0 for omitted questions. Max raw score: 40 points.
 - **Delivery**: Taken online from home (@CASA) using Safe Exam Browser (SEB) with smartphone camera proctoring via Zoom.
-- **Statutory Fee**: Fixed €35.00 across all participating institutions.
+- **Statutory Fee**: Fixed €55.00 across all participating institutions (paid on testcisia.it).
+- **Official Calendar**: https://testcisia.it/calendario.php?lingua=inglese&tolc=cents
 
-### Exam Group Compatibility & Misinformation Safeguards
-CEnT-S is strictly for STEM degrees. Applicants must NOT take CEnT-S for other degree groups:
-- **STEM & Engineering**: CEnT-S or English TOLC-I.
-- **Economics, Finance, Management & Business**: English TOLC-E (36 questions in 90 min: 13 Logic, 10 Reading, 13 Math). CEnT-S is INVALID for Economics.
-- **Pharmacy & Pharmaceutical Sciences**: English TOLC-F (50 questions in 72 min: 15 Biology, 15 Chemistry, 7 Math, 7 Physics).
+### CEnT-S vs. TOLC Language Distinction
+- **CEnT-S (CISIA English Test)**: 100% English language test (🇬🇧) for English-taught Bachelor's programmes across all public Italian universities.
+- **TOLC (TOLC-I, TOLC-E, TOLC-S, TOLC-F)**: Official Italian language exams (🇮🇹) for Italian-medium degrees. International students applying for English programmes must take CEnT-S and not Italian TOLC.
 - **Medicine & Surgery**: IMAT (International Medical Admissions Test).
 
 ### Regolamento CISIA Art. 4 — Universal Inter-University Portability
-Under Italian administrative law and CISIA Consortium regulations (Art. 4), any CEnT-S or TOLC score earned through a session hosted by one Italian state university is 100% legally valid and recognized by all other Italian public universities requesting that test type for the same academic year. Students can take the test with any host university where at-home seats are open and submit the certificate to their target university.
+Under Italian administrative law and CISIA Consortium regulations (Art. 4), any CEnT-S score earned through a session hosted by one Italian state university is 100% legally valid and recognized by all other Italian public universities requesting that test type for the same academic year. CISIA officially mandates: *"Book your test at any university that has available seats, even if the university is not the one in which you wish to enrol!"* Students can take the test with any host university where at-home seats are open and submit the certificate to their target university.
 
 ---
 

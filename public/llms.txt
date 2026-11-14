@@ -9,7 +9,7 @@ Direct WhatsApp Link: https://wa.me/8801410005623
 ## Core Tools & Real-Time Portals
 
 - [Live Deadlines Tracker](https://it.alii.uk/deadlines): Real-time countdown timers for 1st, 2nd, and 3rd admission calls across 47+ Italian public universities.
-- [LIVE CEnT-S & TOLC Seat Tracker](https://it.alii.uk/cents-seat-tracker): Instant seat availability monitoring for CISIA English Test for Science (CEnT-S) and TOLC @CASA at-home entrance exams, with inter-university score portability validation (Art. 4) and automated WhatsApp seat alerts.
+- [LIVE CEnT-S Seat Tracker](https://it.alii.uk/cents-seat-tracker): Instant seat availability monitoring for CISIA English Test (CEnT-S) @CASA at-home entrance exams (€55 fee), with inter-university score portability validation (Art. 4) and automated WhatsApp seat alerts.
 - [AI Course Finder](https://it.alii.uk/finder): Filter and discover 700+ verified English-taught Bachelor's and Master's degree programmes by academic field, tuition fee, and entry requirements.
 - [DSU Regional Scholarships](https://it.alii.uk/scholarships): Complete guide to Italian government regional scholarships providing 100% university tuition fee waivers, €7,500 to €8,500/year living cash grants, and free canteen meals.
 - [Self Financial Budget Calculator](https://it.alii.uk/cost-calculator): Interactive living cost forecast for Italy (rent, food, transit, SIM) and pre-departure costs (Visa, Flight, CIMEA, Translation).
@@ -19,8 +19,8 @@ Direct WhatsApp Link: https://wa.me/8801410005623
 
 ## Key Admissions Frameworks & Rules
 
-- **Universal Score Recognition (Regolamento CISIA Art. 4)**: CEnT-S and TOLC scores taken under the auspices of any host Italian university are 100% legally recognized by all other participating Italian public universities for the same degree group.
-- **Academic Exam Group Specificity**: CEnT-S is strictly dedicated to STEM, Computer Science, and Engineering. Economics applicants must take English TOLC-E; Pharmacy applicants must take English TOLC-F; Medicine applicants must take IMAT.
+- **Universal Score Recognition (Regolamento CISIA Art. 4)**: CEnT-S scores taken under the auspices of any host Italian university are 100% legally recognized by all other participating Italian public universities. Official statutory booking fee is €55.00 on testcisia.it.
+- **English Language vs Italian Exam Distinction**: CEnT-S (CISIA English Test) is the official 100% English-language exam for English-taught programmes. Traditional TOLC exams are strictly in the Italian language for Italian-medium programmes.
 - **100% DSU Scholarship Funding**: Need-based grants funded by regional authorities (ER.GO, ALiSEO, Disco Lazio, EDiSU, etc.). Bangladeshi applicants with family ISEE Parificato below €25,000 qualify for full tuition exemption, €7,500–€8,500 cash stipend, and 1–2 free meals daily.
 - **CIMEA & DOV**: Italian Ministry-approved Statement of Comparability and Statement of Verification issued via Diplome to legally validate foreign high school and Bachelor's degrees.
 
