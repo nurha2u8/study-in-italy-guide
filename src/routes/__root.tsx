@@ -47,11 +47,37 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Study in Italy – Admissions, DSU Scholarships & University Guides | Euro-Bangla" },
-      { name: "description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CIMEA, visa and student living." },
+      { name: "description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S seat tracker, CIMEA, visa and student living." },
+      { name: "keywords", content: "study in italy, DSU scholarship, CIMEA, CEnT-S, TOLC exam, Italian public universities, study abroad bangladesh, DOV, universitaly" },
+      { name: "author", content: "Euro-Bangla Student Helpline" },
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+
+      // Open Graph Tags for Social Sharing (WhatsApp, Facebook, LinkedIn)
+      { property: "og:site_name", content: "Euro-Bangla Student Helpline" },
+      { property: "og:title", content: "Study in Italy – Admissions, DSU Scholarships & University Guides | Euro-Bangla" },
+      { property: "og:description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S seat tracker, CIMEA, visa and student living." },
+      { property: "og:url", content: "https://it.alii.uk/" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://it.alii.uk/euro-bangla-logo.png" },
+      { property: "og:image:secure_url", content: "https://it.alii.uk/euro-bangla-logo.png" },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Euro-Bangla Study in Italy Admissions Portal" },
+      { property: "og:locale", content: "en_US" },
+
+      // Twitter Cards
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Study in Italy – Admissions, DSU Scholarships & University Guides" },
+      { name: "twitter:description", content: "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S tracker & visa." },
+      { name: "twitter:image", content: "https://it.alii.uk/euro-bangla-logo.png" },
+
+      // Webmaster & Search Engine Verification Placeholders
+      { name: "google-site-verification", content: "YOUR_GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE" },
+      { name: "msvalidate.01", content: "YOUR_BING_WEBMASTER_VERIFICATION_CODE" },
     ],
     links: [
+      { rel: "canonical", href: "https://it.alii.uk/" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -67,9 +93,48 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://it.alii.uk/#website",
+        "url": "https://it.alii.uk/",
+        "name": "Euro-Bangla Student Helpline",
+        "description": "Comprehensive guide to 47+ Italian public universities, live admission deadlines, DSU scholarships, CEnT-S seat tracker, CIMEA, visa and student living.",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://it.alii.uk/#organization",
+        },
+      },
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://it.alii.uk/#organization",
+        "name": "Euro-Bangla Student Helpline",
+        "url": "https://it.alii.uk/",
+        "logo": "https://it.alii.uk/euro-bangla-logo.png",
+        "sameAs": [
+          "https://wa.me/8801410005623",
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+8801410005623",
+          "contactType": "student helpline",
+          "availableLanguage": ["English", "Bengali"],
+        },
+      },
+    ],
+  };
+
   return (
     <html lang="en">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body>{children}<Scripts /></body>
     </html>
   );
