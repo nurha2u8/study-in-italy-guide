@@ -876,536 +876,7 @@ function CentsSeatTracker() {
         </div>
       </section>
 
-      {/* 3. UNIVERSAL TRACE & INTER-UNIVERSITY PORTABILITY VALIDATOR (ART. 4) */}
-      <section className="rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-6 sm:p-8 shadow-soft space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-primary/10 text-primary px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider border border-primary/20">
-                Regolamento CISIA Art. 4
-              </span>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <ShieldCheck className="h-4 w-4" />
-                <span>Inter-University Consortium Portability</span>
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
-              Universal Trace: Check If Your Test Host is Accepted
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-3xl leading-relaxed">
-              <strong>The Golden Rule of Italian Admissions:</strong> You do <em>not</em> need to take the CEnT-S or TOLC exam at the specific university where you want to study.
-              If you take CEnT-S hosted by Ca' Foscari Venezia or Pavia, your official certificate is stored in the national CISIA registry and is <strong>100% recognized by Politecnico di Milano, Padova, Sapienza, Bologna</strong>, and all participating institutions.
-            </p>
-          </div>
-        </div>
-
-        {/* Interactive Portability Checker */}
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] items-start">
-          <div className="rounded-2xl border border-border/80 bg-background/70 p-5 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Select Your Target Italian University & Degree
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="block font-bold text-foreground mb-1">1. Target University in Italy:</label>
-                <select
-                  value={validatorTargetUni}
-                  onChange={(e) => setValidatorTargetUni(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
-                >
-                  {TARGET_UNIVERSITIES.map((u) => (
-                    <option key={u.name} value={u.name}>
-                      {u.name} (Accepted: {u.acceptedTests.join(", ")})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-bold text-foreground mb-1">2. Target Degree Field / Discipline:</label>
-                <select
-                  value={validatorTargetField}
-                  onChange={(e) => setValidatorTargetField(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
-                >
-                  {TARGET_FIELDS.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} (Requires {f.requiredTest})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="pt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>Benchmark Cut-off: <strong>{currentSelectedUni.minScore}</strong></span>
-              <span className="text-primary font-bold">Standard CISIA Reg. 2026/2027</span>
-            </div>
-          </div>
-
-          {/* Validation Result Box */}
-          <div className="rounded-2xl border border-border/80 bg-card p-5 space-y-3 shadow-xs">
-            {currentSelectedField.group === "STEM" ? (
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>100% Universally Portable CISIA Certificate</span>
-                </div>
-
-                <h4 className="font-extrabold text-foreground text-sm">
-                  CEnT-S Taken with ANY Host is Accepted at {currentSelectedUni.name}!
-                </h4>
-
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Under CISIA Article 4, booking a CEnT-S @CASA test through <strong>any sponsoring university</strong> (e.g. Ca' Foscari, Pavia, Trento, Messina) issues an official national score certificate that {currentSelectedUni.name} is legally mandated to accept for <strong>{currentSelectedField.name}</strong>.
-                </p>
-
-                <div className="rounded-xl bg-muted/40 p-3 text-[11px] space-y-1">
-                  <p className="font-semibold text-foreground">
-                    • Minimum Target Score: <strong>{currentSelectedUni.minScore}</strong>
-                  </p>
-                  <p className="text-muted-foreground">
-                    • Tip: You do <em>not</em> need to wait for {currentSelectedUni.name} to release seats. Book any open @CASA slot today!
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilterType("CEnT-S");
-                    setFilterGroup("STEM & Computer Science");
-                    setFilterMode("at-home");
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-2.5 text-xs font-bold hover:bg-primary/90 transition shadow-2xs"
-                >
-                  <span>Filter Accepted @CASA Sessions for {currentSelectedUni.name}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ) : currentSelectedField.group === "Economics" ? (
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-extrabold text-amber-800 dark:text-amber-300">
-                  <AlertCircle className="h-4 w-4 text-amber-600" />
-                  <span>Economics Requires English TOLC-E (Not CEnT-S)</span>
-                </div>
-
-                <h4 className="font-extrabold text-foreground text-sm">
-                  Do Not Take CEnT-S for Economics or Business Degrees!
-                </h4>
-
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {currentSelectedUni.name} requires the <strong>English TOLC-E</strong> for <strong>{currentSelectedField.name}</strong>. CEnT-S scores will be immediately rejected for Economics programmes across all Italian universities.
-                </p>
-
-                <div className="rounded-xl bg-muted/40 p-3 text-[11px] space-y-1">
-                  <p className="font-semibold text-foreground">
-                    • Mandatory Test: <strong>English TOLC-E (36 questions / 90 min)</strong>
-                  </p>
-                  <p className="text-muted-foreground">
-                    • Still universally portable: you can take TOLC-E hosted by any Italian university!
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilterType("TOLC-E");
-                    setFilterGroup("Economics & Management");
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 text-white py-2.5 text-xs font-bold hover:bg-amber-500 transition shadow-2xs"
-                >
-                  <span>Filter English TOLC-E Sessions</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ) : currentSelectedField.group === "Medicine" ? (
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 px-3 py-1 text-xs font-extrabold text-rose-800 dark:text-rose-300">
-                  <AlertCircle className="h-4 w-4 text-rose-600" />
-                  <span>National IMAT Mandatory (CEnT-S / TOLC Inapplicable)</span>
-                </div>
-
-                <h4 className="font-extrabold text-foreground text-sm">
-                  Medicine & Surgery Does NOT Use CISIA Tests
-                </h4>
-
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  English-taught Medicine & Surgery in Italy is governed solely by the Italian Ministry of University and Research (MUR) via the nationwide <strong>IMAT</strong> exam held annually in September.
-                </p>
-
-                <div className="rounded-xl bg-muted/40 p-3 text-[11px] text-muted-foreground">
-                  Do not register for CEnT-S or TOLC if your sole objective is public medical school admission.
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 border border-purple-500/30 px-3 py-1 text-xs font-extrabold text-purple-800 dark:text-purple-300">
-                  <CheckCircle2 className="h-4 w-4 text-purple-600" />
-                  <span>Pharmacy Requires English TOLC-F</span>
-                </div>
-
-                <h4 className="font-extrabold text-foreground text-sm">
-                  Take English TOLC-F for Single-Cycle Pharmacy Degrees
-                </h4>
-
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {currentSelectedUni.name} uses the <strong>English TOLC-F</strong> for 5-year Single-Cycle Pharmacy. Any TOLC-F taken under any host university is 100% portable.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilterType("TOLC-F");
-                    setFilterGroup("Pharmacy & Health");
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 text-white py-2.5 text-xs font-bold hover:bg-purple-500 transition shadow-2xs"
-                >
-                  <span>Filter English TOLC-F Sessions</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. THE AUTHORITATIVE CISIA EXAM GROUPS GUIDE ("Is CEnT-S for All Groups or Dedicated Groups?") */}
-      <section className="space-y-5">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 border-b border-border/60 pb-3">
-          <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Anti-Misinformation Academic Authority
-            </span>
-            <h2 className="text-2xl font-black text-foreground tracking-tight">
-              Is CEnT-S for All Groups or Dedicated Groups?
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-3xl leading-relaxed">
-              <strong>Official Verdict:</strong> CEnT-S is <strong>NOT</strong> for all degree groups. It is strictly for <strong>STEM, Engineering, Computer Science, AI, and Natural Sciences</strong>. Taking the wrong exam will cause immediate disqualification of your Italian university application.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Card 1: CEnT-S */}
-          <div className="rounded-3xl border-2 border-primary/40 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
-            <div className="space-y-2">
-              <span className="rounded-full bg-primary/10 border border-primary/20 text-primary px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
-                DEDICATED TO STEM & TECH
-              </span>
-              <h3 className="text-lg font-extrabold text-foreground">
-                CEnT-S Exam
-              </h3>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                <em>CISIA English Test for Science</em>. Dedicated to Computer Science, AI, Data Science, Civil/Mechanical/Aerospace/Information Engineering, Physics, Math, and Chemistry.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
-              <p className="font-bold text-foreground">Structure (110 mins):</p>
-              <p className="text-muted-foreground">• Math: 20 questions (50 min)</p>
-              <p className="text-muted-foreground">• Physics & Chemistry: 10 Qs (30 min)</p>
-              <p className="text-muted-foreground">• Logic & Reading: 10 Qs (30 min)</p>
-              <p className="font-bold text-primary pt-1">Total: 40 Qs · Max Score: 40</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setFilterType("CEnT-S");
-                setFilterGroup("STEM & Computer Science");
-              }}
-              className="w-full text-center py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs transition"
-            >
-              Filter CEnT-S Sessions ({allSessions.filter((s) => s.testType === "CEnT-S").length})
-            </button>
-          </div>
-
-          {/* Card 2: English TOLC-E */}
-          <div className="rounded-3xl border-2 border-amber-500/40 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
-            <div className="space-y-2">
-              <span className="rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
-                DEDICATED TO ECONOMICS
-              </span>
-              <h3 className="text-lg font-extrabold text-foreground">
-                English TOLC-E
-              </h3>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Mandatory for Economics, Banking, Finance, Business Administration, Management, and Global Governance. <strong>Economics candidates cannot take CEnT-S!</strong>
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
-              <p className="font-bold text-foreground">Structure (90 mins):</p>
-              <p className="text-muted-foreground">• Logic: 13 questions (30 min)</p>
-              <p className="text-muted-foreground">• Reading Comprehension: 10 Qs (30 min)</p>
-              <p className="text-muted-foreground">• Mathematics: 13 Qs (30 min)</p>
-              <p className="font-bold text-amber-700 dark:text-amber-400 pt-1">Total: 36 Qs · Max Score: 36</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setFilterType("TOLC-E");
-                setFilterGroup("Economics & Management");
-              }}
-              className="w-full text-center py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold text-xs transition"
-            >
-              Filter TOLC-E Sessions ({allSessions.filter((s) => s.testType === "TOLC-E").length})
-            </button>
-          </div>
-
-          {/* Card 3: English TOLC-I */}
-          <div className="rounded-3xl border border-border/80 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
-            <div className="space-y-2">
-              <span className="rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-300 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
-                ENGINEERING FACULTIES
-              </span>
-              <h3 className="text-lg font-extrabold text-foreground">
-                English TOLC-I
-              </h3>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Traditional engineering test format still requested by specific faculties (e.g. Messina, Bologna on-site rounds). Covers core engineering fundamentals.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
-              <p className="font-bold text-foreground">Structure (110 mins):</p>
-              <p className="text-muted-foreground">• Mathematics: 20 questions (50 min)</p>
-              <p className="text-muted-foreground">• Logic: 10 Qs (20 min)</p>
-              <p className="text-muted-foreground">• Science (Phys/Chem): 10 Qs (20 min)</p>
-              <p className="text-muted-foreground">• Verbal: 10 Qs (20 min)</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setFilterType("TOLC-I");
-                setFilterGroup("STEM & Computer Science");
-              }}
-              className="w-full text-center py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-bold text-xs transition"
-            >
-              Filter TOLC-I Sessions ({allSessions.filter((s) => s.testType === "TOLC-I").length})
-            </button>
-          </div>
-
-          {/* Card 4: English TOLC-F */}
-          <div className="rounded-3xl border border-border/80 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
-            <div className="space-y-2">
-              <span className="rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
-                PHARMACY & HEALTH
-              </span>
-              <h3 className="text-lg font-extrabold text-foreground">
-                English TOLC-F
-              </h3>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Required for 5-Year Single-Cycle Pharmacy and Pharmaceutical Sciences (e.g., University of Siena). Tailored to biology and chemistry.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
-              <p className="font-bold text-foreground">Structure (72 mins):</p>
-              <p className="text-muted-foreground">• Biology: 15 questions (20 min)</p>
-              <p className="text-muted-foreground">• Chemistry: 15 questions (20 min)</p>
-              <p className="text-muted-foreground">• Math: 7 questions (12 min)</p>
-              <p className="text-muted-foreground">• Physics: 7 questions (12 min)</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setFilterType("TOLC-F");
-                setFilterGroup("Pharmacy & Health");
-              }}
-              className="w-full text-center py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 font-bold text-xs transition"
-            >
-              Filter TOLC-F Sessions ({allSessions.filter((s) => s.testType === "TOLC-F").length})
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. INSTANT WHATSAPP SEAT ALERT SIGNUP & AUTOMATED DISPATCH SYSTEM */}
-      <section className="space-y-6">
-        <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-card to-card p-6 sm:p-8 shadow-soft">
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] items-center">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                <Flame className="h-3.5 w-3.5 text-emerald-600" />
-                <span>FREE WHATSAPP SEAT ALERTS</span>
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
-                WANT TO KNOW WHEN A SEAT OPENS?
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Enter your name, WhatsApp number, or email. We'll automatically send you an instant notification via Euro-Bangla helpline <strong>01410005623</strong> as soon as an at-home (@CASA) seat opens.
-              </p>
-            </div>
-
-            <div>
-              {alertSubmitted ? (
-                <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-5 text-emerald-950 dark:text-emerald-100 text-xs space-y-3 shadow-2xs">
-                  <div className="flex items-start gap-2.5">
-                    <span className="text-lg">🔔</span>
-                    <div>
-                      <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
-                        Alerts are on! We'll let you know as soon as a seat opens.
-                      </p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
-                        Registered Member: <strong>{alertName || "Student"}</strong> • WhatsApp:{" "}
-                        <strong>{alertPhone || "01410005623"}</strong>
-                      </p>
-                      <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-400">
-                        Auto-dispatch connection verified with Euro-Bangla Helpline (+880 1410-005623).
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setAlertSubmitted(false)}
-                      className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
-                    >
-                      Edit details / Update number
-                    </button>
-                    <span>•</span>
-                    <button
-                      type="button"
-                      onClick={handleUnsubscribe}
-                      className="font-bold text-red-600 hover:underline"
-                    >
-                      Turn off alerts
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleAlertSubmit} className="space-y-3 text-xs">
-                  <div>
-                    <label className="block text-[11px] font-bold text-foreground mb-1">
-                      Your Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={alertName}
-                      onChange={(e) => setAlertName(e.target.value)}
-                      placeholder="e.g. Tanvir Ahmed"
-                      className="w-full rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="block text-[11px] font-bold text-foreground mb-1">
-                        WhatsApp Number
-                      </label>
-                      <input
-                        type="text"
-                        value={alertPhone}
-                        onChange={(e) => setAlertPhone(e.target.value)}
-                        placeholder="01XXXXXXXXX"
-                        className="w-full rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-foreground mb-1">
-                        Email (Optional)
-                      </label>
-                      <input
-                        type="email"
-                        value={alertEmail}
-                        onChange={(e) => setAlertEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        className="w-full rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 transition shadow-sm btn-interactive flex items-center justify-center gap-1.5"
-                  >
-                    <span>Turn on Free Seat Alerts</span>
-                    <WhatsAppIcon className="h-3.5 w-3.5" />
-                  </button>
-
-                  <p className="text-[10px] text-muted-foreground text-center">
-                    Automated updates dispatched instantly via official helpline 01410005623. No spam. One-click unsubscribe.
-                  </p>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Live Simulated Auto-Dispatch Test Panel */}
-        <div className="rounded-2xl border border-border/80 bg-stone-950 p-4 sm:p-5 text-stone-100 shadow-soft">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2.5">
-              <div className="flex items-center gap-2">
-                <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                  Automated WhatsApp Notification Auto-Dispatch Feed
-                </span>
-              </div>
-              <span className="text-[11px] text-stone-400">
-                Helpline Dispatch Gateway: <strong>01410005623</strong>
-              </span>
-            </div>
-
-            <div className="rounded-xl bg-[#0f1b13] border border-emerald-500/30 p-3.5 text-xs leading-relaxed space-y-1.5 font-mono text-stone-200">
-              <p className="font-bold text-white flex items-center gap-2">
-                <span>🚨 URGENT CEnT-S SEAT RELEASE for {alertName || "Student"}!</span>
-                <span className="rounded bg-emerald-600 text-white px-2 py-0.2 text-[10px] font-black">
-                  {activeAlertNotification?.seats || 12} SEATS OPEN
-                </span>
-              </p>
-              <p className="text-stone-300">
-                • <strong>University:</strong> {activeAlertNotification?.university || "Università Ca' Foscari Venezia"}<br />
-                • <strong>Exam Date:</strong> {activeAlertNotification?.testDate || "26 Nov 2026"} (Mode: Online @CASA)<br />
-                • <strong>Recipient Profile:</strong> {alertName || "Student"} ({alertPhone || "01410005623"})<br />
-                • <strong>Official Booking:</strong> {activeAlertNotification?.bookingUrl || "https://tolc.cisiaonline.it/"}
-              </p>
-              <p className="text-[11px] text-amber-300 font-sans font-medium pt-1">
-                ⚡ Note: Online slots fill up within 15–20 minutes. Book your session right now on CISIA!
-              </p>
-            </div>
-
-            {/* Quick Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSendWhatsAppAlert}
-                  disabled={isAlertSending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 transition shadow-xs btn-interactive"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                  <span>{isAlertSending ? "Connecting WhatsApp..." : "Send Alert via WhatsApp (01410005623)"}</span>
-                </button>
-
-                <a
-                  href={activeAlertNotification?.bookingUrl || "https://tolc.cisiaonline.it/"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-700 bg-stone-900 px-4 py-2 text-xs font-bold text-stone-200 hover:text-white hover:bg-stone-800 transition"
-                >
-                  <span>Book on CISIA Portal</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-
-              {lastDispatchedTime && (
-                <span className="text-[11px] text-emerald-400 font-medium">
-                  ✓ Dispatched via 01410005623 at {lastDispatchedTime}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. MULTI-DIMENSIONAL FILTERS & VIEW CONTROLS */}
+      {/* 3. MULTI-DIMENSIONAL FILTERS & VIEW CONTROLS */}
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-4">
           {/* First Row: Live List first, then keep all other options */}
@@ -1640,7 +1111,7 @@ function CentsSeatTracker() {
         </div>
       </section>
 
-      {/* 7. SESSIONS DISPLAY: MODERN RESPONSIVE LIST & CARD SYSTEM */}
+      {/* 4. SESSIONS DISPLAY: MODERN RESPONSIVE LIST & CARD SYSTEM */}
       <section className="space-y-4">
         {sortedFiltered.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center space-y-3">
@@ -2040,6 +1511,535 @@ function CentsSeatTracker() {
             })}
           </div>
         )}
+      </section>
+
+      {/* 5. UNIVERSAL TRACE & INTER-UNIVERSITY PORTABILITY VALIDATOR (ART. 4) */}
+      <section className="rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-6 sm:p-8 shadow-soft space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-primary/10 text-primary px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider border border-primary/20">
+                Regolamento CISIA Art. 4
+              </span>
+              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <ShieldCheck className="h-4 w-4" />
+                <span>Inter-University Consortium Portability</span>
+              </span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
+              Universal Trace: Check If Your Test Host is Accepted
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-3xl leading-relaxed">
+              <strong>The Golden Rule of Italian Admissions:</strong> You do <em>not</em> need to take the CEnT-S or TOLC exam at the specific university where you want to study.
+              If you take CEnT-S hosted by Ca' Foscari Venezia or Pavia, your official certificate is stored in the national CISIA registry and is <strong>100% recognized by Politecnico di Milano, Padova, Sapienza, Bologna</strong>, and all participating institutions.
+            </p>
+          </div>
+        </div>
+
+        {/* Interactive Portability Checker */}
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] items-start">
+          <div className="rounded-2xl border border-border/80 bg-background/70 p-5 space-y-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Select Your Target Italian University & Degree
+            </h3>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-foreground mb-1">1. Target University in Italy:</label>
+                <select
+                  value={validatorTargetUni}
+                  onChange={(e) => setValidatorTargetUni(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
+                >
+                  {TARGET_UNIVERSITIES.map((u) => (
+                    <option key={u.name} value={u.name}>
+                      {u.name} (Accepted: {u.acceptedTests.join(", ")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-foreground mb-1">2. Target Degree Field / Discipline:</label>
+                <select
+                  value={validatorTargetField}
+                  onChange={(e) => setValidatorTargetField(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
+                >
+                  {TARGET_FIELDS.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name} (Requires {f.requiredTest})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+              <span>Benchmark Cut-off: <strong>{currentSelectedUni.minScore}</strong></span>
+              <span className="text-primary font-bold">Standard CISIA Reg. 2026/2027</span>
+            </div>
+          </div>
+
+          {/* Validation Result Box */}
+          <div className="rounded-2xl border border-border/80 bg-card p-5 space-y-3 shadow-xs">
+            {currentSelectedField.group === "STEM" ? (
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <span>100% Universally Portable CISIA Certificate</span>
+                </div>
+
+                <h4 className="font-extrabold text-foreground text-sm">
+                  CEnT-S Taken with ANY Host is Accepted at {currentSelectedUni.name}!
+                </h4>
+
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Under CISIA Article 4, booking a CEnT-S @CASA test through <strong>any sponsoring university</strong> (e.g. Ca' Foscari, Pavia, Trento, Messina) issues an official national score certificate that {currentSelectedUni.name} is legally mandated to accept for <strong>{currentSelectedField.name}</strong>.
+                </p>
+
+                <div className="rounded-xl bg-muted/40 p-3 text-[11px] space-y-1">
+                  <p className="font-semibold text-foreground">
+                    • Minimum Target Score: <strong>{currentSelectedUni.minScore}</strong>
+                  </p>
+                  <p className="text-muted-foreground">
+                    • Tip: You do <em>not</em> need to wait for {currentSelectedUni.name} to release seats. Book any open @CASA slot today!
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterType("CEnT-S");
+                    setFilterGroup("STEM & Computer Science");
+                    setFilterMode("at-home");
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-2.5 text-xs font-bold hover:bg-primary/90 transition shadow-2xs"
+                >
+                  <span>Filter Accepted @CASA Sessions for {currentSelectedUni.name}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : currentSelectedField.group === "Economics" ? (
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                  <AlertCircle className="h-4 w-4 text-amber-600" />
+                  <span>Economics Requires English TOLC-E (Not CEnT-S)</span>
+                </div>
+
+                <h4 className="font-extrabold text-foreground text-sm">
+                  Do Not Take CEnT-S for Economics or Business Degrees!
+                </h4>
+
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {currentSelectedUni.name} requires the <strong>English TOLC-E</strong> for <strong>{currentSelectedField.name}</strong>. CEnT-S scores will be immediately rejected for Economics programmes across all Italian universities.
+                </p>
+
+                <div className="rounded-xl bg-muted/40 p-3 text-[11px] space-y-1">
+                  <p className="font-semibold text-foreground">
+                    • Mandatory Test: <strong>English TOLC-E (36 questions / 90 min)</strong>
+                  </p>
+                  <p className="text-muted-foreground">
+                    • Still universally portable: you can take TOLC-E hosted by any Italian university!
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterType("TOLC-E");
+                    setFilterGroup("Economics & Management");
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 text-white py-2.5 text-xs font-bold hover:bg-amber-500 transition shadow-2xs"
+                >
+                  <span>Filter English TOLC-E Sessions</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : currentSelectedField.group === "Medicine" ? (
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 px-3 py-1 text-xs font-extrabold text-rose-800 dark:text-rose-300">
+                  <AlertCircle className="h-4 w-4 text-rose-600" />
+                  <span>National IMAT Mandatory (CEnT-S / TOLC Inapplicable)</span>
+                </div>
+
+                <h4 className="font-extrabold text-foreground text-sm">
+                  Medicine & Surgery Does NOT Use CISIA Tests
+                </h4>
+
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  English-taught Medicine & Surgery in Italy is governed solely by the Italian Ministry of University and Research (MUR) via the nationwide <strong>IMAT</strong> exam held annually in September.
+                </p>
+
+                <div className="rounded-xl bg-muted/40 p-3 text-[11px] text-muted-foreground">
+                  Do not register for CEnT-S or TOLC if your sole objective is public medical school admission.
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 border border-purple-500/30 px-3 py-1 text-xs font-extrabold text-purple-800 dark:text-purple-300">
+                  <CheckCircle2 className="h-4 w-4 text-purple-600" />
+                  <span>Pharmacy Requires English TOLC-F</span>
+                </div>
+
+                <h4 className="font-extrabold text-foreground text-sm">
+                  Take English TOLC-F for Single-Cycle Pharmacy Degrees
+                </h4>
+
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {currentSelectedUni.name} uses the <strong>English TOLC-F</strong> for 5-year Single-Cycle Pharmacy. Any TOLC-F taken under any host university is 100% portable.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterType("TOLC-F");
+                    setFilterGroup("Pharmacy & Health");
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 text-white py-2.5 text-xs font-bold hover:bg-purple-500 transition shadow-2xs"
+                >
+                  <span>Filter English TOLC-F Sessions</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. THE AUTHORITATIVE CISIA EXAM GROUPS GUIDE ("Is CEnT-S for All Groups or Dedicated Groups?") */}
+      <section className="space-y-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 border-b border-border/60 pb-3">
+          <div className="space-y-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              Anti-Misinformation Academic Authority
+            </span>
+            <h2 className="text-2xl font-black text-foreground tracking-tight">
+              Is CEnT-S for All Groups or Dedicated Groups?
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-3xl leading-relaxed">
+              <strong>Official Verdict:</strong> CEnT-S is <strong>NOT</strong> for all degree groups. It is strictly for <strong>STEM, Engineering, Computer Science, AI, and Natural Sciences</strong>. Taking the wrong exam will cause immediate disqualification of your Italian university application.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Card 1: CEnT-S */}
+          <div className="rounded-3xl border-2 border-primary/40 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="rounded-full bg-primary/10 border border-primary/20 text-primary px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
+                DEDICATED TO STEM & TECH
+              </span>
+              <h3 className="text-lg font-extrabold text-foreground">
+                CEnT-S Exam
+              </h3>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <em>CISIA English Test for Science</em>. Dedicated to Computer Science, AI, Data Science, Civil/Mechanical/Aerospace/Information Engineering, Physics, Math, and Chemistry.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
+              <p className="font-bold text-foreground">Structure (110 mins):</p>
+              <p className="text-muted-foreground">• Math: 20 questions (50 min)</p>
+              <p className="text-muted-foreground">• Physics & Chemistry: 10 Qs (30 min)</p>
+              <p className="text-muted-foreground">• Logic & Reading: 10 Qs (30 min)</p>
+              <p className="font-bold text-primary pt-1">Total: 40 Qs · Max Score: 40</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType("CEnT-S");
+                setFilterGroup("STEM & Computer Science");
+              }}
+              className="w-full text-center py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs transition"
+            >
+              Filter CEnT-S Sessions ({allSessions.filter((s) => s.testType === "CEnT-S").length})
+            </button>
+          </div>
+
+          {/* Card 2: English TOLC-E */}
+          <div className="rounded-3xl border-2 border-amber-500/40 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
+                DEDICATED TO ECONOMICS
+              </span>
+              <h3 className="text-lg font-extrabold text-foreground">
+                English TOLC-E
+              </h3>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Mandatory for Economics, Banking, Finance, Business Administration, Management, and Global Governance. <strong>Economics candidates cannot take CEnT-S!</strong>
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
+              <p className="font-bold text-foreground">Structure (90 mins):</p>
+              <p className="text-muted-foreground">• Logic: 13 questions (30 min)</p>
+              <p className="text-muted-foreground">• Reading Comprehension: 10 Qs (30 min)</p>
+              <p className="text-muted-foreground">• Mathematics: 13 Qs (30 min)</p>
+              <p className="font-bold text-amber-700 dark:text-amber-400 pt-1">Total: 36 Qs · Max Score: 36</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType("TOLC-E");
+                setFilterGroup("Economics & Management");
+              }}
+              className="w-full text-center py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold text-xs transition"
+            >
+              Filter TOLC-E Sessions ({allSessions.filter((s) => s.testType === "TOLC-E").length})
+            </button>
+          </div>
+
+          {/* Card 3: English TOLC-I */}
+          <div className="rounded-3xl border border-border/80 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-300 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
+                ENGINEERING FACULTIES
+              </span>
+              <h3 className="text-lg font-extrabold text-foreground">
+                English TOLC-I
+              </h3>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Traditional engineering test format still requested by specific faculties (e.g. Messina, Bologna on-site rounds). Covers core engineering fundamentals.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
+              <p className="font-bold text-foreground">Structure (110 mins):</p>
+              <p className="text-muted-foreground">• Mathematics: 20 questions (50 min)</p>
+              <p className="text-muted-foreground">• Logic: 10 Qs (20 min)</p>
+              <p className="text-muted-foreground">• Science (Phys/Chem): 10 Qs (20 min)</p>
+              <p className="text-muted-foreground">• Verbal: 10 Qs (20 min)</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType("TOLC-I");
+                setFilterGroup("STEM & Computer Science");
+              }}
+              className="w-full text-center py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-bold text-xs transition"
+            >
+              Filter TOLC-I Sessions ({allSessions.filter((s) => s.testType === "TOLC-I").length})
+            </button>
+          </div>
+
+          {/* Card 4: English TOLC-F */}
+          <div className="rounded-3xl border border-border/80 bg-card p-5 space-y-3 shadow-soft flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider inline-block">
+                PHARMACY & HEALTH
+              </span>
+              <h3 className="text-lg font-extrabold text-foreground">
+                English TOLC-F
+              </h3>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Required for 5-Year Single-Cycle Pharmacy and Pharmaceutical Sciences (e.g., University of Siena). Tailored to biology and chemistry.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-muted/40 p-3 text-[11px] space-y-1">
+              <p className="font-bold text-foreground">Structure (72 mins):</p>
+              <p className="text-muted-foreground">• Biology: 15 questions (20 min)</p>
+              <p className="text-muted-foreground">• Chemistry: 15 questions (20 min)</p>
+              <p className="text-muted-foreground">• Math: 7 questions (12 min)</p>
+              <p className="text-muted-foreground">• Physics: 7 questions (12 min)</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType("TOLC-F");
+                setFilterGroup("Pharmacy & Health");
+              }}
+              className="w-full text-center py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 font-bold text-xs transition"
+            >
+              Filter TOLC-F Sessions ({allSessions.filter((s) => s.testType === "TOLC-F").length})
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. INSTANT WHATSAPP SEAT ALERT SIGNUP & AUTOMATED DISPATCH SYSTEM */}
+      <section className="space-y-6">
+        <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-card to-card p-6 sm:p-8 shadow-soft">
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] items-center">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                <Flame className="h-3.5 w-3.5 text-emerald-600" />
+                <span>FREE WHATSAPP SEAT ALERTS</span>
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
+                WANT TO KNOW WHEN A SEAT OPENS?
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Enter your name, WhatsApp number, or email. We'll automatically send you an instant notification via Euro-Bangla helpline <strong>01410005623</strong> as soon as an at-home (@CASA) seat opens.
+              </p>
+            </div>
+
+            <div>
+              {alertSubmitted ? (
+                <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-5 text-emerald-950 dark:text-emerald-100 text-xs space-y-3 shadow-2xs">
+                  <div className="flex items-start gap-2.5">
+                    <span className="text-lg">🔔</span>
+                    <div>
+                      <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                        Alerts are on! We'll let you know as soon as a seat opens.
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        Registered Member: <strong>{alertName || "Student"}</strong> • WhatsApp:{" "}
+                        <strong>{alertPhone || "01410005623"}</strong>
+                      </p>
+                      <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-400">
+                        Auto-dispatch connection verified with Euro-Bangla Helpline (+880 1410-005623).
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setAlertSubmitted(false)}
+                      className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
+                    >
+                      Edit details / Update number
+                    </button>
+                    <span>•</span>
+                    <button
+                      type="button"
+                      onClick={handleUnsubscribe}
+                      className="font-bold text-red-600 hover:underline"
+                    >
+                      Turn off alerts
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleAlertSubmit} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block text-[11px] font-bold text-foreground mb-1">
+                      Your Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={alertName}
+                      onChange={(e) => setAlertName(e.target.value)}
+                      placeholder="e.g. Tanvir Ahmed"
+                      className="w-full rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-foreground mb-1">
+                        WhatsApp Number
+                      </label>
+                      <input
+                        type="text"
+                        value={alertPhone}
+                        onChange={(e) => setAlertPhone(e.target.value)}
+                        placeholder="01XXXXXXXXX"
+                        className="w-full rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-foreground mb-1">
+                        Email (Optional)
+                      </label>
+                      <input
+                        type="email"
+                        value={alertEmail}
+                        onChange={(e) => setAlertEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="w-full rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 transition shadow-sm btn-interactive flex items-center justify-center gap-1.5"
+                  >
+                    <span>Turn on Free Seat Alerts</span>
+                    <WhatsAppIcon className="h-3.5 w-3.5" />
+                  </button>
+
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    Automated updates dispatched instantly via official helpline 01410005623. No spam. One-click unsubscribe.
+                  </p>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Live Simulated Auto-Dispatch Test Panel */}
+        <div className="rounded-2xl border border-border/80 bg-stone-950 p-4 sm:p-5 text-stone-100 shadow-soft">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                  Automated WhatsApp Notification Auto-Dispatch Feed
+                </span>
+              </div>
+              <span className="text-[11px] text-stone-400">
+                Helpline Dispatch Gateway: <strong>01410005623</strong>
+              </span>
+            </div>
+
+            <div className="rounded-xl bg-[#0f1b13] border border-emerald-500/30 p-3.5 text-xs leading-relaxed space-y-1.5 font-mono text-stone-200">
+              <p className="font-bold text-white flex items-center gap-2">
+                <span>🚨 URGENT CEnT-S SEAT RELEASE for {alertName || "Student"}!</span>
+                <span className="rounded bg-emerald-600 text-white px-2 py-0.2 text-[10px] font-black">
+                  {activeAlertNotification?.seats || 12} SEATS OPEN
+                </span>
+              </p>
+              <p className="text-stone-300">
+                • <strong>University:</strong> {activeAlertNotification?.university || "Università Ca' Foscari Venezia"}<br />
+                • <strong>Exam Date:</strong> {activeAlertNotification?.testDate || "26 Nov 2026"} (Mode: Online @CASA)<br />
+                • <strong>Recipient Profile:</strong> {alertName || "Student"} ({alertPhone || "01410005623"})<br />
+                • <strong>Official Booking:</strong> {activeAlertNotification?.bookingUrl || "https://tolc.cisiaonline.it/"}
+              </p>
+              <p className="text-[11px] text-amber-300 font-sans font-medium pt-1">
+                ⚡ Note: Online slots fill up within 15–20 minutes. Book your session right now on CISIA!
+              </p>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSendWhatsAppAlert}
+                  disabled={isAlertSending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 transition shadow-xs btn-interactive"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  <span>{isAlertSending ? "Connecting WhatsApp..." : "Send Alert via WhatsApp (01410005623)"}</span>
+                </button>
+
+                <a
+                  href={activeAlertNotification?.bookingUrl || "https://tolc.cisiaonline.it/"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-700 bg-stone-900 px-4 py-2 text-xs font-bold text-stone-200 hover:text-white hover:bg-stone-800 transition"
+                >
+                  <span>Book on CISIA Portal</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+
+              {lastDispatchedTime && (
+                <span className="text-[11px] text-emerald-400 font-medium">
+                  ✓ Dispatched via 01410005623 at {lastDispatchedTime}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 8. CEnT-S & TOLC EXAM GUIDE & SAFE EXAM BROWSER SETUP */}
