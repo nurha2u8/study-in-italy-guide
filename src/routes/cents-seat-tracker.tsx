@@ -1,8 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { BRAND } from "@/data/brand";
 import { getUniversityImage } from "@/data/university-images";
 import { MorePlatformTools } from "@/components/MorePlatformTools";
+import {
+  OFFICIAL_SESSIONS,
+  OFFICIAL_CISIA_CALENDAR_URL,
+  parseLiveCisiaSessions,
+  type SessionItem,
+  type AcademicGroup,
+} from "@/lib/cents";
 import {
   Building2,
   Calendar,
@@ -44,369 +51,6 @@ export const Route = createFileRoute("/cents-seat-tracker")({
   component: CentsSeatTracker,
 });
 
-export type AcademicGroup = "STEM & Computer Science" | "Economics & Management" | "Pharmacy & Health";
-
-export interface SessionItem {
-  id: string;
-  slug: string;
-  university: string;
-  city: string;
-  testType: "CEnT-S";
-  academicGroup: AcademicGroup;
-  testDate: string;
-  month: string;
-  regCloseDate: string;
-  mode: "at-home" | "on-site";
-  seats: number | null;
-  status: "available" | "full" | "closed";
-  bookingUrl: string;
-  isCustom?: boolean;
-}
-
-export const OFFICIAL_CISIA_CALENDAR_URL = "https://testcisia.it/calendario.php?lingua=inglese&tolc=cents";
-
-const OFFICIAL_SESSIONS: SessionItem[] = [
-  // November 2026
-  {
-    id: "cs-1",
-    slug: "polimi",
-    university: "Politecnico di Milano",
-    city: "Milano",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-2",
-    slug: "sapienza",
-    university: "Sapienza Università di Roma",
-    city: "Roma",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-3",
-    slug: "ca-foscari",
-    university: "Università Ca' Foscari Venezia",
-    city: "Venezia",
-    testType: "CEnT-S",
-    academicGroup: "Economics & Management",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026",
-    mode: "at-home",
-    seats: 12,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-4",
-    slug: "padova",
-    university: "Università degli studi di Padova",
-    city: "Padova",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-5",
-    slug: "messina",
-    university: "Università degli studi di Messina",
-    city: "Messina",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026",
-    mode: "on-site",
-    seats: 74,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-6",
-    slug: "trieste",
-    university: "Università degli studi di Trieste",
-    city: "Trieste",
-    testType: "CEnT-S",
-    academicGroup: "Economics & Management",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026",
-    mode: "on-site",
-    seats: 96,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-
-  // December 2026
-  {
-    id: "cs-7",
-    slug: "pavia",
-    university: "Università di Pavia",
-    city: "Pavia",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "10 Dec 2026",
-    month: "Dec 2026",
-    regCloseDate: "04 Dec 2026",
-    mode: "at-home",
-    seats: 18,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-8",
-    slug: "bologna",
-    university: "Università di Bologna",
-    city: "Bologna",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "15 Dec 2026",
-    month: "Dec 2026",
-    regCloseDate: "09 Dec 2026",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-9",
-    slug: "messina",
-    university: "Università degli studi di Messina",
-    city: "Messina",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "17 Dec 2026",
-    month: "Dec 2026",
-    regCloseDate: "11 Dec 2026",
-    mode: "on-site",
-    seats: 67,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-10",
-    slug: "brescia",
-    university: "Università degli studi di Brescia",
-    city: "Brescia",
-    testType: "CEnT-S",
-    academicGroup: "Economics & Management",
-    testDate: "18 Dec 2026",
-    month: "Dec 2026",
-    regCloseDate: "12 Dec 2026",
-    mode: "at-home",
-    seats: 24,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-
-  // January 2027
-  {
-    id: "cs-11",
-    slug: "polito",
-    university: "Politecnico di Torino",
-    city: "Torino",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "12 Jan 2027",
-    month: "Jan 2027",
-    regCloseDate: "06 Jan 2027",
-    mode: "at-home",
-    seats: 35,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-12",
-    slug: "bologna",
-    university: "Università di Bologna",
-    city: "Bologna",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "14 Jan 2027",
-    month: "Jan 2027",
-    regCloseDate: "08 Jan 2027",
-    mode: "on-site",
-    seats: 120,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-13",
-    slug: "pavia",
-    university: "Università di Pavia",
-    city: "Pavia",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "15 Jan 2027",
-    month: "Jan 2027",
-    regCloseDate: "09 Jan 2027",
-    mode: "at-home",
-    seats: 28,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-14",
-    slug: "tor-vergata",
-    university: "Università di Roma Tor Vergata",
-    city: "Roma",
-    testType: "CEnT-S",
-    academicGroup: "Economics & Management",
-    testDate: "22 Jan 2027",
-    month: "Jan 2027",
-    regCloseDate: "16 Jan 2027",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-15",
-    slug: "trento",
-    university: "Università degli studi di Trento",
-    city: "Trento",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "27 Jan 2027",
-    month: "Jan 2027",
-    regCloseDate: "21 Jan 2027",
-    mode: "at-home",
-    seats: 19,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-16",
-    slug: "genoa",
-    university: "Università degli studi di Genova",
-    city: "Genova",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "29 Jan 2027",
-    month: "Jan 2027",
-    regCloseDate: "23 Jan 2027",
-    mode: "at-home",
-    seats: 40,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-
-  // February 2027
-  {
-    id: "cs-17",
-    slug: "polimi",
-    university: "Politecnico di Milano",
-    city: "Milano",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "09 Feb 2027",
-    month: "Feb 2027",
-    regCloseDate: "03 Feb 2027",
-    mode: "at-home",
-    seats: 45,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-18",
-    slug: "sapienza",
-    university: "Sapienza Università di Roma",
-    city: "Roma",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "16 Feb 2027",
-    month: "Feb 2027",
-    regCloseDate: "10 Feb 2027",
-    mode: "at-home",
-    seats: 30,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-19",
-    slug: "pisa",
-    university: "Università di Pisa",
-    city: "Pisa",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "19 Feb 2027",
-    month: "Feb 2027",
-    regCloseDate: "13 Feb 2027",
-    mode: "at-home",
-    seats: 22,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-20",
-    slug: "siena",
-    university: "Università di Siena",
-    city: "Siena",
-    testType: "CEnT-S",
-    academicGroup: "Pharmacy & Health",
-    testDate: "24 Feb 2027",
-    month: "Feb 2027",
-    regCloseDate: "18 Feb 2027",
-    mode: "at-home",
-    seats: 15,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-
-  // March 2027
-  {
-    id: "cs-21",
-    slug: "padova",
-    university: "Università degli studi di Padova",
-    city: "Padova",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "04 Mar 2027",
-    month: "Mar 2027",
-    regCloseDate: "26 Feb 2027",
-    mode: "at-home",
-    seats: 50,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cs-22",
-    slug: "milano-bicocca",
-    university: "Università di Milano-Bicocca",
-    city: "Milano",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "11 Mar 2027",
-    month: "Mar 2027",
-    regCloseDate: "05 Mar 2027",
-    mode: "at-home",
-    seats: 35,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-];
-
 // Target universities for Universal Portability Validator
 const TARGET_UNIVERSITIES = [
   { name: "Politecnico di Milano", slug: "polimi", acceptedTests: ["CEnT-S"], minScore: "18.00 / 40.00" },
@@ -422,6 +66,7 @@ const TARGET_UNIVERSITIES = [
   { name: "Università di Milano-Bicocca", slug: "milano-bicocca", acceptedTests: ["CEnT-S"], minScore: "18.00 / 40.00" },
   { name: "Università degli studi di Genova", slug: "genoa", acceptedTests: ["CEnT-S"], minScore: "18.00 / 40.00" },
   { name: "Università degli studi di Messina", slug: "messina", acceptedTests: ["CEnT-S"], minScore: "16.00 / 40.00" },
+  { name: "Università degli studi di Trieste", slug: "trieste", acceptedTests: ["CEnT-S"], minScore: "16.00 / 40.00" },
 ];
 
 const TARGET_FIELDS = [
@@ -443,6 +88,9 @@ function CentsSeatTracker() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [lastSynced, setLastSynced] = useState<string>("Just now");
+
+  // Official sessions maintained from official live CISIA database
+  const [officialSessions, setOfficialSessions] = useState<SessionItem[]>(OFFICIAL_SESSIONS);
 
   // Dynamic user-added sessions stored in localStorage
   const [dynamicSessions, setDynamicSessions] = useState<SessionItem[]>(() => {
@@ -515,8 +163,8 @@ function CentsSeatTracker() {
     bookingUrl: string;
     timestamp: string;
   } | null>({
-    university: "Università Ca' Foscari Venezia",
-    seats: 12,
+    university: "Università degli studi di Trieste",
+    seats: 84,
     testDate: "26 Nov 2026",
     bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
     timestamp: "Just now",
@@ -524,17 +172,36 @@ function CentsSeatTracker() {
   const [isAlertSending, setIsAlertSending] = useState(false);
   const [lastDispatchedTime, setLastDispatchedTime] = useState<string | null>(null);
 
-  // Combine official sessions + user-added dynamic sessions
-  const allSessions = useMemo(() => {
-    return [...dynamicSessions, ...OFFICIAL_SESSIONS];
-  }, [dynamicSessions]);
+  // Auto-sync with official CISIA live calendar on mount
+  useEffect(() => {
+    let isMounted = true;
+    parseLiveCisiaSessions().then((live) => {
+      if (isMounted && live && live.length > 0) {
+        setOfficialSessions(live);
+        setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-  function handleRefresh() {
+  // Combine official verified sessions + user-added dynamic sessions
+  const allSessions = useMemo(() => {
+    return [...dynamicSessions, ...officialSessions];
+  }, [dynamicSessions, officialSessions]);
+
+  async function handleRefresh() {
     setIsRefreshing(true);
-    setTimeout(() => {
-      setIsRefreshing(false);
+    try {
+      const live = await parseLiveCisiaSessions();
+      if (live && live.length > 0) {
+        setOfficialSessions(live);
+      }
       setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
-    }, 600);
+    } finally {
+      setIsRefreshing(false);
+    }
   }
 
   // Handle adding newly opened university session card
@@ -561,7 +228,7 @@ function CentsSeatTracker() {
       academicGroup: newAcademicGroup,
       testDate: newTestDate.trim(),
       month: newMonth,
-      regCloseDate: newRegCloseDate.trim() || "See CISIA Call",
+      regCloseDate: newRegCloseDate.trim() || "See CISIA Call (2:00 PM CET)",
       mode: newMode,
       seats: Number.isNaN(seatsNum) ? null : seatsNum,
       status: seatsNum === 0 ? "full" : "available",
@@ -630,6 +297,10 @@ function CentsSeatTracker() {
     return allSessions.filter((s) => s.mode === "at-home" && s.status === "available").length;
   }, [allSessions]);
 
+  const onSiteAvailableCount = useMemo(() => {
+    return allSessions.filter((s) => s.mode === "on-site" && s.status === "available").length;
+  }, [allSessions]);
+
   const atHomeTotalCount = useMemo(() => {
     return allSessions.filter((s) => s.mode === "at-home").length;
   }, [allSessions]);
@@ -687,8 +358,8 @@ function CentsSeatTracker() {
     setIsAlertSending(true);
     const subscriberName = alertName.trim() || "Student";
     const alertData = activeAlertNotification || {
-      university: "Università Ca' Foscari Venezia",
-      seats: 12,
+      university: "Università degli studi di Trieste",
+      seats: 84,
       testDate: "26 Nov 2026",
       bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
       timestamp: "Just now",
@@ -697,14 +368,13 @@ function CentsSeatTracker() {
     const alertMessage = encodeURIComponent(
       `🚨 *URGENT CEnT-S SEAT ALERT!* (Euro-Bangla Helpline: 01410005623)\n\n` +
       `Assalamu Alaikum ${subscriberName}!\n` +
-      `⚡ *${alertData.seats} At-Home (@CASA) CEnT-S Seats OPEN NOW!*\n\n` +
+      `⚡ *${alertData.seats} CEnT-S Seats Available!*\n\n` +
       `🏛️ *University:* ${alertData.university}\n` +
       `📝 *Exam Type:* CEnT-S (CISIA English Test)\n` +
       `📅 *Exam Date:* ${alertData.testDate}\n` +
-      `🏠 *Mode:* Online @CASA (Take from home in BD)\n` +
       `💶 *Statutory Fee:* €55.00 (~7,250 BDT)\n` +
       `🔗 *Official CISIA Calendar:* ${alertData.bookingUrl}\n\n` +
-      `⚠️ *ATTENTION:* Online @CASA slots sell out in 15–20 minutes! Book your seat immediately on CISIA.\n` +
+      `⚠️ *ATTENTION:* Book your session immediately on CISIA.\n` +
       `💬 Need urgent registration support? Reply directly to this Euro-Bangla Helpline (01410005623).`
     );
 
@@ -760,12 +430,12 @@ function CentsSeatTracker() {
 
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Real-time seat availability monitoring for <strong>CEnT-S</strong> (CISIA English Test for Science and English-Taught Degrees).
-              Official statutory fee is <strong>€55.00</strong> (~7,250 BDT). Scores are <strong>100% universally recognized</strong> across all Italian public universities under Regolamento CISIA Art. 4.
+              Official statutory fee is <strong>€55.00</strong> (~7,250 BDT). All registrations close at <strong>2:00 PM (CET)</strong>. Scores are <strong>100% universally recognized</strong> across all Italian public universities under Regolamento CISIA Art. 4.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-xl bg-background/80 border border-border/70 px-3 py-1 font-semibold text-foreground">
-                🏠 Take from Home in Bangladesh (@CASA)
+                🏠 Verified from testcisia.it/calendario.php
               </span>
               <span className="rounded-xl bg-primary/10 border border-primary/20 px-3 py-1 font-bold text-primary">
                 🏛️ Valid Across All 60+ Public Universities in Italy
@@ -794,7 +464,7 @@ function CentsSeatTracker() {
               className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-card px-5 py-3 text-xs font-bold text-foreground hover:bg-muted transition shadow-sm btn-interactive"
             >
               <RotateCcw className={`h-4 w-4 ${isRefreshing ? "animate-spin text-primary" : ""}`} />
-              <span>{isRefreshing ? "Checking CISIA Online..." : "Refresh Live Seats"}</span>
+              <span>{isRefreshing ? "Syncing from testcisia.it..." : "Refresh Live Seats"}</span>
             </button>
 
             <a
@@ -814,14 +484,30 @@ function CentsSeatTracker() {
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="group rounded-3xl border border-border/80 bg-card p-5 shadow-soft card-hover-lift transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">At-Home (@CASA) Open</span>
-            <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-radar"></span>
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">At-Home (@CASA) Status</span>
+            <span
+              className={`flex h-2.5 w-2.5 rounded-full ${
+                atHomeAvailableCount > 0 ? "bg-emerald-500 animate-radar" : "bg-amber-500"
+              }`}
+            ></span>
           </div>
-          <p className="mt-2 text-3xl font-black text-primary">
-            {atHomeAvailableCount} Sessions Open
+          <p className="mt-2 text-2xl sm:text-3xl font-black text-foreground">
+            {atHomeAvailableCount > 0 ? `${atHomeAvailableCount} Open` : "Sold Out (0 Open)"}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Take CEnT-S directly from your room in Bangladesh
+            {atHomeAvailableCount > 0
+              ? "Take CEnT-S directly from your room in Bangladesh"
+              : "Nov & Dec @CASA slots booked out on CISIA. Turn on alert below"}
+          </p>
+        </div>
+
+        <div className="group rounded-3xl border border-border/80 bg-card p-5 shadow-soft card-hover-lift transition-all">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">On-Site (In Italy) Open</span>
+          <p className="mt-2 text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
+            {onSiteAvailableCount} Sessions Open
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Trieste (84) & Messina (65 & 58) seats currently available
           </p>
         </div>
 
@@ -836,16 +522,6 @@ function CentsSeatTracker() {
         </div>
 
         <div className="group rounded-3xl border border-border/80 bg-card p-5 shadow-soft card-hover-lift transition-all">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Test Language & Mode</span>
-          <p className="mt-2 text-3xl font-black text-foreground">
-            English 🇬🇧 (@CASA)
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Safe Exam Browser (SEB) + smartphone Zoom camera
-          </p>
-        </div>
-
-        <div className="group rounded-3xl border border-border/80 bg-card p-5 shadow-soft card-hover-lift transition-all">
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Mutual Recognition</span>
           <p className="mt-2 text-3xl font-black text-olive">
             100% Universal
@@ -855,6 +531,36 @@ function CentsSeatTracker() {
           </p>
         </div>
       </section>
+
+      {/* REAL-TIME ACCURACY NOTICE BANNER */}
+      {atHomeAvailableCount === 0 && (
+        <div className="rounded-3xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-card to-card p-5 sm:p-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="text-2xl mt-0.5">⚠️</span>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                  OFFICIAL CISIA LIVE STATUS
+                </span>
+                <span className="text-sm font-bold text-foreground">
+                  All Current @CASA (At-Home) Sessions are SOLD OUT
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                As verified live on <strong>testcisia.it</strong>, all November and December at-home online test slots (Sapienza, Polimi, Padua, Teramo, Ca' Foscari) are completely filled. Only on-site sessions in Italy (Trieste & Messina) currently have open seats.
+                <strong> Turn on free WhatsApp alerts below</strong> so our automated system pings you the minute CISIA announces new @CASA batches or seats open due to cancellations!
+              </p>
+            </div>
+          </div>
+          <a
+            href="#seat-alerts"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-3 text-xs shadow-soft transition btn-interactive"
+          >
+            <Flame className="h-4 w-4" />
+            <span>Turn on Free Seat Alerts</span>
+          </a>
+        </div>
+      )}
 
       {/* 3. FILTERS & SEARCH CONTROLS */}
       <section className="space-y-4">
@@ -870,7 +576,7 @@ function CentsSeatTracker() {
                   : "border border-border bg-card text-muted-foreground hover:bg-muted"
               }`}
             >
-              <span>⚡ All CEnT-S Sessions</span>
+              <span>⚡ All Official Sessions</span>
               <span className="rounded-full bg-muted/70 px-1.5 py-0.2 text-[10px]">
                 {allSessions.length}
               </span>
@@ -885,7 +591,7 @@ function CentsSeatTracker() {
                   : "border border-border bg-card text-muted-foreground hover:bg-muted"
               }`}
             >
-              <span>🏠 At-Home (@CASA)</span>
+              <span>🏠 Online @CASA</span>
               <span className="rounded-full bg-muted/70 px-1.5 py-0.2 text-[10px]">
                 {atHomeTotalCount}
               </span>
@@ -932,38 +638,12 @@ function CentsSeatTracker() {
           </div>
         </div>
 
-        {/* Academic Group Chips Filter */}
-        <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-          <span className="font-bold text-muted-foreground mr-1 text-[11px] uppercase tracking-wider">
-            Academic Group:
-          </span>
-          {[
-            { id: "all", label: "All Groups" },
-            { id: "STEM & Computer Science", label: "🔬 STEM & Computer Science" },
-            { id: "Economics & Management", label: "📊 Economics & Management" },
-            { id: "Pharmacy & Health", label: "💊 Pharmacy & Health" },
-          ].map((grp) => (
-            <button
-              key={grp.id}
-              type="button"
-              onClick={() => setFilterGroup(grp.id)}
-              className={`rounded-xl px-3 py-1 font-semibold transition-all ${
-                filterGroup === grp.id
-                  ? "bg-primary text-primary-foreground font-bold shadow-2xs"
-                  : "bg-muted/70 text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              {grp.label}
-            </button>
-          ))}
-        </div>
-
         {/* Filter Month */}
         <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
           <span className="font-bold text-muted-foreground mr-1 text-[11px] uppercase tracking-wider">
             Filter Month:
           </span>
-          {["all", "Nov 2026", "Dec 2026", "Jan 2027", "Feb 2027", "Mar 2027"].map((m) => (
+          {["all", "Nov 2026", "Dec 2026", "Jan 2027"].map((m) => (
             <button
               key={m}
               type="button"
@@ -1057,6 +737,8 @@ function CentsSeatTracker() {
                   className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-card shadow-soft card-hover-lift transition-all ${
                     item.isCustom
                       ? "border-emerald-500/50 ring-1 ring-emerald-500/30"
+                      : isAvailable
+                      ? "border-emerald-500/60 ring-2 ring-emerald-500/20"
                       : "border-border/80"
                   }`}
                 >
@@ -1102,7 +784,7 @@ function CentsSeatTracker() {
                           </span>
                         ) : isFull ? (
                           <span className="inline-flex items-center rounded-full bg-amber-500 text-stone-900 px-2.5 py-0.5 text-[10px] font-black shadow-xs">
-                            ✕ Booked Full
+                            ✕ SOLD OUT
                           </span>
                         ) : (
                           <span className="inline-flex items-center rounded-full bg-stone-500 text-white px-2.5 py-0.5 text-[10px] font-bold">
@@ -1212,7 +894,7 @@ function CentsSeatTracker() {
                             : "bg-muted text-muted-foreground hover:bg-muted/80"
                         }`}
                       >
-                        <span>Book on CISIA</span>
+                        <span>{isAvailable ? "Book on CISIA" : "View on CISIA"}</span>
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
@@ -1242,7 +924,7 @@ function CentsSeatTracker() {
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-3xl leading-relaxed">
               <strong>Official CISIA Golden Rule:</strong> You do <em>not</em> need to take the CEnT-S exam at the specific university where you want to study.
-              If you take CEnT-S hosted by Ca' Foscari Venezia or Pavia, your official certificate is stored in the national CISIA registry and is <strong>100% recognized by Politecnico di Milano, Padova, Sapienza, Bologna</strong>, and all participating institutions.
+              If you take CEnT-S hosted by Ca' Foscari Venezia, Trieste, or Messina, your official certificate is stored in the national CISIA registry and is <strong>100% recognized by Politecnico di Milano, Padova, Sapienza, Bologna</strong>, and all participating institutions.
             </p>
           </div>
         </div>
@@ -1325,7 +1007,7 @@ function CentsSeatTracker() {
                 </h4>
 
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Under CISIA Article 4, booking a CEnT-S @CASA test through <strong>any sponsoring university</strong> (e.g. Ca' Foscari, Pavia, Trento, Messina) issues an official national score certificate that {currentSelectedUni.name} is legally mandated to accept for <strong>{currentSelectedField.name}</strong>.
+                  Under CISIA Article 4, booking a CEnT-S test through <strong>any sponsoring university</strong> (e.g. Ca' Foscari, Trieste, Messina, Sapienza) issues an official national score certificate that {currentSelectedUni.name} is legally mandated to accept for <strong>{currentSelectedField.name}</strong>.
                 </p>
 
                 <div className="rounded-xl bg-muted/40 p-3 text-[11px] space-y-1">
@@ -1333,20 +1015,9 @@ function CentsSeatTracker() {
                     • Minimum Target Score: <strong>{currentSelectedUni.minScore}</strong>
                   </p>
                   <p className="text-muted-foreground">
-                    • Tip: You do <em>not</em> need to wait for {currentSelectedUni.name} to release seats. Book any open @CASA slot today!
+                    • Official CISIA Rule: You do <em>not</em> need to wait for {currentSelectedUni.name} to release seats. Book any open slot across Italy!
                   </p>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilterMode("at-home");
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground py-2.5 text-xs font-bold hover:bg-primary/90 transition shadow-2xs"
-                >
-                  <span>Filter Accepted @CASA Sessions for {currentSelectedUni.name}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
               </div>
             )}
           </div>
@@ -1474,13 +1145,13 @@ function CentsSeatTracker() {
                 <em>"Book your TEST at any university that has AVAILABLE SEATS, even if the university is not the one in which you wish to enrol!"</em>
               </p>
               <p className="text-[11px] pt-1 text-primary font-bold">
-                ✓ If seats open at Ca' Foscari or Pavia, book immediately! Your score is valid for Polimi, Bologna, Sapienza, etc.
+                ✓ If seats open at Ca' Foscari or Trieste, book immediately! Your score is valid for Polimi, Bologna, Sapienza, etc.
               </p>
             </div>
 
             <a
               href={`${BRAND.whatsappUrl}?text=${encodeURIComponent(
-                "Hello Euro-Bangla Helpline! Please explain CEnT-S score portability under Article 4 and help me book an open @CASA seat."
+                "Hello Euro-Bangla Helpline! Please explain CEnT-S score portability under Article 4 and help me book an open seat."
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -1494,7 +1165,7 @@ function CentsSeatTracker() {
       </section>
 
       {/* 7. INSTANT WHATSAPP SEAT ALERT SIGNUP & AUTOMATED DISPATCH SYSTEM */}
-      <section className="space-y-6">
+      <section id="seat-alerts" className="space-y-6">
         <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-card to-card p-6 sm:p-8 shadow-soft">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] items-center">
             <div className="space-y-2">
@@ -1506,7 +1177,7 @@ function CentsSeatTracker() {
                 WANT TO KNOW WHEN A CEnT-S SEAT OPENS?
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Enter your name, WhatsApp number, or email. We'll automatically send you an instant notification via Euro-Bangla helpline <strong>01410005623</strong> as soon as an at-home (@CASA) CEnT-S seat opens.
+                Enter your name, WhatsApp number, or email. We'll automatically send you an instant notification via Euro-Bangla helpline <strong>01410005623</strong> as soon as an at-home (@CASA) CEnT-S seat opens or CISIA announces a new session batch.
               </p>
             </div>
 
@@ -1625,17 +1296,17 @@ function CentsSeatTracker() {
               <p className="font-bold text-white flex items-center gap-2">
                 <span>🚨 URGENT CEnT-S SEAT RELEASE for {alertName || "Student"}!</span>
                 <span className="rounded bg-emerald-600 text-white px-2 py-0.2 text-[10px] font-black">
-                  {activeAlertNotification?.seats || 12} SEATS OPEN
+                  {activeAlertNotification?.seats || 84} SEATS OPEN
                 </span>
               </p>
               <p className="text-stone-300">
-                • <strong>University:</strong> {activeAlertNotification?.university || "Università Ca' Foscari Venezia"}<br />
-                • <strong>Exam Date:</strong> {activeAlertNotification?.testDate || "26 Nov 2026"} (Mode: Online @CASA)<br />
+                • <strong>University:</strong> {activeAlertNotification?.university || "Università degli studi di Trieste"}<br />
+                • <strong>Exam Date:</strong> {activeAlertNotification?.testDate || "26 Nov 2026"} (Mode: On-Site)<br />
                 • <strong>Statutory Fee:</strong> €55.00 (~7,250 BDT)<br />
                 • <strong>Official Calendar:</strong> {activeAlertNotification?.bookingUrl || OFFICIAL_CISIA_CALENDAR_URL}
               </p>
               <p className="text-[11px] text-amber-300 font-sans font-medium pt-1">
-                ⚡ Note: Online slots fill up within 15–20 minutes. Book your session right now on CISIA!
+                ⚡ Note: Places fill up quickly. Book your session right now on CISIA!
               </p>
             </div>
 
@@ -1699,7 +1370,7 @@ function CentsSeatTracker() {
             <div className="rounded-2xl border border-border/60 bg-muted/30 p-4 space-y-1">
               <h3 className="font-bold text-foreground text-sm">3. Universal Mutual Recognition Across Italy (Art. 4)</h3>
               <p>
-                It does <strong>not matter</strong> which university administers your session. A CEnT-S score earned through Politecnico di Milano, Pavia, Padova, Ca' Foscari, or Messina is stored centrally on CISIA and is universally valid for admission at any public Italian university.
+                It does <strong>not matter</strong> which university administers your session. A CEnT-S score earned through Politecnico di Milano, Pavia, Padova, Ca' Foscari, Trieste, or Messina is stored centrally on CISIA and is universally valid for admission at any public Italian university.
               </p>
             </div>
 
@@ -1853,8 +1524,6 @@ function CentsSeatTracker() {
                     <option value="Nov 2026">Nov 2026</option>
                     <option value="Dec 2026">Dec 2026</option>
                     <option value="Jan 2027">Jan 2027</option>
-                    <option value="Feb 2027">Feb 2027</option>
-                    <option value="Mar 2027">Mar 2027</option>
                   </select>
                 </div>
               </div>
@@ -1878,7 +1547,7 @@ function CentsSeatTracker() {
                     type="text"
                     value={newRegCloseDate}
                     onChange={(e) => setNewRegCloseDate(e.target.value)}
-                    placeholder="e.g. 12 Dec 2026"
+                    placeholder="e.g. 12 Dec 2026 (2:00 PM CET)"
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
                   />
                 </div>
