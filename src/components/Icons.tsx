@@ -49,6 +49,8 @@ export {
   ChevronRight,
   Grid,
   Layers,
+  List,
+  LayoutGrid,
   Sparkles as SparklesGlow,
 } from "lucide-react";
 

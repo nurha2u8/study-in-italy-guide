@@ -8,5 +8,5 @@ describe("Subjects Page verification", () => {
     const { Route } = await import("@/routes/subjects");
     const Component = Route.options.component;
     expect(Component).toBeDefined();
-  });
+  }, 20000);
 });

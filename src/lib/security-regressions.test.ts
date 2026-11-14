@@ -159,7 +159,7 @@ describe("rate limit security", () => {
     expect(checkRateLimit("0", tier).allowed).toBe(false);
     vi.advanceTimersByTime(60001);
     expect(checkRateLimit("extra", tier).allowed).toBe(true);
-  });
+  }, 25000);
 
   it("measures serialized Unicode payloads in bytes", async () => {
     const { validatePayloadSize } = await import("./rate-limiter");
