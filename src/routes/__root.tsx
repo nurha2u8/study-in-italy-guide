@@ -206,13 +206,30 @@ const MEGA_COL_EXPLORE = [
   },
 ];
 
-// Bottom mobile app tabbar links
+// Bottom mobile app tabbar links: Strictly Deadlines, CEnT-S, Course Finder, and More
 const MOBILE_BOTTOM_TABS = [
-  { to: "/universities", label: "Universities", icon: Building2 },
-  { to: "/deadlines", label: "Deadlines", icon: Calendar, badgeDot: true },
-  { to: "/cost-calculator", label: "Calculator", icon: Coins },
-  { to: "/cents-seat-tracker", label: "CEnT-S", icon: Zap, badgeDot: true },
-];
+  {
+    to: "/deadlines",
+    label: "Deadlines",
+    icon: Calendar,
+    badgeText: "Live",
+    badgeDotColor: "bg-emerald-500",
+  },
+  {
+    to: "/cents-seat-tracker",
+    label: "CEnT-S Tracker",
+    icon: Zap,
+    badgeText: "LIVE",
+    badgeDotColor: "bg-rose-500",
+  },
+  {
+    to: "/finder",
+    label: "Course Finder",
+    icon: Compass,
+    badgeText: "AI",
+    badgeDotColor: "bg-blue-500",
+  },
+] as const;
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
@@ -882,9 +899,12 @@ function RootComponent() {
         <Outlet />
       </main>
 
-      {/* MOBILE BOTTOM APP-STYLE TAB BAR */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-border/80 bg-background/95 backdrop-blur-lg shadow-xl px-3 py-1.5">
-        <div className="flex items-center justify-around">
+      {/* MOBILE BOTTOM APP-STYLE TAB BAR (Strictly Deadlines, CEnT-S Tracker, Course Finder, and More) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-border/80 bg-card/90 backdrop-blur-xl shadow-[0_-8px_30px_rgba(0,0,0,0.12)] px-2 py-1.5 transition-all duration-300"
+      >
+        <div className="grid grid-cols-4 items-center gap-1">
           {MOBILE_BOTTOM_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentPath === tab.to || (tab.to !== "/" && currentPath.startsWith(tab.to));
@@ -892,38 +912,56 @@ function RootComponent() {
               <Link
                 key={tab.to}
                 to={tab.to}
-                className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
-                  isActive ? "text-primary font-extrabold" : "text-muted-foreground hover:text-foreground"
+                className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all duration-300 btn-interactive ${
+                  isActive
+                    ? "bg-primary/15 text-primary font-black shadow-2xs scale-102"
+                    : "text-muted-foreground hover:text-foreground font-semibold hover:bg-muted/40"
                 }`}
               >
                 <div className="relative text-lg leading-none">
-                  <Icon className="h-5 w-5 shrink-0" />
-                  {"badgeDot" in tab && (
-                    <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                  )}
+                  <Icon className={`h-5 w-5 shrink-0 transition-transform duration-300 ${isActive ? "scale-110 text-primary" : ""}`} />
+                  {/* Micro Live/AI Badge */}
+                  <span
+                    className={`absolute -top-1 -right-2 px-1 py-0.2 rounded-full text-[8px] font-black uppercase leading-none tracking-tighter ${
+                      isActive ? "bg-primary text-primary-foreground" : "bg-muted text-foreground border border-border"
+                    }`}
+                  >
+                    {tab.badgeText}
+                  </span>
                 </div>
-                <span className="text-[10px] tracking-tight mt-1 whitespace-nowrap">
+                <span className={`text-[10px] tracking-tight mt-1 truncate max-w-full ${isActive ? "font-black" : "font-semibold"}`}>
                   {tab.label}
                 </span>
+                {isActive && (
+                  <span className="absolute -bottom-0.5 w-6 h-0.5 rounded-full bg-primary animate-pulse" />
+                )}
               </Link>
             );
           })}
 
-          {/* Bottom Bar Toggle for All Menu */}
+          {/* Bottom Bar Toggle for More / All Menu */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
-              mobileMenuOpen ? "text-primary font-extrabold" : "text-muted-foreground hover:text-foreground"
+            className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all duration-300 btn-interactive ${
+              mobileMenuOpen
+                ? "bg-primary text-primary-foreground font-black shadow-2xs scale-102"
+                : "text-muted-foreground hover:text-foreground font-semibold hover:bg-muted/40"
             }`}
           >
-            {mobileMenuOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-            <span className="text-[10px] tracking-tight mt-1 whitespace-nowrap">
-              {mobileMenuOpen ? "Close" : "Menu"}
+            <div className="relative text-lg leading-none">
+              {mobileMenuOpen ? (
+                <CloseIcon className="h-5 w-5 shrink-0 animate-spin-once" />
+              ) : (
+                <MenuIcon className="h-5 w-5 shrink-0" />
+              )}
+            </div>
+            <span className={`text-[10px] tracking-tight mt-1 truncate max-w-full ${mobileMenuOpen ? "font-black" : "font-semibold"}`}>
+              {mobileMenuOpen ? "Close" : "More"}
             </span>
           </button>
         </div>
-      </div>
+      </nav>
 
       {/* Footer */}
       <footer className="mt-20 border-t bg-stone-900 text-stone-300">

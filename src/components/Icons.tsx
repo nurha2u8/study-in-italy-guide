@@ -24,6 +24,8 @@ export {
   ShieldCheck,
   Sparkles,
   ChevronDown,
+  MoreVertical,
+  MoreHorizontal,
   Menu,
   X,
   FileText,

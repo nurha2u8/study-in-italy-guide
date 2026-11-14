@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   StudentStore,
   type PaidStudent,
@@ -14,7 +14,6 @@ import {
 import fallbackCalls from "@/data/calls.json";
 import { CallCard } from "@/components/CallCard";
 import { SubjectDetailModal } from "@/components/SubjectDetailModal";
-import { MorePlatformTools } from "@/components/MorePlatformTools";
 import { universities, bySlug } from "@/data/universities";
 import { decodeHtmlEntities, type CallRow } from "@/lib/deadlines";
 import { BRAND } from "@/data/brand";
@@ -47,6 +46,7 @@ import {
   Search,
   WhatsAppIcon,
   ChevronRight,
+  MoreVertical,
 } from "@/components/Icons";
 
 export const Route = createFileRoute("/student")({
@@ -62,19 +62,38 @@ export const Route = createFileRoute("/student")({
 });
 
 type TabType =
-  | "overview"          // Dashboard & Financials + CIMEA + Expense Calculator (Default)
+  | "overview"          // Dashboard & Financials + CIMEA (Default)
   | "university-select" // 1. University & Subjects Select
   | "deadlines"         // 2. University Deadlines (based on selected)
   | "credentials"       // University Credentials (auto-generated cards)
   | "documents"         // 5. Submit Documents Checklist
   | "activity"          // 3. Activity Log
-  | "profile";          // 4. About Me & Dedicated Application Gmail/Password
+  | "profile"           // 4. About Me & Dedicated Application Gmail/Password
+  | "budget";           // Dedicated Self Financial Budget & Living Cost Calculator
 
 function StudentPortalPage() {
   const navigate = useNavigate();
   const [student, setStudent] = useState<PaidStudent | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [loading, setLoading] = useState(true);
+
+  // 3-Dot More Menu State (Picture 3 Request)
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
+        setShowMoreMenu(false);
+      }
+    }
+    if (showMoreMenu) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showMoreMenu]);
 
   // Password visibility states
   const [showGmailPass, setShowGmailPass] = useState(false);
@@ -553,22 +572,256 @@ function StudentPortalPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start md:self-center">
+          <div className="flex items-center gap-2 self-start md:self-center">
             <a
               href={`${BRAND.whatsappUrl}?text=${encodeURIComponent(`Hi Euro-Bangla Admissions Desk, I am ${student.name} (ID: ${student.id}). I need assistance with my applications.`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2 text-xs font-bold shadow-xs whitespace-nowrap btn-interactive"
+              className="inline-flex items-center gap-1.5 rounded-full wa-brand-btn px-3.5 py-2 text-xs font-bold shadow-xs whitespace-nowrap btn-interactive"
             >
               <WhatsAppIcon className="h-4 w-4 fill-current" />
-              <span>Admissions Desk WhatsApp</span>
+              <span>Admissions Desk</span>
             </a>
+
             <button
               onClick={handleLogout}
-              className="rounded-full border border-border bg-background px-4 py-2 text-xs font-bold text-muted-foreground hover:text-destructive hover:border-destructive transition"
+              className="rounded-full border border-border bg-background px-3 py-2 text-xs font-bold text-muted-foreground hover:text-destructive hover:border-destructive transition shadow-2xs"
             >
               Sign Out
             </button>
+
+            {/* 3-DOT MORE MENU BUTTON & FLOATING DROPDOWN (Picture 3 Request) */}
+            <div className="relative" ref={moreMenuRef}>
+              <button
+                type="button"
+                onClick={() => setShowMoreMenu(!showMoreMenu)}
+                aria-label="Portal Navigation Options Menu"
+                className={`flex h-9 w-9 items-center justify-center rounded-2xl border transition-all duration-200 btn-interactive ${
+                  showMoreMenu
+                    ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
+                    : "bg-muted/70 hover:bg-muted text-foreground border-border/80 shadow-2xs"
+                }`}
+                title="Open Portal 3-Dot Options Menu"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+
+              {/* 3-Dot Dropdown Menu Modal/Sheet */}
+              {showMoreMenu && (
+                <div className="absolute right-0 top-11 z-50 w-72 sm:w-80 rounded-3xl border border-border/80 bg-card/95 backdrop-blur-xl p-3 shadow-2xl space-y-1 animate-scale-in text-xs">
+                  <div className="px-3 py-2 border-b border-border/60 flex items-center justify-between">
+                    <div>
+                      <p className="font-black text-foreground text-xs uppercase tracking-wider">
+                        Portal Navigation
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {student.name} · {student.id}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold">
+                      {activeTab.toUpperCase()}
+                    </span>
+                  </div>
+
+                  <div className="max-h-[70vh] overflow-y-auto space-y-1 py-1">
+                    {/* Item 1: Overview & Financials */}
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab("overview"); setShowMoreMenu(false); }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                        activeTab === "overview"
+                          ? "bg-primary text-primary-foreground font-black shadow-2xs"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Coins className="h-4 w-4 shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold leading-tight">Dashboard & Financials</p>
+                          <p className={`text-[10px] ${activeTab === "overview" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                            Service fees, ledger & CIMEA
+                          </p>
+                        </div>
+                      </div>
+                      {activeTab === "overview" && <Check className="h-3.5 w-3.5 shrink-0" />}
+                    </button>
+
+                    {/* Item 2: University & Subjects Select */}
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab("university-select"); setShowMoreMenu(false); }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                        activeTab === "university-select"
+                          ? "bg-primary text-primary-foreground font-black shadow-2xs"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Building2 className="h-4 w-4 shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold leading-tight">1. University Select & Subjects</p>
+                          <p className={`text-[10px] ${activeTab === "university-select" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                            Choose target universities
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-emerald-500 text-white px-2 py-0.5 text-[9px] font-black shrink-0">
+                        {student.selectedUniversities?.length || 0} Chosen
+                      </span>
+                    </button>
+
+                    {/* Item 3: University Deadlines */}
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab("deadlines"); setShowMoreMenu(false); }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                        activeTab === "deadlines"
+                          ? "bg-primary text-primary-foreground font-black shadow-2xs"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Calendar className="h-4 w-4 shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold leading-tight">2. University Deadlines</p>
+                          <p className={`text-[10px] ${activeTab === "deadlines" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                            Matched intake call timers
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-amber-500 text-stone-950 px-2 py-0.5 text-[9px] font-black shrink-0">
+                        {studentCalls.length} Live
+                      </span>
+                    </button>
+
+                    {/* Item 4: Activity Log */}
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab("activity"); setShowMoreMenu(false); }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                        activeTab === "activity"
+                          ? "bg-primary text-primary-foreground font-black shadow-2xs"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Clock className="h-4 w-4 shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold leading-tight">3. Activity Log</p>
+                          <p className={`text-[10px] ${activeTab === "activity" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                            Status updates & audits
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-muted text-muted-foreground px-2 py-0.5 text-[9px] font-black shrink-0">
+                        {student.activityLogs?.length || 0}
+                      </span>
+                    </button>
+
+                    {/* Item 5: About Me */}
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab("profile"); setShowMoreMenu(false); }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                        activeTab === "profile"
+                          ? "bg-primary text-primary-foreground font-black shadow-2xs"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <User className="h-4 w-4 shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold leading-tight">4. About Me & Gmail</p>
+                          <p className={`text-[10px] ${activeTab === "profile" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                            Profile & application Gmail
+                          </p>
+                        </div>
+                      </div>
+                      {activeTab === "profile" && <Check className="h-3.5 w-3.5 shrink-0" />}
+                    </button>
+
+                    {/* Item 6: Submit Documents */}
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab("documents"); setShowMoreMenu(false); }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                        activeTab === "documents"
+                          ? "bg-primary text-primary-foreground font-black shadow-2xs"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <FileText className="h-4 w-4 shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold leading-tight">5. Submit Documents</p>
+                          <p className={`text-[10px] ${activeTab === "documents" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                            Checklist & document vault
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-blue-100 text-blue-800 border border-blue-200 px-2 py-0.5 text-[9px] font-black shrink-0">
+                        {submittedDocsCount}/{activeDocumentsList.length}
+                      </span>
+                    </button>
+
+                    {/* Item 7: University Credentials */}
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab("credentials"); setShowMoreMenu(false); }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                        activeTab === "credentials"
+                          ? "bg-primary text-primary-foreground font-black shadow-2xs"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Lock className="h-4 w-4 shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold leading-tight">University Credentials</p>
+                          <p className={`text-[10px] ${activeTab === "credentials" ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                            Transparent portal logins
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-purple-100 text-purple-800 border border-purple-200 px-2 py-0.5 text-[9px] font-black shrink-0">
+                        {student.universityCredentials?.length || 0}
+                      </span>
+                    </button>
+
+                    {/* SEPARATOR: Dedicated Tools */}
+                    <div className="pt-2 pb-1 border-t border-border/60">
+                      <p className="px-2.5 text-[9px] font-black uppercase tracking-wider text-muted-foreground mb-1">
+                        Dedicated Financial Planner
+                      </p>
+
+                      {/* Item 8: Self Financial Budget Calculator */}
+                      <button
+                        type="button"
+                        onClick={() => { setActiveTab("budget"); setShowMoreMenu(false); }}
+                        className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition ${
+                          activeTab === "budget"
+                            ? "bg-blue-600 text-white font-black shadow-2xs"
+                            : "hover:bg-blue-50 text-foreground dark:hover:bg-blue-950/40"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Wallet className="h-4 w-4 shrink-0 text-blue-500" />
+                          <div className="text-left">
+                            <p className="font-bold leading-tight">Self Financial Budget Calculator</p>
+                            <p className={`text-[10px] ${activeTab === "budget" ? "text-white/80" : "text-muted-foreground"}`}>
+                              Living costs & DSU grant simulator
+                            </p>
+                          </div>
+                        </div>
+                        <span className="rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 text-[9px] font-black shrink-0">
+                          NEW PAGE
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -621,120 +874,44 @@ function StudentPortalPage() {
           </div>
         </div>
 
-        {/* OPTIONS MENU TABS (Requested Items 1 through 5 + Dashboard default) */}
-        <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1 pt-4 border-t border-border/60 sm:flex-wrap">
-          {/* Dashboard default */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("overview")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
-              activeTab === "overview"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            <Coins className="h-4 w-4" />
-            <span>Dashboard & Financials</span>
-          </button>
-
-          {/* Option 1: University select and subjects */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("university-select")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
-              activeTab === "university-select"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            <Building2 className="h-4 w-4" />
-            <span>1. University Select & Subjects</span>
-            <span className="rounded-full bg-emerald-500 text-white px-1.5 py-0.2 text-[9px] font-black">
-              {student.selectedUniversities?.length || 0} Chosen
+        {/* COMPACT CLEAN SECTION STATUS STRIP (Replaces old overcrowded tabs strip - Picture 3 Request) */}
+        <div className="mt-6 pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+              Active View:
             </span>
-          </button>
-
-          {/* Option 2: University deadline */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("deadlines")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
-              activeTab === "deadlines"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            <Calendar className="h-4 w-4" />
-            <span>2. University Deadlines</span>
-            <span className="rounded-full bg-amber-500 text-stone-900 px-1.5 py-0.2 text-[9px] font-black">
-              {studentCalls.length} Live
+            <span className="rounded-full bg-primary/10 border border-primary/20 text-primary px-3 py-1 text-xs font-extrabold flex items-center gap-1.5 shadow-2xs">
+              {activeTab === "overview" && <><Coins className="h-3.5 w-3.5" /> <span>Dashboard & Financials</span></>}
+              {activeTab === "university-select" && <><Building2 className="h-3.5 w-3.5" /> <span>1. University Select & Subjects ({student.selectedUniversities?.length || 0})</span></>}
+              {activeTab === "deadlines" && <><Calendar className="h-3.5 w-3.5" /> <span>2. University Deadlines ({studentCalls.length} Live)</span></>}
+              {activeTab === "activity" && <><Clock className="h-3.5 w-3.5" /> <span>3. Activity Log ({student.activityLogs?.length || 0})</span></>}
+              {activeTab === "profile" && <><User className="h-3.5 w-3.5" /> <span>4. About Me Profile</span></>}
+              {activeTab === "documents" && <><FileText className="h-3.5 w-3.5" /> <span>5. Submit Documents ({submittedDocsCount}/{activeDocumentsList.length})</span></>}
+              {activeTab === "credentials" && <><Lock className="h-3.5 w-3.5" /> <span>University Credentials ({student.universityCredentials?.length || 0})</span></>}
+              {activeTab === "budget" && <><Wallet className="h-3.5 w-3.5" /> <span>Self Financial Budget & Living Cost Calculator</span></>}
             </span>
-          </button>
+          </div>
 
-          {/* Option 3: Activity log */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("activity")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
-              activeTab === "activity"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            <Clock className="h-4 w-4" />
-            <span>3. Activity Log</span>
-            <span className="rounded-full bg-muted text-muted-foreground px-1.5 py-0.2 text-[9px] font-black">
-              {student.activityLogs?.length || 0}
-            </span>
-          </button>
+          <div className="flex items-center gap-2">
+            {activeTab !== "overview" && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("overview")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition shadow-2xs"
+              >
+                <span>← Back to Dashboard</span>
+              </button>
+            )}
 
-          {/* Option 4: About me */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("profile")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
-              activeTab === "profile"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            <User className="h-4 w-4" />
-            <span>4. About Me</span>
-          </button>
-
-          {/* Option 5: Submit documents */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("documents")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
-              activeTab === "documents"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            <FileText className="h-4 w-4" />
-            <span>5. Submit Documents</span>
-            <span className="rounded-full bg-blue-100 text-blue-800 border border-blue-200 px-1.5 py-0.2 text-[9px] font-black">
-              {submittedDocsCount}/{activeDocumentsList.length}
-            </span>
-          </button>
-
-          {/* Transparent University Credentials Vault */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("credentials")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
-              activeTab === "credentials"
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
-            <Lock className="h-4 w-4" />
-            <span>University Credentials</span>
-            <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-1.5 py-0.2 text-[9px] font-black">
-              {student.universityCredentials?.length || 0}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowMoreMenu(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3.5 py-1.5 text-xs font-extrabold shadow-2xs transition hover:opacity-90 btn-interactive"
+            >
+              <MoreVertical className="h-3.5 w-3.5" />
+              <span>Options Menu (3-Dots)</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -965,192 +1142,33 @@ function StudentPortalPage() {
             </div>
           </div>
 
-          {/* Student Expense & Living Budget Calculator */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600">
-                    <Wallet className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-lg font-black text-foreground">Student Living Expense & Budget Calculator</h3>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Calculate and save your estimated monthly living costs in Italy and one-time setup expenses.
-                </p>
+          {/* Dedicated Student Budget Planner Callout Card (Moved to dedicated view per Picture 3) */}
+          <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-r from-blue-500/10 via-card to-card p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5 max-w-xl">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-blue-500/20 text-blue-600">
+                  <Wallet className="h-4 w-4" />
+                </span>
+                <span className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                  Dedicated Student Financial Tool
+                </span>
               </div>
-
-              {budgetSavedToast && (
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 text-xs font-bold">
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Budget Saved to Your Profile!</span>
-                </div>
-              )}
+              <h3 className="text-lg font-black text-foreground">
+                Self Financial Budget & Living Cost Calculator
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Simulate monthly accommodation rent, groceries, transport pass, pre-departure visa/flight expenses, and compare them against DSU €7,500–€8,500/year living grant stipends.
+              </p>
             </div>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-3">
-              {/* Sliders: Monthly Living */}
-              <div className="space-y-4 lg:col-span-2">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                  1. Monthly Living Costs in Italy (€ / Month)
-                </p>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-border bg-background p-3.5">
-                    <div className="flex justify-between text-xs font-bold mb-1.5">
-                      <span>Rent / Accommodation</span>
-                      <span className="text-primary font-black">€{monthlyRent}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="200"
-                      max="700"
-                      step="25"
-                      value={monthlyRent}
-                      onChange={(e) => setMonthlyRent(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                      <span>Shared room (€200)</span>
-                      <span>Single room (€500+)</span>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-background p-3.5">
-                    <div className="flex justify-between text-xs font-bold mb-1.5">
-                      <span>Food & Groceries</span>
-                      <span className="text-primary font-black">€{monthlyFood}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="100"
-                      max="350"
-                      step="10"
-                      value={monthlyFood}
-                      onChange={(e) => setMonthlyFood(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                      <span>Budget cooking (€120)</span>
-                      <span>Regular dining (€250)</span>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-background p-3.5">
-                    <div className="flex justify-between text-xs font-bold mb-1.5">
-                      <span>City Transport (Monthly Pass)</span>
-                      <span className="text-primary font-black">€{monthlyTransport}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="15"
-                      max="50"
-                      step="5"
-                      value={monthlyTransport}
-                      onChange={(e) => setMonthlyTransport(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                      <span>Student subsidized (€20–€30)</span>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-background p-3.5">
-                    <div className="flex justify-between text-xs font-bold mb-1.5">
-                      <span>Phone, Internet & Misc</span>
-                      <span className="text-primary font-black">€{monthlyMisc}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="20"
-                      max="120"
-                      step="5"
-                      value={monthlyMisc}
-                      onChange={(e) => setMonthlyMisc(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                      <span>Iliad / Fastweb SIM (~€10/mo)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground pt-2">
-                  2. One-Time Pre-Departure Expenses (€ / ৳)
-                </p>
-
-                <div className="grid gap-3 sm:grid-cols-4 text-xs">
-                  <div className="rounded-xl border border-border bg-background p-3">
-                    <p className="text-[10px] text-muted-foreground font-semibold">Visa & VFS Fee</p>
-                    <p className="font-bold text-foreground mt-1">€{oneTimeVisa}</p>
-                  </div>
-                  <div className="rounded-xl border border-border bg-background p-3">
-                    <p className="text-[10px] text-muted-foreground font-semibold">Flight to Italy</p>
-                    <p className="font-bold text-foreground mt-1">€{oneTimeFlight}</p>
-                  </div>
-                  <div className="rounded-xl border border-border bg-background p-3">
-                    <p className="text-[10px] text-muted-foreground font-semibold">CIMEA Fee</p>
-                    <p className="font-bold text-foreground mt-1">€{oneTimeCimea}</p>
-                  </div>
-                  <div className="rounded-xl border border-border bg-background p-3">
-                    <p className="text-[10px] text-muted-foreground font-semibold">Attestation & Trans.</p>
-                    <p className="font-bold text-foreground mt-1">৳{oneTimeAttestation.toLocaleString()}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Summary & Save Box */}
-              <div className="rounded-3xl border border-border/80 bg-muted/40 p-5 flex flex-col justify-between space-y-4">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-wider text-muted-foreground mb-3">
-                    Your Expense Forecast
-                  </p>
-
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-baseline border-b border-border/60 pb-2">
-                      <span className="text-xs text-muted-foreground">Estimated Monthly Cost:</span>
-                      <span className="text-xl font-black text-foreground">
-                        €{monthlyRent + monthlyFood + monthlyTransport + monthlyMisc} / mo
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between items-baseline border-b border-border/60 pb-2">
-                      <span className="text-xs text-muted-foreground">One-Time Pre-departure:</span>
-                      <span className="text-base font-extrabold text-foreground">
-                        €{oneTimeVisa + oneTimeFlight + oneTimeCimea} + ৳{oneTimeAttestation.toLocaleString()}
-                      </span>
-                    </div>
-
-                    {/* DSU Offset Callout */}
-                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs">
-                      <div className="flex items-center gap-1.5 font-black text-emerald-800">
-                        <Coins className="h-4 w-4 text-emerald-600" />
-                        <span>DSU Scholarship Coverage</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-emerald-700 leading-relaxed">
-                        With 100% Tuition Waiver + <strong>€7,500–€8,500/year</strong> living grant & 1 free meal daily, your net living cost is almost <strong>€0/month</strong>!
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={handleSaveExpenseBudget}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground py-2.5 text-xs font-bold shadow-soft transition btn-interactive"
-                  >
-                    <Check className="h-4 w-4" />
-                    <span>Save My Expense Budget</span>
-                  </button>
-                  {student.savedExpenseBudget && (
-                    <p className="text-[10px] text-center text-muted-foreground mt-1.5">
-                      Last saved on: {student.savedExpenseBudget.updatedAt}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("budget")}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 text-xs font-extrabold transition shadow-soft whitespace-nowrap btn-interactive"
+            >
+              <span>Open Budget Calculator Page</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       )}
@@ -2023,6 +2041,390 @@ function StudentPortalPage() {
         </div>
       )}
 
+      {/* DEDICATED SELF FINANCIAL BUDGET & LIVING COST CALCULATOR PAGE VIEW (Picture 3 Request) */}
+      {activeTab === "budget" && (
+        <div className="space-y-6 animate-scale-in">
+          {/* Top Breadcrumb & Action Banner */}
+          <div className="rounded-3xl border border-border/80 bg-card/90 backdrop-blur-md p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("overview")}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground transition"
+                >
+                  <span>Dashboard</span>
+                  <ChevronRight className="h-3 w-3" />
+                </button>
+                <span className="text-xs font-extrabold text-primary">Financial Budget Calculator</span>
+              </div>
+              <h2 className="text-xl md:text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
+                <Wallet className="h-6 w-6 text-primary shrink-0" />
+                <span>Self Financial Budget & Living Cost Calculator</span>
+              </h2>
+              <p className="text-xs text-muted-foreground max-w-2xl">
+                Plan your monthly living expenses in Italy, pre-departure visa and flight costs, and calculate your net out-of-pocket expenses after 100% DSU Regional Scholarship grant.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab("overview")}
+                className="rounded-2xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-muted-foreground hover:text-foreground transition shadow-2xs"
+              >
+                ← Back to Dashboard
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveExpenseBudget}
+                className="inline-flex items-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 text-xs font-black shadow-soft transition btn-interactive"
+              >
+                <Check className="h-4 w-4" />
+                <span>Save My Budget</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Metrics Bar */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+            <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Monthly Living Cost</p>
+              <p className="text-xl md:text-2xl font-black text-foreground mt-1">
+                €{monthlyRent + monthlyFood + monthlyTransport + monthlyMisc}
+                <span className="text-xs font-medium text-muted-foreground ml-1">/mo</span>
+              </p>
+              <p className="text-[11px] font-semibold text-muted-foreground mt-0.5">
+                ≈ ৳{((monthlyRent + monthlyFood + monthlyTransport + monthlyMisc) * 130).toLocaleString()} BDT
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">One-Time Pre-Departure</p>
+              <p className="text-xl md:text-2xl font-black text-foreground mt-1">
+                €{oneTimeVisa + oneTimeFlight + oneTimeCimea}
+                <span className="text-xs font-medium text-muted-foreground ml-1">+ ৳{oneTimeAttestation.toLocaleString()}</span>
+              </p>
+              <p className="text-[11px] font-semibold text-muted-foreground mt-0.5">
+                ≈ ৳{((oneTimeVisa + oneTimeFlight + oneTimeCimea) * 130 + oneTimeAttestation).toLocaleString()} BDT Total
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-300/80 bg-emerald-500/10 p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                DSU Scholarship Grant
+              </p>
+              <p className="text-xl md:text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-1">
+                €7,500–€8,500
+              </p>
+              <p className="text-[11px] font-semibold text-emerald-800/80 dark:text-emerald-400/80 mt-0.5">
+                100% Tuition Free + Cash Grant
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-blue-300/80 bg-blue-500/10 p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-blue-800 dark:text-blue-300">
+                Net Living Cost After DSU
+              </p>
+              <p className="text-xl md:text-2xl font-black text-blue-700 dark:text-blue-400 mt-1">
+                €0 / month
+              </p>
+              <p className="text-[11px] font-semibold text-blue-800/80 dark:text-blue-400/80 mt-0.5">
+                Grant exceeds room + food costs!
+              </p>
+            </div>
+          </div>
+
+          {/* Main 2-Column Layout */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Left Column: Sliders & Pre-departure Form */}
+            <div className="lg:col-span-7 space-y-6">
+              {/* Card 1: Monthly Living Expenses Sliders */}
+              <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm space-y-5">
+                <div className="border-b border-border/60 pb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Coins className="h-5 w-5 text-primary" />
+                    <div>
+                      <h3 className="text-sm font-black text-foreground uppercase tracking-wide">
+                        1. Monthly Recurring Living Expenses in Italy
+                      </h3>
+                      <p className="text-[11px] text-muted-foreground">Adjust sliders based on your target Italian city</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-black text-primary bg-primary/10 px-2.5 py-1 rounded-full">
+                    €1 = ৳130 BDT
+                  </span>
+                </div>
+
+                {/* Slider: Monthly Rent */}
+                <div className="space-y-2">
+                  <div className="flex justify-between items-baseline text-xs">
+                    <span className="font-bold text-foreground">Room Rent / Student Accommodation:</span>
+                    <span className="font-black text-primary text-sm">
+                      €{monthlyRent} / mo <span className="text-[11px] font-normal text-muted-foreground">(≈ ৳{(monthlyRent * 130).toLocaleString()})</span>
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="180"
+                    max="750"
+                    step="10"
+                    value={monthlyRent}
+                    onChange={(e) => setMonthlyRent(Number(e.target.value))}
+                    className="w-full accent-primary h-2 bg-muted rounded-lg cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                    <span>€180 (Shared/South)</span>
+                    <span>€350 (Avg Single)</span>
+                    <span>€750 (Milan Center)</span>
+                  </div>
+                </div>
+
+                {/* Slider: Food & Groceries */}
+                <div className="space-y-2">
+                  <div className="flex justify-between items-baseline text-xs">
+                    <span className="font-bold text-foreground">Food & Groceries (Cooking at home + Mensa):</span>
+                    <span className="font-black text-primary text-sm">
+                      €{monthlyFood} / mo <span className="text-[11px] font-normal text-muted-foreground">(≈ ৳{(monthlyFood * 130).toLocaleString()})</span>
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="100"
+                    max="400"
+                    step="10"
+                    value={monthlyFood}
+                    onChange={(e) => setMonthlyFood(Number(e.target.value))}
+                    className="w-full accent-primary h-2 bg-muted rounded-lg cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                    <span>€100 (Canteen/Lidl)</span>
+                    <span>€180 (Comfortable)</span>
+                    <span>€400 (Eating out often)</span>
+                  </div>
+                </div>
+
+                {/* Slider: Public Transport */}
+                <div className="space-y-2">
+                  <div className="flex justify-between items-baseline text-xs">
+                    <span className="font-bold text-foreground">City Public Transport (Student Pass):</span>
+                    <span className="font-black text-primary text-sm">
+                      €{monthlyTransport} / mo <span className="text-[11px] font-normal text-muted-foreground">(≈ ৳{(monthlyTransport * 130).toLocaleString()})</span>
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="10"
+                    max="60"
+                    step="5"
+                    value={monthlyTransport}
+                    onChange={(e) => setMonthlyTransport(Number(e.target.value))}
+                    className="w-full accent-primary h-2 bg-muted rounded-lg cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                    <span>€10 (Bari/Messina)</span>
+                    <span>€22 (Turin/Milan Under-26)</span>
+                    <span>€60 (Regional Train)</span>
+                  </div>
+                </div>
+
+                {/* Slider: Misc / Phone / SIM */}
+                <div className="space-y-2">
+                  <div className="flex justify-between items-baseline text-xs">
+                    <span className="font-bold text-foreground">Mobile SIM, Wi-Fi & Miscellaneous:</span>
+                    <span className="font-black text-primary text-sm">
+                      €{monthlyMisc} / mo <span className="text-[11px] font-normal text-muted-foreground">(≈ ৳{(monthlyMisc * 130).toLocaleString()})</span>
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="15"
+                    max="150"
+                    step="5"
+                    value={monthlyMisc}
+                    onChange={(e) => setMonthlyMisc(Number(e.target.value))}
+                    className="w-full accent-primary h-2 bg-muted rounded-lg cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                    <span>€15 (Iliad SIM 150GB)</span>
+                    <span>€50 (Standard)</span>
+                    <span>€150 (Leisure/Gym)</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: One-Time Pre-Departure Costs */}
+              <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm space-y-4">
+                <div className="border-b border-border/60 pb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5 text-primary" />
+                    <div>
+                      <h3 className="text-sm font-black text-foreground uppercase tracking-wide">
+                        2. One-Time Pre-Departure Checklist & Costs
+                      </h3>
+                      <p className="text-[11px] text-muted-foreground">Mandatory expenses incurred in Bangladesh before landing in Italy</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                  <div className="rounded-2xl border border-border bg-background p-3.5 space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[11px] text-muted-foreground font-semibold">Italian Visa & VFS Global Fee</span>
+                      <span className="font-black text-foreground text-sm">€{oneTimeVisa}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">National Visa (Type D) + VFS booking slot</p>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-background p-3.5 space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[11px] text-muted-foreground font-semibold">Flight Ticket (DAC → FCO/MXP)</span>
+                      <span className="font-black text-foreground text-sm">€{oneTimeFlight}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">One-way student fare (Saudia / Qatar / Gulf Air)</p>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-background p-3.5 space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[11px] text-muted-foreground font-semibold">CIMEA Comparability Certificate</span>
+                      <span className="font-black text-foreground text-sm">€{oneTimeCimea}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">Official Italian Ministry Academic Verification</p>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-background p-3.5 space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[11px] text-muted-foreground font-semibold">Attestation & Legal Translation</span>
+                      <span className="font-black text-foreground text-sm">৳{oneTimeAttestation.toLocaleString()}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">Board + MoE + MoFA + Italian Embassy translation</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Summary Forecast & DSU Offset & Regional Comparison */}
+            <div className="lg:col-span-5 space-y-6">
+              {/* Comprehensive Summary Box */}
+              <div className="rounded-3xl border border-border/80 bg-gradient-to-br from-card to-muted/40 p-6 shadow-sm space-y-5">
+                <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                  <h3 className="text-sm font-black text-foreground uppercase tracking-wide">
+                    Budget Summary & Forecast
+                  </h3>
+                  <span className="text-[10px] font-bold text-muted-foreground">
+                    For {student.name}
+                  </span>
+                </div>
+
+                <div className="space-y-3.5">
+                  <div className="flex justify-between items-baseline border-b border-border/50 pb-2.5">
+                    <span className="text-xs text-muted-foreground font-medium">Estimated Monthly Living:</span>
+                    <div className="text-right">
+                      <span className="text-lg font-black text-foreground">
+                        €{monthlyRent + monthlyFood + monthlyTransport + monthlyMisc}
+                      </span>
+                      <p className="text-[10px] text-muted-foreground">
+                        ≈ ৳{((monthlyRent + monthlyFood + monthlyTransport + monthlyMisc) * 130).toLocaleString()} BDT
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-baseline border-b border-border/50 pb-2.5">
+                    <span className="text-xs text-muted-foreground font-medium">Total Pre-Departure Costs:</span>
+                    <div className="text-right">
+                      <span className="text-base font-extrabold text-foreground">
+                        €{oneTimeVisa + oneTimeFlight + oneTimeCimea} + ৳{oneTimeAttestation.toLocaleString()}
+                      </span>
+                      <p className="text-[10px] text-muted-foreground">
+                        ≈ ৳{((oneTimeVisa + oneTimeFlight + oneTimeCimea) * 130 + oneTimeAttestation).toLocaleString()} BDT
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-baseline border-b border-border/50 pb-2.5">
+                    <span className="text-xs text-muted-foreground font-medium">1st Year Living (12 Months):</span>
+                    <div className="text-right">
+                      <span className="text-base font-extrabold text-foreground">
+                        €{(monthlyRent + monthlyFood + monthlyTransport + monthlyMisc) * 12}
+                      </span>
+                      <p className="text-[10px] text-muted-foreground">
+                        ≈ ৳{((monthlyRent + monthlyFood + monthlyTransport + monthlyMisc) * 12 * 130).toLocaleString()} BDT
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* DSU Full Scholarship Offset Highlight */}
+                  <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 p-4 space-y-2">
+                    <div className="flex items-center gap-2 font-black text-emerald-900 dark:text-emerald-200 text-xs">
+                      <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>DSU Scholarship Coverage Breakdown</span>
+                    </div>
+                    <ul className="text-[11px] text-emerald-800 dark:text-emerald-300 space-y-1.5 leading-relaxed pl-1">
+                      <li>• <strong>100% Tuition Fee Waiver:</strong> €0 university tuition.</li>
+                      <li>• <strong>Annual Cash Grant:</strong> €7,500 to €8,500 paid in 2 installments.</li>
+                      <li>• <strong>Free University Meals:</strong> 1 to 2 meals daily at canteen.</li>
+                      <li className="pt-1 font-bold text-emerald-950 dark:text-emerald-100 border-t border-emerald-300/50">
+                        👉 Net Out-of-Pocket Living Cost: <strong>€0/month!</strong>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveExpenseBudget}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground py-3 text-xs font-black shadow-soft transition btn-interactive"
+                  >
+                    <Check className="h-4 w-4" />
+                    <span>Save My Expense Budget to Profile</span>
+                  </button>
+                  {student.savedExpenseBudget && (
+                    <p className="text-[10px] text-center text-muted-foreground mt-2">
+                      Last saved on: {student.savedExpenseBudget.updatedAt}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Regional Italian Living Costs Guide */}
+              <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm space-y-3.5">
+                <h4 className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-primary" />
+                  <span>Regional Italian Living Cost Benchmark</span>
+                </h4>
+
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-background">
+                    <div>
+                      <p className="font-bold text-foreground">Northern Italy</p>
+                      <p className="text-[10px] text-muted-foreground">Milan, Turin, Bologna, Padua, Pavia</p>
+                    </div>
+                    <span className="font-extrabold text-foreground">€650–€850 / mo</span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-background">
+                    <div>
+                      <p className="font-bold text-foreground">Central Italy</p>
+                      <p className="text-[10px] text-muted-foreground">Rome, Florence, Pisa, Perugia</p>
+                    </div>
+                    <span className="font-extrabold text-foreground">€550–€700 / mo</span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-background">
+                    <div>
+                      <p className="font-bold text-foreground">Southern Italy & Islands</p>
+                      <p className="text-[10px] text-muted-foreground">Naples, Bari, Messina, Palermo, Calabria</p>
+                    </div>
+                    <span className="font-extrabold text-emerald-600 dark:text-emerald-400 font-black">€400–€550 / mo</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Interactive Subject Detail Modal */}
       {selectedModalSubject && (
         <SubjectDetailModal
@@ -2039,6 +2441,14 @@ function StudentPortalPage() {
         <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-emerald-700 text-white px-5 py-3 text-xs font-bold shadow-xl animate-in fade-in-50 slide-in-from-bottom-5 flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4" />
           <span>Payment installment receipt recorded! Admissions desk will verify within 12 hours.</span>
+        </div>
+      )}
+
+      {/* Toast Feedback for Budget Saved */}
+      {budgetSavedToast && (
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-emerald-700 text-white px-5 py-3 text-xs font-bold shadow-xl animate-in fade-in-50 slide-in-from-bottom-5 flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4" />
+          <span>Personal living budget saved to your profile successfully!</span>
         </div>
       )}
 
@@ -2143,9 +2553,6 @@ function StudentPortalPage() {
           </div>
         </div>
       )}
-
-      {/* MORE PLATFORM TOOLS SECTION */}
-      <MorePlatformTools currentPath="/student" />
     </div>
   );
 }
