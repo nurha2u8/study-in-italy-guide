@@ -14,6 +14,7 @@ import {
 import fallbackCalls from "@/data/calls.json";
 import { CallCard } from "@/components/CallCard";
 import { SubjectDetailModal } from "@/components/SubjectDetailModal";
+import { MorePlatformTools } from "@/components/MorePlatformTools";
 import { universities, bySlug } from "@/data/universities";
 import { decodeHtmlEntities, type CallRow } from "@/lib/deadlines";
 import { BRAND } from "@/data/brand";
@@ -134,6 +135,17 @@ function StudentPortalPage() {
 
   // Document Upload State
   const [uploadDocName, setUploadDocName] = useState<Record<string, string>>({});
+
+  // Currency Toggle State (BDT or EUR)
+  const [currency, setCurrency] = useState<"BDT" | "EUR">("BDT");
+
+  // Payment Receipt Submission Modal State
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("bKash / Nagad");
+  const [paymentRef, setPaymentRef] = useState("");
+  const [paymentNotes, setPaymentNotes] = useState("");
+  const [paymentSuccessToast, setPaymentSuccessToast] = useState(false);
 
   // Subject Detail Modal Preview State
   const [selectedModalSubject, setSelectedModalSubject] = useState<{
@@ -398,6 +410,67 @@ function StudentPortalPage() {
     return activeDocumentsList.filter((d) => d.status === "Submitted" || d.status === "Verified").length;
   }, [activeDocumentsList]);
 
+  const formatMoney = (amountBdt: number) => {
+    if (currency === "BDT") {
+      return `৳${amountBdt.toLocaleString()}`;
+    }
+    return `€${Math.round(amountBdt / 135).toLocaleString()}`;
+  };
+
+  const handlePaymentSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!student) return;
+    const num = parseInt(paymentAmount.replace(/[^0-9]/g, ""), 10) || 0;
+    if (num <= 0) {
+      alert("Please enter a valid amount.");
+      return;
+    }
+
+    const newLog: StudentActivityLog = {
+      id: `log-${Date.now()}`,
+      title: `Payment Installment Submitted (৳${num.toLocaleString()})`,
+      description: `Payment submitted via ${paymentMethod}. Transaction / Slip Ref: ${paymentRef || "N/A"}. Note: ${paymentNotes || "Awaiting counselor verification"}`,
+      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+      category: "financial",
+    };
+
+    const updated: PaidStudent = {
+      ...student,
+      activityLogs: [newLog, ...(student.activityLogs || [])],
+    };
+
+    StudentStore.saveStudent(updated);
+    setStudent(updated);
+    setShowPaymentModal(false);
+    setPaymentAmount("");
+    setPaymentRef("");
+    setPaymentNotes("");
+    setPaymentSuccessToast(true);
+    setTimeout(() => setPaymentSuccessToast(false), 4500);
+  };
+
+  const journeySteps = useMemo(() => {
+    if (!student) return [];
+    const hasProfile = Boolean(student.academicBackground?.resultGpa && student.applicationEmail);
+    const hasUnis = (student.selectedUniversities?.length || 0) > 0;
+    const hasDocs = submittedDocsCount >= 3;
+    const hasCimea = Boolean(student.cimeaRequest && student.cimeaRequest.status !== "Not Requested");
+    const hasSubmissions = (student.universityCredentials || []).some(
+      (c) => c.status === "Submitted" || c.status === "Admitted" || c.status === "Under Evaluation"
+    );
+
+    return [
+      { id: 1, title: "1. About Me & Gmail", desc: "Profile & dedicated Gmail", done: hasProfile },
+      { id: 2, title: "2. University Select", desc: `${student.selectedUniversities?.length || 0} programmes chosen`, done: hasUnis },
+      { id: 3, title: "3. Submit Documents", desc: `${submittedDocsCount}/${activeDocumentsList.length} verified`, done: hasDocs },
+      { id: 4, title: "4. CIMEA Verification", desc: student.cimeaRequest?.status || "Not requested", done: hasCimea },
+      { id: 5, title: "5. Portal Submissions", desc: hasSubmissions ? "Active" : "Pending call", done: hasSubmissions },
+    ];
+  }, [student, submittedDocsCount, activeDocumentsList]);
+
+  const completedStepsCount = useMemo(() => journeySteps.filter((s) => s.done).length, [journeySteps]);
+  const progressPercentage = Math.round((completedStepsCount / 5) * 100);
+
   if (loading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
@@ -437,7 +510,7 @@ function StudentPortalPage() {
 
   // Enrolled Paid Student Logged-in View
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-28 lg:pb-16 space-y-6">
       {/* Top Student Header Card */}
       <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -448,10 +521,20 @@ function StudentPortalPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">{student.name}</h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 text-xs font-black">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(student.id, "student-id")}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 text-xs font-black transition cursor-pointer"
+                  title="Click to copy Student ID"
+                >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>{student.id}</span>
-                </span>
+                  {copiedKey === "student-id" ? (
+                    <Check className="h-3 w-3 text-emerald-700" />
+                  ) : (
+                    <Copy className="h-3 w-3 text-emerald-600 opacity-70" />
+                  )}
+                </button>
                 <span className="inline-flex items-center rounded-full bg-primary/10 text-primary border border-primary/20 px-2.5 py-0.5 text-xs font-bold">
                   🎓 {student.degreeLevel} Applicant · {student.targetYear}
                 </span>
@@ -489,13 +572,62 @@ function StudentPortalPage() {
           </div>
         </div>
 
+        {/* VISUAL ADMISSIONS JOURNEY PROGRESS PIPELINE */}
+        <div className="mt-6 rounded-2xl bg-muted/30 border border-border/70 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-foreground">
+                Admissions Journey & Intake Pipeline
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-muted-foreground">
+                Readiness: <strong className="text-primary font-black">{progressPercentage}%</strong> ({completedStepsCount}/5 Completed)
+              </span>
+              <div className="w-24 h-2 rounded-full bg-border overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all duration-500 rounded-full"
+                  style={{ width: `${progressPercentage}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+            {journeySteps.map((step) => (
+              <div
+                key={step.id}
+                className={`rounded-xl border p-2.5 text-xs transition-all ${
+                  step.done
+                    ? "border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200"
+                    : "border-border/80 bg-background/80 text-muted-foreground"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider">
+                    Step {step.id}
+                  </span>
+                  {step.done ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  ) : (
+                    <Clock className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+                  )}
+                </div>
+                <p className="font-bold text-foreground truncate text-[11px]">{step.title}</p>
+                <p className="text-[10px] text-muted-foreground truncate">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* OPTIONS MENU TABS (Requested Items 1 through 5 + Dashboard default) */}
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+        <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1 pt-4 border-t border-border/60 sm:flex-wrap">
           {/* Dashboard default */}
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "overview"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -509,7 +641,7 @@ function StudentPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab("university-select")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "university-select"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -526,7 +658,7 @@ function StudentPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab("deadlines")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "deadlines"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -543,7 +675,7 @@ function StudentPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "activity"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -560,7 +692,7 @@ function StudentPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab("profile")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "profile"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -574,7 +706,7 @@ function StudentPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab("documents")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "documents"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -591,7 +723,7 @@ function StudentPortalPage() {
           <button
             type="button"
             onClick={() => setActiveTab("credentials")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "credentials"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -613,13 +745,34 @@ function StudentPortalPage() {
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           {/* Financial Summary 4-Column Cards */}
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-extrabold uppercase tracking-wider text-muted-foreground">
-                Financial Fee Tracking & Payments
-              </h2>
-              <span className="text-xs text-muted-foreground font-semibold">
-                Currency: <strong className="text-foreground">{student.financials.currency}</strong>
-              </span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-base font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Financial Fee Tracking & Payments
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  100% Transparent installment ledger. Currency: <strong className="text-foreground">{currency}</strong> (1 EUR ≈ ৳135)
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrency(currency === "BDT" ? "EUR" : "BDT")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted shadow-2xs transition btn-interactive"
+                >
+                  <Coins className="h-3.5 w-3.5 text-primary" />
+                  <span>View in {currency === "BDT" ? "EUR (€)" : "BDT (৳)"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPaymentModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-1.5 text-xs font-bold shadow-2xs transition btn-interactive"
+                >
+                  <Wallet className="h-3.5 w-3.5" />
+                  <span>Submit Payment Receipt</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -627,7 +780,7 @@ function StudentPortalPage() {
               <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs">
                 <p className="text-xs font-bold text-muted-foreground">Total Service Fee</p>
                 <p className="mt-2 text-2xl font-black text-foreground">
-                  ৳{student.financials.totalServiceFee.toLocaleString()}
+                  {formatMoney(student.financials.totalServiceFee)}
                 </p>
                 <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground font-semibold">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
@@ -644,7 +797,7 @@ function StudentPortalPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-2xl font-black text-emerald-800">
-                  ৳{student.financials.totalPaid.toLocaleString()}
+                  {formatMoney(student.financials.totalPaid)}
                 </p>
                 <div className="mt-3 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
                   <span>Last paid: {student.financials.lastPaymentDate || "Verified"}</span>
@@ -655,7 +808,7 @@ function StudentPortalPage() {
               <div className="rounded-3xl border border-amber-300 bg-amber-50/50 p-5 shadow-xs">
                 <p className="text-xs font-bold text-amber-900">Total Due</p>
                 <p className="mt-2 text-2xl font-black text-amber-800">
-                  ৳{student.financials.totalDue.toLocaleString()}
+                  {formatMoney(student.financials.totalDue)}
                 </p>
                 <div className="mt-3 text-[11px] text-amber-700 font-semibold">
                   <span>Balance across remaining milestones</span>
@@ -671,7 +824,7 @@ function StudentPortalPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-2xl font-black text-rose-800">
-                  ৳{student.financials.currentDue.toLocaleString()}
+                  {formatMoney(student.financials.currentDue)}
                 </p>
                 <div className="mt-3 text-[11px] text-rose-700 font-semibold">
                   <span>Due for upcoming university call submission</span>
@@ -1880,6 +2033,119 @@ function StudentPortalPage() {
           universitySlugs={selectedModalSubject.unis}
         />
       )}
+
+      {/* Toast Feedback for Payment Submission */}
+      {paymentSuccessToast && (
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-emerald-700 text-white px-5 py-3 text-xs font-bold shadow-xl animate-in fade-in-50 slide-in-from-bottom-5 flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4" />
+          <span>Payment installment receipt recorded! Admissions desk will verify within 12 hours.</span>
+        </div>
+      )}
+
+      {/* Payment Receipt Submission Modal */}
+      {showPaymentModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+              <div className="flex items-center gap-2">
+                <Wallet className="h-4 w-4 text-primary" />
+                <h3 className="text-base font-bold text-foreground">Submit Payment Installment</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPaymentModal(false)}
+                className="text-muted-foreground hover:text-foreground text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handlePaymentSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">
+                  Payment Amount (BDT ৳)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={paymentAmount}
+                  onChange={(e) => setPaymentAmount(e.target.value)}
+                  placeholder="e.g. 10000"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">
+                  Payment Method
+                </label>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground font-semibold"
+                >
+                  <option value="bKash / Nagad">bKash / Nagad (Personal / Merchant)</option>
+                  <option value="Bank Transfer">Direct Bank Transfer / Wire</option>
+                  <option value="Cash / Office Deposit">Office Cash Payment</option>
+                  <option value="Wise / Flywire">Wise / International Transfer</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">
+                  Transaction ID / Slip Reference Number
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={paymentRef}
+                  onChange={(e) => setPaymentRef(e.target.value)}
+                  placeholder="e.g. 9B8X2017A or Bank Slip #"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1">
+                  Notes / Reference Details
+                </label>
+                <textarea
+                  rows={2}
+                  value={paymentNotes}
+                  onChange={(e) => setPaymentNotes(e.target.value)}
+                  placeholder="e.g. 2nd Installment for University application fees"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground"
+                />
+              </div>
+
+              <div className="rounded-2xl bg-muted/40 p-3 text-[11px] text-muted-foreground border border-border">
+                <p className="font-bold text-foreground mb-1">Official Payment Numbers:</p>
+                <p>• bKash / Nagad: <strong className="text-primary">01410005623</strong></p>
+                <p>• Admissions Help: Daily 10 AM – 10 PM</p>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPaymentModal(false)}
+                  className="rounded-full border border-border px-4 py-2 text-xs font-bold text-muted-foreground hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2 text-xs font-bold shadow-soft transition btn-interactive"
+                >
+                  Confirm & Submit Receipt
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MORE PLATFORM TOOLS SECTION */}
+      <MorePlatformTools currentPath="/student" />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { ScholarshipAdmin, ReviewAdmin } from "@/components/AdminExtras";
 import { ProgramVerificationAdmin } from "@/components/ProgramVerificationAdmin";
 import { ReportsAdmin } from "@/components/ProgramReports";
 import { ConsultationAdmin } from "@/components/Consultation";
+import { MorePlatformTools } from "@/components/MorePlatformTools";
 import { sortCalls, callStatus, STATUS_LABEL, type CallRow } from "@/lib/deadlines";
 import {
   StudentStore,
@@ -180,6 +181,40 @@ function AdminDashboard({
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<AdminTab>("students");
 
+  // Load reactive store data for top KPI stats
+  const [allStudents, setAllStudents] = useState<PaidStudent[]>([]);
+  const [allCoAdmins, setAllCoAdmins] = useState<CoAdminUser[]>([]);
+
+  useEffect(() => {
+    const loadData = () => {
+      setAllStudents(StudentStore.getStudents());
+      setAllCoAdmins(StudentStore.getCoAdmins());
+    };
+    loadData();
+    window.addEventListener("eb_store_updated", loadData);
+    return () => window.removeEventListener("eb_store_updated", loadData);
+  }, []);
+
+  const totalRevenue = useMemo(
+    () => allStudents.reduce((acc, s) => acc + (s.financials?.totalPaid || 0), 0),
+    [allStudents]
+  );
+  const totalReceivable = useMemo(
+    () => allStudents.reduce((acc, s) => acc + (s.financials?.totalDue || 0), 0),
+    [allStudents]
+  );
+  const totalPortals = useMemo(
+    () => allStudents.reduce((acc, s) => acc + (s.universityCredentials?.length || 0), 0),
+    [allStudents]
+  );
+  const pendingCimeaCount = useMemo(
+    () =>
+      allStudents.filter(
+        (s) => s.cimeaRequest?.status === "Requested" || s.cimeaRequest?.status === "Payment Pending"
+      ).length,
+    [allStudents]
+  );
+
   // Calls query for Deadlines tab
   const calls = useQuery({
     queryKey: ["admin-calls"],
@@ -187,7 +222,7 @@ function AdminDashboard({
   });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-28 lg:pb-16 space-y-6">
       {/* Top Header */}
       <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -221,12 +256,73 @@ function AdminDashboard({
           </div>
         </div>
 
+        {/* TOP KPI SUMMARY STRIP */}
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between text-muted-foreground mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider">Paid Students</span>
+              <GraduationCap className="h-3.5 w-3.5 text-primary" />
+            </div>
+            <p className="text-xl font-black text-foreground">{allStudents.length}</p>
+            <p className="text-[10px] text-emerald-600 font-bold mt-0.5">Enrolled Dossiers</p>
+          </div>
+
+          <div className="rounded-2xl border border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30 p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-300 mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider">Total Revenue</span>
+              <Coins className="h-3.5 w-3.5" />
+            </div>
+            <p className="text-xl font-black text-emerald-700 dark:text-emerald-300">
+              ৳{totalRevenue.toLocaleString()}
+            </p>
+            <p className="text-[10px] text-emerald-700/80 font-bold mt-0.5">Collected Installments</p>
+          </div>
+
+          <div className="rounded-2xl border border-amber-300 bg-amber-50/50 dark:bg-amber-950/30 p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between text-amber-900 dark:text-amber-300 mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider">Receivables</span>
+              <Clock className="h-3.5 w-3.5" />
+            </div>
+            <p className="text-xl font-black text-amber-800 dark:text-amber-300">
+              ৳{totalReceivable.toLocaleString()}
+            </p>
+            <p className="text-[10px] text-amber-700 font-bold mt-0.5">Pending Installments</p>
+          </div>
+
+          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between text-muted-foreground mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider">Active Portals</span>
+              <Lock className="h-3.5 w-3.5 text-purple-600" />
+            </div>
+            <p className="text-xl font-black text-foreground">{totalPortals}</p>
+            <p className="text-[10px] text-purple-600 font-bold mt-0.5">Credentials in Vault</p>
+          </div>
+
+          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between text-muted-foreground mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider">CIMEA Actions</span>
+              <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+            </div>
+            <p className="text-xl font-black text-foreground">{pendingCimeaCount}</p>
+            <p className="text-[10px] text-amber-600 font-bold mt-0.5">Pending Review</p>
+          </div>
+
+          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between text-muted-foreground mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider">Staff Team</span>
+              <User className="h-3.5 w-3.5 text-blue-600" />
+            </div>
+            <p className="text-xl font-black text-foreground">{allCoAdmins.length}</p>
+            <p className="text-[10px] text-blue-600 font-bold mt-0.5">Counselors Active</p>
+          </div>
+        </div>
+
         {/* Tab Switcher */}
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+        <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1 pt-4 border-t border-border/60 sm:flex-wrap">
           <button
             type="button"
             onClick={() => setActiveTab("students")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "students"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -239,7 +335,7 @@ function AdminDashboard({
           <button
             type="button"
             onClick={() => setActiveTab("vault")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "vault"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -255,7 +351,7 @@ function AdminDashboard({
           <button
             type="button"
             onClick={() => setActiveTab("coadmins")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "coadmins"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -268,7 +364,7 @@ function AdminDashboard({
           <button
             type="button"
             onClick={() => setActiveTab("deadlines")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "deadlines"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -281,7 +377,7 @@ function AdminDashboard({
           <button
             type="button"
             onClick={() => setActiveTab("scholarships")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "scholarships"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -294,7 +390,7 @@ function AdminDashboard({
           <button
             type="button"
             onClick={() => setActiveTab("consultations")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition btn-interactive ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "consultations"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -326,6 +422,9 @@ function AdminDashboard({
           </div>
         )}
       </div>
+
+      {/* MORE PLATFORM TOOLS SECTION */}
+      <MorePlatformTools currentPath="/admin" />
     </div>
   );
 }
@@ -339,6 +438,20 @@ function PaidStudentsAdminView() {
   const [editingStudent, setEditingStudent] = useState<PaidStudent | null>(null);
   const [isNewStudent, setIsNewStudent] = useState(false);
   const [selectedStudentForDetails, setSelectedStudentForDetails] = useState<PaidStudent | null>(null);
+
+  // Password visibility & copy state
+  const [visiblePassMap, setVisiblePassMap] = useState<Record<string, boolean>>({});
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const togglePassVisibility = (id: string) => {
+    setVisiblePassMap((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleCopy = (text: string, key: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
 
   const loadStudents = () => {
     setStudents(StudentStore.getStudents());
@@ -517,6 +630,83 @@ function PaidStudentsAdminView() {
                 </div>
               </div>
 
+              {/* Dedicated Application Gmail & Password Card */}
+              <div className="mt-3 rounded-2xl border border-border/80 bg-background/80 p-3 text-xs space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <Mail className="h-3 w-3 text-primary" />
+                    <span>Dedicated Application Gmail</span>
+                  </span>
+                  {s.applicationEmail ? (
+                    <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.2 text-[9px] font-black">
+                      SUBMITTED
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.2 text-[9px] font-black">
+                      AWAITING STUDENT
+                    </span>
+                  )}
+                </div>
+                {s.applicationEmail ? (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono font-bold text-foreground truncate">{s.applicationEmail}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(s.applicationEmail, `email-${s.id}`)}
+                        className="p-1 hover:text-primary transition"
+                        title="Copy Application Gmail"
+                      >
+                        {copiedKey === `email-${s.id}` ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                      </button>
+                    </div>
+                    {s.applicationEmailPassword && (
+                      <div className="flex items-center justify-between gap-1 text-[11px] text-muted-foreground">
+                        <span className="font-mono">
+                          Pass: {visiblePassMap[s.id] ? s.applicationEmailPassword : "••••••••••••"}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => togglePassVisibility(s.id)}
+                            className="p-1 hover:text-foreground"
+                          >
+                            {visiblePassMap[s.id] ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(s.applicationEmailPassword, `pass-${s.id}`)}
+                            className="p-1 hover:text-primary"
+                            title="Copy Password"
+                          >
+                            {copiedKey === `pass-${s.id}` ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground italic">
+                    Student hasn't provided dedicated Gmail yet (Provided from student's "About Me" tab).
+                  </p>
+                )}
+              </div>
+
+              {/* CIMEA Verification Status */}
+              {s.cimeaRequest && s.cimeaRequest.status !== "Not Requested" && (
+                <div className="mt-2.5 flex items-center justify-between rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3 py-1.5 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+                    <span className="font-bold text-amber-900 dark:text-amber-300">
+                      CIMEA ({s.cimeaRequest.serviceType === "urgent" ? "Urgent €400" : "Normal €300"}):
+                    </span>
+                  </div>
+                  <span className="font-black text-amber-800 dark:text-amber-200">
+                    {s.cimeaRequest.status}
+                  </span>
+                </div>
+              )}
+
               {/* IELTS & Academic summary */}
               <div className="mt-3 text-xs space-y-1 text-muted-foreground">
                 <p>
@@ -532,14 +722,28 @@ function PaidStudentsAdminView() {
             </div>
 
             {/* Actions Bar */}
-            <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs">
-              <button
-                type="button"
-                onClick={() => setSelectedStudentForDetails(s)}
-                className="text-primary font-bold hover:underline"
-              >
-                Manage Credentials & Logs ({s.universityCredentials?.length || 0}) →
-              </button>
+            <div className="mt-4 pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedStudentForDetails(s)}
+                  className="text-primary font-bold hover:underline"
+                >
+                  Manage Credentials & Logs ({s.universityCredentials?.length || 0}) →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    StudentStore.saveStudentSession(s);
+                    window.location.href = "/student";
+                  }}
+                  className="text-emerald-700 font-bold hover:underline flex items-center gap-1"
+                  title="Switch session and preview Student Portal"
+                >
+                  <span>Portal View</span>
+                  <ExternalLink className="h-3 w-3" />
+                </button>
+              </div>
 
               <div className="flex items-center gap-2">
                 <button
@@ -1235,12 +1439,67 @@ function StudentCredentialsAndLogModal({
           </button>
         </div>
 
+        {/* QUICK ACCESS: DEDICATED APPLICATION GMAIL & PASSWORD BANNER */}
+        <div className="mt-3 rounded-2xl border border-primary/20 bg-primary/5 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold shadow-2xs">
+              <Mail className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                Dedicated Application Gmail (Provided by Student in About Me)
+              </p>
+              {student.applicationEmail ? (
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="font-mono font-bold text-foreground">{student.applicationEmail}</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(student.applicationEmail, "modal-gmail")}
+                    className="p-1 text-muted-foreground hover:text-primary transition"
+                    title="Copy Gmail"
+                  >
+                    {copiedKey === "modal-gmail" ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                  </button>
+                </div>
+              ) : (
+                <p className="text-amber-700 font-semibold mt-0.5">
+                  ⚠️ Awaiting student to submit dedicated Gmail in "About Me" section
+                </p>
+              )}
+            </div>
+          </div>
+
+          {student.applicationEmailPassword && (
+            <div className="flex items-center gap-2 rounded-xl bg-background border border-border px-3 py-1.5 self-start sm:self-center font-mono">
+              <span className="text-muted-foreground text-[10px] font-bold">Password:</span>
+              <span className="font-bold text-foreground">
+                {showGmailPass ? student.applicationEmailPassword : "••••••••••••"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowGmailPass(!showGmailPass)}
+                className="p-1 hover:text-foreground"
+              >
+                {showGmailPass ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => copyToClipboard(student.applicationEmailPassword, "modal-pass")}
+                className="p-1 hover:text-primary"
+                title="Copy Password"
+              >
+                {copiedKey === "modal-pass" ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+              </button>
+            </div>
+          )}
+        </div>
+
         {/* Sub-tab Navigation */}
-        <div className="mt-4 flex flex-wrap gap-2 border-b border-border/40 pb-3">
+        <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-3 border-b border-border/40 sm:flex-wrap">
           <button
             type="button"
             onClick={() => setActiveSubTab("credentials")}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 whitespace-nowrap ${
               activeSubTab === "credentials"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-muted text-muted-foreground hover:text-foreground"
@@ -1253,7 +1512,7 @@ function StudentCredentialsAndLogModal({
           <button
             type="button"
             onClick={() => setActiveSubTab("cimea")}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 whitespace-nowrap ${
               activeSubTab === "cimea"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-muted text-muted-foreground hover:text-foreground"
@@ -1277,7 +1536,7 @@ function StudentCredentialsAndLogModal({
           <button
             type="button"
             onClick={() => setActiveSubTab("documents")}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 whitespace-nowrap ${
               activeSubTab === "documents"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-muted text-muted-foreground hover:text-foreground"
@@ -1293,7 +1552,7 @@ function StudentCredentialsAndLogModal({
           <button
             type="button"
             onClick={() => setActiveSubTab("gmail")}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 whitespace-nowrap ${
               activeSubTab === "gmail"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-muted text-muted-foreground hover:text-foreground"
@@ -1306,7 +1565,7 @@ function StudentCredentialsAndLogModal({
           <button
             type="button"
             onClick={() => setActiveSubTab("logs")}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 whitespace-nowrap ${
               activeSubTab === "logs"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-muted text-muted-foreground hover:text-foreground"
@@ -1319,7 +1578,7 @@ function StudentCredentialsAndLogModal({
           <button
             type="button"
             onClick={() => setActiveSubTab("dossier")}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 whitespace-nowrap ${
               activeSubTab === "dossier"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-muted text-muted-foreground hover:text-foreground"
