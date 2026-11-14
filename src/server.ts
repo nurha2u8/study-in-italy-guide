@@ -121,7 +121,23 @@ export default {
     if (url.pathname === "/deadline" || url.pathname === "/deadline/") {
       return applySecurityHeaders(Response.redirect(new URL("/deadlines", request.url), 301));
     }
-    if (url.pathname === "/cents-tracker" || url.pathname === "/cents-tracker/") {
+    const centsAliases = [
+      "/cents",
+      "/cents/",
+      "/cents-track",
+      "/cents-track/",
+      "/cents-tracker",
+      "/cents-tracker/",
+      "/cents-seat",
+      "/cents-seat/",
+      "/tolc",
+      "/tolc/",
+      "/tolc-tracker",
+      "/tolc-tracker/",
+      "/tolc-seat-tracker",
+      "/tolc-seat-tracker/",
+    ];
+    if (centsAliases.includes(url.pathname)) {
       return applySecurityHeaders(Response.redirect(new URL("/cents-seat-tracker", request.url), 301));
     }
     const subjectAliases = [
