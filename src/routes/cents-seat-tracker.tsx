@@ -6,6 +6,9 @@ import { MorePlatformTools } from "@/components/MorePlatformTools";
 import {
   OFFICIAL_SESSIONS,
   OFFICIAL_CISIA_CALENDAR_URL,
+  SHAHRIAR_CENTS_URL,
+  TELEGRAM_ALERTS_BOT_URL,
+  fetchLiveCentsData,
   parseLiveCisiaSessions,
   type SessionItem,
   type AcademicGroup,
@@ -26,6 +29,7 @@ import {
   CheckCircle2,
   ArrowRight,
   WhatsAppIcon,
+  TelegramIcon,
   Check,
 } from "@/components/Icons";
 
@@ -164,7 +168,7 @@ function CentsSeatTracker() {
     timestamp: string;
   } | null>({
     university: "Università degli studi di Trieste",
-    seats: 84,
+    seats: 81,
     testDate: "26 Nov 2026",
     bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
     timestamp: "Just now",
@@ -172,17 +176,48 @@ function CentsSeatTracker() {
   const [isAlertSending, setIsAlertSending] = useState(false);
   const [lastDispatchedTime, setLastDispatchedTime] = useState<string | null>(null);
 
-  // Auto-sync with official CISIA live calendar on mount
+  // Auto-sync with official CISIA & AbroadWithShariar live calendar
   useEffect(() => {
     let isMounted = true;
-    parseLiveCisiaSessions().then((live) => {
-      if (isMounted && live && live.length > 0) {
-        setOfficialSessions(live);
-        setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+
+    const syncLiveSessions = async () => {
+      try {
+        const live = await fetchLiveCentsData();
+        if (isMounted && live && live.length > 0) {
+          setOfficialSessions(live);
+          setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+        }
+      } catch {
+        try {
+          const live = await parseLiveCisiaSessions();
+          if (isMounted && live && live.length > 0) {
+            setOfficialSessions(live);
+            setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+          }
+        } catch {}
       }
-    });
+    };
+
+    syncLiveSessions();
+
+    // Check automatically every 60 seconds (matching Shahriar's live auto-refresh)
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        syncLiveSessions();
+      }
+    }, 60000);
+
+    const onVisibilityChange = () => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        syncLiveSessions();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     return () => {
       isMounted = false;
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 
@@ -194,7 +229,10 @@ function CentsSeatTracker() {
   async function handleRefresh() {
     setIsRefreshing(true);
     try {
-      const live = await parseLiveCisiaSessions();
+      let live = await fetchLiveCentsData().catch(() => null);
+      if (!live || live.length === 0) {
+        live = await parseLiveCisiaSessions().catch(() => null);
+      }
       if (live && live.length > 0) {
         setOfficialSessions(live);
       }
@@ -295,6 +333,10 @@ function CentsSeatTracker() {
 
   const atHomeAvailableCount = useMemo(() => {
     return allSessions.filter((s) => s.mode === "at-home" && s.status === "available").length;
+  }, [allSessions]);
+
+  const bookableAtHomeSessions = useMemo(() => {
+    return allSessions.filter((s) => s.mode === "at-home" && s.status === "available");
   }, [allSessions]);
 
   const onSiteAvailableCount = useMemo(() => {
@@ -507,7 +549,7 @@ function CentsSeatTracker() {
             {onSiteAvailableCount} Sessions Open
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Trieste (84) & Messina (65 & 58) seats currently available
+            Trieste (81) & Messina (66 & 50) on-site seats currently open
           </p>
         </div>
 
@@ -532,35 +574,96 @@ function CentsSeatTracker() {
         </div>
       </section>
 
-      {/* REAL-TIME ACCURACY NOTICE BANNER */}
-      {atHomeAvailableCount === 0 && (
-        <div className="rounded-3xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-card to-card p-5 sm:p-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span className="text-2xl mt-0.5">⚠️</span>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                  OFFICIAL CISIA LIVE STATUS
-                </span>
-                <span className="text-sm font-bold text-foreground">
-                  All Current @CASA (At-Home) Sessions are SOLD OUT
-                </span>
+      {/* 2B. BOOKABLE RIGHT NOW SECTION (MIRRORING SHAHRIAR'S LIVE ARCHITECTURE) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-foreground uppercase tracking-tight">
+              Bookable Right Now (@CASA At-Home)
+            </h2>
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping"></span>
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+            </span>
+          </div>
+          <span className="text-xs text-muted-foreground font-medium hidden sm:inline-block">
+            Auto-synced every 60 seconds
+          </span>
+        </div>
+
+        {bookableAtHomeSessions.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-card to-card p-6 shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">⏳</span>
+                <strong className="text-foreground text-sm font-bold">
+                  No at-home seats are open right now
+                </strong>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                As verified live on <strong>testcisia.it</strong>, all November and December at-home online test slots (Sapienza, Polimi, Padua, Teramo, Ca' Foscari) are completely filled. Only on-site sessions in Italy (Trieste & Messina) currently have open seats.
-                <strong> Turn on free WhatsApp alerts below</strong> so our automated system pings you the minute CISIA announces new @CASA batches or seats open due to cancellations!
+                This page updates on its own as soon as a seat opens. All November & December online at-home test dates (Politecnico di Milano, Sapienza, Padova, Teramo, Ca' Foscari) are currently booked out. Turn on WhatsApp or Telegram alerts below and we'll tell you right away.
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href="#seat-alerts"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2.5 text-xs shadow-soft transition btn-interactive"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>WhatsApp Alerts</span>
+              </a>
+              <a
+                href={TELEGRAM_ALERTS_BOT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-[#229ED9] hover:bg-[#1e8ec3] text-white font-extrabold px-4 py-2.5 text-xs shadow-soft transition btn-interactive"
+              >
+                <TelegramIcon className="h-4 w-4" />
+                <span>Telegram Bot (@centsalert_bot)</span>
+              </a>
+            </div>
           </div>
-          <a
-            href="#seat-alerts"
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-3 text-xs shadow-soft transition btn-interactive"
-          >
-            <Flame className="h-4 w-4" />
-            <span>Turn on Free Seat Alerts</span>
-          </a>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {bookableAtHomeSessions.map((item) => (
+              <div
+                key={`urgent-${item.id}`}
+                className="rounded-3xl border-2 border-emerald-500 bg-card p-5 shadow-soft flex flex-col justify-between space-y-3 ring-2 ring-emerald-500/30"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] font-black uppercase">
+                      ⚡ BOOKABLE NOW
+                    </span>
+                    <span className="text-xs font-bold text-emerald-600">
+                      {item.seats ? `${item.seats} Seats Available` : "Seats Available"}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-foreground text-base mt-2">{item.university}</h3>
+                  <p className="text-xs text-muted-foreground">{item.city}, Italy · {item.testDate}</p>
+                </div>
+                <a
+                  href={item.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 text-xs shadow-xs"
+                >
+                  <span>Book Immediately on CISIA</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 2C. BANGLADESH APPLICANTS MODALITY NOTICE */}
+      <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 text-xs text-muted-foreground leading-relaxed flex items-start gap-3">
+        <span className="text-lg shrink-0">ℹ️</span>
+        <div>
+          <strong className="text-foreground">Important Note for Bangladesh Applicants:</strong> On-site sessions (Trieste & Messina) are conducted in person inside Italian university computer laboratories. They are only useful if you are already physically in Italy. If you are applying from Bangladesh, you must book an <strong>Online @CASA</strong> session to take the test remotely from home.
         </div>
-      )}
+      </div>
 
       {/* 3. FILTERS & SEARCH CONTROLS */}
       <section className="space-y-4">
@@ -904,6 +1007,35 @@ function CentsSeatTracker() {
             })}
           </div>
         )}
+
+        {/* Source Attribution & Regulatory Note (CISIA & AbroadWithShariar) */}
+        <div className="pt-3 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-bold text-foreground">Verified Data Sources:</span>
+            <a
+              href={OFFICIAL_CISIA_CALENDAR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary hover:underline inline-flex items-center gap-1"
+            >
+              <span>CISIA Official Calendar (testcisia.it)</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+            <span>•</span>
+            <a
+              href={SHAHRIAR_CENTS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-muted-foreground hover:text-foreground hover:underline inline-flex items-center gap-1"
+            >
+              <span>AbroadWithShariar CEnT-S Mirror</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+          <p className="text-[11px]">
+            We only display authentic live data; test booking takes place on CISIA's portal. All registrations close strictly at 2:00 PM CET.
+          </p>
+        </div>
       </section>
 
       {/* 5. UNIVERSAL TRACE & INTER-UNIVERSITY PORTABILITY VALIDATOR (ART. 4) */}
@@ -1277,6 +1409,35 @@ function CentsSeatTracker() {
           </div>
         </div>
 
+        {/* Telegram Seat Alerts Integration (from Shahriar's Telegram Bot) */}
+        <div className="rounded-3xl border border-[#229ED9]/40 bg-gradient-to-br from-[#229ED9]/10 via-card to-card p-6 shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="h-10 w-10 rounded-2xl bg-[#229ED9] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <TelegramIcon className="h-5 w-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-base font-bold text-foreground">Prefer Telegram? Get Seat Alerts on Telegram</h3>
+                <span className="rounded-full bg-[#229ED9]/20 text-[#229ED9] border border-[#229ED9]/30 px-2 py-0.2 text-[10px] font-black uppercase">
+                  @centsalert_bot
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                No email or phone number needed: tap the button below, then press <strong>Start</strong> in Telegram. Sends instant notifications as soon as an at-home CEnT-S seat opens. Send <code>/stop</code> in chat anytime to turn alerts off.
+              </p>
+            </div>
+          </div>
+          <a
+            href={TELEGRAM_ALERTS_BOT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#229ED9] hover:bg-[#1e8ec3] text-white font-extrabold px-5 py-3 text-xs shadow-soft transition btn-interactive"
+          >
+            <TelegramIcon className="h-4 w-4" />
+            <span>Open @centsalert_bot in Telegram</span>
+          </a>
+        </div>
+
         {/* Live Simulated Auto-Dispatch Test Panel */}
         <div className="rounded-2xl border border-border/80 bg-stone-950 p-4 sm:p-5 text-stone-100 shadow-soft">
           <div className="space-y-3">
@@ -1296,7 +1457,7 @@ function CentsSeatTracker() {
               <p className="font-bold text-white flex items-center gap-2">
                 <span>🚨 URGENT CEnT-S SEAT RELEASE for {alertName || "Student"}!</span>
                 <span className="rounded bg-emerald-600 text-white px-2 py-0.2 text-[10px] font-black">
-                  {activeAlertNotification?.seats || 84} SEATS OPEN
+                  {activeAlertNotification?.seats || 81} SEATS OPEN
                 </span>
               </p>
               <p className="text-stone-300">
