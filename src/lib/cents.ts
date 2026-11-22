@@ -1,5 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 
+/**
+ * LIVE CEnT-S (@CASA / at-home) data layer.
+ *
+ * Observed source behaviour (testcisia.it/calendario.php?tolc=cents&lingua=inglese):
+ *  - There is NO public JSON API. CISIA server-renders a <table id="calendario">
+ *    whose rows are MODALITÀ | UNIVERSITÀ | REGIONE | CITTÀ | FINE ISCRIZIONI |
+ *    POSTI | STATO | DATA TEST.
+ *  - MODALITÀ is either CENT@UNI (in-person in Italy) or CENT@CASA (remote/at-home).
+ *    Only CENT@CASA rows are relevant to international students testing from home.
+ *  - STATO values seen: "ISCRIZIONI CONCLUSE" (past), "POSTI DISPONIBILI"
+ *    (bookable, linked to login_sso.php), "POSTI ESAURITI" (sold out).
+ *  - New universities/dates simply appear as new rows, so parsing the live table
+ *    on every sync auto-publishes new sessions with no admin intervention.
+ *
+ * Secondary source: abroadwithshariar.com/wp-json/cst/v1/board returns HTML
+ * fragments in { top, tables }. Its main table is the at-home board; the
+ * <details> block holds in-person sessions and is deliberately ignored here.
+ */
+
 export type AcademicGroup = "STEM & Computer Science" | "Economics & Management" | "Pharmacy & Health";
 
 export interface SessionItem {
@@ -17,432 +36,332 @@ export interface SessionItem {
   seats: number | null;
   status: "available" | "full" | "closed";
   bookingUrl: string;
-  isCustom?: boolean;
 }
 
-export const OFFICIAL_CISIA_CALENDAR_URL = "https://testcisia.it/calendario.php?lingua=inglese&tolc=cents";
+export type CentsSource = "cisia" | "shariar" | "baseline";
+
+export interface CentsLiveResult {
+  sessions: SessionItem[];
+  source: CentsSource;
+  fetchedAt: string;
+}
+
+export const OFFICIAL_CISIA_CALENDAR_URL = "https://testcisia.it/calendario.php?tolc=cents&lingua=inglese";
 export const SHAHRIAR_CENTS_URL = "https://abroadwithshariar.com/cents-seat-tracker/";
 export const SHAHRIAR_CENTS_API_URL = "https://abroadwithshariar.com/wp-json/cst/v1/board";
 export const TELEGRAM_ALERTS_BOT_URL = "https://t.me/centsalert_bot?start=cents";
 
-/**
- * EXACT OFFICIAL CISIA & SHAHRIAR SYNCHRONIZED SESSIONS
- * Sourced directly from https://testcisia.it/calendario.php?lingua=inglese&tolc=cents
- * and https://abroadwithshariar.com/wp-json/cst/v1/board
- */
-export const OFFICIAL_SESSIONS: SessionItem[] = [
-  {
-    id: "cisia-1",
-    slug: "trieste",
-    university: "Università degli studi di Trieste",
-    city: "Trieste",
-    region: "Friuli-Venezia Giulia",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026 (2:00 PM CET)",
-    mode: "on-site",
-    seats: 81,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-2",
-    slug: "messina",
-    university: "Università degli studi di Messina",
-    city: "Messina",
-    region: "Sicilia",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026 (2:00 PM CET)",
-    mode: "on-site",
-    seats: 66,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-3",
-    slug: "sapienza",
-    university: "Sapienza Università di Roma",
-    city: "Roma",
-    region: "Lazio",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026 (2:00 PM CET)",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-4",
-    slug: "polimi",
-    university: "Politecnico di Milano",
-    city: "Milano",
-    region: "Lombardia",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026 (2:00 PM CET)",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-5",
-    slug: "padova",
-    university: "Università degli studi di Padova",
-    city: "Padova",
-    region: "Veneto",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026 (2:00 PM CET)",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-6",
-    slug: "teramo",
-    university: "Università degli studi di Teramo",
-    city: "Teramo",
-    region: "Abruzzo",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026 (2:00 PM CET)",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-7",
-    slug: "ca-foscari",
-    university: "Università Ca' Foscari Venezia",
-    city: "Venezia",
-    region: "Veneto",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "26 Nov 2026",
-    month: "Nov 2026",
-    regCloseDate: "20 Nov 2026 (2:00 PM CET)",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-8",
-    slug: "messina",
-    university: "Università degli studi di Messina",
-    city: "Messina",
-    region: "Sicilia",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "17 Dec 2026",
-    month: "Dec 2026",
-    regCloseDate: "11 Dec 2026 (2:00 PM CET)",
-    mode: "on-site",
-    seats: 50,
-    status: "available",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-9",
-    slug: "sapienza",
-    university: "Sapienza Università di Roma",
-    city: "Roma",
-    region: "Lazio",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "17 Dec 2026",
-    month: "Dec 2026",
-    regCloseDate: "11 Dec 2026 (2:00 PM CET)",
-    mode: "at-home",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-  {
-    id: "cisia-10",
-    slug: "polito",
-    university: "Politecnico di Torino",
-    city: "Torino",
-    region: "Piemonte",
-    testType: "CEnT-S",
-    academicGroup: "STEM & Computer Science",
-    testDate: "12 Jan 2027",
-    month: "Jan 2027",
-    regCloseDate: "06 Jan 2027 (2:00 PM CET)",
-    mode: "on-site",
-    seats: null,
-    status: "full",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-  },
-];
+const LIVE_TTL_MS = 2 * 60 * 1000;
+
+/** Stable across row reordering, so auto-discovery can diff new vs known sessions. */
+function stableId(prefix: string, parts: string[]): string {
+  const raw = parts.join("|");
+  let hash = 5381;
+  for (let i = 0; i < raw.length; i += 1) {
+    hash = ((hash << 5) + hash + raw.charCodeAt(i)) >>> 0;
+  }
+  return `${prefix}-${hash.toString(36)}`;
+}
+
+function decodeHtmlEntities(input: string): string {
+  const named: Record<string, string> = {
+    amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ",
+    rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", hellip: "…",
+    agrave: "à", eacute: "é", iacute: "í", ograve: "ò", ugrave: "ù",
+    Agrave: "À", Eacute: "É", Iacute: "Í", Ograve: "Ò", Ugrave: "Ù",
+  };
+  return input
+    .replace(/&#(\d+);/g, (_, d: string) => {
+      const code = parseInt(d, 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => {
+      const code = parseInt(h, 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&([a-z]+);/gi, (match, name: string) => named[name] ?? match);
+}
+
+function cleanText(fragment: string): string {
+  return decodeHtmlEntities(fragment.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+}
 
 function parseCisiaDate(str: string): { formatted: string; monthCluster: string } {
   const parts = str.trim().split("/");
   if (parts.length === 3) {
-    let day = parseInt(parts[0], 10);
-    let month = parseInt(parts[1], 10);
-    const year = parts[2];
+    let day = parseInt(parts[0] ?? "", 10);
+    let month = parseInt(parts[1] ?? "", 10);
+    const year = parts[2] ?? "";
     if (month > 12 && day <= 12) {
       const temp = day;
       day = month;
       month = temp;
     }
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const monthName = monthNames[month - 1] || "Nov";
-    return {
-      formatted: `${day} ${monthName} ${year}`,
-      monthCluster: `${monthName} ${year}`,
-    };
+    const monthName = monthNames[month - 1] ?? "Nov";
+    return { formatted: `${day} ${monthName} ${year}`, monthCluster: `${monthName} ${year}` };
   }
-  return { formatted: str, monthCluster: "Nov 2026" };
+  return { formatted: str.trim(), monthCluster: parseMonthFromDateStr(str) };
 }
 
-function normalizeUniversity(rawName: string): { name: string; slug: string } {
-  let name = rawName.replace(/['’]/g, "'").trim();
-  const lower = name.toLowerCase();
-  let slug = "generic-uni";
+function parseMonthFromDateStr(dateStr: string): string {
+  const parts = dateStr.trim().split(/\s+/);
+  if (parts.length >= 3) return `${parts[1] ?? ""} ${parts[2] ?? ""}`;
+  return "Nov 2026";
+}
 
-  if (lower.includes("sapienza") || lower.includes("rome")) {
-    name = "Sapienza Università di Roma";
-    slug = "sapienza";
-  } else if (lower.includes("politecnico di milano") || lower.includes("milan")) {
-    name = "Politecnico di Milano";
-    slug = "polimi";
-  } else if (lower.includes("padova") || lower.includes("padua")) {
-    name = "Università degli studi di Padova";
-    slug = "padova";
-  } else if (lower.includes("ca' foscari") || lower.includes("ca&#039; foscari") || lower.includes("venice") || lower.includes("venezia")) {
-    name = "Università Ca' Foscari Venezia";
-    slug = "ca-foscari";
-  } else if (lower.includes("teramo")) {
-    name = "Università degli studi di Teramo";
-    slug = "teramo";
-  } else if (lower.includes("trieste")) {
-    name = "Università degli studi di Trieste";
-    slug = "trieste";
-  } else if (lower.includes("messina")) {
-    name = "Università degli studi di Messina";
-    slug = "messina";
-  } else if (lower.includes("torino") || lower.includes("turin")) {
-    name = "Politecnico di Torino";
-    slug = "polito";
-  } else if (lower.includes("bologna")) {
-    name = "Università di Bologna";
-    slug = "bologna";
-  } else if (lower.includes("pavia")) {
-    name = "Università di Pavia";
-    slug = "pavia";
-  } else if (lower.includes("pisa")) {
-    name = "Università di Pisa";
-    slug = "pisa";
-  } else if (lower.includes("siena")) {
-    name = "Università di Siena";
-    slug = "siena";
-  } else {
-    slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  }
+function parseSeats(raw: string): number | null {
+  const value = parseInt(raw.replace(/[^\d-]/g, ""), 10);
+  return Number.isFinite(value) ? value : null;
+}
+
+function normaliseUniversity(rawName: string): { name: string; slug: string } {
+  const name = rawName.replace(/\s+/g, " ").trim();
+  const lower = name.toLowerCase();
+
+  let slug = "generic-uni";
+  if (lower.includes("sapienza") || lower.includes("università di roma")) slug = "sapienza";
+  else if (lower.includes("politecnico di milano")) slug = "polimi";
+  else if (lower.includes("padova") || lower.includes("padua")) slug = "padova";
+  else if (lower.includes("ca' foscari") || lower.includes("venezia")) slug = "ca-foscari";
+  else if (lower.includes("teramo")) slug = "teramo";
+  else if (lower.includes("trieste")) slug = "trieste";
+  else if (lower.includes("messina")) slug = "messina";
+  else if (lower.includes("politecnico di torino")) slug = "polito";
+  else if (lower.includes("bologna")) slug = "bologna";
+  else if (lower.includes("pavia")) slug = "pavia";
+  else if (lower.includes("pisa")) slug = "pisa";
+  else if (lower.includes("milano-bicocca")) slug = "milano-bicocca";
+  else if (lower.includes("bari")) slug = "bari";
+  else slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "generic-uni";
 
   return { name, slug };
 }
 
-function parseMonthFromDateStr(dateStr: string): string {
-  const parts = dateStr.split(" ");
-  if (parts.length >= 3) {
-    return `${parts[1]} ${parts[2]}`;
-  }
-  return "Nov 2026";
+function cityTitleCase(raw: string): string {
+  const city = raw.trim();
+  return city ? city.charAt(0).toUpperCase() + city.slice(1).toLowerCase() : "Italy";
 }
 
-/**
- * Parse sessions from Shahriar's cst/v1/board HTML payload
- */
+function buildSession(params: {
+  prefix: string;
+  university: string;
+  city: string;
+  region?: string;
+  testDateRaw: string;
+  regCloseRaw: string;
+  seatsRaw: string;
+  stateRaw: string;
+  mode: "at-home" | "on-site";
+}): SessionItem {
+  const { name, slug } = normaliseUniversity(params.university);
+  const state = params.stateRaw.toUpperCase();
+  const status: SessionItem["status"] = /DISPONIBILI|AVAILABLE|OPEN/.test(state)
+    ? "available"
+    : /CONCLUSE|CHIUS|SCADUT|CLOSED|END/.test(state)
+      ? "closed"
+      : "full";
+
+  const testDate = parseCisiaDate(params.testDateRaw);
+  const regClose = parseCisiaDate(params.regCloseRaw);
+  const city = cityTitleCase(params.city);
+
+  return {
+    id: stableId(params.prefix, [name, city, testDate.formatted, params.regCloseRaw]),
+    slug,
+    university: name,
+    city,
+    ...(params.region ? { region: params.region } : {}),
+    testType: "CEnT-S",
+    academicGroup: "STEM & Computer Science",
+    testDate: testDate.formatted,
+    month: testDate.monthCluster,
+    regCloseDate: `${regClose.formatted} (2:00 PM CET)`,
+    mode: params.mode,
+    seats: parseSeats(params.seatsRaw),
+    status,
+    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
+  };
+}
+
+/** Parse the official CISIA calendar, keeping ONLY CENT@CASA (remote) rows. */
+export function parseCisiaAtHomeSessions(html: string): SessionItem[] {
+  const tableMatch = html.match(/<table[^>]*\bid=["']calendario["'][^>]*>([\s\S]*?)<\/table>/i);
+  if (!tableMatch) return [];
+
+  const rows = (tableMatch[1] ?? "").match(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi) ?? [];
+  const parsed: SessionItem[] = [];
+  const seen = new Set<string>();
+
+  for (const row of rows) {
+    const cells = [...row.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((m) => cleanText(m[1] ?? ""));
+    if (cells.length < 8) continue;
+
+    const [modality = "", university = "", region = "", city = "", regEnd = "", places = "", state = "", testDate = ""] =
+      cells;
+    if (!/CASA/i.test(modality)) continue; // CENT@UNI rows are in-person only
+    if (!university || !testDate) continue;
+
+    const session = buildSession({
+      prefix: "cisia",
+      university,
+      city,
+      region,
+      testDateRaw: testDate,
+      regCloseRaw: regEnd,
+      seatsRaw: places,
+      stateRaw: state,
+      mode: "at-home",
+    });
+    if (!seen.has(session.id)) {
+      seen.add(session.id);
+      parsed.push(session);
+    }
+  }
+
+  return parsed;
+}
+
+/** Parse the Shariar mirror board. Only its at-home table is used. */
 export function parseShahriarBoardTables(tablesHtml: string): SessionItem[] {
+  const atHomeSection = tablesHtml.split(/<details\b[^>]*>/i)[0] ?? "";
+  const rows = atHomeSection.match(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi) ?? [];
+  const parsed: SessionItem[] = [];
+  const seen = new Set<string>();
+
+  for (const row of rows) {
+    const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => cleanText(m[1] ?? ""));
+    if (cells.length < 6) continue;
+    if (/university/i.test(cells[0] ?? "")) continue; // header row
+
+    const [university = "", city = "", testDate = "", regClose = "", seats = "", state = ""] = cells;
+    const session = buildSession({
+      prefix: "shariar",
+      university,
+      city,
+      testDateRaw: testDate,
+      regCloseRaw: regClose,
+      seatsRaw: seats,
+      stateRaw: state,
+      mode: "at-home",
+    });
+    if (!seen.has(session.id)) {
+      seen.add(session.id);
+      parsed.push(session);
+    }
+  }
+
+  return parsed;
+}
+
+/** Authoritative at-home baseline used only if every live source fails. */
+export const OFFICIAL_SESSIONS: SessionItem[] = [
+  ["Sapienza Università di Roma", "Roma", "26 Nov 2026", "20 Nov 2026 (2:00 PM CET)"],
+  ["Politecnico di Milano", "Milano", "26 Nov 2026", "20 Nov 2026 (2:00 PM CET)"],
+  ["Università degli studi di Padova", "Padova", "26 Nov 2026", "20 Nov 2026 (2:00 PM CET)"],
+  ["Università degli studi di Teramo", "Teramo", "26 Nov 2026", "20 Nov 2026 (2:00 PM CET)"],
+  ["Università Ca' Foscari Venezia", "Venezia", "26 Nov 2026", "20 Nov 2026 (2:00 PM CET)"],
+  ["Sapienza Università di Roma", "Roma", "17 Dec 2026", "11 Dec 2026 (2:00 PM CET)"],
+  ["Politecnico di Milano", "Milano", "17 Dec 2026", "11 Dec 2026 (2:00 PM CET)"],
+].map(([university, city, testDate, regClose]) =>
+  buildSession({
+    prefix: "cisia",
+    university: university!,
+    city: city!,
+    testDateRaw: testDate!,
+    regCloseRaw: regClose!,
+    seatsRaw: "0",
+    stateRaw: "ISCRIZIONI CONCLUSE",
+    mode: "at-home",
+  })
+);
+
+async function fetchWithTimeout(url: string, userAgent: string, timeoutMs = 7000): Promise<Response | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const parsed: SessionItem[] = [];
-
-    // Separate main table (at-home) and details table (on-site in Italy)
-    const detailsSplit = tablesHtml.split(/<details[^>]*>/i);
-    const atHomeSection = detailsSplit[0] || "";
-    const onSiteSection = detailsSplit[1] || "";
-
-    const parseSection = (htmlFragment: string, mode: "at-home" | "on-site") => {
-      const rows = htmlFragment.match(/<tr[^>]*>([\s\S]*?)<\/tr>/gi) || [];
-      rows.forEach((r, idx) => {
-        const cells = [...r.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) =>
-          m[1].replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&#039;/g, "'").trim()
-        );
-        if (cells.length >= 6) {
-          const uniRaw = cells[0];
-          const cityRaw = cells[1];
-          const testDateRaw = cells[2];
-          const regCloseRaw = cells[3];
-          const seatsRaw = cells[4];
-          const statusRaw = cells[5].toLowerCase();
-
-          const { name, slug } = normalizeUniversity(uniRaw);
-          const seatsNum = parseInt(seatsRaw, 10);
-          const seats = Number.isInteger(seatsNum) && !Number.isNaN(seatsNum) ? seatsNum : null;
-
-          const isAvailable = statusRaw.includes("available") || statusRaw.includes("open") || (seats !== null && seats > 0);
-          const isClosed = statusRaw.includes("closed") || statusRaw.includes("chius");
-          const status: "available" | "full" | "closed" = isAvailable ? "available" : isClosed ? "closed" : "full";
-
-          parsed.push({
-            id: `shariar-${mode}-${idx + 1}`,
-            slug,
-            university: name,
-            city: cityRaw ? cityRaw.charAt(0).toUpperCase() + cityRaw.slice(1).toLowerCase() : "Italy",
-            testType: "CEnT-S",
-            academicGroup: "STEM & Computer Science",
-            testDate: testDateRaw,
-            month: parseMonthFromDateStr(testDateRaw),
-            regCloseDate: `${regCloseRaw} (2:00 PM CET)`,
-            mode,
-            seats,
-            status,
-            bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-          });
-        }
-      });
-    };
-
-    if (atHomeSection) parseSection(atHomeSection, "at-home");
-    if (onSiteSection) parseSection(onSiteSection, "on-site");
-
-    return parsed.length > 0 ? parsed : [];
-  } catch (err) {
-    console.warn("Failed to parse Shahriar board tables:", err);
-    return [];
+    return await fetch(url, { signal: controller.signal, headers: { "User-Agent": userAgent } });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-/**
- * Fetch and parse real-time sessions directly from CISIA with AbroadWithShariar fallback
- */
-export async function parseLiveCisiaSessions(): Promise<SessionItem[]> {
-  // 1. First Attempt: Official CISIA Calendar
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-
-    const res = await fetch(OFFICIAL_CISIA_CALENDAR_URL, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      },
-    });
-    clearTimeout(timeout);
-
-    if (res.ok) {
-      const html = await res.text();
-      const tableMatch = html.match(/<table[^>]*id=["']calendario["'][^>]*>([\s\S]*?)<\/table>/i);
-      if (tableMatch) {
-        const rows = tableMatch[1].match(/<tr[^>]*>([\s\S]*?)<\/tr>/gi) || [];
-        if (rows.length > 1) {
-          const parsedSessions: SessionItem[] = [];
-
-          rows.slice(1).forEach((r, idx) => {
-            const cells = [...r.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((m) =>
-              m[1].replace(/<[^>]+>/g, "").trim()
-            );
-
-            if (cells.length >= 8) {
-              const modalityRaw = cells[0].toUpperCase();
-              const uniRaw = cells[1];
-              const regionRaw = cells[2];
-              const cityRaw = cells[3];
-              const regEndRaw = cells[4];
-              const placesRaw = cells[5];
-              const stateRaw = cells[6].toUpperCase();
-              const testDateRaw = cells[7];
-
-              const mode = modalityRaw.includes("CASA") ? "at-home" : "on-site";
-              const isAvailable = stateRaw.includes("DISPONIBILI") || stateRaw.includes("AVAILABLE");
-              const isClosed = stateRaw.includes("CHIUS") || stateRaw.includes("CLOSED");
-              const status: "available" | "full" | "closed" = isAvailable ? "available" : isClosed ? "closed" : "full";
-
-              const seatsNum = parseInt(placesRaw, 10);
-              const seats = Number.isInteger(seatsNum) && !Number.isNaN(seatsNum) ? seatsNum : null;
-
-              const { name, slug } = normalizeUniversity(uniRaw);
-              const testDateParsed = parseCisiaDate(testDateRaw);
-              const regCloseParsed = parseCisiaDate(regEndRaw);
-
-              parsedSessions.push({
-                id: `cisia-${idx + 1}`,
-                slug,
-                university: name,
-                city: cityRaw ? cityRaw.charAt(0).toUpperCase() + cityRaw.slice(1).toLowerCase() : "Italy",
-                region: regionRaw || undefined,
-                testType: "CEnT-S",
-                academicGroup: "STEM & Computer Science",
-                testDate: testDateParsed.formatted,
-                month: testDateParsed.monthCluster,
-                regCloseDate: `${regCloseParsed.formatted} (2:00 PM CET)`,
-                mode,
-                seats,
-                status,
-                bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-              });
-            }
-          });
-
-          if (parsedSessions.length > 0) return parsedSessions;
-        }
+async function loadLiveData(): Promise<CentsLiveResult> {
+  // 1. Official CISIA calendar (server-rendered HTML, no CORS involved).
+  const cisiaRes = await fetchWithTimeout(
+    OFFICIAL_CISIA_CALENDAR_URL,
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  );
+  if (cisiaRes?.ok) {
+    try {
+      const fromCisia = parseCisiaAtHomeSessions(await cisiaRes.text());
+      if (fromCisia.length > 0) {
+        return { sessions: fromCisia, source: "cisia", fetchedAt: new Date().toISOString() };
       }
+    } catch {
+      // Fall through to mirror.
     }
-  } catch (err) {
-    // CISIA fetch failed or timed out, proceed to fallback
   }
 
-  // 2. Second Attempt: AbroadWithShariar CEnT-S Board API
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-
-    const shariarRes = await fetch(SHAHRIAR_CENTS_API_URL, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) EuroBangla/2.0",
-      },
-    });
-    clearTimeout(timeout);
-
-    if (shariarRes.ok) {
-      const data = await shariarRes.json();
-      if (data && data.tables) {
-        const fromShariar = parseShahriarBoardTables(data.tables);
-        if (fromShariar.length > 0) return fromShariar;
+  // 2. Mirror API (HTML fragments inside JSON).
+  const mirrorRes = await fetchWithTimeout(SHAHRIAR_CENTS_API_URL, "Mozilla/5.0 EuroBangla/2.0");
+  if (mirrorRes?.ok) {
+    try {
+      const data = (await mirrorRes.json()) as { tables?: string };
+      const fromMirror = parseShahriarBoardTables(typeof data?.tables === "string" ? data.tables : "");
+      if (fromMirror.length > 0) {
+        return { sessions: fromMirror, source: "shariar", fetchedAt: new Date().toISOString() };
       }
+    } catch {
+      // Fall through to baseline.
     }
-  } catch (err) {
-    // Shariar fetch failed or timed out, proceed to baseline
   }
 
-  // 3. Fallback: Authoritative verified offline baseline
-  return OFFICIAL_SESSIONS;
+  // 3. Last-known-good baseline.
+  return { sessions: OFFICIAL_SESSIONS, source: "baseline", fetchedAt: new Date().toISOString() };
 }
 
-/**
- * TanStack Start Server Function for live CEnT-S data (bypasses browser CORS completely)
- */
-export const fetchLiveCentsData = createServerFn({ method: "GET" }).handler(async () => {
-  return await parseLiveCisiaSessions();
+type LiveCache = { data: CentsLiveResult; expiresAt: number };
+const CACHE_KEY = Symbol.for("eurobangla.cents.liveCache");
+const INFLIGHT_KEY = Symbol.for("eurobangla.cents.inflight");
+type CacheScope = typeof globalThis & {
+  [CACHE_KEY]?: LiveCache;
+  [INFLIGHT_KEY]?: Promise<CentsLiveResult> | null;
+};
+
+async function getLiveData(force: boolean): Promise<CentsLiveResult> {
+  const scope = globalThis as CacheScope;
+  const cached = scope[CACHE_KEY];
+  if (!force && cached && cached.expiresAt > Date.now()) return cached.data;
+
+  if (!force && scope[INFLIGHT_KEY]) return scope[INFLIGHT_KEY]!;
+
+  const request = loadLiveData()
+    .then((data) => {
+      scope[CACHE_KEY] = { data, expiresAt: Date.now() + LIVE_TTL_MS };
+      return data;
+    })
+    .finally(() => {
+      scope[INFLIGHT_KEY] = null;
+    });
+
+  scope[INFLIGHT_KEY] = request;
+  return request;
+}
+
+/** Cached read (shared across all visitors; refetches at most every 2 minutes). */
+export const fetchLiveCentsData = createServerFn({ method: "GET" }).handler(async (): Promise<CentsLiveResult> => {
+  return getLiveData(false);
 });
+
+/** Explicit refresh — bypasses the cache (manual Refresh button). */
+export const refreshLiveCentsData = createServerFn({ method: "POST" }).handler(async (): Promise<CentsLiveResult> => {
+  return getLiveData(true);
+});
+
+/** Backwards-compatible helper for callers that only need the session list. */
+export async function parseLiveCisiaSessions(): Promise<SessionItem[]> {
+  return (await getLiveData(false)).sessions;
+}

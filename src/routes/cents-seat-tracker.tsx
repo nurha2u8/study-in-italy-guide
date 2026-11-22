@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { BRAND } from "@/data/brand";
-import { getUniversityImage } from "@/data/university-images";
+import { getUniversityImage, UNIVERSITY_IMAGES } from "@/data/university-images";
 import { MorePlatformTools } from "@/components/MorePlatformTools";
 import {
   OFFICIAL_SESSIONS,
@@ -9,9 +9,8 @@ import {
   SHAHRIAR_CENTS_URL,
   TELEGRAM_ALERTS_BOT_URL,
   fetchLiveCentsData,
-  parseLiveCisiaSessions,
+  refreshLiveCentsData,
   type SessionItem,
-  type AcademicGroup,
 } from "@/lib/cents";
 import {
   Building2,
@@ -23,8 +22,6 @@ import {
   MapPin,
   Flame,
   ShieldCheck,
-  Plus,
-  Trash2,
   AlertCircle,
   CheckCircle2,
   ArrowRight,
@@ -85,44 +82,24 @@ const TARGET_FIELDS = [
 ];
 
 function CentsSeatTracker() {
-  const [filterMode, setFilterMode] = useState<"all" | "at-home" | "on-site">("all");
   const [filterMonth, setFilterMonth] = useState<string>("all");
-  const [filterGroup, setFilterGroup] = useState<string>("all");
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [lastSynced, setLastSynced] = useState<string>("Just now");
+  const [liveSource, setLiveSource] = useState<string>("cisia");
+  const [liveFetchedAt, setLiveFetchedAt] = useState<string | null>(null);
+  const [newSessionIds, setNewSessionIds] = useState<Set<string>>(new Set());
+  const [autoNotice, setAutoNotice] = useState<string | null>(null);
 
-  // Official sessions maintained from official live CISIA database
+  // Live @CASA sessions only. New universities/dates are published by the
+  // live parser automatically — no admin form and no manual card creation.
   const [officialSessions, setOfficialSessions] = useState<SessionItem[]>(OFFICIAL_SESSIONS);
-
-  // Dynamic user-added sessions stored in localStorage
-  const [dynamicSessions, setDynamicSessions] = useState<SessionItem[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("eb_cents_dynamic_sessions");
-        if (saved) return JSON.parse(saved);
-      } catch {}
-    }
-    return [];
-  });
-
-  // Modal state for adding a newly announced CISIA university session
-  const [showAddModal, setShowAddModal] = useState<boolean>(false);
-  const [newUniName, setNewUniName] = useState("");
-  const [newCity, setNewCity] = useState("");
-  const [newAcademicGroup, setNewAcademicGroup] = useState<AcademicGroup>("STEM & Computer Science");
-  const [newTestDate, setNewTestDate] = useState("");
-  const [newMonth, setNewMonth] = useState("Dec 2026");
-  const [newRegCloseDate, setNewRegCloseDate] = useState("");
-  const [newMode, setNewMode] = useState<"at-home" | "on-site">("at-home");
-  const [newSeats, setNewSeats] = useState<string>("25");
-  const [newBookingUrl, setNewBookingUrl] = useState(OFFICIAL_CISIA_CALENDAR_URL);
-  const [addedToast, setAddedToast] = useState<string | null>(null);
+  const seenIdsRef = useRef<Set<string>>(new Set());
 
   // Universal Portability Validator interactive states
-  const [validatorTargetUni, setValidatorTargetUni] = useState(TARGET_UNIVERSITIES[0].name);
-  const [validatorTargetField, setValidatorTargetField] = useState(TARGET_FIELDS[0].id);
+  const [validatorTargetUni, setValidatorTargetUni] = useState(TARGET_UNIVERSITIES[0]!.name);
+  const [validatorTargetField, setValidatorTargetField] = useState(TARGET_FIELDS[0]!.id);
 
   // Alert form state & subscriber management
   const [alertName, setAlertName] = useState(() => {
@@ -159,58 +136,70 @@ function CentsSeatTracker() {
     return false;
   });
 
-  // Active automated notification state
-  const [activeAlertNotification, setActiveAlertNotification] = useState<{
-    university: string;
-    seats: number;
-    testDate: string;
-    bookingUrl: string;
-    timestamp: string;
-  } | null>({
-    university: "Università degli studi di Trieste",
-    seats: 81,
-    testDate: "26 Nov 2026",
-    bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-    timestamp: "Just now",
-  });
+  // Alert preview follows the first live at-home session with open seats.
+  const openAtHomeSessions = officialSessions.filter((s) => s.status === "available");
+  const activeAlertNotification = openAtHomeSessions[0]
+    ? {
+        university: openAtHomeSessions[0].university,
+        seats: openAtHomeSessions[0].seats ?? 0,
+        testDate: openAtHomeSessions[0].testDate,
+        bookingUrl: openAtHomeSessions[0].bookingUrl,
+      }
+    : null;
   const [isAlertSending, setIsAlertSending] = useState(false);
   const [lastDispatchedTime, setLastDispatchedTime] = useState<string | null>(null);
 
-  // Auto-sync with official CISIA & AbroadWithShariar live calendar
+  // AUTO-DISCOVERY: read the official board, diff session IDs, publish new ones.
   useEffect(() => {
     let isMounted = true;
 
+    try {
+      const saved = localStorage.getItem("eb_cents_seen_sessions");
+      if (saved) seenIdsRef.current = new Set(JSON.parse(saved) as string[]);
+    } catch {}
+
     const syncLiveSessions = async () => {
       try {
-        const live = await fetchLiveCentsData();
-        if (isMounted && live && live.length > 0) {
-          setOfficialSessions(live);
-          setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+        const result = await fetchLiveCentsData();
+        const sessions = result.sessions;
+        if (!isMounted || sessions.length === 0) return;
+
+        const previous = seenIdsRef.current;
+        const fresh = previous.size === 0 ? [] : sessions.filter((s) => !previous.has(s.id));
+        seenIdsRef.current = new Set(sessions.map((s) => s.id));
+        try {
+          localStorage.setItem("eb_cents_seen_sessions", JSON.stringify([...seenIdsRef.current]));
+        } catch {}
+
+        setOfficialSessions(sessions);
+        setLiveSource(result.source);
+        setLiveFetchedAt(result.fetchedAt);
+        setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+
+        if (fresh.length > 0) {
+          setNewSessionIds(new Set(fresh.map((s) => s.id)));
+          setAutoNotice(
+            `🆕 Auto-detected ${fresh.length} new @CASA session${fresh.length > 1 ? "s" : ""}: ${fresh
+              .slice(0, 2)
+              .map((s) => s.university)
+              .join(", ")}${fresh.length > 2 ? "…" : ""}`
+          );
+          setTimeout(() => setNewSessionIds(new Set()), 30 * 60 * 1000);
+          setTimeout(() => setAutoNotice(null), 20000);
         }
       } catch {
-        try {
-          const live = await parseLiveCisiaSessions();
-          if (isMounted && live && live.length > 0) {
-            setOfficialSessions(live);
-            setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
-          }
-        } catch {}
+        // Keep the last good snapshot on screen; the next tick retries.
       }
     };
 
     syncLiveSessions();
 
-    // Check automatically every 60 seconds (matching Shahriar's live auto-refresh)
     const interval = setInterval(() => {
-      if (typeof document !== "undefined" && !document.hidden) {
-        syncLiveSessions();
-      }
+      if (typeof document !== "undefined" && !document.hidden) syncLiveSessions();
     }, 60000);
 
     const onVisibilityChange = () => {
-      if (typeof document !== "undefined" && !document.hidden) {
-        syncLiveSessions();
-      }
+      if (typeof document !== "undefined" && !document.hidden) syncLiveSessions();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -221,134 +210,78 @@ function CentsSeatTracker() {
     };
   }, []);
 
-  // Combine official verified sessions + user-added dynamic sessions
-  const allSessions = useMemo(() => {
-    return [...dynamicSessions, ...officialSessions];
-  }, [dynamicSessions, officialSessions]);
-
   async function handleRefresh() {
     setIsRefreshing(true);
     try {
-      let live = await fetchLiveCentsData().catch(() => null);
-      if (!live || live.length === 0) {
-        live = await parseLiveCisiaSessions().catch(() => null);
-      }
-      if (live && live.length > 0) {
-        setOfficialSessions(live);
+      const result = await refreshLiveCentsData();
+      if (result.sessions.length > 0) {
+        const previous = seenIdsRef.current;
+        const fresh = previous.size === 0 ? [] : result.sessions.filter((s) => !previous.has(s.id));
+        seenIdsRef.current = new Set(result.sessions.map((s) => s.id));
+        try {
+          localStorage.setItem("eb_cents_seen_sessions", JSON.stringify([...seenIdsRef.current]));
+        } catch {}
+        setOfficialSessions(result.sessions);
+        setLiveSource(result.source);
+        setLiveFetchedAt(result.fetchedAt);
+        if (fresh.length > 0) {
+          setNewSessionIds(new Set(fresh.map((s) => s.id)));
+          setAutoNotice(`🆕 Auto-detected ${fresh.length} new @CASA session(s)`);
+          setTimeout(() => setAutoNotice(null), 20000);
+        }
       }
       setLastSynced(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+    } catch {
+      // Refresh failure leaves the existing snapshot untouched.
     } finally {
       setIsRefreshing(false);
     }
   }
 
-  // Handle adding newly opened university session card
-  function handleAddSessionSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newUniName.trim()) {
-      alert("Please provide the university name.");
-      return;
-    }
-    if (!newTestDate.trim()) {
-      alert("Please specify the exam date.");
-      return;
-    }
-
-    const generatedSlug = newUniName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const seatsNum = newSeats.trim() !== "" ? parseInt(newSeats, 10) : null;
-
-    const newSessionItem: SessionItem = {
-      id: `custom-${Date.now()}`,
-      slug: generatedSlug,
-      university: newUniName.trim(),
-      city: newCity.trim() || "Italy",
-      testType: "CEnT-S",
-      academicGroup: newAcademicGroup,
-      testDate: newTestDate.trim(),
-      month: newMonth,
-      regCloseDate: newRegCloseDate.trim() || "See CISIA Call (2:00 PM CET)",
-      mode: newMode,
-      seats: Number.isNaN(seatsNum) ? null : seatsNum,
-      status: seatsNum === 0 ? "full" : "available",
-      bookingUrl: newBookingUrl.trim() || OFFICIAL_CISIA_CALENDAR_URL,
-      isCustom: true,
-    };
-
-    const updated = [newSessionItem, ...dynamicSessions];
-    setDynamicSessions(updated);
-    try {
-      localStorage.setItem("eb_cents_dynamic_sessions", JSON.stringify(updated));
-    } catch {}
-
-    // Reset form
-    setNewUniName("");
-    setNewCity("");
-    setNewTestDate("");
-    setNewRegCloseDate("");
-    setShowAddModal(false);
-
-    // Show confirmation toast
-    setAddedToast(`✨ Successfully published ${newSessionItem.university} CEnT-S session card!`);
-    setTimeout(() => setAddedToast(null), 5000);
-
-    // Update active notification alert for testing
-    if (newSessionItem.seats && newSessionItem.seats > 0) {
-      setActiveAlertNotification({
-        university: newSessionItem.university,
-        seats: newSessionItem.seats,
-        testDate: newSessionItem.testDate,
-        bookingUrl: newSessionItem.bookingUrl,
-        timestamp: "Just now",
-      });
-    }
-  }
-
-  // Delete custom dynamic session card
-  function handleDeleteSession(id: string) {
-    const updated = dynamicSessions.filter((s) => s.id !== id);
-    setDynamicSessions(updated);
-    try {
-      localStorage.setItem("eb_cents_dynamic_sessions", JSON.stringify(updated));
-    } catch {}
-  }
+  const allSessions = officialSessions;
 
   const filtered = useMemo(() => {
     return allSessions.filter((s) => {
-      if (filterMode === "at-home" && s.mode !== "at-home") return false;
-      if (filterMode === "on-site" && s.mode !== "on-site") return false;
       if (filterMonth !== "all" && s.month !== filterMonth) return false;
-      if (filterGroup !== "all" && s.academicGroup !== filterGroup) return false;
       if (onlyAvailable && s.status !== "available") return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         return (
           s.university.toLowerCase().includes(q) ||
           s.city.toLowerCase().includes(q) ||
-          s.academicGroup.toLowerCase().includes(q)
+          (s.region ?? "").toLowerCase().includes(q)
         );
       }
       return true;
     });
-  }, [allSessions, filterMode, filterMonth, filterGroup, onlyAvailable, searchQuery]);
+  }, [allSessions, filterMonth, onlyAvailable, searchQuery]);
 
-  const atHomeAvailableCount = useMemo(() => {
-    return allSessions.filter((s) => s.mode === "at-home" && s.status === "available").length;
-  }, [allSessions]);
+  const availableMonths = useMemo(
+    () => ["all", ...Array.from(new Set(allSessions.map((s) => s.month)))],
+    [allSessions]
+  );
 
-  const bookableAtHomeSessions = useMemo(() => {
-    return allSessions.filter((s) => s.mode === "at-home" && s.status === "available");
-  }, [allSessions]);
+  const atHomeAvailableCount = useMemo(
+    () => allSessions.filter((s) => s.status === "available").length,
+    [allSessions]
+  );
 
-  const onSiteAvailableCount = useMemo(() => {
-    return allSessions.filter((s) => s.mode === "on-site" && s.status === "available").length;
-  }, [allSessions]);
+  const bookableAtHomeSessions = useMemo(
+    () => allSessions.filter((s) => s.status === "available"),
+    [allSessions]
+  );
 
-  const atHomeTotalCount = useMemo(() => {
-    return allSessions.filter((s) => s.mode === "at-home").length;
-  }, [allSessions]);
-
-  const onSiteTotalCount = useMemo(() => {
-    return allSessions.filter((s) => s.mode === "on-site").length;
+  // Newly listed universities join the portability validator automatically.
+  const validatorUniversities = useMemo(() => {
+    const merged = [...TARGET_UNIVERSITIES];
+    const known = new Set(merged.map((u) => u.slug));
+    for (const s of allSessions) {
+      if (!known.has(s.slug)) {
+        known.add(s.slug);
+        merged.push({ name: s.university, slug: s.slug, acceptedTests: ["CEnT-S"], minScore: "Check official bando" });
+      }
+    }
+    return merged;
   }, [allSessions]);
 
   function handleAlertSubmit(e: React.FormEvent) {
@@ -397,15 +330,15 @@ function CentsSeatTracker() {
   }
 
   function handleSendWhatsAppAlert() {
+    const alertData = activeAlertNotification;
+    if (!alertData) {
+      setAutoNotice("No at-home seats are open right now — alerts resume automatically when CISIA publishes one.");
+      setTimeout(() => setAutoNotice(null), 8000);
+      return;
+    }
+
     setIsAlertSending(true);
     const subscriberName = alertName.trim() || "Student";
-    const alertData = activeAlertNotification || {
-      university: "Università degli studi di Trieste",
-      seats: 84,
-      testDate: "26 Nov 2026",
-      bookingUrl: OFFICIAL_CISIA_CALENDAR_URL,
-      timestamp: "Just now",
-    };
 
     const alertMessage = encodeURIComponent(
       `🚨 *URGENT CEnT-S SEAT ALERT!* (Euro-Bangla Helpline: 01410005623)\n\n` +
@@ -428,20 +361,20 @@ function CentsSeatTracker() {
   }
 
   const currentSelectedField = useMemo(() => {
-    return TARGET_FIELDS.find((f) => f.id === validatorTargetField) || TARGET_FIELDS[0];
+    return TARGET_FIELDS.find((f) => f.id === validatorTargetField) ?? TARGET_FIELDS[0]!;
   }, [validatorTargetField]);
 
   const currentSelectedUni = useMemo(() => {
-    return TARGET_UNIVERSITIES.find((u) => u.name === validatorTargetUni) || TARGET_UNIVERSITIES[0];
-  }, [validatorTargetUni]);
+    return validatorUniversities.find((u) => u.name === validatorTargetUni) ?? validatorUniversities[0]!;
+  }, [validatorTargetUni, validatorUniversities]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12 space-y-10">
-      {/* Toast Notification when a new custom session card is created */}
-      {addedToast && (
-        <div className="fixed top-6 right-6 z-50 rounded-2xl bg-emerald-600 text-white px-5 py-3 shadow-2xl flex items-center gap-3 animate-bounce">
-          <Sparkles className="h-5 w-5" />
-          <span className="text-xs font-bold">{addedToast}</span>
+      {/* Auto-discovery toast: new CISIA @CASA sessions appear without admin action */}
+      {autoNotice && (
+        <div className="fixed top-6 right-6 z-50 max-w-sm rounded-2xl bg-emerald-600 text-white px-5 py-3 shadow-2xl flex items-start gap-3 animate-bounce">
+          <Sparkles className="h-5 w-5 shrink-0" />
+          <span className="text-xs font-bold leading-relaxed">{autoNotice}</span>
         </div>
       )}
 
@@ -461,8 +394,14 @@ function CentsSeatTracker() {
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-3 py-0.5 rounded-full border border-emerald-500/20">
                 Official CISIA CEnT-S English Calendar
               </span>
-              <span className="text-xs text-muted-foreground font-medium">
+              <span
+                className="text-xs text-muted-foreground font-medium"
+                title={liveFetchedAt ? `Source fetched at ${new Date(liveFetchedAt).toLocaleString("en-GB")}` : undefined}
+              >
                 Last checked: <strong>{lastSynced}</strong>
+                {liveSource !== "cisia" && (
+                  <span> · via {liveSource === "shariar" ? "mirror API" : "last-good snapshot"}</span>
+                )}
               </span>
             </div>
 
@@ -490,15 +429,6 @@ function CentsSeatTracker() {
 
           {/* Quick Action Buttons */}
           <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary text-primary-foreground px-5 py-3 text-xs font-extrabold shadow-soft transition hover:opacity-95 btn-interactive ring-2 ring-primary/40 ring-offset-2"
-            >
-              <Plus className="h-4 w-4" />
-              <span>+ Add Newly Announced CEnT-S Session</span>
-            </button>
-
             <button
               type="button"
               onClick={handleRefresh}
@@ -538,18 +468,18 @@ function CentsSeatTracker() {
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {atHomeAvailableCount > 0
-              ? "Take CEnT-S directly from your room in Bangladesh"
-              : "Nov & Dec @CASA slots booked out on CISIA. Turn on alert below"}
+              ? "Take CEnT-S remotely from home — book on CISIA now."
+              : `All ${allSessions.length} tracked at-home dates are closed or sold out. Turn on alerts below.`}
           </p>
         </div>
 
         <div className="group rounded-3xl border border-border/80 bg-card p-5 shadow-soft card-hover-lift transition-all">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">On-Site (In Italy) Open</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tracked @CASA Sessions</span>
           <p className="mt-2 text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-            {onSiteAvailableCount} Sessions Open
+            {allSessions.length} Sessions
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Trieste (81) & Messina (66 & 50) on-site seats currently open
+            Every at-home date published on the official calendar, auto-synced.
           </p>
         </div>
 
@@ -601,7 +531,7 @@ function CentsSeatTracker() {
                 </strong>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                This page updates on its own as soon as a seat opens. All November & December online at-home test dates (Politecnico di Milano, Sapienza, Padova, Teramo, Ca' Foscari) are currently booked out. Turn on WhatsApp or Telegram alerts below and we'll tell you right away.
+                This page updates on its own as soon as a seat opens. Every at-home (@CASA) date currently published by CISIA is closed or sold out. Turn on WhatsApp or Telegram alerts below and we'll tell you right away.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -661,59 +591,20 @@ function CentsSeatTracker() {
       <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 text-xs text-muted-foreground leading-relaxed flex items-start gap-3">
         <span className="text-lg shrink-0">ℹ️</span>
         <div>
-          <strong className="text-foreground">Important Note for Bangladesh Applicants:</strong> On-site sessions (Trieste & Messina) are conducted in person inside Italian university computer laboratories. They are only useful if you are already physically in Italy. If you are applying from Bangladesh, you must book an <strong>Online @CASA</strong> session to take the test remotely from home.
+          <strong className="text-foreground">Auto-tracking note:</strong> Only <strong>CENT@CASA</strong> (at-home) sessions are shown — these are the ones international students can take remotely. This page reads the official CISIA calendar and publishes newly listed universities, dates and seat changes automatically as soon as they appear, with no admin action required.
         </div>
       </div>
 
       {/* 3. FILTERS & SEARCH CONTROLS */}
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-4">
-          {/* Mode Selector */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setFilterMode("all")}
-              className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all flex items-center gap-2 btn-interactive ${
-                filterMode === "all"
-                  ? "bg-primary text-primary-foreground shadow-sm scale-102 font-black"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <span>⚡ All Official Sessions</span>
-              <span className="rounded-full bg-muted/70 px-1.5 py-0.2 text-[10px]">
-                {allSessions.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterMode("at-home")}
-              className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all flex items-center gap-1.5 btn-interactive ${
-                filterMode === "at-home"
-                  ? "bg-primary text-primary-foreground shadow-sm scale-102 font-black"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <span>🏠 Online @CASA</span>
-              <span className="rounded-full bg-muted/70 px-1.5 py-0.2 text-[10px]">
-                {atHomeTotalCount}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterMode("on-site")}
-              className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all flex items-center gap-1.5 btn-interactive ${
-                filterMode === "on-site"
-                  ? "bg-primary text-primary-foreground shadow-sm scale-102 font-black"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <span>🏛️ On-Site (In Italy)</span>
-              <span className="rounded-full bg-muted/70 px-1.5 py-0.2 text-[10px]">
-                {onSiteTotalCount}
-              </span>
-            </button>
+            <span className="rounded-2xl bg-blue-600/10 border border-blue-500/30 text-blue-700 dark:text-blue-300 px-4 py-2 text-xs font-extrabold">
+              🏠 Online @CASA — at-home only
+            </span>
+            <span className="rounded-full bg-muted/70 px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+              {allSessions.length} tracked
+            </span>
           </div>
 
           {/* Search & Open Seats Filter */}
@@ -746,7 +637,7 @@ function CentsSeatTracker() {
           <span className="font-bold text-muted-foreground mr-1 text-[11px] uppercase tracking-wider">
             Filter Month:
           </span>
-          {["all", "Nov 2026", "Dec 2026", "Jan 2027"].map((m) => (
+          {availableMonths.map((m) => (
             <button
               key={m}
               type="button"
@@ -764,20 +655,14 @@ function CentsSeatTracker() {
 
         <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
           <span>
-            Showing <strong>{filtered.length}</strong> of <strong>{allSessions.length}</strong> verified CISIA CEnT-S sessions
-            {dynamicSessions.length > 0 && ` (${dynamicSessions.length} user-added)`}
+            Showing <strong>{filtered.length}</strong> of <strong>{allSessions.length}</strong> live CISIA @CASA sessions
+            {newSessionIds.size > 0 && ` · ${newSessionIds.size} newly detected`}
           </span>
-          {(filterMode !== "all" ||
-            filterMonth !== "all" ||
-            filterGroup !== "all" ||
-            onlyAvailable ||
-            searchQuery) && (
+          {(filterMonth !== "all" || onlyAvailable || searchQuery) && (
             <button
               type="button"
               onClick={() => {
-                setFilterMode("all");
                 setFilterMonth("all");
-                setFilterGroup("all");
                 setOnlyAvailable(false);
                 setSearchQuery("");
               }}
@@ -802,22 +687,13 @@ function CentsSeatTracker() {
               <button
                 type="button"
                 onClick={() => {
-                  setFilterMode("all");
                   setFilterMonth("all");
-                  setFilterGroup("all");
                   setOnlyAvailable(false);
                   setSearchQuery("");
                 }}
                 className="rounded-full bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-2xs hover:bg-primary/90"
               >
                 Show All Sessions
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(true)}
-                className="rounded-full border border-border bg-card px-5 py-2 text-xs font-bold text-foreground shadow-2xs hover:bg-muted"
-              >
-                + Add Newly Opened Session
               </button>
             </div>
           </div>
@@ -838,11 +714,7 @@ function CentsSeatTracker() {
                 <div
                   key={item.id}
                   className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-card shadow-soft card-hover-lift transition-all ${
-                    item.isCustom
-                      ? "border-emerald-500/50 ring-1 ring-emerald-500/30"
-                      : isAvailable
-                      ? "border-emerald-500/60 ring-2 ring-emerald-500/20"
-                      : "border-border/80"
+                    isAvailable ? "border-emerald-500/60 ring-2 ring-emerald-500/20" : "border-border/80"
                   }`}
                 >
                   {/* Top Campus Thumbnail Banner with Badges */}
@@ -850,6 +722,8 @@ function CentsSeatTracker() {
                     <img
                       src={img.campusImage}
                       alt={img.alt}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src =
@@ -861,20 +735,14 @@ function CentsSeatTracker() {
                     {/* Top Badges: Mode & Seat Status */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {item.mode === "at-home" ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-600/90 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
-                            <span>🏠 Online @CASA</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-stone-700/90 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
-                            <span>🏛️ In-Person (Italy)</span>
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-600/90 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
+                          🏠 Online @CASA
+                        </span>
 
-                        {item.isCustom && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[9px] font-black shadow-xs animate-pulse">
+                        {newSessionIds.has(item.id) && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[9px] font-black shadow-xs">
                             <Sparkles className="h-2.5 w-2.5" />
-                            <span>NEWLY ANNOUNCED</span>
+                            AUTO-DISCOVERED
                           </span>
                         )}
                       </div>
@@ -893,23 +761,6 @@ function CentsSeatTracker() {
                           <span className="inline-flex items-center rounded-full bg-stone-500 text-white px-2.5 py-0.5 text-[10px] font-bold">
                             Closed
                           </span>
-                        )}
-
-                        {item.isCustom && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              if (confirm(`Remove custom session for ${item.university}?`)) {
-                                handleDeleteSession(item.id);
-                              }
-                            }}
-                            title="Delete custom session"
-                            className="h-6 w-6 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center transition"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
                         )}
                       </div>
                     </div>
@@ -938,13 +789,24 @@ function CentsSeatTracker() {
                         </span>
                       </div>
 
-                      <Link
-                        to="/blog/$slug"
-                        params={{ slug: item.slug }}
-                        className="font-display text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1 block"
-                      >
-                        {item.university}
-                      </Link>
+                      {item.slug in UNIVERSITY_IMAGES ? (
+                        <Link
+                          to="/blog/$slug"
+                          params={{ slug: item.slug }}
+                          className="font-display text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1 block"
+                        >
+                          {item.university}
+                        </Link>
+                      ) : (
+                        <a
+                          href={item.bookingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-display text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1 block"
+                        >
+                          {item.university}
+                        </a>
+                      )}
                     </div>
 
                     {/* Date Information Box */}
@@ -1070,14 +932,17 @@ function CentsSeatTracker() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-foreground mb-1">1. Target University in Italy:</label>
+                <label htmlFor="validator-university" className="block font-bold text-foreground mb-1">
+                  1. Target University in Italy:
+                </label>
                 <select
+                  id="validator-university"
                   value={validatorTargetUni}
                   onChange={(e) => setValidatorTargetUni(e.target.value)}
                   className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
                 >
-                  {TARGET_UNIVERSITIES.map((u) => (
-                    <option key={u.name} value={u.name}>
+                  {validatorUniversities.map((u) => (
+                    <option key={u.slug} value={u.name}>
                       {u.name} (Accepted: CEnT-S)
                     </option>
                   ))}
@@ -1085,8 +950,11 @@ function CentsSeatTracker() {
               </div>
 
               <div>
-                <label className="block font-bold text-foreground mb-1">2. Target Degree Field / Discipline:</label>
+                <label htmlFor="validator-field" className="block font-bold text-foreground mb-1">
+                  2. Target Degree Field / Discipline:
+                </label>
                 <select
+                  id="validator-field"
                   value={validatorTargetField}
                   onChange={(e) => setValidatorTargetField(e.target.value)}
                   className="w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
@@ -1454,17 +1322,21 @@ function CentsSeatTracker() {
             </div>
 
             <div className="rounded-xl bg-[#0f1b13] border border-emerald-500/30 p-3.5 text-xs leading-relaxed space-y-1.5 font-mono text-stone-200">
-              <p className="font-bold text-white flex items-center gap-2">
-                <span>🚨 URGENT CEnT-S SEAT RELEASE for {alertName || "Student"}!</span>
+              <p className="font-bold text-white flex items-center gap-2 flex-wrap">
+                <span>
+                  {activeAlertNotification
+                    ? `🚨 URGENT CEnT-S SEAT RELEASE for ${alertName || "Student"}!`
+                    : "⏳ Waiting for the next open @CASA seat"}
+                </span>
                 <span className="rounded bg-emerald-600 text-white px-2 py-0.2 text-[10px] font-black">
-                  {activeAlertNotification?.seats || 81} SEATS OPEN
+                  {activeAlertNotification ? `${activeAlertNotification.seats || "Seats"} OPEN` : "NO OPEN SEATS"}
                 </span>
               </p>
               <p className="text-stone-300">
-                • <strong>University:</strong> {activeAlertNotification?.university || "Università degli studi di Trieste"}<br />
-                • <strong>Exam Date:</strong> {activeAlertNotification?.testDate || "26 Nov 2026"} (Mode: On-Site)<br />
+                • <strong>University:</strong> {activeAlertNotification?.university ?? "Awaiting CISIA announcement"}<br />
+                • <strong>Exam Date:</strong> {activeAlertNotification?.testDate ?? "To be published"} (Mode: Online @CASA)<br />
                 • <strong>Statutory Fee:</strong> €55.00 (~7,250 BDT)<br />
-                • <strong>Official Calendar:</strong> {activeAlertNotification?.bookingUrl || OFFICIAL_CISIA_CALENDAR_URL}
+                • <strong>Official Calendar:</strong> {activeAlertNotification?.bookingUrl ?? OFFICIAL_CISIA_CALENDAR_URL}
               </p>
               <p className="text-[11px] text-amber-300 font-sans font-medium pt-1">
                 ⚡ Note: Places fill up quickly. Book your session right now on CISIA!
@@ -1598,175 +1470,6 @@ function CentsSeatTracker() {
           </div>
         </div>
       </section>
-
-      {/* 9. MODAL: ADD NEWLY OPENED CISIA CEnT-S SESSION CARD */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-5 animate-scale-in">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <div>
-                <h3 className="text-lg font-black text-foreground">
-                  + Add Newly Announced CEnT-S Session
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Create a custom CEnT-S card that stays saved on your device.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="h-8 w-8 rounded-full border border-border bg-muted/60 text-muted-foreground hover:text-foreground flex items-center justify-center"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleAddSessionSubmit} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block font-bold text-foreground mb-1">
-                  University Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newUniName}
-                  onChange={(e) => setNewUniName(e.target.value)}
-                  placeholder="e.g. Politecnico di Bari"
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-foreground mb-1">City</label>
-                  <input
-                    type="text"
-                    value={newCity}
-                    onChange={(e) => setNewCity(e.target.value)}
-                    placeholder="e.g. Bari"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-foreground mb-1">Academic Group</label>
-                  <select
-                    value={newAcademicGroup}
-                    onChange={(e) => setNewAcademicGroup(e.target.value as AcademicGroup)}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                  >
-                    <option value="STEM & Computer Science">STEM & Computer Science</option>
-                    <option value="Economics & Management">Economics & Management</option>
-                    <option value="Pharmacy & Health">Pharmacy & Health</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-foreground mb-1">Exam Mode</label>
-                  <select
-                    value={newMode}
-                    onChange={(e) => setNewMode(e.target.value as any)}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                  >
-                    <option value="at-home">🏠 Online @CASA (At-Home)</option>
-                    <option value="on-site">🏛️ On-Site (Campus in Italy)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-foreground mb-1">Month Cluster</label>
-                  <select
-                    value={newMonth}
-                    onChange={(e) => setNewMonth(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                  >
-                    <option value="Nov 2026">Nov 2026</option>
-                    <option value="Dec 2026">Dec 2026</option>
-                    <option value="Jan 2027">Jan 2027</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-foreground mb-1">Exam Date *</label>
-                  <input
-                    type="text"
-                    required
-                    value={newTestDate}
-                    onChange={(e) => setNewTestDate(e.target.value)}
-                    placeholder="e.g. 18 Dec 2026"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-foreground mb-1">Registration Closes</label>
-                  <input
-                    type="text"
-                    value={newRegCloseDate}
-                    onChange={(e) => setNewRegCloseDate(e.target.value)}
-                    placeholder="e.g. 12 Dec 2026 (2:00 PM CET)"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-foreground mb-1">Seats Count</label>
-                  <input
-                    type="number"
-                    value={newSeats}
-                    onChange={(e) => setNewSeats(e.target.value)}
-                    placeholder="e.g. 25 (0 for full)"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-foreground mb-1">Statutory Fee</label>
-                  <input
-                    type="text"
-                    disabled
-                    value="€55.00 (Fixed CISIA)"
-                    className="w-full rounded-xl border border-border bg-muted/40 px-3 py-2 text-muted-foreground font-bold"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-foreground mb-1">Booking Link</label>
-                <input
-                  type="url"
-                  value={newBookingUrl}
-                  onChange={(e) => setNewBookingUrl(e.target.value)}
-                  placeholder={OFFICIAL_CISIA_CALENDAR_URL}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground focus:ring-1 focus:ring-primary"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2 border-t border-border/60">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="rounded-xl border border-border px-4 py-2 font-bold text-muted-foreground hover:bg-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-xl bg-primary text-primary-foreground px-5 py-2 font-extrabold hover:bg-primary/90 shadow-sm"
-                >
-                  Publish CEnT-S Card
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* 10. REUSABLE BOTTOM PLATFORM DIRECTORY */}
       <MorePlatformTools currentPath="/cents-seat-tracker" />
