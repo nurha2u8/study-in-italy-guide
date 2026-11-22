@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, useMemo, useEffect } from "react";
-import { callsQuery } from "@/lib/calls";
+import { callsQuery, callsSyncMetaQuery } from "@/lib/calls";
 import {
   sortCalls,
   callStatus,
@@ -186,6 +186,7 @@ function ClosingSoonCard({ call }: { call: CallRow }) {
 
 export function Page() {
   const { data } = useSuspenseQuery(callsQuery);
+  const { data: syncMeta } = useQuery(callsSyncMetaQuery);
   const [q, setQ] = useState("");
   const [levelFilter, setLevelFilter] = useState<"all" | "bachelor" | "master" | "phd">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "open" | "upcoming" | "closed">("all");
@@ -333,6 +334,20 @@ export function Page() {
           </h1>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
             Verified intake tracker for Italian public universities. Check separate intake deadlines for Bachelor's and Master's programmes, application fees, official portal links, and embassy visa requirements.
+          </p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-emerald-700 dark:text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Auto-synced from AbroadWithShariar
+            </span>
+            <span>
+              {syncMeta?.count ?? allCalls.length} calls ·{" "}
+              {syncMeta?.source === "live" ? "live source" : "last-good snapshot"}
+              {syncMeta?.fetchedAt
+                ? ` · checked ${new Date(syncMeta.fetchedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
+                : ""}
+            </span>
+            <span className="text-muted-foreground/70">· refreshes every 5 minutes</span>
           </p>
         </div>
 
