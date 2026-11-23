@@ -16,6 +16,7 @@ import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as CitiesRouteImport } from './routes/cities'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as CostCalculatorRouteImport } from './routes/cost-calculator'
+import { Route as DeadlineRouteImport } from './routes/deadline'
 import { Route as DeadlinesRouteImport } from './routes/deadlines'
 import { Route as EligibilityRouteImport } from './routes/eligibility'
 import { Route as ErasmusRouteImport } from './routes/erasmus'
@@ -67,6 +68,11 @@ const ConsultationRoute = ConsultationRouteImport.update({
 const CostCalculatorRoute = CostCalculatorRouteImport.update({
   id: '/cost-calculator',
   path: '/cost-calculator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeadlineRoute = DeadlineRouteImport.update({
+  id: '/deadline',
+  path: '/deadline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeadlinesRoute = DeadlinesRouteImport.update({
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/cost-calculator': typeof CostCalculatorRoute
+  '/deadline': typeof DeadlineRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/cost-calculator': typeof CostCalculatorRoute
+  '/deadline': typeof DeadlineRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/cities': typeof CitiesRoute
   '/consultation': typeof ConsultationRoute
   '/cost-calculator': typeof CostCalculatorRoute
+  '/deadline': typeof DeadlineRoute
   '/deadlines': typeof DeadlinesRoute
   '/eligibility': typeof EligibilityRoute
   '/erasmus': typeof ErasmusRoute
@@ -244,6 +253,7 @@ export interface FileRouteTypes {
     | '/cities'
     | '/consultation'
     | '/cost-calculator'
+    | '/deadline'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/cities'
     | '/consultation'
     | '/cost-calculator'
+    | '/deadline'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -296,6 +307,7 @@ export interface FileRouteTypes {
     | '/cities'
     | '/consultation'
     | '/cost-calculator'
+    | '/deadline'
     | '/deadlines'
     | '/eligibility'
     | '/erasmus'
@@ -323,6 +335,7 @@ export interface RootRouteChildren {
   CitiesRoute: typeof CitiesRoute
   ConsultationRoute: typeof ConsultationRoute
   CostCalculatorRoute: typeof CostCalculatorRoute
+  DeadlineRoute: typeof DeadlineRoute
   DeadlinesRoute: typeof DeadlinesRoute
   EligibilityRoute: typeof EligibilityRoute
   ErasmusRoute: typeof ErasmusRoute
@@ -391,6 +404,13 @@ declare module '@tanstack/react-router' {
       path: '/cost-calculator'
       fullPath: '/cost-calculator'
       preLoaderRoute: typeof CostCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deadline': {
+      id: '/deadline'
+      path: '/deadline'
+      fullPath: '/deadline'
+      preLoaderRoute: typeof DeadlineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/deadlines': {
@@ -523,6 +543,7 @@ const rootRouteChildren: RootRouteChildren = {
   CitiesRoute: CitiesRoute,
   ConsultationRoute: ConsultationRoute,
   CostCalculatorRoute: CostCalculatorRoute,
+  DeadlineRoute: DeadlineRoute,
   DeadlinesRoute: DeadlinesRoute,
   EligibilityRoute: EligibilityRoute,
   ErasmusRoute: ErasmusRoute,

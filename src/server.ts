@@ -3,6 +3,8 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleBotApiRequest } from "./lib/bot-api";
+import { handleDeadlinesApiRequest } from "./lib/deadlines-api";
+import { getLiveCallData } from "./lib/aws-sync";
 import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./lib/request-security";
 import { setRuntimeEnv } from "./lib/server-env";
 
@@ -192,6 +194,12 @@ export default {
       return applySecurityHeaders(botResponse);
     }
 
+    // Direct High-Speed API Route: /api/deadlines (Live synced from abroadwithshariar.com)
+    if (url.pathname === "/api/deadlines" || url.pathname === "/api/deadlines/") {
+      const deadlinesResponse = await handleDeadlinesApiRequest(request, env, ctx);
+      return applySecurityHeaders(deadlinesResponse);
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
@@ -204,6 +212,16 @@ export default {
         headers: { "content-type": "text/html; charset=utf-8" },
       });
       return applySecurityHeaders(errorResponse);
+    }
+  },
+
+  // Cloudflare Cron Trigger: runs every 30 minutes
+  async scheduled(_controller: unknown, _env: unknown, ctx: any) {
+    console.log("[Cron Trigger] Automatically syncing deadlines exclusively from abroadwithshariar.com...");
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(getLiveCallData(true));
+    } else {
+      await getLiveCallData(true);
     }
   },
 };
