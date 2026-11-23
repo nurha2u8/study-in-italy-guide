@@ -255,10 +255,11 @@ function CentsSeatTracker() {
 
     setIsSubmittingAlert(true);
     try {
-      const res = await fetch(`${SEAT_ALERTS_API_URL}/register`, {
+      const res = await fetch("/api/seat-alerts/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          full_name: studentName,
           name: studentName,
           phone,
           email,
@@ -285,7 +286,11 @@ function CentsSeatTracker() {
 
       setAlertSubmitted(true);
     } catch (err: any) {
-      setAlertError(err?.message || "Failed to connect to helpline server. Please try again.");
+      const errorMsg =
+        err?.message === "Failed to fetch"
+          ? "Unable to reach the helpline server. Please check your connection and try again."
+          : (err?.message || "Failed to connect to helpline server. Please try again.");
+      setAlertError(errorMsg);
     } finally {
       setIsSubmittingAlert(false);
     }
@@ -294,7 +299,7 @@ function CentsSeatTracker() {
   async function handleUnsubscribe() {
     try {
       if (alertPhone.trim()) {
-        fetch(`${SEAT_ALERTS_API_URL}/register`, {
+        fetch("/api/seat-alerts/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ phone: alertPhone, action: "unsubscribe" }),

@@ -49,7 +49,7 @@ export interface CentsLiveResult {
 export const OFFICIAL_CISIA_CALENDAR_URL = "https://testcisia.it/calendario.php?tolc=cents&lingua=inglese";
 export const SHAHRIAR_CENTS_URL = "https://abroadwithshariar.com/cents-seat-tracker/";
 export const SHAHRIAR_CENTS_API_URL = "https://abroadwithshariar.com/wp-json/cst/v1/board";
-export const SEAT_ALERTS_API_URL = "https://whatsapp-automations-bot.nurha2u8.workers.dev/api/seat-alerts";
+export const SEAT_ALERTS_API_URL = "/api/seat-alerts";
 
 /**
  * Filter session list so any session that is Full Booked / Sold Out (seats <= 0),
