@@ -242,17 +242,13 @@ export function Page() {
     () => allCalls.filter((c) => c.level?.toLowerCase().includes("master")).length,
     [allCalls]
   );
-  const openCount = allCalls.filter((c) => (c.status || "").toLowerCase() === "open" || callStatus(c) === "open").length;
+  const openCount = allCalls.filter((c) => callStatus(c) === "open").length;
   const upcomingCount = allCalls.filter(
-    (c) =>
-      (c.status || "").toLowerCase() === "upcoming" ||
-      (c.status || "").toLowerCase() === "soon" ||
-      callStatus(c) === "upcoming" ||
-      callStatus(c) === "soon"
+    (c) => callStatus(c) === "upcoming" || callStatus(c) === "soon"
   ).length;
-  const closedCount = allCalls.filter((c) => (c.status || "").toLowerCase() === "closed" || callStatus(c) === "closed").length;
+  const closedCount = allCalls.filter((c) => callStatus(c) === "closed").length;
 
-  // Calls closing within 10 days (Padua 15-Nov, Pavia 18-Nov)
+  // Calls closing within 10 days
   const closingSoonList = useMemo(() => {
     return allCalls.filter((c) => isClosingSoon(c, 10));
   }, [allCalls]);
@@ -280,8 +276,8 @@ export function Page() {
         return false;
       }
 
-      // Status filter
-      const st = (c.status || "").toLowerCase() === "open" ? "open" : (c.status || "").toLowerCase() === "upcoming" ? "upcoming" : callStatus(c);
+      // Dynamic date-driven status filter
+      const st = callStatus(c);
       if (statusFilter === "open" && st !== "open") return false;
       if (statusFilter === "upcoming" && st !== "upcoming" && st !== "soon") return false;
       if (statusFilter === "closed" && st !== "closed") return false;

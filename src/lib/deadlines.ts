@@ -45,21 +45,36 @@ const day = (s: string) => new Date(s + "T00:00:00Z").getTime();
 const today = (now: Date) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
 export function callStatus(c: Partial<CallRow>, now = new Date()): CallStatus {
-  // If verified portal/registry status is explicitly provided (e.g. from AbroadWithShariar)
-  if (c.status) {
-    const s = String(c.status).toLowerCase().trim();
-    if (s === "open") return "open";
-    if (s === "upcoming") return "upcoming";
-    if (s === "soon" || s === "opening soon") return "soon";
-    if (s === "closed") return "closed";
+  const t = today(now);
+
+  // 1. If close_date is set and has passed, it is definitively closed.
+  if (c.close_date && day(c.close_date) < t) {
+    return "closed";
   }
 
-  const t = today(now);
-  if (c.close_date && day(c.close_date) < t) return "closed";
-  if (!c.open_date) return c.close_date ? "open" : "tba";
-  const o = day(c.open_date);
-  if (o <= t) return "open";
-  return o - t <= SOON_DAYS * 86400000 ? "soon" : "upcoming";
+  // 2. If explicitly marked closed in source data and no future close_date is given
+  if (String(c.status || "").toLowerCase().trim() === "closed" && (!c.close_date || day(c.close_date) < t)) {
+    return "closed";
+  }
+
+  // 3. If dates are TBA or missing
+  if (!c.open_date && !c.close_date) {
+    return "tba";
+  }
+  if (c.deadline_str && c.deadline_str.toUpperCase().includes("TBA") && !c.close_date) {
+    return "tba";
+  }
+
+  // 4. If open_date is in the future
+  if (c.open_date) {
+    const o = day(c.open_date);
+    if (o > t) {
+      return o - t <= SOON_DAYS * 86400000 ? "soon" : "upcoming";
+    }
+  }
+
+  // 5. If currently within open window
+  return "open";
 }
 
 const RANK: Record<CallStatus, number> = { open: 0, soon: 1, upcoming: 2, tba: 3, closed: 4 };
