@@ -129,6 +129,26 @@ function CentsSeatTracker() {
     }
     return false;
   });
+  const [alertFeedback, setAlertFeedback] = useState<{
+    whatsappSent?: boolean;
+    waLink?: string;
+    message?: string;
+  } | null>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("eb_cents_subscriber");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            whatsappSent: parsed.whatsappSent ?? true,
+            waLink: parsed.waLink,
+            message: parsed.message,
+          };
+        }
+      } catch {}
+    }
+    return null;
+  });
   const [isSubmittingAlert, setIsSubmittingAlert] = useState(false);
   const [alertError, setAlertError] = useState<string | null>(null);
   const [isAlertSending, setIsAlertSending] = useState(false);
@@ -266,10 +286,25 @@ function CentsSeatTracker() {
         }),
       });
 
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        message?: string;
+        whatsapp_sent?: boolean;
+        wa_sent?: boolean;
+        wa_link?: string;
+      };
+
       if (!res.ok || !data.ok) {
         throw new Error(data.error || "Failed to register for alerts. Please check your number and try again.");
       }
+
+      const whatsappSent = data.whatsapp_sent ?? data.wa_sent ?? true;
+      const waLink = data.wa_link || (whatsappSent ? undefined : "https://wa.me/8801410005623?text=START");
+      const message = data.message;
+      const feedback = { whatsappSent, waLink, message };
+
+      setAlertFeedback(feedback);
 
       try {
         localStorage.setItem(
@@ -280,6 +315,9 @@ function CentsSeatTracker() {
             email,
             registeredAt: new Date().toISOString(),
             status: "ACTIVE_ALERTS_ARMED",
+            whatsappSent,
+            waLink,
+            message,
           })
         );
       } catch {}
@@ -307,6 +345,7 @@ function CentsSeatTracker() {
       }
       localStorage.removeItem("eb_cents_subscriber");
     } catch {}
+    setAlertFeedback(null);
     setAlertSubmitted(false);
   }
 
@@ -442,41 +481,90 @@ function CentsSeatTracker() {
 
           <div>
             {alertSubmitted ? (
-              <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-5 text-emerald-950 dark:text-emerald-100 text-xs space-y-3 shadow-2xs">
-                <div className="flex items-start gap-2.5">
-                  <span className="text-lg">🔔</span>
-                  <div>
-                    <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
-                      Alerts are on! Instant confirmation sent to WhatsApp.
-                    </p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      Registered Member: <strong>{alertName || "Student"}</strong> • WhatsApp:{" "}
-                      <strong>{alertPhone || "01410005623"}</strong>
-                    </p>
-                    <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-400">
-                      ✓ Connected to official helpline (+880 1410-005623). Send <code>/stop</code> on WhatsApp anytime to cancel.
-                    </p>
+              alertFeedback?.whatsappSent === false ? (
+                <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-5 text-emerald-950 dark:text-emerald-100 text-xs space-y-3 shadow-2xs">
+                  <div className="flex items-start gap-2.5">
+                    <span className="text-xl">✅</span>
+                    <div className="space-y-1.5 flex-1">
+                      <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                        Registration saved! One-tap WhatsApp activation required:
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Registered Member: <strong>{alertName || "Student"}</strong> • WhatsApp:{" "}
+                        <strong>{alertPhone || "01410005623"}</strong>
+                      </p>
+                      <p className="text-[11px] text-foreground leading-relaxed">
+                        Meta requires first-time numbers to send a message to our business helpline first. Tap below to send <strong>START</strong> to <strong>+880 1410-005623</strong> so instant alerts reach you:
+                      </p>
+                      <div className="pt-1.5">
+                        <a
+                          href={alertFeedback.waLink || "https://wa.me/8801410005623?text=START"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 text-xs shadow-sm transition btn-interactive"
+                        >
+                          <WhatsAppIcon className="h-4 w-4" />
+                          <span>Open WhatsApp & Send START</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setAlertSubmitted(false)}
+                      className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
+                    >
+                      Edit details / Update number
+                    </button>
+                    <span>•</span>
+                    <button
+                      type="button"
+                      onClick={handleUnsubscribe}
+                      className="font-bold text-red-600 hover:underline"
+                    >
+                      Turn off alerts
+                    </button>
                   </div>
                 </div>
+              ) : (
+                <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-5 text-emerald-950 dark:text-emerald-100 text-xs space-y-3 shadow-2xs">
+                  <div className="flex items-start gap-2.5">
+                    <span className="text-lg">🔔</span>
+                    <div>
+                      <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                        Alerts are on! Instant confirmation sent to WhatsApp.
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        Registered Member: <strong>{alertName || "Student"}</strong> • WhatsApp:{" "}
+                        <strong>{alertPhone || "01410005623"}</strong>
+                      </p>
+                      <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-400">
+                        ✓ Connected to official helpline (+880 1410-005623). Send <code>/stop</code> on WhatsApp anytime to cancel.
+                      </p>
+                    </div>
+                  </div>
 
-                <div className="flex items-center gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
-                  <button
-                    type="button"
-                    onClick={() => setAlertSubmitted(false)}
-                    className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
-                  >
-                    Edit details / Update number
-                  </button>
-                  <span>•</span>
-                  <button
-                    type="button"
-                    onClick={handleUnsubscribe}
-                    className="font-bold text-red-600 hover:underline"
-                  >
-                    Turn off alerts
-                  </button>
+                  <div className="flex items-center gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setAlertSubmitted(false)}
+                      className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
+                    >
+                      Edit details / Update number
+                    </button>
+                    <span>•</span>
+                    <button
+                      type="button"
+                      onClick={handleUnsubscribe}
+                      className="font-bold text-red-600 hover:underline"
+                    >
+                      Turn off alerts
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )
             ) : (
               <form onSubmit={handleAlertSubmit} className="space-y-3 text-xs">
                 {alertError && (
