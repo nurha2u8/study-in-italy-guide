@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BRAND } from "@/data/brand";
+import { buildWhatsappUrl } from "@/lib/cms-store";
 import {
   WhatsAppIcon,
   GraduationCap,
@@ -17,7 +18,21 @@ import {
   ChevronDown,
 } from "@/components/Icons";
 
-export function HeroCtas({ openCount }: { openCount: number }) {
+export function HeroCtas({
+  openCount,
+  primaryCtaText,
+  secondaryCtaText,
+  whatsappNumber,
+}: {
+  openCount: number;
+  primaryCtaText?: string;
+  secondaryCtaText?: string;
+  whatsappNumber?: string;
+}) {
+  const waHref = buildWhatsappUrl(
+    whatsappNumber || BRAND.whatsapp,
+    "Hello! I am planning to study in Italy. Could you please evaluate my profile and guide me on admission and scholarships?"
+  );
   return (
     <>
       <div className="mt-8 flex flex-wrap gap-3.5">
@@ -26,17 +41,17 @@ export function HeroCtas({ openCount }: { openCount: number }) {
           className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-bold text-primary-foreground shadow-lg hover:bg-primary/90 transition-all btn-interactive"
         >
           <GraduationCap className="h-5 w-5" />
-          <span>Book Free Consultation</span>
+          <span>{primaryCtaText || "Book Free Consultation"}</span>
         </Link>
 
         <a
-          href={`${BRAND.whatsappUrl}?text=${encodeURIComponent("Hello! I am planning to study in Italy. Could you please evaluate my profile and guide me on admission and scholarships?")}`}
+          href={waHref}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-6 py-3.5 font-bold transition-all btn-interactive"
         >
           <WhatsAppIcon className="h-5 w-5 fill-current" />
-          <span>Chat on WhatsApp</span>
+          <span>{secondaryCtaText || "Chat on WhatsApp"}</span>
         </a>
 
         <Link

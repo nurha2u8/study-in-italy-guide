@@ -131,46 +131,7 @@
   }
 }
 
-@keyframes pulse-ring-primary {
-  0% {
-    transform: scale(0.96);
-    box-shadow: 0 0 0 0 oklch(0.56 0.15 38 / 0.55);
-  }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 12px oklch(0.56 0.15 38 / 0);
-  }
-  100% {
-    transform: scale(0.96);
-    box-shadow: 0 0 0 0 oklch(0.56 0.15 38 / 0);
-  }
-}
-
-@keyframes shimmer-sheen {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes live-ping {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  75%, 100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
 /* High-performance animation classes */
-.animate-float {
-  animation: float-subtle 4s ease-in-out infinite;
-}
-
 .animate-pulse-ring-wa {
   animation: pulse-ring-wa 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
@@ -278,12 +239,6 @@
 }
 .portal-brand-btn:active {
   transform: scale(0.97);
-}
-
-/* Cost Calculator & Hero Premium Animations */
-@keyframes pulse-subtle {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.02); opacity: 0.95; }
 }
 
 /* Card pulse and radar animation */

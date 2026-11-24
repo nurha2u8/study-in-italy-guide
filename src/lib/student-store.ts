@@ -948,7 +948,7 @@ export const StudentStore = {
     safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
   },
 
-  // Co-Admins
+  // Co-Admins (D1-backed via /api/portal/admin/staff with localStorage reactive cache)
   getCoAdmins(): CoAdminUser[] {
     const raw = safeGetItem(STORAGE_KEY_COADMINS);
     if (!raw) {
@@ -958,65 +958,64 @@ export const StudentStore = {
       return INITIAL_CO_ADMINS;
     }
     try {
-      return JSON.parse(raw) as CoAdminUser[];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as CoAdminUser[]) : INITIAL_CO_ADMINS;
     } catch {
       return INITIAL_CO_ADMINS;
     }
   },
 
-  saveCoAdmin(admin: CoAdminUser): void {
-    const admins = this.getCoAdmins();
-    const idx = admins.findIndex((a) => a.id === admin.id);
-    if (idx >= 0) {
-      admins[idx] = admin;
-    } else {
-      admins.push(admin);
-    }
-    safeSetItem(STORAGE_KEY_COADMINS, JSON.stringify(admins));
-  },
-
-  deleteCoAdmin(id: string): void {
-    const admins = this.getCoAdmins().filter((a) => a.id !== id);
-    safeSetItem(STORAGE_KEY_COADMINS, JSON.stringify(admins));
-  },
-
-  // Student Auth
-  getStudentSession(): PaidStudent | null {
-    const raw = safeGetItem(STORAGE_KEY_STUDENT_SESSION);
-    if (!raw) return null;
+  async syncStaffFromServer(): Promise<CoAdminUser[]> {
     try {
-      const parsed = JSON.parse(raw) as { studentId: string };
-      return this.getStudentById(parsed.studentId) || null;
+      const res = await fetch("/api/portal/admin/staff", { credentials: "include" });
+      if (res.ok) {
+        const data = (await res.json()) as { ok: boolean; staff?: CoAdminUser[] };
+        if (data.ok && Array.isArray(data.staff)) {
+          safeSetItem(STORAGE_KEY_COADMINS, JSON.stringify(data.staff));
+          return data.staff;
+        }
+      }
     } catch {
-      return null;
+      // Fallback to cached state
+    }
+    return this.getCoAdmins();
+  },
+
+  async saveCoAdmin(admin: CoAdminUser, isNew = false): Promise<{ ok: boolean; staff?: CoAdminUser; error?: string }> {
+    try {
+      const url = isNew
+        ? "/api/portal/admin/staff"
+        : `/api/portal/admin/staff/${encodeURIComponent(admin.id)}`;
+      const res = await fetch(url, {
+        method: isNew ? "POST" : "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(admin),
+      });
+      const data = (await res.json()) as { ok: boolean; staff?: CoAdminUser; error?: string };
+      if (data.ok) {
+        await this.syncStaffFromServer();
+      }
+      return data;
+    } catch (err: any) {
+      return { ok: false, error: err?.message || "Network error saving staff account" };
     }
   },
 
-  studentLogin(emailOrId: string, password: string): { success: boolean; student?: PaidStudent; error?: string } {
-    const clean = emailOrId.trim().toLowerCase();
-    const student = this.getStudents().find(
-      (s) => s.email.toLowerCase() === clean || s.id.toLowerCase() === clean
-    );
-    if (!student) {
-      return { success: false, error: "Student ID or Email not found in registered paid student records." };
+  async deleteCoAdmin(id: string): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const res = await fetch(`/api/portal/admin/staff/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const data = (await res.json()) as { ok: boolean; error?: string };
+      if (data.ok) {
+        await this.syncStaffFromServer();
+      }
+      return data;
+    } catch (err: any) {
+      return { ok: false, error: err?.message || "Network error deleting staff account" };
     }
-    if (student.password !== password) {
-      return { success: false, error: "Incorrect password. Please contact Euro-Bangla administration if forgotten." };
-    }
-    safeSetItem(STORAGE_KEY_STUDENT_SESSION, JSON.stringify({ studentId: student.id }));
-    return { success: true, student };
-  },
-
-  setStudentSession(studentOrId: PaidStudent | string): void {
-    const studentId = typeof studentOrId === "string" ? studentOrId : studentOrId.id;
-    safeSetItem(STORAGE_KEY_STUDENT_SESSION, JSON.stringify({ studentId }));
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("eb_store_updated"));
-    }
-  },
-
-  saveStudentSession(studentOrId: PaidStudent | string): void {
-    this.setStudentSession(studentOrId);
   },
 
   studentLogout(): void {
@@ -1025,197 +1024,9 @@ export const StudentStore = {
     window.dispatchEvent(new Event("eb_store_updated"));
   },
 
-  // Staff/Admin Auth
-  getStaffSession(): CoAdminUser | null {
-    const raw = safeGetItem(STORAGE_KEY_STAFF_SESSION);
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw) as { adminId: string };
-      return this.getCoAdmins().find((a) => a.id === parsed.adminId) || null;
-    } catch {
-      return null;
-    }
-  },
-
-  staffLogin(email: string, password: string): { success: boolean; staff?: CoAdminUser; error?: string } {
-    const clean = email.trim().toLowerCase();
-    const staff = this.getCoAdmins().find((a) => a.email.toLowerCase() === clean);
-    if (!staff) {
-      return { success: false, error: "Staff/Admin credentials not recognized." };
-    }
-    if (staff.password !== password) {
-      return { success: false, error: "Incorrect password." };
-    }
-    if (staff.status === "Inactive") {
-      return { success: false, error: "This staff account has been deactivated by the Super Administrator." };
-    }
-    safeSetItem(STORAGE_KEY_STAFF_SESSION, JSON.stringify({ adminId: staff.id }));
-    return { success: true, staff };
-  },
-
   staffLogout(): void {
     if (typeof window === "undefined") return;
     localStorage.removeItem(STORAGE_KEY_STAFF_SESSION);
     window.dispatchEvent(new Event("eb_store_updated"));
-  },
-
-  // Student University & Subject Selection with Auto-generated Credentials Card
-  selectUniversityAndSubject(
-    studentId: string,
-    universitySlug: string,
-    universityName: string,
-    subjectName: string,
-    portalLink?: string
-  ): PaidStudent | null {
-    const student = this.getStudentById(studentId);
-    if (!student) return null;
-
-    const alreadySelected = student.selectedUniversities.some(
-      (u) => u.slug === universitySlug && u.subjectName.toLowerCase() === subjectName.toLowerCase()
-    );
-
-    const newSelected = alreadySelected
-      ? student.selectedUniversities
-      : [...student.selectedUniversities, { slug: universitySlug, universityName, subjectName }];
-
-    const hasCred = student.universityCredentials.some(
-      (c) => c.universitySlug === universitySlug && c.subjectName.toLowerCase() === subjectName.toLowerCase()
-    );
-
-    const newCredentials = hasCred
-      ? student.universityCredentials
-      : [
-          ...student.universityCredentials,
-          {
-            id: `cred-${Date.now()}`,
-            universityName,
-            universitySlug,
-            subjectName,
-            portalLink: portalLink || `https://${universitySlug}.it`,
-            userId: "Pending Admin Entry",
-            password: "Pending Admin Entry",
-            status: "Draft" as const,
-            deadline: "Upcoming 2026/27 Intake Call",
-            notes: `Selected by student on ${new Date().toLocaleDateString("en-GB")}. Waiting for counselor to create and configure official portal credentials.`,
-            updatedAt: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-          } as UniversityApplicationCredential,
-        ];
-
-    const newLog: StudentActivityLog = {
-      id: `log-${Date.now()}`,
-      title: `Selected ${universityName}`,
-      description: `Student submitted application choice: ${subjectName}. Credentials card automatically initialized.`,
-      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
-      category: "application",
-    };
-
-    const updated: PaidStudent = {
-      ...student,
-      selectedUniversities: newSelected,
-      universityCredentials: newCredentials,
-      activityLogs: [newLog, ...(student.activityLogs || [])],
-    };
-
-    this.saveStudent(updated);
-    return updated;
-  },
-
-  removeUniversityChoice(studentId: string, universitySlug: string, subjectName: string): PaidStudent | null {
-    const student = this.getStudentById(studentId);
-    if (!student) return null;
-    const updated: PaidStudent = {
-      ...student,
-      selectedUniversities: student.selectedUniversities.filter(
-        (u) => !(u.slug === universitySlug && u.subjectName.toLowerCase() === subjectName.toLowerCase())
-      ),
-      universityCredentials: student.universityCredentials.filter(
-        (c) => !(c.universitySlug === universitySlug && c.subjectName.toLowerCase() === subjectName.toLowerCase())
-      ),
-    };
-    this.saveStudent(updated);
-    return updated;
-  },
-
-  requestCimea(studentId: string, serviceType: "normal" | "urgent"): PaidStudent | null {
-    const student = this.getStudentById(studentId);
-    if (!student) return null;
-
-    const fee = serviceType === "urgent" ? 400 : 300;
-    const req: CimeaRequest = {
-      status: "Payment Pending",
-      serviceType,
-      feeEur: fee,
-      requestedAt: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-      notes: `Student requested ${serviceType.toUpperCase()} processing (€${fee}). Please complete payment or submit receipt.`,
-    };
-
-    const newLog: StudentActivityLog = {
-      id: `log-${Date.now()}`,
-      title: `CIMEA ${serviceType === "urgent" ? "Urgent Fast-Track" : "Normal"} Requested`,
-      description: `Requested CIMEA Statement of Comparability (${serviceType.toUpperCase()} - €${fee}). Status: Payment Pending.`,
-      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
-      category: "cimea",
-    };
-
-    const updated: PaidStudent = {
-      ...student,
-      cimeaRequest: req,
-      activityLogs: [newLog, ...(student.activityLogs || [])],
-    };
-
-    this.saveStudent(updated);
-    return updated;
-  },
-
-  saveExpenseBudget(studentId: string, budget: SavedExpenseBudget): PaidStudent | null {
-    const student = this.getStudentById(studentId);
-    if (!student) return null;
-    const updated: PaidStudent = {
-      ...student,
-      savedExpenseBudget: budget,
-    };
-    this.saveStudent(updated);
-    return updated;
-  },
-
-  updateDocumentStatus(
-    studentId: string,
-    documentId: string,
-    status: "Pending" | "Submitted" | "Verified",
-    fileName?: string
-  ): PaidStudent | null {
-    const student = this.getStudentById(studentId);
-    if (!student) return null;
-
-    const list = student.documentsChecklist || DEFAULT_DOCUMENT_CHECKLIST;
-    const updatedList = list.map((item) => {
-      if (item.id === documentId) {
-        return {
-          ...item,
-          status,
-          fileName: fileName || item.fileName || "document_uploaded.pdf",
-          submittedAt: new Date().toLocaleDateString("en-GB"),
-        };
-      }
-      return item;
-    });
-
-    const doc = updatedList.find((d) => d.id === documentId);
-    const newLog: StudentActivityLog = {
-      id: `log-${Date.now()}`,
-      title: `Document ${status}: ${doc?.title || "File"}`,
-      description: `Document marked as ${status}. File: ${fileName || doc?.fileName || "Updated"}.`,
-      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
-      category: "application",
-    };
-
-    const updated: PaidStudent = {
-      ...student,
-      documentsChecklist: updatedList,
-      activityLogs: [newLog, ...(student.activityLogs || [])],
-    };
-
-    this.saveStudent(updated);
-    return updated;
   },
 };

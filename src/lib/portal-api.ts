@@ -11,6 +11,7 @@
 
 import { getServerEnv } from "./server-env";
 import { normalizeStudentRecord, DEFAULT_DOCUMENT_CHECKLIST, DEFAULT_VISA_CHECKLIST } from "./student-store";
+import { DEFAULT_CMS_CONFIG, normalizeCmsConfig, type CmsConfig } from "./cms-store";
 
 export interface SessionPayload {
   id: string;
@@ -47,6 +48,7 @@ export interface PortalStudentRecord {
 const memStaff = new Map<string, PortalStaffRecord>();
 const memStudents = new Map<string, PortalStudentRecord>();
 const memRateLimits = new Map<string, { attempts: number; lockedUntil: number; lastAttempt: number }>();
+const memCms = new Map<string, string>();
 
 // Secret key for HMAC signing (fallback to stable local key if not in env)
 const SESSION_SECRET = getServerEnv("PORTAL_AUTH_SECRET") || "eb-portal-super-secret-key-2026-auth-session-salt-0428";
@@ -181,6 +183,85 @@ export function clearSessionCookie(): string {
 // ==========================================
 // D1 / In-Memory Database Accessor
 // ==========================================
+
+function mapStaffRow(row: any) {
+  return {
+    id: String(row.id || ""),
+    name: String(row.name || ""),
+    email: String(row.email || ""),
+    role: String(row.role || "Senior Counselor"),
+    phone: String(row.phone || ""),
+    status: row.active === 0 ? ("Inactive" as const) : ("Active" as const),
+    createdAt: String(row.created_at || row.createdAt || ""),
+  };
+}
+
+async function loadCmsConfig(db: any): Promise<CmsConfig> {
+  const rawObj: Record<string, unknown> = {};
+  if (db) {
+    try {
+      const rows = await db.prepare("SELECT key, value_json FROM portal_cms").all();
+      for (const r of rows.results || []) {
+        if (r && typeof r.key === "string" && typeof r.value_json === "string") {
+          try {
+            rawObj[r.key] = JSON.parse(r.value_json);
+          } catch {
+            // Skip malformed JSON
+          }
+        }
+      }
+    } catch {
+      // Fallback to defaults
+    }
+  } else {
+    for (const [k, v] of memCms.entries()) {
+      try {
+        rawObj[k] = JSON.parse(v);
+      } catch {
+        // Skip malformed JSON
+      }
+    }
+  }
+  return normalizeCmsConfig(rawObj);
+}
+
+async function saveCmsConfig(db: any, payload: unknown): Promise<CmsConfig> {
+  const normalized = normalizeCmsConfig(payload);
+  const now = new Date().toISOString();
+  if (normalized.studentPortalNotice.enabled && !normalized.studentPortalNotice.updatedAt) {
+    normalized.studentPortalNotice.updatedAt = new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
+  const sections: Array<[keyof CmsConfig, unknown]> = [
+    ["branding", normalized.branding],
+    ["announcementBar", normalized.announcementBar],
+    ["homepageHero", normalized.homepageHero],
+    ["studentPortalNotice", normalized.studentPortalNotice],
+    ["feePackages", normalized.feePackages],
+    ["customDeadlines", normalized.customDeadlines],
+  ];
+
+  if (db) {
+    for (const [key, value] of sections) {
+      await db
+        .prepare(
+          `INSERT INTO portal_cms (key, value_json, updated_at) VALUES (?, ?, ?)
+           ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`
+        )
+        .bind(key, JSON.stringify(value), now)
+        .run();
+    }
+  } else {
+    for (const [key, value] of sections) {
+      memCms.set(key, JSON.stringify(value));
+    }
+  }
+  return normalized;
+}
 
 function getDb(env: unknown, request?: Request): any {
   const candidates = [
@@ -342,6 +423,11 @@ async function ensureBootstrapped(db: any) {
           attempts INTEGER DEFAULT 0,
           locked_until TEXT,
           last_attempt TEXT
+        );
+        CREATE TABLE IF NOT EXISTS portal_cms (
+          key TEXT PRIMARY KEY,
+          value_json TEXT NOT NULL,
+          updated_at TEXT
         );
       `);
 
@@ -771,7 +857,7 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
     return json({ ok: true, students });
   }
 
-  // 5. POST /api/portal/admin/students
+      // 5. POST /api/portal/admin/students
   if (path === "/api/portal/admin/students" && request.method === "POST") {
     const rawCookie = parseSessionCookie(request);
     const session = rawCookie ? await verifySessionToken(rawCookie) : null;
@@ -785,17 +871,22 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
       const fullName = (studentPayload.name || studentPayload.full_name || "").trim();
       const email = (studentPayload.email || "").trim().toLowerCase();
       const phone = (studentPayload.phone || "").trim();
-      const password = studentPayload.password || "Student@2026";
+      const password = String(studentPayload.portalPassword || studentPayload.password || "Student@2026");
       const passwordHash = await hashPassword(password);
       const now = new Date().toISOString();
 
       const { id: _i, name: _n, email: _e, phone: _p, password: _pw, ...restData } = studentPayload;
+      const dataToPersist = {
+        ...restData,
+        portalPassword: password,
+        passwordUpdatedAt: now,
+      };
 
       if (db) {
         await db.prepare(`
           INSERT INTO portal_students (id, full_name, email, password_hash, phone, active, created_at, updated_at, data)
           VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)
-        `).bind(id, fullName, email, passwordHash, phone, now, now, JSON.stringify(restData)).run();
+        `).bind(id, fullName, email, passwordHash, phone, now, now, JSON.stringify(dataToPersist)).run();
       } else {
         memStudents.set(id, {
           id,
@@ -806,11 +897,20 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
           active: 1,
           created_at: now,
           updated_at: now,
-          data: JSON.stringify(restData),
+          data: JSON.stringify(dataToPersist),
         });
       }
 
-      return json({ ok: true, student: { ...restData, id, name: fullName, email, phone, createdAt: now, updatedAt: now } }, 201);
+      const normalized = normalizeStudentRecord({
+        ...dataToPersist,
+        id,
+        name: fullName,
+        email,
+        phone,
+        createdAt: now,
+        updatedAt: now,
+      });
+      return json({ ok: true, student: normalized }, 201);
     } catch (err: any) {
       return json({ ok: false, error: err?.message || "Failed to create student" }, 400);
     }
@@ -834,58 +934,97 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
       const email = updatePayload.email ? updatePayload.email.trim().toLowerCase() : undefined;
       const phone = updatePayload.phone;
       const now = new Date().toISOString();
-
-      let passwordHash: string | undefined;
-      if (updatePayload.password) {
-        passwordHash = await hashPassword(updatePayload.password);
-      }
+      const candidatePass = typeof updatePayload.portalPassword === "string" && updatePayload.portalPassword.trim()
+        ? updatePayload.portalPassword.trim()
+        : (typeof updatePayload.password === "string" && updatePayload.password.trim() ? updatePayload.password.trim() : undefined);
 
       const { id: _i, name: _n, email: _e, phone: _p, password: _pw, ...cleanData } = updatePayload;
 
+      let finalStudent: any;
       if (db) {
         const existing = await db.prepare("SELECT * FROM portal_students WHERE id = ?").bind(studentId).first();
         if (!existing) {
           return json({ ok: false, error: "Student not found" }, 404);
         }
 
-        let existingData = {};
+        let existingData: any = {};
         try {
           existingData = typeof existing.data === "string" ? JSON.parse(existing.data) : existing.data;
         } catch {
           existingData = {};
         }
 
-        const mergedData = { ...existingData, ...cleanData };
+        const shouldUpdatePass = Boolean(candidatePass && candidatePass !== existingData.portalPassword);
+        const passwordHash = shouldUpdatePass && candidatePass ? await hashPassword(candidatePass) : existing.password_hash;
+
+        const mergedData = {
+          ...existingData,
+          ...cleanData,
+          ...(shouldUpdatePass && candidatePass
+            ? { portalPassword: candidatePass, passwordUpdatedAt: now }
+            : {}),
+        };
         const finalName = fullName || existing.full_name;
         const finalEmail = email || existing.email;
         const finalPhone = phone || existing.phone;
-        const finalPassHash = passwordHash || existing.password_hash;
 
         await db.prepare(`
           UPDATE portal_students
           SET full_name = ?, email = ?, password_hash = ?, phone = ?, updated_at = ?, data = ?
           WHERE id = ?
-        `).bind(finalName, finalEmail, finalPassHash, finalPhone, now, JSON.stringify(mergedData), studentId).run();
+        `).bind(finalName, finalEmail, passwordHash, finalPhone, now, JSON.stringify(mergedData), studentId).run();
+
+        finalStudent = normalizeStudentRecord({
+          ...mergedData,
+          id: studentId,
+          name: finalName,
+          email: finalEmail,
+          phone: finalPhone,
+          createdAt: existing.created_at,
+          updatedAt: now,
+        });
       } else {
         const existing = memStudents.get(studentId);
         if (!existing) return json({ ok: false, error: "Student not found" }, 404);
 
-        let existingData = {};
+        let existingData: any = {};
         try {
           existingData = JSON.parse(existing.data);
         } catch {
           existingData = {};
         }
 
+        const shouldUpdatePass = Boolean(candidatePass && candidatePass !== existingData.portalPassword);
+        if (shouldUpdatePass && candidatePass) {
+          existing.password_hash = await hashPassword(candidatePass);
+        }
+
+        const mergedData = {
+          ...existingData,
+          ...cleanData,
+          ...(shouldUpdatePass && candidatePass
+            ? { portalPassword: candidatePass, passwordUpdatedAt: now }
+            : {}),
+        };
+
         existing.full_name = fullName || existing.full_name;
         existing.email = email || existing.email;
         existing.phone = phone || existing.phone;
-        if (passwordHash) existing.password_hash = passwordHash;
         existing.updated_at = now;
-        existing.data = JSON.stringify({ ...existingData, ...cleanData });
+        existing.data = JSON.stringify(mergedData);
+
+        finalStudent = normalizeStudentRecord({
+          ...mergedData,
+          id: studentId,
+          name: existing.full_name,
+          email: existing.email,
+          phone: existing.phone,
+          createdAt: existing.created_at,
+          updatedAt: now,
+        });
       }
 
-      return json({ ok: true, student: { ...cleanData, id: studentId, name: fullName, email, phone, updatedAt: now } });
+      return json({ ok: true, student: finalStudent });
     } catch (err: any) {
       return json({ ok: false, error: err?.message || "Failed to update student" }, 400);
     }
@@ -1217,6 +1356,286 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
     } catch (err: any) {
       return json({ ok: false, error: err?.message || "Failed to update password" }, 400);
     }
+  }
+
+  // 10. GET /api/cms/config (Public fast CMS config read)
+  if (path === "/api/cms/config" && request.method === "GET") {
+    const config = await loadCmsConfig(db);
+    return json(
+      { ok: true, config },
+      200,
+      { "Cache-Control": "public, max-age=30, stale-while-revalidate=60" }
+    );
+  }
+
+  // 11. PUT /api/portal/admin/cms (Admin-only CMS publish endpoint)
+  if (path === "/api/portal/admin/cms" && request.method === "PUT") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    try {
+      const body = await request.json();
+      const savedConfig = await saveCmsConfig(db, body);
+      return json({ ok: true, config: savedConfig });
+    } catch (err: any) {
+      return json({ ok: false, error: err?.message || "Failed to publish CMS configuration" }, 400);
+    }
+  }
+
+  // 12. GET /api/portal/admin/staff (List all D1 staff/co-admin accounts)
+  if (path === "/api/portal/admin/staff" && request.method === "GET") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    let staff: any[] = [];
+    if (db) {
+      const rows = await db.prepare("SELECT id, name, email, role, phone, active, created_at FROM portal_staff ORDER BY created_at ASC").all();
+      staff = (rows.results || []).map(mapStaffRow);
+    } else {
+      staff = Array.from(memStaff.values()).map(mapStaffRow);
+    }
+
+    return json({ ok: true, staff });
+  }
+
+  // 13. POST /api/portal/admin/staff (Create new staff/co-admin in D1)
+  if (path === "/api/portal/admin/staff" && request.method === "POST") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    try {
+      const payload = (await request.json()) as any;
+      const name = String(payload.name || "").trim();
+      const email = String(payload.email || "").trim().toLowerCase();
+      const password = String(payload.password || "");
+      const role = String(payload.role || "Senior Counselor").trim();
+      const phone = String(payload.phone || "").trim();
+      const active = payload.status === "Inactive" || payload.active === 0 ? 0 : 1;
+
+      if (!name || !email) {
+        return json({ ok: false, error: "Staff name and email are required" }, 400);
+      }
+      if (!password || password.length < 6) {
+        return json({ ok: false, error: "Staff password must be at least 6 characters" }, 400);
+      }
+
+      const id = String(payload.id || `staff-${Date.now()}`).trim();
+      const passwordHash = await hashPassword(password);
+      const now = new Date().toISOString();
+
+      if (db) {
+        const dup = await db.prepare("SELECT id FROM portal_staff WHERE lower(email) = ?").bind(email).first();
+        if (dup) {
+          return json({ ok: false, error: "A staff account with this email already exists" }, 409);
+        }
+        await db.prepare(`
+          INSERT INTO portal_staff (id, name, email, password_hash, role, phone, active, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `).bind(id, name, email, passwordHash, role, phone, active, now).run();
+      } else {
+        if (memStaff.has(email)) {
+          return json({ ok: false, error: "A staff account with this email already exists" }, 409);
+        }
+        memStaff.set(email, {
+          id,
+          name,
+          email,
+          password_hash: passwordHash,
+          role,
+          phone,
+          active,
+          created_at: now,
+        });
+      }
+
+      return json({
+        ok: true,
+        staff: mapStaffRow({ id, name, email, role, phone, active, created_at: now }),
+      }, 201);
+    } catch (err: any) {
+      return json({ ok: false, error: err?.message || "Failed to create staff account" }, 400);
+    }
+  }
+
+  // 14. PUT /api/portal/admin/staff/:id (Update staff profile, role, status, or password)
+  const staffPutMatch = path.match(/^\/api\/portal\/admin\/staff\/([^/]+)$/);
+  if (staffPutMatch && request.method === "PUT") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    const staffId = decodeURIComponent(staffPutMatch[1] || "");
+    if (!staffId) return json({ ok: false, error: "Missing staff ID" }, 400);
+
+    try {
+      const payload = (await request.json()) as any;
+      const newPass = typeof payload.newPassword === "string" && payload.newPassword.trim()
+        ? payload.newPassword.trim()
+        : (typeof payload.password === "string" && payload.password.trim() ? payload.password.trim() : "");
+
+      if (newPass && newPass.length < 6) {
+        return json({ ok: false, error: "Password must be at least 6 characters" }, 400);
+      }
+
+      if (db) {
+        const existing = await db.prepare("SELECT * FROM portal_staff WHERE id = ?").bind(staffId).first();
+        if (!existing) return json({ ok: false, error: "Staff member not found" }, 404);
+
+        if (payload.currentPassword) {
+          const validCur = await verifyPassword(String(payload.currentPassword), existing.password_hash);
+          if (!validCur) return json({ ok: false, error: "Current password is incorrect" }, 400);
+        }
+
+        const nextName = payload.name !== undefined ? String(payload.name).trim() : existing.name;
+        const nextEmail = payload.email !== undefined ? String(payload.email).trim().toLowerCase() : existing.email;
+        const nextRole = payload.role !== undefined ? String(payload.role).trim() : existing.role;
+        const nextPhone = payload.phone !== undefined ? String(payload.phone).trim() : existing.phone;
+        const nextActive = payload.status !== undefined
+          ? (payload.status === "Inactive" ? 0 : 1)
+          : (payload.active !== undefined ? (payload.active ? 1 : 0) : existing.active);
+
+        if ((existing.role === "admin" || existing.role === "Super Admin") && existing.active === 1) {
+          const losingAdmin = nextActive === 0 || (nextRole !== "admin" && nextRole !== "Super Admin");
+          if (losingAdmin) {
+            const adminCountRow = await db.prepare(
+              "SELECT COUNT(*) as cnt FROM portal_staff WHERE active = 1 AND (role = 'admin' OR role = 'Super Admin')"
+            ).first();
+            if ((adminCountRow?.cnt || 0) <= 1) {
+              return json({ ok: false, error: "Cannot deactivate or demote the last active Super Admin" }, 400);
+            }
+          }
+        }
+
+        const nextPassHash = newPass ? await hashPassword(newPass) : existing.password_hash;
+
+        await db.prepare(`
+          UPDATE portal_staff
+          SET name = ?, email = ?, password_hash = ?, role = ?, phone = ?, active = ?
+          WHERE id = ?
+        `).bind(nextName, nextEmail, nextPassHash, nextRole, nextPhone, nextActive, staffId).run();
+
+        return json({
+          ok: true,
+          staff: mapStaffRow({
+            id: staffId,
+            name: nextName,
+            email: nextEmail,
+            role: nextRole,
+            phone: nextPhone,
+            active: nextActive,
+            created_at: existing.created_at,
+          }),
+        });
+      } else {
+        const entries = Array.from(memStaff.entries());
+        const found = entries.find(([, v]) => v.id === staffId);
+        if (!found) return json({ ok: false, error: "Staff member not found" }, 404);
+        const [oldKey, existing] = found;
+
+        if (payload.currentPassword) {
+          const validCur = await verifyPassword(String(payload.currentPassword), existing.password_hash);
+          if (!validCur) return json({ ok: false, error: "Current password is incorrect" }, 400);
+        }
+
+        const nextName = payload.name !== undefined ? String(payload.name).trim() : existing.name;
+        const nextEmail = payload.email !== undefined ? String(payload.email).trim().toLowerCase() : existing.email;
+        const nextRole = payload.role !== undefined ? String(payload.role).trim() : existing.role;
+        const nextPhone = payload.phone !== undefined ? String(payload.phone).trim() : existing.phone;
+        const nextActive = payload.status !== undefined
+          ? (payload.status === "Inactive" ? 0 : 1)
+          : (payload.active !== undefined ? (payload.active ? 1 : 0) : existing.active);
+
+        if ((existing.role === "admin" || existing.role === "Super Admin") && existing.active === 1) {
+          const losingAdmin = nextActive === 0 || (nextRole !== "admin" && nextRole !== "Super Admin");
+          if (losingAdmin) {
+            const activeAdmins = entries.filter(
+              ([, v]) => v.active === 1 && (v.role === "admin" || v.role === "Super Admin")
+            );
+            if (activeAdmins.length <= 1) {
+              return json({ ok: false, error: "Cannot deactivate or demote the last active Super Admin" }, 400);
+            }
+          }
+        }
+
+        const nextPassHash = newPass ? await hashPassword(newPass) : existing.password_hash;
+        const updatedRecord: PortalStaffRecord = {
+          ...existing,
+          name: nextName,
+          email: nextEmail,
+          role: nextRole,
+          phone: nextPhone,
+          active: nextActive,
+          password_hash: nextPassHash,
+        };
+        if (oldKey !== nextEmail) memStaff.delete(oldKey);
+        memStaff.set(nextEmail, updatedRecord);
+
+        return json({ ok: true, staff: mapStaffRow(updatedRecord) });
+      }
+    } catch (err: any) {
+      return json({ ok: false, error: err?.message || "Failed to update staff account" }, 400);
+    }
+  }
+
+  // 15. DELETE /api/portal/admin/staff/:id (Delete staff member, guarding self & last admin)
+  const staffDeleteMatch = path.match(/^\/api\/portal\/admin\/staff\/([^/]+)$/);
+  if (staffDeleteMatch && request.method === "DELETE") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    const staffId = decodeURIComponent(staffDeleteMatch[1] || "");
+    if (!staffId) return json({ ok: false, error: "Missing staff ID" }, 400);
+
+    if (session.id === staffId) {
+      return json({ ok: false, error: "Cannot delete your own active account" }, 400);
+    }
+
+    if (db) {
+      const target = await db.prepare("SELECT * FROM portal_staff WHERE id = ?").bind(staffId).first();
+      if (!target) return json({ ok: false, error: "Staff member not found" }, 404);
+
+      if ((target.role === "admin" || target.role === "Super Admin") && target.active === 1) {
+        const adminCountRow = await db.prepare(
+          "SELECT COUNT(*) as cnt FROM portal_staff WHERE active = 1 AND (role = 'admin' OR role = 'Super Admin')"
+        ).first();
+        if ((adminCountRow?.cnt || 0) <= 1) {
+          return json({ ok: false, error: "Cannot delete the last active Super Admin" }, 400);
+        }
+      }
+
+      await db.prepare("DELETE FROM portal_staff WHERE id = ?").bind(staffId).run();
+    } else {
+      const entries = Array.from(memStaff.entries());
+      const found = entries.find(([, v]) => v.id === staffId);
+      if (!found) return json({ ok: false, error: "Staff member not found" }, 404);
+      const [key, target] = found;
+
+      if ((target.role === "admin" || target.role === "Super Admin") && target.active === 1) {
+        const activeAdmins = entries.filter(
+          ([, v]) => v.active === 1 && (v.role === "admin" || v.role === "Super Admin")
+        );
+        if (activeAdmins.length <= 1) {
+          return json({ ok: false, error: "Cannot delete the last active Super Admin" }, 400);
+        }
+      }
+      memStaff.delete(key);
+    }
+
+    return json({ ok: true });
   }
 
   return json({ ok: false, error: "Not Found" }, 404);

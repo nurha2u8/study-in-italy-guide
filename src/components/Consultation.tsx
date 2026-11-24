@@ -1,7 +1,5 @@
 import { consultationSubmissionSchema } from "@/lib/submission-schemas";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { submitConsultationRequest } from "@/lib/submissions.functions";
 import { BRAND } from "@/data/brand";
 import logo from "@/assets/euro-bangla-logo.png";
@@ -218,42 +216,6 @@ export function ConsultationForm() {
             </div>
           )}
         </form>
-      </div>
-    </section>
-  );
-}
-
-type Req = typeof empty & { id: string; status: string; created_at: string };
-
-export function ConsultationAdmin() {
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["consultations"], queryFn: async () => ((await supabase.from("consultation_requests").select("*").order("created_at", { ascending: false })).data ?? []) as Req[] });
-  const setStatus = async (id: string, status: string) => { await supabase.from("consultation_requests").update({ status }).eq("id", id); qc.invalidateQueries({ queryKey: ["consultations"] }); };
-  const list = q.data ?? [];
-  return (
-    <section className="mt-12">
-      <h2 className="text-2xl font-bold">Free consultation requests ({list.filter((r) => r.status === "new").length} new)</h2>
-      {list.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No requests yet.</p>}
-      <div className="mt-4 grid gap-3">
-        {list.map((r) => (
-          <div key={r.id} className={`rounded-2xl border bg-card p-4 text-sm ${r.status === "closed" ? "opacity-60" : ""}`}>
-            <div className="flex flex-wrap justify-between gap-2">
-              <strong>{r.name} · {r.level}</strong>
-              <span className="text-muted-foreground">{new Date(r.created_at).toLocaleString()} · {r.status}</span>
-            </div>
-            <p className="mt-1 flex items-center gap-1.5">
-              <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
-              <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="text-primary font-bold underline">{r.phone}</a>
-              {r.email && <> · {r.email}</>}
-              {r.city && <> · {r.city}</>}
-            </p>
-            <p className="mt-1 text-muted-foreground">{[r.last_degree, r.cgpa && `CGPA ${r.cgpa}`, r.english_test, r.intake && `Intake ${r.intake}`].filter(Boolean).join(" · ")}</p>
-            {r.message && <p className="mt-1 whitespace-pre-wrap">{r.message}</p>}
-            <div className="mt-2 flex gap-3">
-              {["new", "contacted", "closed"].filter((s) => s !== r.status).map((s) => <button key={s} onClick={() => setStatus(r.id, s)} className="text-primary font-semibold">Mark {s}</button>)}
-            </div>
-          </div>
-        ))}
       </div>
     </section>
   );

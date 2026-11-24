@@ -1,9 +1,10 @@
 import { createRootRouteWithContext, Outlet, Link, HeadContent, Scripts, useRouterState } from "@tanstack/react-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import logo from "@/assets/euro-bangla-logo.png";
 import { BRAND } from "@/data/brand";
+import { cmsConfigQuery, DEFAULT_CMS_CONFIG, buildWhatsappUrl } from "@/lib/cms-store";
 import { HelpMeBot } from "@/components/HelpMeBot";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import {
@@ -298,6 +299,9 @@ const MOBILE_BOTTOM_TABS = [
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { data: cmsData } = useQuery(cmsConfigQuery, queryClient);
+  const cms = cmsData ?? DEFAULT_CMS_CONFIG;
+  const liveWhatsappUrl = buildWhatsappUrl(cms.branding.whatsappNumber);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -437,6 +441,30 @@ function RootComponent() {
         </div>
       )}
 
+      {/* WordPress-Style Live Announcement Bar (CMS Controlled) */}
+      {cms.announcementBar.enabled && (cms.announcementBar.message || cms.announcementBar.badge) && (
+        <div className="bg-stone-900 text-stone-100 border-b border-stone-800 px-3 py-1.5 text-[11px] sm:text-xs">
+          <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+            {cms.announcementBar.badge && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {cms.announcementBar.badge}
+              </span>
+            )}
+            <span className="font-medium text-stone-200">{cms.announcementBar.message}</span>
+            {cms.announcementBar.linkText && cms.announcementBar.linkUrl && (
+              <Link
+                to={cms.announcementBar.linkUrl as any}
+                className="font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2 inline-flex items-center gap-0.5"
+              >
+                <span>{cms.announcementBar.linkText}</span>
+                <ChevronRight className="h-3 w-3" />
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Top Header Navigation */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-md transition-all">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
@@ -447,15 +475,21 @@ function RootComponent() {
           >
             <img
               src={logo}
-              alt="Euro-Bangla Student Helpline"
+              alt={cms.branding.agencyName}
               className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-background object-contain shadow-xs border border-border/50 group-hover:scale-105 transition-transform"
             />
             <div className="flex flex-col leading-tight">
               <span className="text-sm sm:text-lg font-extrabold tracking-tight">
-                Euro-<span className="text-olive">Bangla</span>
+                {cms.branding.agencyName === BRAND.name ? (
+                  <>
+                    Euro-<span className="text-olive">Bangla</span>
+                  </>
+                ) : (
+                  cms.branding.agencyName
+                )}
               </span>
-              <span className="text-[9px] sm:text-[10px] font-bold text-muted-foreground tracking-tight leading-none">
-                Student Helpline
+              <span className="text-[9px] sm:text-[10px] font-bold text-muted-foreground tracking-tight leading-none max-w-[160px] truncate">
+                {cms.branding.agencyName === BRAND.name ? "Student Helpline" : cms.branding.tagline}
               </span>
             </div>
           </Link>
@@ -1054,15 +1088,15 @@ function RootComponent() {
           <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
             <div>
               <div className="flex items-center gap-2 font-display text-lg font-bold text-white">
-                <img src={logo} alt="Euro-Bangla" className="h-8 w-8 rounded bg-white object-contain p-0.5" />
-                <span>Euro-Bangla</span>
+                <img src={logo} alt={cms.branding.agencyName} className="h-8 w-8 rounded bg-white object-contain p-0.5" />
+                <span>{cms.branding.agencyName}</span>
               </div>
               <p className="mt-2 text-xs text-stone-400 leading-relaxed">
-                Dedicated guidance portal for students from Bangladesh, South Asia, and worldwide planning higher education at public universities in Italy.
+                {cms.branding.tagline}. Dedicated guidance portal for students planning higher education at public universities in Italy ({cms.branding.officeAddress}).
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <a
-                  href={BRAND.whatsappUrl}
+                  href={liveWhatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full wa-brand-btn px-4 py-2 text-xs font-bold text-white transition btn-interactive shadow-xs"
@@ -1084,8 +1118,8 @@ function RootComponent() {
                     {BRAND.phoneIt}
                   </a>
                   <span>·</span>
-                  <a href={`mailto:${BRAND.email}`} className="hover:text-white transition underline truncate max-w-[170px]">
-                    {BRAND.email}
+                  <a href={`mailto:${cms.branding.supportEmail}`} className="hover:text-white transition underline truncate max-w-[170px]">
+                    {cms.branding.supportEmail}
                   </a>
                 </div>
               </div>

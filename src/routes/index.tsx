@@ -1,10 +1,11 @@
 import { ConsultationForm } from "@/components/Consultation";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import hero from "@/assets/hero-italy.jpg";
 import { universities, byCity, byRegion, allSubjects } from "@/data/universities";
 import { guides } from "@/data/guides";
 import { callsQuery } from "@/lib/calls";
+import { cmsConfigQuery, DEFAULT_CMS_CONFIG } from "@/lib/cms-store";
 import { sortCalls, callStatus } from "@/lib/deadlines";
 import { CallCard } from "@/components/CallCard";
 import { HomeExtras, HeroCtas } from "@/components/HomeExtras";
@@ -42,8 +43,17 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { data } = useSuspenseQuery(callsQuery);
+  const { data: cmsData } = useQuery(cmsConfigQuery);
+  const cms = cmsData ?? DEFAULT_CMS_CONFIG;
   const sorted = sortCalls(data);
   const openCount = data.filter((c) => callStatus(c) === "open").length;
+  const defaultStats = [
+    { icon: Building2, desc: "Across 20 Italian Regions" },
+    { icon: MapPin, desc: "North, Central & Southern Italy" },
+    { icon: Coins, desc: "100% Tuition Waivers & Grants" },
+    { icon: GraduationCap, desc: "Bachelor's, Master's & PhD" },
+  ];
+  const heroStats = (cms.homepageHero.stats.length > 0 ? cms.homepageHero.stats : DEFAULT_CMS_CONFIG.homepageHero.stats).slice(0, 4);
 
   return (
     <>
@@ -63,42 +73,42 @@ function Index() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
             </span>
-            <span>Official Admissions Portal · A.Y. 2026/27 – 2027/28</span>
+            <span>{cms.homepageHero.badgeText}</span>
           </div>
 
           <h1 className="max-w-3xl text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight text-cream">
-            Your Trusted Pathway to Study in Italy, Step by Step.
+            {cms.homepageHero.headline}
           </h1>
 
           <p className="max-w-2xl text-base sm:text-lg opacity-90 leading-relaxed font-medium">
-            Explore 47 public universities, verified English-taught programmes, live admission deadlines,
-            100% DSU regional scholarships, CIMEA and DOV equivalence, and mandatory consular visa guidance — all in one unified portal.
+            {cms.homepageHero.subheadline}
           </p>
 
-          <HeroCtas openCount={openCount} />
+          <HeroCtas
+            openCount={openCount}
+            primaryCtaText={cms.homepageHero.primaryCtaText}
+            secondaryCtaText={cms.homepageHero.secondaryCtaText}
+            whatsappNumber={cms.branding.whatsappNumber}
+          />
         </div>
       </section>
 
       {/* 2. STATS OVERVIEW CARDS */}
       <section className="mx-auto -mt-10 grid max-w-6xl grid-cols-2 gap-3.5 px-4 md:grid-cols-4">
-        {[
-          { n: universities.length, l: "Public Universities", icon: Building2, desc: "Across 20 Italian Regions" },
-          { n: byCity().length, l: "Student Cities", icon: MapPin, desc: "North, Central & Southern Italy" },
-          { n: byRegion().length, l: "Regional DSU Portals", icon: Coins, desc: "100% Tuition Waivers & Grants" },
-          { n: allSubjects().length, l: "English Programmes", icon: GraduationCap, desc: "Bachelor's, Master's & PhD" },
-        ].map((s) => {
-          const Icon = s.icon;
+        {heroStats.map((st, idx) => {
+          const meta = defaultStats[idx] ?? defaultStats[0]!;
+          const Icon = meta.icon;
           return (
             <div
-              key={s.l}
+              key={`${st.label}-${idx}`}
               className="group relative rounded-3xl border border-border/80 bg-card p-5 text-center shadow-soft card-hover-lift transition-all"
             >
               <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-2 group-hover:scale-110 transition-transform">
                 <Icon className="h-5 w-5" />
               </div>
-              <p className="font-display text-3xl sm:text-4xl font-black text-foreground">{s.n}</p>
-              <p className="mt-0.5 text-xs sm:text-sm font-bold text-foreground">{s.l}</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{s.desc}</p>
+              <p className="font-display text-3xl sm:text-4xl font-black text-foreground">{st.value}</p>
+              <p className="mt-0.5 text-xs sm:text-sm font-bold text-foreground">{st.label}</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">{meta.desc}</p>
             </div>
           );
         })}

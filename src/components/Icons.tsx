@@ -51,6 +51,8 @@ export {
   Layers,
   List,
   LayoutGrid,
+  Download,
+  XCircle,
   Sparkles as SparklesGlow,
 } from "lucide-react";
 

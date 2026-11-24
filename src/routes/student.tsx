@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useMemo, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { cmsConfigQuery, DEFAULT_CMS_CONFIG } from "@/lib/cms-store";
 import {
   StudentStore,
   type PaidStudent,
@@ -76,6 +78,9 @@ type TabType =
 
 function StudentPortalPage() {
   const navigate = useNavigate();
+  const { data: cmsData } = useQuery(cmsConfigQuery);
+  const cms = cmsData ?? DEFAULT_CMS_CONFIG;
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [student, setStudent] = useState<PaidStudent | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [loading, setLoading] = useState(true);
@@ -745,9 +750,33 @@ function StudentPortalPage() {
   const studentCalls = useMemo(() => {
     if (!student || !student.selectedUniversities || student.selectedUniversities.length === 0) return [];
     const selectedSlugs = new Set(student.selectedUniversities.map((u) => u.slug.toLowerCase()));
-    const all = (liveCalls as CallRow[]) || [];
-    return all.filter((c) => selectedSlugs.has(c.university_slug?.toLowerCase()));
-  }, [student, liveCalls]);
+    const customRows: CallRow[] = (cms.customDeadlines || []).map((cd) => ({
+      id: `cms-${cd.id}`,
+      university_slug: cd.university.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      university_name: cd.university,
+      call_name: cd.programme,
+      level: cd.degreeLevel || "Master",
+      open_date: null,
+      close_date: cd.deadlineDate || null,
+      deadline_str: cd.deadlineDate || null,
+      fee: cd.applicationFee || null,
+      certificate: null,
+      portal_url: null,
+      status: cd.status === "Closed" ? "closed" : cd.status === "Closing Soon" ? "soon" : "open",
+      notes: [cd.intake, cd.region, cd.notes].filter(Boolean).join(" · ") || null,
+    }));
+    const all = [...customRows, ...((liveCalls as CallRow[]) || [])];
+    return all.filter((c) => {
+      const slug = (c.university_slug || "").toLowerCase();
+      const name = (c.university_name || "").toLowerCase();
+      return (
+        selectedSlugs.has(slug) ||
+        student.selectedUniversities.some(
+          (su) => su.universityName.toLowerCase() === name || slug.includes(su.slug.toLowerCase())
+        )
+      );
+    });
+  }, [student, liveCalls, cms.customDeadlines]);
 
   const filteredStudentCalls = useMemo(() => {
     return studentCalls.filter((c) => {
@@ -790,7 +819,8 @@ function StudentPortalPage() {
     if (currency === "BDT") {
       return `৳${amountBdt.toLocaleString()}`;
     }
-    return `€${Math.round(amountBdt / 135).toLocaleString()}`;
+    const rate = cms.branding.eurToBdtRate || 135;
+    return `€${Math.round(amountBdt / rate).toLocaleString()}`;
   };
 
   const handlePaymentSubmit = async (e: React.FormEvent) => {
@@ -959,6 +989,43 @@ function StudentPortalPage() {
       </header>
 
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-16 space-y-6">
+        {/* Live Broadcast Notice Banner (CMS Controlled) */}
+        {cms.studentPortalNotice.enabled && !noticeDismissed && (cms.studentPortalNotice.title || cms.studentPortalNotice.message) && (
+          <div
+            role="status"
+            className={`rounded-2xl border p-4 flex items-start justify-between gap-3 shadow-xs ${
+              cms.studentPortalNotice.type === "warning"
+                ? "bg-amber-50 border-amber-300 text-amber-950"
+                : cms.studentPortalNotice.type === "success"
+                ? "bg-emerald-50 border-emerald-300 text-emerald-950"
+                : "bg-sky-50 border-sky-300 text-sky-950"
+            }`}
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+              <div className="min-w-0 space-y-0.5 text-xs">
+                {cms.studentPortalNotice.title && (
+                  <p className="font-extrabold text-sm">{cms.studentPortalNotice.title}</p>
+                )}
+                {cms.studentPortalNotice.message && (
+                  <p className="leading-relaxed opacity-90">{cms.studentPortalNotice.message}</p>
+                )}
+                {cms.studentPortalNotice.updatedAt && (
+                  <p className="text-[10px] font-mono opacity-75">Updated {cms.studentPortalNotice.updatedAt}</p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNoticeDismissed(true)}
+              className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold hover:bg-black/5 transition"
+              aria-label="Dismiss announcement"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {/* Top Student Header Card */}
         <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">

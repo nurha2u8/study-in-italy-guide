@@ -216,8 +216,8 @@ export default {
       return applySecurityHeaders(seatAlertsResponse);
     }
 
-    // Direct High-Speed API Route: /api/portal/* (Server-Side Auth & Persistence)
-    if (url.pathname.startsWith("/api/portal")) {
+    // Direct High-Speed API Route: /api/portal/* & /api/cms/config (Server-Side Auth, CMS & Persistence)
+    if (url.pathname.startsWith("/api/portal") || url.pathname === "/api/cms/config") {
       const portalResponse = await handlePortalApiRequest(request, resolvedEnv, resolvedCtx);
       return applySecurityHeaders(portalResponse);
     }

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, useMemo, useEffect } from "react";
 import { callsQuery, callsSyncMetaQuery } from "@/lib/calls";
+import { cmsConfigQuery, DEFAULT_CMS_CONFIG } from "@/lib/cms-store";
 import {
   sortCalls,
   callStatus,
@@ -187,6 +188,8 @@ function ClosingSoonCard({ call }: { call: CallRow }) {
 export function Page() {
   const { data } = useSuspenseQuery(callsQuery);
   const { data: syncMeta } = useQuery(callsSyncMetaQuery);
+  const { data: cmsData } = useQuery(cmsConfigQuery);
+  const cms = cmsData ?? DEFAULT_CMS_CONFIG;
   const [q, setQ] = useState("");
   const [levelFilter, setLevelFilter] = useState<"all" | "bachelor" | "master" | "phd">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "open" | "upcoming" | "closed">("all");
@@ -194,7 +197,24 @@ export function Page() {
   const [feeFilter, setFeeFilter] = useState<"all" | "free" | "low" | "high">("all");
   const [certFilter, setCertFilter] = useState<string>("all");
 
-  const allCalls = data || [];
+  const allCalls = useMemo(() => {
+    const customRows: CallRow[] = (cms.customDeadlines || []).map((cd) => ({
+      id: `cms-${cd.id}`,
+      university_slug: cd.university.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      university_name: cd.university,
+      call_name: `${cd.programme}${cd.featured ? " ★" : ""}`,
+      level: cd.degreeLevel || "Master",
+      open_date: null,
+      close_date: cd.deadlineDate || null,
+      deadline_str: cd.deadlineDate || null,
+      fee: cd.applicationFee || null,
+      certificate: null,
+      portal_url: null,
+      status: cd.status === "Closed" ? "closed" : cd.status === "Closing Soon" ? "soon" : "open",
+      notes: [cd.intake, cd.region, cd.notes].filter(Boolean).join(" · ") || null,
+    }));
+    return [...customRows, ...(data || [])];
+  }, [cms.customDeadlines, data]);
 
   // University-Level Aggregations (Synchronized with Official Intake Registry: 7 Open, 4 Upcoming, 46 Closed = 57 Universities)
   const universityStats = useMemo(() => {

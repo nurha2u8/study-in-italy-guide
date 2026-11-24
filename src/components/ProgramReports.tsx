@@ -1,13 +1,10 @@
 import { reportSubmissionSchema } from "@/lib/submission-schemas";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { submitProgramReport } from "@/lib/submissions.functions";
 import raw from "@/data/universities.json";
 
 const LEVELS: Record<string, string> = { any: "Not sure / general", bachelors: "Bachelor's", masters: "Master's", phd: "PhD" };
 const ISSUES: Record<string, string> = { missing: "Programme missing", incorrect: "Incorrect details", closed: "Programme no longer offered", link: "Broken link" };
-const uniName = (slug: string) => (raw as { slug: string; name: string }[]).find((u) => u.slug === slug)?.name ?? slug;
 
 export function ReportProgram({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
@@ -87,51 +84,5 @@ export function ReportProgram({ slug }: { slug: string }) {
         {msg && <span className="text-destructive">{msg}</span>}
       </div>
     </form>
-  );
-}
-
-type Report = { id: string; university_slug: string; level: string; programme: string | null; issue_type: string; details: string; contact: string | null; status: string; admin_note: string | null; created_at: string };
-
-export function ReportsAdmin() {
-  const qc = useQueryClient();
-  const [filter, setFilter] = useState("open");
-  const q = useQuery({ queryKey: ["program-reports"], queryFn: async () => ((await supabase.from("program_reports").select("*").order("created_at", { ascending: false })).data ?? []) as Report[] });
-  const list = (q.data ?? []).filter((r) => filter === "all" || r.status === filter);
-  const update = async (id: string, status: string, admin_note: string) => {
-    await supabase.from("program_reports").update({ status, admin_note: admin_note || null, resolved_at: status === "open" ? null : new Date().toISOString() }).eq("id", id);
-    qc.invalidateQueries({ queryKey: ["program-reports"] });
-  };
-  return (
-    <section className="mt-12">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl font-bold">Programme reports ({(q.data ?? []).filter((r) => r.status === "open").length} open)</h2>
-        <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-lg border bg-background px-3 py-2 text-sm">
-          <option value="open">Open</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option><option value="all">All</option>
-        </select>
-      </div>
-      {list.length === 0 && <p className="mt-3 text-sm text-muted-foreground">No reports here.</p>}
-      <div className="mt-4 grid gap-3">{list.map((r) => <ReportItem key={r.id} r={r} onUpdate={update} />)}</div>
-    </section>
-  );
-}
-
-function ReportItem({ r, onUpdate }: { r: Report; onUpdate: (id: string, status: string, note: string) => void }) {
-  const [note, setNote] = useState(r.admin_note ?? "");
-  return (
-    <div className="rounded-2xl border bg-card p-4 text-sm">
-      <div className="flex flex-wrap justify-between gap-2">
-        <strong>{uniName(r.university_slug)} · {LEVELS[r.level] ?? r.level} · {ISSUES[r.issue_type] ?? r.issue_type}</strong>
-        <span className="text-muted-foreground">{new Date(r.created_at).toLocaleDateString()} · {r.status}</span>
-      </div>
-      {r.programme && <p className="mt-1">Programme: {r.programme}</p>}
-      <p className="mt-1 whitespace-pre-wrap">{r.details}</p>
-      {r.contact && <p className="mt-1 text-muted-foreground">Contact: {r.contact}</p>}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Admin note (what you changed)" className="min-w-60 flex-1 rounded-lg border bg-background px-3 py-1" />
-        <button onClick={() => onUpdate(r.id, "resolved", note)} className="rounded-full bg-primary px-4 py-1 font-semibold text-primary-foreground">Resolve</button>
-        <button onClick={() => onUpdate(r.id, "dismissed", note)} className="rounded-full border px-4 py-1">Dismiss</button>
-        {r.status !== "open" && <button onClick={() => onUpdate(r.id, "open", note)} className="text-primary">Reopen</button>}
-      </div>
-    </div>
   );
 }
