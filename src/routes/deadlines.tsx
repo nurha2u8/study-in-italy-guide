@@ -632,15 +632,15 @@ export function Page() {
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-semibold">
             <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
               <span className="h-2 w-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-              7 Open Now
+              {universityStats.openUniversities} Open Now
             </span>
             <span className="flex items-center gap-1 text-amber-700 dark:text-amber-400 ml-2">
               <span className="h-2 w-2 rounded-full bg-amber-500 inline-block"></span>
-              4 Opening Soon
+              {universityStats.upcomingUniversities} Opening Soon
             </span>
             <span className="flex items-center gap-1 text-stone-600 dark:text-stone-400 ml-2">
               <span className="h-2 w-2 rounded-full bg-stone-400 inline-block"></span>
-              46 Closed
+              {universityStats.closedUniversities} Closed
             </span>
           </div>
         </div>

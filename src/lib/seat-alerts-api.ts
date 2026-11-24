@@ -12,8 +12,63 @@
 export const PRIMARY_UPSTREAM_URL = "https://wp.alii.uk/api/seat-alerts/register";
 export const FALLBACK_UPSTREAM_URL = "https://whatsapp-automations-bot.nurha2u8.workers.dev/api/seat-alerts/register";
 
+// In-memory sliding-window IP rate limiter: max 3 requests per 10 minutes
+type RateLimitEntry = { count: number; windowStart: number };
+const IP_RATE_LIMITS = new Map<string, RateLimitEntry>();
+const MAX_REQUESTS_PER_WINDOW = 3;
+const WINDOW_DURATION_MS = 10 * 60 * 1000; // 10 minutes
+
+function checkProxyIpRateLimit(ip: string): { allowed: boolean; resetMinutes: number } {
+  const now = Date.now();
+  const entry = IP_RATE_LIMITS.get(ip);
+
+  // Clean old entries periodically
+  if (IP_RATE_LIMITS.size > 1000) {
+    for (const [key, val] of IP_RATE_LIMITS.entries()) {
+      if (now - val.windowStart >= WINDOW_DURATION_MS) {
+        IP_RATE_LIMITS.delete(key);
+      }
+    }
+  }
+
+  if (!entry || now - entry.windowStart >= WINDOW_DURATION_MS) {
+    IP_RATE_LIMITS.set(ip, { count: 1, windowStart: now });
+    return { allowed: true, resetMinutes: 10 };
+  }
+
+  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
+    const remainingMs = entry.windowStart + WINDOW_DURATION_MS - now;
+    return { allowed: false, resetMinutes: Math.max(1, Math.ceil(remainingMs / 60000)) };
+  }
+
+  entry.count += 1;
+  return { allowed: true, resetMinutes: 10 };
+}
+
 export async function handleSeatAlertsApiRequest(request: Request): Promise<Response> {
-  const origin = request.headers.get("origin");
+  const origin = request.headers.get("origin") || "";
+  const referer = request.headers.get("referer") || "";
+
+  // 1. Same-Origin & Referer Protection: Only allow requests originating from it.alii.uk (or localhost in dev)
+  const isAllowedOrigin =
+    (!origin && !referer) ||
+    origin.startsWith("https://it.alii.uk") ||
+    origin.startsWith("http://localhost") ||
+    origin.startsWith("http://127.0.0.1") ||
+    referer.startsWith("https://it.alii.uk") ||
+    referer.startsWith("http://localhost") ||
+    referer.startsWith("http://127.0.0.1");
+
+  if (!isAllowedOrigin) {
+    return new Response(
+      JSON.stringify({ ok: false, error: "Forbidden: Request origin not allowed." }),
+      {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
+
   const corsHeaders: Record<string, string> = {
     "Access-Control-Allow-Origin": origin || "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -39,8 +94,54 @@ export async function handleSeatAlertsApiRequest(request: Request): Promise<Resp
     );
   }
 
+  // 2. Validate request body size (< 2KB = 2048 bytes)
+  const contentLength = parseInt(request.headers.get("content-length") || "0", 10);
+  if (contentLength > 2048) {
+    return new Response(
+      JSON.stringify({ ok: false, error: "Payload Too Large: Maximum allowed body size is 2KB." }),
+      {
+        status: 413,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
+  }
+
+  // 3. Enforce client IP rate limiting: max 3 requests per 10 minutes
+  const clientIp =
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-real-ip") ||
+    "anonymous-client";
+
+  const rateLimit = checkProxyIpRateLimit(clientIp);
+  if (!rateLimit.allowed) {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: `Too many registration attempts from this IP. Please try again in ${rateLimit.resetMinutes} minutes.`,
+      }),
+      {
+        status: 429,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          "Retry-After": String(rateLimit.resetMinutes * 60),
+        },
+      }
+    );
+  }
+
   try {
     const rawBody = await request.text();
+    if (rawBody.length > 2048) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Payload Too Large: Maximum allowed body size is 2KB." }),
+        {
+          status: 413,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
     let parsedBody: Record<string, unknown> = {};
     if (rawBody && rawBody.trim()) {
       try {
@@ -56,7 +157,15 @@ export async function handleSeatAlertsApiRequest(request: Request): Promise<Resp
       }
     }
 
-    const payloadString = JSON.stringify(parsedBody);
+    // 4. Strip unexpected fields: strictly forward only valid fields
+    const sanitizedPayload: Record<string, unknown> = {
+      phone: String(parsedBody.phone || parsedBody.whatsapp || "").trim(),
+      name: String(parsedBody.name || parsedBody.fullName || parsedBody.full_name || "").replace(/<[^>]*>/g, "").trim().slice(0, 80),
+      email: parsedBody.email ? String(parsedBody.email).trim().slice(0, 100) : undefined,
+      action: parsedBody.action ? String(parsedBody.action).trim().toLowerCase() : undefined,
+    };
+
+    const payloadString = JSON.stringify(sanitizedPayload);
 
     // 1. Try Primary Upstream: https://wp.alii.uk/api/seat-alerts/register
     let upstreamRes: Response | null = null;

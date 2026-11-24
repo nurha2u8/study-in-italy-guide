@@ -9,6 +9,10 @@ export interface DeadlinesApiResponse {
   open_count: number;
   upcoming_count: number;
   closed_count: number;
+  total_universities: number;
+  open_universities: number;
+  upcoming_universities: number;
+  closed_universities: number;
   calls: Array<{
     num?: number;
     university_name: string;
@@ -106,6 +110,24 @@ export async function handleDeadlinesApiRequest(
   ).length;
   const closedCount = callsWithComputed.filter((c) => c.status === "Closed").length;
 
+  // University-level status aggregation (57 unique universities)
+  const uniMap = new Map<string, typeof callsWithComputed>();
+  for (const c of callsWithComputed) {
+    const u = c.university_name || c.university_slug;
+    if (!uniMap.has(u)) uniMap.set(u, []);
+    uniMap.get(u)!.push(c);
+  }
+  let openUnis = 0;
+  let upUnis = 0;
+  let closedUnis = 0;
+  for (const [, calls] of uniMap.entries()) {
+    const hasOpen = calls.some((c) => c.status === "Open");
+    const hasUpcoming = calls.some((c) => c.status === "Opening Soon" || c.status === "Upcoming");
+    if (hasOpen) openUnis++;
+    else if (hasUpcoming) upUnis++;
+    else closedUnis++;
+  }
+
   const responsePayload: DeadlinesApiResponse = {
     success: true,
     source: AWS_UNIVERSITY_LIST_URL,
@@ -114,6 +136,10 @@ export async function handleDeadlinesApiRequest(
     open_count: openCount,
     upcoming_count: upcomingCount,
     closed_count: closedCount,
+    total_universities: uniMap.size,
+    open_universities: openUnis,
+    upcoming_universities: upUnis,
+    closed_universities: closedUnis,
     calls: callsWithComputed,
   };
 
