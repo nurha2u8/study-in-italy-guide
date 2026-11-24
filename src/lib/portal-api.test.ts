@@ -220,4 +220,121 @@ describe("Portal API Endpoints (In-Memory Fallback)", () => {
     const deleteRes = await handlePortalApiRequest(deleteReq, {}, {});
     expect(deleteRes.status).toBe(200);
   });
+
+  it("allows student to self-update allowed fields while locking financials against tampering", async () => {
+    const studentToken = await signSessionToken({
+      id: "EB-2026-001",
+      email: "tanvir.student@eurobangla.com",
+      name: "Tanvir Ahmed",
+      role: "student",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+
+    const updateReq = new Request("https://it.alii.uk/api/portal/student/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: `eb_portal_session=${studentToken}` },
+      body: JSON.stringify({
+        phone: "+8801799999999",
+        visaChecklist: {
+          cimeaDov: true,
+          universitaly: true,
+          bankSolvency: false,
+          vfsAppointment: false,
+          dsuScholarship: false,
+          notes: "Waiting for VFS slot",
+        },
+        financials: {
+          totalServiceFee: 10,
+          totalPaid: 999999,
+          totalDue: 0,
+          currentDue: 0,
+          paymentHistory: [
+            {
+              id: "pay-tampered",
+              amount: 50000,
+              date: "24 Nov 2026",
+              method: "bKash",
+              reference: "TRX123",
+              status: "Verified",
+            },
+          ],
+        },
+      }),
+    });
+
+    const res = await handlePortalApiRequest(updateReq, {}, {});
+    expect(res.status).toBe(200);
+    const data = await res.json() as any;
+    expect(data.ok).toBe(true);
+    expect(data.student.phone).toBe("+8801799999999");
+    expect(data.student.visaChecklist.cimeaDov).toBe(true);
+    // Financial totals must NOT have been overwritten by student's input
+    expect(data.student.financials.totalServiceFee).not.toBe(10);
+    // Newly submitted payment receipt must be forced to 'Pending Verification'
+    const newPayment = data.student.financials.paymentHistory.find((p: any) => p.id === "pay-tampered");
+    expect(newPayment).toBeDefined();
+    expect(newPayment.status).toBe("Pending Verification");
+  });
+
+  it("handles student password change with validation and syncs to student record", async () => {
+    const studentToken = await signSessionToken({
+      id: "EB-2026-001",
+      email: "tanvir.student@eurobangla.com",
+      name: "Tanvir Ahmed",
+      role: "student",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+
+    // 1. Rejects wrong current password
+    const wrongReq = new Request("https://it.alii.uk/api/portal/student/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: `eb_portal_session=${studentToken}` },
+      body: JSON.stringify({
+        currentPassword: "WrongPassword123!",
+        newPassword: "BrandNewPass2026!",
+        confirmPassword: "BrandNewPass2026!",
+      }),
+    });
+    const wrongRes = await handlePortalApiRequest(wrongReq, {}, {});
+    expect(wrongRes.status).toBe(400);
+
+    // 2. Rejects password < 8 characters
+    const shortReq = new Request("https://it.alii.uk/api/portal/student/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: `eb_portal_session=${studentToken}` },
+      body: JSON.stringify({
+        currentPassword: "Student@2026",
+        newPassword: "short",
+        confirmPassword: "short",
+      }),
+    });
+    const shortRes = await handlePortalApiRequest(shortReq, {}, {});
+    expect(shortRes.status).toBe(400);
+
+    // 3. Succeeds with valid current password and matching new password
+    const validReq = new Request("https://it.alii.uk/api/portal/student/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: `eb_portal_session=${studentToken}` },
+      body: JSON.stringify({
+        currentPassword: "Student@2026",
+        newPassword: "NewSecurePassword2026!",
+        confirmPassword: "NewSecurePassword2026!",
+      }),
+    });
+    const validRes = await handlePortalApiRequest(validReq, {}, {});
+    expect(validRes.status).toBe(200);
+    const validData = await validRes.json() as any;
+    expect(validData.ok).toBe(true);
+
+    // 4. Verify login with new password succeeds
+    const loginReq = new Request("https://it.alii.uk/api/portal/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: "EB-2026-001", password: "NewSecurePassword2026!" }),
+    });
+    const loginRes = await handlePortalApiRequest(loginReq, {}, {});
+    expect(loginRes.status).toBe(200);
+    const loginData = await loginRes.json() as any;
+    expect(loginData.ok).toBe(true);
+  });
 });

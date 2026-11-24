@@ -76,8 +76,12 @@ export interface StudentDocumentItem {
   category: "academic" | "identity" | "language" | "visa";
   requiredFor: "Bachelor & Master" | "Bachelor" | "Master";
   status: "Pending" | "Submitted" | "Verified";
-  fileName?: string;
-  submittedAt?: string;
+  fileName?: string | undefined;
+  fileSize?: string | undefined;
+  dataUrl?: string | undefined;
+  driveUrl?: string | undefined;
+  notes?: string | undefined;
+  submittedAt?: string | undefined;
 }
 
 export const DEFAULT_DOCUMENT_CHECKLIST: StudentDocumentItem[] = [
@@ -250,8 +254,11 @@ export interface PaidStudent {
       amount: number;
       date: string;
       method: string;
-      receiptNumber: string;
-      notes: string;
+      receiptNumber?: string;
+      reference?: string;
+      notes?: string;
+      note?: string;
+      status?: "Pending Verification" | "Verified" | "Rejected";
     }[];
   };
   // Dedicated Gmail created for application transparency
@@ -269,6 +276,15 @@ export interface PaidStudent {
   cimeaRequest?: CimeaRequest;
   savedExpenseBudget?: SavedExpenseBudget;
   documentsChecklist?: StudentDocumentItem[];
+  visaChecklist?: {
+    cimeaDov?: boolean;
+    universitaly?: boolean;
+    bankSolvency?: boolean;
+    vfsAppointment?: boolean;
+    dsuScholarship?: boolean;
+    notes?: string;
+    updatedAt?: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -716,6 +732,34 @@ export const StudentStore = {
       }).catch(() => {});
     }
     safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
+  },
+
+  async saveStudentSelf(student: PaidStudent): Promise<{ ok: boolean; student?: PaidStudent; error?: string }> {
+    const students = this.getStudents();
+    const idx = students.findIndex((s) => s.id === student.id);
+    student.updatedAt = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    if (idx >= 0) {
+      students[idx] = student;
+    } else {
+      students.unshift(student);
+    }
+    safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("eb_store_updated"));
+    }
+
+    try {
+      const res = await fetch("/api/portal/student/update", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(student),
+      });
+      const data = await res.json() as { ok: boolean; student?: PaidStudent; error?: string };
+      return data;
+    } catch (err: any) {
+      return { ok: false, error: err?.message || "Network error saving to portal" };
+    }
   },
 
   deleteStudent(id: string): void {

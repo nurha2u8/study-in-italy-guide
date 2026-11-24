@@ -866,7 +866,7 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
     return json({ ok: true });
   }
 
-  // 8. POST /api/portal/student/update (Self-update)
+  // 8. POST /api/portal/student/update (Self-update with D1 persistence & fee protection)
   if (path === "/api/portal/student/update" && request.method === "POST") {
     const rawCookie = parseSessionCookie(request);
     const session = rawCookie ? await verifySessionToken(rawCookie) : null;
@@ -883,37 +883,276 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
         const existing = await db.prepare("SELECT * FROM portal_students WHERE id = ?").bind(studentId).first();
         if (!existing) return json({ ok: false, error: "Student not found" }, 404);
 
-        let existingData = {};
+        let existingData: any = {};
         try {
-          existingData = typeof existing.data === "string" ? JSON.parse(existing.data) : existing.data;
+          existingData = typeof existing.data === "string" ? JSON.parse(existing.data) : (existing.data || {});
         } catch {
           existingData = {};
         }
 
-        const merged = { ...existingData, ...updateData };
+        // Lock financial totals against tampering (staff-only authority)
+        const lockedFinancials = existingData.financials || {
+          totalServiceFee: 150000,
+          totalPaid: 100000,
+          totalDue: 50000,
+          currentDue: 50000,
+          currency: "BDT",
+          paymentHistory: [],
+        };
+
+        // If student submitted a new payment receipt, enforce 'Pending Verification'
+        let safePaymentHistory = lockedFinancials.paymentHistory || [];
+        if (updateData.financials?.paymentHistory && Array.isArray(updateData.financials.paymentHistory)) {
+          safePaymentHistory = updateData.financials.paymentHistory.map((p: any) => {
+            const isExisting = (lockedFinancials.paymentHistory || []).some((ep: any) => ep.id === p.id && ep.status === "Verified");
+            return isExisting ? p : { ...p, status: "Pending Verification" };
+          });
+        }
+
+        const safeFinancials = {
+          ...lockedFinancials,
+          paymentHistory: safePaymentHistory,
+        };
+
+        // Allowed student self-service fields
+        const allowedUpdates: any = {};
+        if (updateData.academicBackground !== undefined) allowedUpdates.academicBackground = updateData.academicBackground;
+        if (updateData.selectedUniversities !== undefined) allowedUpdates.selectedUniversities = updateData.selectedUniversities;
+        if (updateData.documents !== undefined) allowedUpdates.documents = updateData.documents;
+        if (updateData.documentsChecklist !== undefined) allowedUpdates.documentsChecklist = updateData.documentsChecklist;
+        if (updateData.cimeaRequest !== undefined) allowedUpdates.cimeaRequest = updateData.cimeaRequest;
+        if (updateData.paymentReceipts !== undefined) {
+          allowedUpdates.paymentReceipts = Array.isArray(updateData.paymentReceipts)
+            ? updateData.paymentReceipts.map((r: any) => ({ ...r, status: "Pending Verification" }))
+            : updateData.paymentReceipts;
+        }
+        if (updateData.expenseBudget !== undefined) allowedUpdates.expenseBudget = updateData.expenseBudget;
+        if (updateData.savedExpenseBudget !== undefined) allowedUpdates.savedExpenseBudget = updateData.savedExpenseBudget;
+        if (updateData.visaChecklist !== undefined) allowedUpdates.visaChecklist = updateData.visaChecklist;
+        if (updateData.activityLog !== undefined) allowedUpdates.activityLog = updateData.activityLog;
+        if (updateData.activityLogs !== undefined) allowedUpdates.activityLogs = updateData.activityLogs;
+        if (updateData.applicationEmail !== undefined) allowedUpdates.applicationEmail = updateData.applicationEmail;
+        if (updateData.applicationEmailPassword !== undefined) allowedUpdates.applicationEmailPassword = updateData.applicationEmailPassword;
+        if (updateData.profile !== undefined) allowedUpdates.profile = updateData.profile;
+        if (updateData.degreeLevel !== undefined) allowedUpdates.degreeLevel = updateData.degreeLevel;
+        if (updateData.targetYear !== undefined) allowedUpdates.targetYear = updateData.targetYear;
+
+        const merged = {
+          ...existingData,
+          ...allowedUpdates,
+          financials: safeFinancials,
+        };
+
+        const finalPhone = updateData.phone || existing.phone;
+        const finalName = updateData.name || existing.full_name;
+
         await db.prepare(`
           UPDATE portal_students
-          SET updated_at = ?, data = ?
+          SET full_name = ?, phone = ?, updated_at = ?, data = ?
           WHERE id = ?
-        `).bind(now, JSON.stringify(merged), studentId).run();
+        `).bind(finalName, finalPhone, now, JSON.stringify(merged), studentId).run();
+
+        const student = {
+          ...merged,
+          id: studentId,
+          name: finalName,
+          email: existing.email,
+          phone: finalPhone,
+          updatedAt: now,
+        };
+
+        return json({ ok: true, student, data: student });
       } else {
         const existing = memStudents.get(studentId);
         if (!existing) return json({ ok: false, error: "Student not found" }, 404);
 
-        let existingData = {};
+        let existingData: any = {};
         try {
           existingData = JSON.parse(existing.data);
         } catch {
           existingData = {};
         }
 
-        existing.updated_at = now;
-        existing.data = JSON.stringify({ ...existingData, ...updateData });
-      }
+        const lockedFinancials = existingData.financials || {
+          totalServiceFee: 150000,
+          totalPaid: 100000,
+          totalDue: 50000,
+          currentDue: 50000,
+          currency: "BDT",
+          paymentHistory: [],
+        };
 
-      return json({ ok: true, data: updateData });
+        let safePaymentHistory = lockedFinancials.paymentHistory || [];
+        if (updateData.financials?.paymentHistory && Array.isArray(updateData.financials.paymentHistory)) {
+          safePaymentHistory = updateData.financials.paymentHistory.map((p: any) => {
+            const isExisting = (lockedFinancials.paymentHistory || []).some((ep: any) => ep.id === p.id && ep.status === "Verified");
+            return isExisting ? p : { ...p, status: "Pending Verification" };
+          });
+        }
+
+        const safeFinancials = {
+          ...lockedFinancials,
+          paymentHistory: safePaymentHistory,
+        };
+
+        const allowedUpdates: any = {};
+        if (updateData.academicBackground !== undefined) allowedUpdates.academicBackground = updateData.academicBackground;
+        if (updateData.selectedUniversities !== undefined) allowedUpdates.selectedUniversities = updateData.selectedUniversities;
+        if (updateData.documents !== undefined) allowedUpdates.documents = updateData.documents;
+        if (updateData.documentsChecklist !== undefined) allowedUpdates.documentsChecklist = updateData.documentsChecklist;
+        if (updateData.cimeaRequest !== undefined) allowedUpdates.cimeaRequest = updateData.cimeaRequest;
+        if (updateData.paymentReceipts !== undefined) {
+          allowedUpdates.paymentReceipts = Array.isArray(updateData.paymentReceipts)
+            ? updateData.paymentReceipts.map((r: any) => ({ ...r, status: "Pending Verification" }))
+            : updateData.paymentReceipts;
+        }
+        if (updateData.expenseBudget !== undefined) allowedUpdates.expenseBudget = updateData.expenseBudget;
+        if (updateData.savedExpenseBudget !== undefined) allowedUpdates.savedExpenseBudget = updateData.savedExpenseBudget;
+        if (updateData.visaChecklist !== undefined) allowedUpdates.visaChecklist = updateData.visaChecklist;
+        if (updateData.activityLog !== undefined) allowedUpdates.activityLog = updateData.activityLog;
+        if (updateData.activityLogs !== undefined) allowedUpdates.activityLogs = updateData.activityLogs;
+        if (updateData.applicationEmail !== undefined) allowedUpdates.applicationEmail = updateData.applicationEmail;
+        if (updateData.applicationEmailPassword !== undefined) allowedUpdates.applicationEmailPassword = updateData.applicationEmailPassword;
+        if (updateData.profile !== undefined) allowedUpdates.profile = updateData.profile;
+        if (updateData.degreeLevel !== undefined) allowedUpdates.degreeLevel = updateData.degreeLevel;
+        if (updateData.targetYear !== undefined) allowedUpdates.targetYear = updateData.targetYear;
+
+        const merged = {
+          ...existingData,
+          ...allowedUpdates,
+          financials: safeFinancials,
+        };
+
+        existing.updated_at = now;
+        if (updateData.phone) existing.phone = updateData.phone;
+        if (updateData.name) existing.full_name = updateData.name;
+        existing.data = JSON.stringify(merged);
+
+        const student = {
+          ...merged,
+          id: studentId,
+          name: existing.full_name,
+          email: existing.email,
+          phone: existing.phone,
+          updatedAt: now,
+        };
+
+        return json({ ok: true, student, data: student });
+      }
     } catch (err: any) {
       return json({ ok: false, error: err?.message || "Failed to update profile" }, 400);
+    }
+  }
+
+  // 9. POST /api/portal/student/change-password (Self-service with D1 record sync)
+  if (path === "/api/portal/student/change-password" && request.method === "POST") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role !== "student") {
+      return json({ ok: false, error: "Forbidden: Student access required" }, 403);
+    }
+
+    try {
+      const { currentPassword, newPassword, confirmPassword } = await request.json() as any;
+      if (!currentPassword) {
+        return json({ ok: false, error: "Current password is required" }, 400);
+      }
+      if (!newPassword || typeof newPassword !== "string" || newPassword.length < 8) {
+        return json({ ok: false, error: "New password must be at least 8 characters long" }, 400);
+      }
+      if (confirmPassword && newPassword !== confirmPassword) {
+        return json({ ok: false, error: "Passwords do not match" }, 400);
+      }
+
+      const studentId = session.id;
+      const now = new Date().toISOString();
+      const newHash = await hashPassword(newPassword);
+
+      if (db) {
+        const studentRow = await db.prepare("SELECT * FROM portal_students WHERE id = ?").bind(studentId).first();
+        if (!studentRow) return json({ ok: false, error: "Student not found" }, 404);
+
+        const isValid = await verifyPassword(currentPassword, studentRow.password_hash);
+        if (!isValid) {
+          return json({ ok: false, error: "Incorrect current password" }, 400);
+        }
+
+        let existingData: any = {};
+        try {
+          existingData = typeof studentRow.data === "string" ? JSON.parse(studentRow.data) : (studentRow.data || {});
+        } catch {
+          existingData = {};
+        }
+
+        const newLog = {
+          id: `log-${Date.now()}`,
+          title: "Portal password updated by student",
+          description: "Student updated their portal authentication password.",
+          timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+          category: "security",
+        };
+
+        const existingLogs = Array.isArray(existingData.activityLog) ? existingData.activityLog : (Array.isArray(existingData.activityLogs) ? existingData.activityLogs : []);
+        const updatedLogs = [newLog, ...existingLogs];
+
+        const mergedData = {
+          ...existingData,
+          portalPassword: newPassword,
+          passwordUpdatedAt: now,
+          activityLog: updatedLogs,
+          activityLogs: updatedLogs,
+        };
+
+        await db.prepare(`
+          UPDATE portal_students
+          SET password_hash = ?, updated_at = ?, data = ?
+          WHERE id = ?
+        `).bind(newHash, now, JSON.stringify(mergedData), studentId).run();
+
+        return json({ ok: true, message: "Portal password updated successfully" });
+      } else {
+        const memStudent = memStudents.get(studentId);
+        if (!memStudent) return json({ ok: false, error: "Student not found" }, 404);
+
+        const isValid = await verifyPassword(currentPassword, memStudent.password_hash);
+        if (!isValid) {
+          return json({ ok: false, error: "Incorrect current password" }, 400);
+        }
+
+        let existingData: any = {};
+        try {
+          existingData = JSON.parse(memStudent.data);
+        } catch {
+          existingData = {};
+        }
+
+        const newLog = {
+          id: `log-${Date.now()}`,
+          title: "Portal password updated by student",
+          description: "Student updated their portal authentication password.",
+          timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
+          category: "security",
+        };
+
+        const existingLogs = Array.isArray(existingData.activityLog) ? existingData.activityLog : (Array.isArray(existingData.activityLogs) ? existingData.activityLogs : []);
+        const updatedLogs = [newLog, ...existingLogs];
+
+        const mergedData = {
+          ...existingData,
+          portalPassword: newPassword,
+          passwordUpdatedAt: now,
+          activityLog: updatedLogs,
+          activityLogs: updatedLogs,
+        };
+
+        memStudent.password_hash = newHash;
+        memStudent.updated_at = now;
+        memStudent.data = JSON.stringify(mergedData);
+
+        return json({ ok: true, message: "Portal password updated successfully" });
+      }
+    } catch (err: any) {
+      return json({ ok: false, error: err?.message || "Failed to update password" }, 400);
     }
   }
 
