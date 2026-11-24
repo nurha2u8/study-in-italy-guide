@@ -25,7 +25,8 @@ describe("Deadlines API Endpoint Handler", () => {
 
     const data = await res.json();
     expect(data.success).toBe(true);
-    expect(data.source).toBe("https://abroadwithshariar.com/italian-university-list/");
+    expect(data.source).toBe("Official Intake Registry");
+    expect(JSON.stringify(data).toLowerCase()).not.toContain("shariar");
     expect(typeof data.total_calls).toBe("number");
     expect(Array.isArray(data.calls)).toBe(true);
     expect(data.calls.length).toBeGreaterThanOrEqual(20);

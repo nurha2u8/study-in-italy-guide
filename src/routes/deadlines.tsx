@@ -196,7 +196,7 @@ export function Page() {
 
   const allCalls = data || [];
 
-  // University-Level Aggregations (Synchronized with AbroadWithShariar: 7 Open, 4 Upcoming, 46 Closed = 57 Universities)
+  // University-Level Aggregations (Synchronized with Official Intake Registry: 7 Open, 4 Upcoming, 46 Closed = 57 Universities)
   const universityStats = useMemo(() => {
     const uniMap = new Map<string, CallRow[]>();
     for (const c of allCalls) {
@@ -334,7 +334,7 @@ export function Page() {
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-emerald-700 dark:text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Auto-synced from AbroadWithShariar
+              Auto-synced
             </span>
             <span>
               {syncMeta?.count ?? allCalls.length} calls ·{" "}
@@ -396,7 +396,7 @@ export function Page() {
         </div>
       </div>
 
-      {/* 1. ● LIVE CLOSING SOON HERO SECTION (Matching AbroadWithShariar) */}
+      {/* 1. ● LIVE CLOSING SOON HERO SECTION */}
       {closingSoonList.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center gap-2.5">
@@ -687,7 +687,7 @@ export function Page() {
             <div>
               <h3 className="text-sm font-bold text-foreground">Continuous Data Verification</h3>
               <p className="text-xs text-muted-foreground">
-                Intake dates, fees, and requirements are continuously verified with official university portals, Universitaly, and Abroad With Shariar registry.
+                Intake dates, fees, and requirements are continuously verified with official university portals, Universitaly, and official intake registries.
               </p>
             </div>
           </div>

@@ -5,7 +5,7 @@ import type { CallRow } from "./deadlines";
 import { getCallsSyncMeta, getLiveCallData } from "./aws-sync";
 
 export const listCalls = createServerFn({ method: "GET" }).handler(async (): Promise<CallRow[]> => {
-  // Live parse of AbroadWithShariar's university list; checked-in JSON is the fallback.
+  // Live parse of intake registry; checked-in JSON is the fallback.
   const live = await getLiveCallData(false);
   return live.calls.length > 0 ? live.calls : (fallbackCalls as CallRow[]);
 });

@@ -195,7 +195,7 @@ export default {
       return applySecurityHeaders(botResponse);
     }
 
-    // Direct High-Speed API Route: /api/deadlines (Live synced from abroadwithshariar.com)
+    // Direct High-Speed API Route: /api/deadlines (Live synced from intake registry)
     if (url.pathname === "/api/deadlines" || url.pathname === "/api/deadlines/") {
       const deadlinesResponse = await handleDeadlinesApiRequest(request, env, ctx);
       return applySecurityHeaders(deadlinesResponse);
@@ -224,7 +224,7 @@ export default {
 
   // Cloudflare Cron Trigger: runs every 30 minutes
   async scheduled(_controller: unknown, _env: unknown, ctx: any) {
-    console.log("[Cron Trigger] Automatically syncing deadlines exclusively from abroadwithshariar.com...");
+    console.log("[Cron Trigger] Automatically syncing deadlines exclusively from official intake registry...");
     if (ctx && typeof ctx.waitUntil === "function") {
       ctx.waitUntil(getLiveCallData(true));
     } else {

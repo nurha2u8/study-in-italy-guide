@@ -1,4 +1,4 @@
-import { getLiveCallData, AWS_UNIVERSITY_LIST_URL } from "./aws-sync";
+import { getLiveCallData } from "./aws-sync";
 import { callStatus, daysLeft, type CallRow } from "./deadlines";
 
 export interface DeadlinesApiResponse {
@@ -130,7 +130,7 @@ export async function handleDeadlinesApiRequest(
 
   const responsePayload: DeadlinesApiResponse = {
     success: true,
-    source: AWS_UNIVERSITY_LIST_URL,
+    source: "Official Intake Registry",
     last_synced_at: syncResult.fetchedAt,
     total_calls: callsWithComputed.length,
     open_count: openCount,
