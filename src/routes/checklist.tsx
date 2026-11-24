@@ -90,7 +90,11 @@ function Checklist() {
   const toggle = (i: number) =>
     setDone((d) => {
       const n = new Set(d);
-      n.has(i) ? n.delete(i) : n.add(i);
+      if (n.has(i)) {
+        n.delete(i);
+      } else {
+        n.add(i);
+      }
       return n;
     });
 
@@ -139,7 +143,8 @@ function Checklist() {
             </div>
           </div>
           <Link
-            to="/guides/declaration-of-value-dov"
+            to="/guides/$slug"
+            params={{ slug: "declaration-of-value-dov" }}
             className="inline-flex items-center gap-1.5 rounded-full bg-secondary text-primary px-4 py-2 text-xs font-bold hover:bg-primary hover:text-primary-foreground transition shadow-sm"
           >
             <span>DOV vs CIMEA Guide</span>
@@ -272,7 +277,8 @@ function Checklist() {
             </a>
 
             <Link
-              to="/guides/declaration-of-value-dov"
+              to="/guides/$slug"
+              params={{ slug: "declaration-of-value-dov" }}
               className="flex items-center justify-between rounded-xl border border-olive/30 bg-olive/5 p-3.5 text-xs font-bold text-olive hover:bg-olive hover:text-white transition group shadow-sm"
             >
               <div className="flex items-center gap-2.5 truncate">

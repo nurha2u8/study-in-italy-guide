@@ -47,12 +47,12 @@ export interface StudentProfileDetails {
 }
 
 export interface CimeaRequest {
-  status: "Not Requested" | "Requested" | "Payment Pending" | "Payment Verified" | "Under Evaluation" | "Issued";
+  status: "Not Requested" | "Requested" | "Payment Pending" | "Payment Verified" | "Under Evaluation" | "Issued" | "Statement Issued";
   serviceType: "normal" | "urgent"; // normal = €300, urgent = €400
   feeEur: number;
-  requestedAt?: string;
-  notes?: string;
-  receiptNumber?: string;
+  requestedAt?: string | undefined;
+  notes?: string | undefined;
+  receiptNumber?: string | undefined;
 }
 
 export interface SavedExpenseBudget {
@@ -763,6 +763,18 @@ export const StudentStore = {
     return { success: true, student };
   },
 
+  setStudentSession(studentOrId: PaidStudent | string): void {
+    const studentId = typeof studentOrId === "string" ? studentOrId : studentOrId.id;
+    safeSetItem(STORAGE_KEY_STUDENT_SESSION, JSON.stringify({ studentId }));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("eb_store_updated"));
+    }
+  },
+
+  saveStudentSession(studentOrId: PaidStudent | string): void {
+    this.setStudentSession(studentOrId);
+  },
+
   studentLogout(): void {
     if (typeof window === "undefined") return;
     localStorage.removeItem(STORAGE_KEY_STUDENT_SESSION);
@@ -838,11 +850,11 @@ export const StudentStore = {
             portalLink: portalLink || `https://${universitySlug}.it`,
             userId: "Pending Admin Entry",
             password: "Pending Admin Entry",
-            status: "Draft",
+            status: "Draft" as const,
             deadline: "Upcoming 2026/27 Intake Call",
             notes: `Selected by student on ${new Date().toLocaleDateString("en-GB")}. Waiting for counselor to create and configure official portal credentials.`,
             updatedAt: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-          },
+          } as UniversityApplicationCredential,
         ];
 
     const newLog: StudentActivityLog = {

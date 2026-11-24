@@ -236,6 +236,7 @@ function StudentPortalPage() {
       }, 700);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [loading, student, navigate]);
 
   const handleCopy = (text: string, key: string) => {

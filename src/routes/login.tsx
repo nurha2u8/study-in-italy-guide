@@ -60,6 +60,7 @@ function LoginPage() {
       const timer = setTimeout(() => navigate({ to: "/admin" }), 600);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [navigate]);
 
   // Lockout countdown timer

@@ -14,7 +14,7 @@ export interface DeadlinesApiResponse {
   upcoming_universities: number;
   closed_universities: number;
   calls: Array<{
-    num?: number;
+    num?: number | undefined;
     university_name: string;
     university_slug: string;
     call_name: string;
@@ -26,7 +26,7 @@ export interface DeadlinesApiResponse {
     fee: string | null;
     certificate: string | null;
     portal_url: string | null;
-    tutorial_url?: string | null;
+    tutorial_url?: string | null | undefined;
     status: string;
     days_left: number | null;
   }>;

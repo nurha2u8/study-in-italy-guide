@@ -180,7 +180,7 @@ export function HelpMeBot() {
 
       // Bullet list item
       const isBullet = trimmedLine.startsWith("• ") || trimmedLine.startsWith("- ") || trimmedLine.startsWith("* ");
-      const cleanLine = isBullet ? trimmedLine.replace(/^([•\-\*]\s+)/, "") : line;
+      const cleanLine = isBullet ? trimmedLine.replace(/^([•\-*]\s+)/, "") : line;
 
       // Parse bold **text** and markdown links [text](url)
       const parts: React.ReactNode[] = [];

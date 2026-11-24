@@ -155,7 +155,8 @@ function Index() {
               </p>
             </div>
             <Link
-              to="/guides/phd-in-italy"
+              to="/guides/$slug"
+              params={{ slug: "phd-in-italy" }}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs sm:text-sm font-bold text-primary-foreground shadow-soft hover:bg-primary/90 transition btn-interactive shrink-0"
             >
               <span>Explore Step-by-Step PhD Guide</span>

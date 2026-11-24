@@ -159,10 +159,10 @@ export async function handleSeatAlertsApiRequest(request: Request): Promise<Resp
 
     // 4. Strip unexpected fields: strictly forward only valid fields
     const sanitizedPayload: Record<string, unknown> = {
-      phone: String(parsedBody.phone || parsedBody.whatsapp || "").trim(),
-      name: String(parsedBody.name || parsedBody.fullName || parsedBody.full_name || "").replace(/<[^>]*>/g, "").trim().slice(0, 80),
-      email: parsedBody.email ? String(parsedBody.email).trim().slice(0, 100) : undefined,
-      action: parsedBody.action ? String(parsedBody.action).trim().toLowerCase() : undefined,
+      phone: String(parsedBody["phone"] || parsedBody["whatsapp"] || "").trim(),
+      name: String(parsedBody["name"] || parsedBody["fullName"] || parsedBody["full_name"] || "").replace(/<[^>]*>/g, "").trim().slice(0, 80),
+      email: parsedBody["email"] ? String(parsedBody["email"]).trim().slice(0, 100) : undefined,
+      action: parsedBody["action"] ? String(parsedBody["action"]).trim().toLowerCase() : undefined,
     };
 
     const payloadString = JSON.stringify(sanitizedPayload);

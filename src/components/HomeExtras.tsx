@@ -211,9 +211,9 @@ export function HomeExtras() {
           {ELIGIBILITY.map((e) => {
             const Icon = e.icon;
             return (
-              <Link
+              <a
                 key={e.t}
-                to={e.to}
+                href={e.to}
                 className="group rounded-3xl border border-border/80 bg-card p-6 card-hover-lift flex flex-col justify-between shadow-soft"
               >
                 <div>
@@ -237,7 +237,7 @@ export function HomeExtras() {
                   <span>Explore Suitable Programmes</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
-              </Link>
+              </a>
             );
           })}
         </div>

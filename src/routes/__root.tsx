@@ -972,7 +972,7 @@ function RootComponent() {
         <div className="grid grid-cols-4 items-center gap-1">
           {MOBILE_BOTTOM_TABS.map((tab) => {
             const Icon = tab.icon;
-            const isActive = currentPath === tab.to || (tab.to !== "/" && currentPath.startsWith(tab.to));
+            const isActive = currentPath === tab.to || currentPath.startsWith(tab.to + "/");
             return (
               <Link
                 key={tab.to}

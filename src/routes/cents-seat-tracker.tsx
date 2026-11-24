@@ -130,9 +130,9 @@ function CentsSeatTracker() {
     return false;
   });
   const [alertFeedback, setAlertFeedback] = useState<{
-    whatsappSent?: boolean;
-    waLink?: string;
-    message?: string;
+    whatsappSent?: boolean | undefined;
+    waLink?: string | undefined;
+    message?: string | undefined;
   } | null>(() => {
     if (typeof window !== "undefined") {
       try {

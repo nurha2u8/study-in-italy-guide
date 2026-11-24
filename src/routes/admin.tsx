@@ -115,6 +115,7 @@ function AdminPage() {
       }, 700);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [loading, staffSession, supabaseUser, navigate]);
 
   if (loading) {

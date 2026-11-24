@@ -2,7 +2,7 @@
  * Server-only runtime environment binding helper.
  * Bridges Cloudflare Pages / Workers execution env with Node / Vite process.env.
  */
-let runtimeEnv: Record<string, string> = {};
+const runtimeEnv: Record<string, string> = {};
 
 export function setRuntimeEnv(env: unknown) {
   if (env && typeof env === "object") {
