@@ -10,6 +10,7 @@
  */
 
 import { getServerEnv } from "./server-env";
+import { normalizeStudentRecord, DEFAULT_DOCUMENT_CHECKLIST, DEFAULT_VISA_CHECKLIST } from "./student-store";
 
 export interface SessionPayload {
   id: string;
@@ -253,8 +254,17 @@ async function ensureBootstrapped(db: any) {
         const demoStudentData = {
           degreeLevel: "Master",
           targetYear: "2026/2027",
+          ielts: {
+            overall: "6.5",
+            listening: "7.0",
+            reading: "6.5",
+            writing: "6.0",
+            speaking: "6.5",
+          },
           academicBackground: {
             resultType: "BSc",
+            degree: "BSc in Computer Science",
+            mediumOfInstruction: "English",
             resultGpa: "CGPA 3.35 / 4.00",
             passingYear: "2024",
             institution: "BRAC University, Dhaka",
@@ -269,10 +279,14 @@ async function ensureBootstrapped(db: any) {
             currency: "BDT",
             lastPaymentDate: "15 Oct 2026",
             paymentHistory: [
-              { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment" },
-              { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment" },
+              { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment", status: "Verified" },
+              { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment", status: "Verified" },
             ],
           },
+          paymentReceipts: [
+            { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment", status: "Verified" },
+            { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment", status: "Verified" },
+          ],
           applicationEmail: "tanvir.italy.apps2026@gmail.com",
           selectedUniversities: [
             { slug: "politecnico-di-milano", universityName: "Politecnico di Milano", subjectName: "MSc Computer Science and Engineering" },
@@ -295,6 +309,26 @@ async function ensureBootstrapped(db: any) {
               updatedAt: "2026-10-22",
             },
           ],
+          cimeaRequest: {
+            status: "In Progress",
+            serviceType: "normal",
+            type: "Normal",
+            feeEur: 300,
+            requestedAt: "10 Oct 2026",
+            notes: "Statement of Comparability submitted for Politecnico di Milano",
+            receiptNumber: "DIP-IT-89102",
+          },
+          documentsChecklist: DEFAULT_DOCUMENT_CHECKLIST,
+          visaChecklist: {
+            ...DEFAULT_VISA_CHECKLIST,
+            cimeaDov: false,
+            universitaly: false,
+            bankSolvency: false,
+            vfsAppointment: false,
+            dsuScholarship: false,
+            notes: "Preparing CIMEA Statement and Universitaly pre-enrollment dossier.",
+            updatedAt: "22 Oct 2026",
+          },
           activityLogs: [
             { id: "act-1", title: "Profile Initialized", description: "Assigned Senior Counselor: Tanvir Islam", timestamp: "01 Sep 2026, 11:30 AM", category: "system" },
             { id: "act-2", title: "Politecnico di Milano Submitted", description: "Application successfully submitted for 1st Call", timestamp: "22 Oct 2026, 04:15 PM", category: "application" },
@@ -619,23 +653,27 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
         parsedData = {};
       }
 
+      const normalized = normalizeStudentRecord({
+        ...parsedData,
+        id: student.id,
+        name: student.full_name,
+        email: student.email,
+        phone: student.phone,
+        createdAt: student.created_at,
+        updatedAt: student.updated_at,
+      });
+
       return json({
         ok: true,
         role: "student",
         user: {
-          id: student.id,
-          name: student.full_name,
-          email: student.email,
-          phone: student.phone,
+          id: normalized.id,
+          name: normalized.name,
+          email: normalized.email,
+          phone: normalized.phone,
           role: "student",
         },
-        data: {
-          ...parsedData,
-          id: student.id,
-          name: student.full_name,
-          email: student.email,
-          phone: student.phone,
-        },
+        data: normalized,
       });
     } else {
       // Staff
@@ -692,7 +730,7 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
         } catch {
           details = {};
         }
-        return {
+        return normalizeStudentRecord({
           ...details,
           id: row.id,
           name: row.full_name,
@@ -700,7 +738,7 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
           phone: row.phone,
           createdAt: row.created_at,
           updatedAt: row.updated_at,
-        };
+        });
       });
     } else {
       students = Array.from(memStudents.values()).map((s) => {
@@ -710,7 +748,7 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
         } catch {
           details = {};
         }
-        return {
+        return normalizeStudentRecord({
           ...details,
           id: s.id,
           name: s.full_name,
@@ -718,7 +756,7 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
           phone: s.phone,
           createdAt: s.created_at,
           updatedAt: s.updated_at,
-        };
+        });
       });
     }
 
@@ -915,27 +953,38 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
         };
 
         // Allowed student self-service fields
-        const allowedUpdates: any = {};
-        if (updateData.academicBackground !== undefined) allowedUpdates.academicBackground = updateData.academicBackground;
-        if (updateData.selectedUniversities !== undefined) allowedUpdates.selectedUniversities = updateData.selectedUniversities;
-        if (updateData.documents !== undefined) allowedUpdates.documents = updateData.documents;
-        if (updateData.documentsChecklist !== undefined) allowedUpdates.documentsChecklist = updateData.documentsChecklist;
-        if (updateData.cimeaRequest !== undefined) allowedUpdates.cimeaRequest = updateData.cimeaRequest;
-        if (updateData.paymentReceipts !== undefined) {
-          allowedUpdates.paymentReceipts = Array.isArray(updateData.paymentReceipts)
-            ? updateData.paymentReceipts.map((r: any) => ({ ...r, status: "Pending Verification" }))
-            : updateData.paymentReceipts;
-        }
-        if (updateData.expenseBudget !== undefined) allowedUpdates.expenseBudget = updateData.expenseBudget;
-        if (updateData.savedExpenseBudget !== undefined) allowedUpdates.savedExpenseBudget = updateData.savedExpenseBudget;
-        if (updateData.visaChecklist !== undefined) allowedUpdates.visaChecklist = updateData.visaChecklist;
-        if (updateData.activityLog !== undefined) allowedUpdates.activityLog = updateData.activityLog;
-        if (updateData.activityLogs !== undefined) allowedUpdates.activityLogs = updateData.activityLogs;
-        if (updateData.applicationEmail !== undefined) allowedUpdates.applicationEmail = updateData.applicationEmail;
-        if (updateData.applicationEmailPassword !== undefined) allowedUpdates.applicationEmailPassword = updateData.applicationEmailPassword;
-        if (updateData.profile !== undefined) allowedUpdates.profile = updateData.profile;
-        if (updateData.degreeLevel !== undefined) allowedUpdates.degreeLevel = updateData.degreeLevel;
-        if (updateData.targetYear !== undefined) allowedUpdates.targetYear = updateData.targetYear;
+        const extractAllowedStudentUpdates = (src: any) => {
+          const out: any = {};
+          const keys = [
+            "ielts",
+            "academicBackground",
+            "selectedUniversities",
+            "documents",
+            "documentsChecklist",
+            "cimeaRequest",
+            "expenseBudget",
+            "savedExpenseBudget",
+            "visaChecklist",
+            "activityLog",
+            "activityLogs",
+            "applicationEmail",
+            "applicationEmailPassword",
+            "profile",
+            "degreeLevel",
+            "targetYear",
+          ];
+          for (const k of keys) {
+            if (src[k] !== undefined) out[k] = src[k];
+          }
+          if (src.paymentReceipts !== undefined) {
+            out.paymentReceipts = Array.isArray(src.paymentReceipts)
+              ? src.paymentReceipts.map((r: any) => ({ ...r, status: "Pending Verification" }))
+              : src.paymentReceipts;
+          }
+          return out;
+        };
+
+        const allowedUpdates = extractAllowedStudentUpdates(updateData);
 
         const merged = {
           ...existingData,
@@ -952,14 +1001,14 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
           WHERE id = ?
         `).bind(finalName, finalPhone, now, JSON.stringify(merged), studentId).run();
 
-        const student = {
+        const student = normalizeStudentRecord({
           ...merged,
           id: studentId,
           name: finalName,
           email: existing.email,
           phone: finalPhone,
           updatedAt: now,
-        };
+        });
 
         return json({ ok: true, student, data: student });
       } else {
@@ -996,26 +1045,32 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
         };
 
         const allowedUpdates: any = {};
-        if (updateData.academicBackground !== undefined) allowedUpdates.academicBackground = updateData.academicBackground;
-        if (updateData.selectedUniversities !== undefined) allowedUpdates.selectedUniversities = updateData.selectedUniversities;
-        if (updateData.documents !== undefined) allowedUpdates.documents = updateData.documents;
-        if (updateData.documentsChecklist !== undefined) allowedUpdates.documentsChecklist = updateData.documentsChecklist;
-        if (updateData.cimeaRequest !== undefined) allowedUpdates.cimeaRequest = updateData.cimeaRequest;
+        const allowedKeys = [
+          "ielts",
+          "academicBackground",
+          "selectedUniversities",
+          "documents",
+          "documentsChecklist",
+          "cimeaRequest",
+          "expenseBudget",
+          "savedExpenseBudget",
+          "visaChecklist",
+          "activityLog",
+          "activityLogs",
+          "applicationEmail",
+          "applicationEmailPassword",
+          "profile",
+          "degreeLevel",
+          "targetYear",
+        ];
+        for (const k of allowedKeys) {
+          if (updateData[k] !== undefined) allowedUpdates[k] = updateData[k];
+        }
         if (updateData.paymentReceipts !== undefined) {
           allowedUpdates.paymentReceipts = Array.isArray(updateData.paymentReceipts)
             ? updateData.paymentReceipts.map((r: any) => ({ ...r, status: "Pending Verification" }))
             : updateData.paymentReceipts;
         }
-        if (updateData.expenseBudget !== undefined) allowedUpdates.expenseBudget = updateData.expenseBudget;
-        if (updateData.savedExpenseBudget !== undefined) allowedUpdates.savedExpenseBudget = updateData.savedExpenseBudget;
-        if (updateData.visaChecklist !== undefined) allowedUpdates.visaChecklist = updateData.visaChecklist;
-        if (updateData.activityLog !== undefined) allowedUpdates.activityLog = updateData.activityLog;
-        if (updateData.activityLogs !== undefined) allowedUpdates.activityLogs = updateData.activityLogs;
-        if (updateData.applicationEmail !== undefined) allowedUpdates.applicationEmail = updateData.applicationEmail;
-        if (updateData.applicationEmailPassword !== undefined) allowedUpdates.applicationEmailPassword = updateData.applicationEmailPassword;
-        if (updateData.profile !== undefined) allowedUpdates.profile = updateData.profile;
-        if (updateData.degreeLevel !== undefined) allowedUpdates.degreeLevel = updateData.degreeLevel;
-        if (updateData.targetYear !== undefined) allowedUpdates.targetYear = updateData.targetYear;
 
         const merged = {
           ...existingData,
@@ -1028,14 +1083,14 @@ export async function handlePortalApiRequest(request: Request, env: unknown, _ct
         if (updateData.name) existing.full_name = updateData.name;
         existing.data = JSON.stringify(merged);
 
-        const student = {
+        const student = normalizeStudentRecord({
           ...merged,
           id: studentId,
           name: existing.full_name,
           email: existing.email,
           phone: existing.phone,
           updatedAt: now,
-        };
+        });
 
         return json({ ok: true, student, data: student });
       }

@@ -10,6 +10,7 @@ import {
   type SavedExpenseBudget,
   type StudentDocumentItem,
   DEFAULT_DOCUMENT_CHECKLIST,
+  normalizeStudentRecord,
 } from "@/lib/student-store";
 import fallbackCalls from "@/data/calls.json";
 import { CallCard } from "@/components/CallCard";
@@ -222,38 +223,10 @@ function StudentPortalPage() {
           return;
         }
 
-        const s: PaidStudent = {
+        const s = normalizeStudentRecord({
           ...data.data,
           ...data.user,
-          academicBackground: data.data?.academicBackground || {
-            resultType: "BSc",
-            resultGpa: "",
-            passingYear: "",
-            institution: "",
-            ieltsOverall: "",
-            ieltsNblt: { listening: "", reading: "", writing: "", speaking: "" },
-          },
-          financials: data.data?.financials || {
-            totalServiceFee: 0,
-            totalPaid: 0,
-            totalDue: 0,
-            currentDue: 0,
-            currency: "BDT",
-            paymentHistory: [],
-          },
-          selectedUniversities: data.data?.selectedUniversities || [],
-          universityCredentials: data.data?.universityCredentials || [],
-          activityLogs: data.data?.activityLogs || [],
-          profile: data.data?.profile || {},
-          visaChecklist: data.data?.visaChecklist || {
-            cimeaDov: false,
-            universitaly: false,
-            bankSolvency: false,
-            vfsAppointment: false,
-            dsuScholarship: false,
-            notes: "",
-          },
-        };
+        });
 
         setStudent(s);
         setSelectedDegreeLevel(s.degreeLevel || "Master");
@@ -263,15 +236,15 @@ function StudentPortalPage() {
           phone: s.phone || "",
           degreeLevel: s.degreeLevel || "Master",
           targetYear: s.targetYear || "2026/2027",
-          resultType: s.academicBackground.resultType,
-          resultGpa: s.academicBackground.resultGpa,
-          passingYear: s.academicBackground.passingYear,
-          institution: s.academicBackground.institution,
-          ieltsOverall: s.academicBackground.ieltsOverall,
-          ieltsListening: s.academicBackground.ieltsNblt?.listening || "",
-          ieltsReading: s.academicBackground.ieltsNblt?.reading || "",
-          ieltsWriting: s.academicBackground.ieltsNblt?.writing || "",
-          ieltsSpeaking: s.academicBackground.ieltsNblt?.speaking || "",
+          resultType: s.academicBackground?.resultType || "BSc",
+          resultGpa: s.academicBackground?.resultGpa || "",
+          passingYear: s.academicBackground?.passingYear || "",
+          institution: s.academicBackground?.institution || "",
+          ieltsOverall: s.academicBackground?.ieltsOverall || s.ielts?.overall || "",
+          ieltsListening: s.academicBackground?.ieltsNblt?.listening ?? s.ielts?.listening ?? "",
+          ieltsReading: s.academicBackground?.ieltsNblt?.reading ?? s.ielts?.reading ?? "",
+          ieltsWriting: s.academicBackground?.ieltsNblt?.writing ?? s.ielts?.writing ?? "",
+          ieltsSpeaking: s.academicBackground?.ieltsNblt?.speaking ?? s.ielts?.speaking ?? "",
           applicationEmail: s.applicationEmail || "",
           applicationEmailPassword: s.applicationEmailPassword || "",
           passportNumber: s.profile?.passportNumber || "",
@@ -332,11 +305,12 @@ function StudentPortalPage() {
 
   // Safe D1 persistence helper with toast notification
   const persistStudentUpdate = async (updated: PaidStudent, successMsg = "Saved to portal") => {
-    setStudent(updated);
+    const normalized = normalizeStudentRecord(updated);
+    setStudent(normalized);
     try {
-      const res = await StudentStore.saveStudentSelf(updated);
+      const res = await StudentStore.saveStudentSelf(normalized);
       if (res.ok) {
-        if (res.student) setStudent(res.student);
+        if (res.student) setStudent(normalizeStudentRecord(res.student));
         showToast("success", successMsg);
         return true;
       } else {
@@ -529,7 +503,15 @@ function StudentPortalPage() {
       phone: aboutMeForm.phone,
       degreeLevel: aboutMeForm.degreeLevel,
       targetYear: aboutMeForm.targetYear,
+      ielts: {
+        overall: aboutMeForm.ieltsOverall,
+        listening: aboutMeForm.ieltsListening,
+        reading: aboutMeForm.ieltsReading,
+        writing: aboutMeForm.ieltsWriting,
+        speaking: aboutMeForm.ieltsSpeaking,
+      },
       academicBackground: {
+        ...student.academicBackground,
         resultType: aboutMeForm.resultType,
         resultGpa: aboutMeForm.resultGpa,
         passingYear: aboutMeForm.passingYear,
@@ -1007,13 +989,13 @@ function StudentPortalPage() {
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">
-                    {student.academicBackground.resultType}: {student.academicBackground.resultGpa}
+                    {student.academicBackground?.resultType || "Result"}: {student.academicBackground?.resultGpa || "Pending"}
                   </span>
                   <span>•</span>
-                  <span>{student.academicBackground.institution || "College/University"}</span>
+                  <span>{student.academicBackground?.institution || "College/University"}</span>
                   <span>•</span>
                   <span className="inline-flex items-center gap-1 font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
-                    IELTS {student.academicBackground.ieltsOverall} (L:{student.academicBackground.ieltsNblt.listening} R:{student.academicBackground.ieltsNblt.reading} W:{student.academicBackground.ieltsNblt.writing} S:{student.academicBackground.ieltsNblt.speaking})
+                    IELTS {student.academicBackground?.ieltsOverall || student.ielts?.overall || "N/A"} (L:{student.academicBackground?.ieltsNblt?.listening ?? student.ielts?.listening ?? ""} R:{student.academicBackground?.ieltsNblt?.reading ?? student.ielts?.reading ?? ""} W:{student.academicBackground?.ieltsNblt?.writing ?? student.ielts?.writing ?? ""} S:{student.academicBackground?.ieltsNblt?.speaking ?? student.ielts?.speaking ?? ""})
                   </span>
                 </div>
               </div>

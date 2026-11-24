@@ -49,6 +49,7 @@ export interface StudentProfileDetails {
 export interface CimeaRequest {
   status: "Not Requested" | "Requested" | "Payment Pending" | "Payment Verified" | "Under Evaluation" | "Issued" | "Statement Issued";
   serviceType: "normal" | "urgent"; // normal = €300, urgent = €400
+  type?: string | undefined;
   feeEur: number;
   requestedAt?: string | undefined;
   notes?: string | undefined;
@@ -221,16 +222,38 @@ export const DEFAULT_DOCUMENT_CHECKLIST: StudentDocumentItem[] = [
   },
 ];
 
+export const DEFAULT_VISA_CHECKLIST = {
+  cimeaDov: false,
+  universitaly: false,
+  bankSolvency: false,
+  vfsAppointment: false,
+  dsuScholarship: false,
+  notes: "",
+  updatedAt: "",
+};
+
 export interface PaidStudent {
   id: string;
   name: string;
   email: string; // Login ID
   password: string;
+  portalPassword?: string | undefined;
+  passwordUpdatedAt?: string | undefined;
+  status?: "Active" | "Pending Action" | "Docs Required" | "Visa In-Progress" | "Enrolled" | string | undefined;
   phone: string; // WhatsApp
   degreeLevel: "Bachelor" | "Master";
   targetYear: string;
+  ielts?: {
+    overall: string;
+    listening: string;
+    reading: string;
+    writing: string;
+    speaking: string;
+  } | undefined;
   academicBackground: {
     resultType: "HSC" | "BSc" | "A-Levels" | "Diploma";
+    degree?: string | undefined;
+    mediumOfInstruction?: string | undefined;
     resultGpa: string; // e.g. "GPA 4.85 / 5.00" or "CGPA 3.30 / 4.00"
     passingYear: string;
     institution: string;
@@ -248,19 +271,29 @@ export interface PaidStudent {
     totalDue: number;
     currentDue: number;
     currency: "BDT" | "EUR";
-    lastPaymentDate?: string;
+    lastPaymentDate?: string | undefined;
     paymentHistory: {
       id: string;
       amount: number;
       date: string;
       method: string;
-      receiptNumber?: string;
-      reference?: string;
-      notes?: string;
-      note?: string;
-      status?: "Pending Verification" | "Verified" | "Rejected";
+      receiptNumber?: string | undefined;
+      reference?: string | undefined;
+      notes?: string | undefined;
+      note?: string | undefined;
+      status?: "Pending Verification" | "Verified" | "Rejected" | undefined;
     }[];
   };
+  paymentReceipts?: {
+    id: string;
+    amount: number;
+    date: string;
+    method: string;
+    receiptNumber?: string | undefined;
+    reference?: string | undefined;
+    notes?: string | undefined;
+    status?: "Pending Verification" | "Verified" | "Rejected" | undefined;
+  }[] | undefined;
   // Dedicated Gmail created for application transparency
   applicationEmail: string;
   applicationEmailPassword: string;
@@ -273,9 +306,9 @@ export interface PaidStudent {
   universityCredentials: UniversityApplicationCredential[];
   activityLogs: StudentActivityLog[];
   profile: StudentProfileDetails;
-  cimeaRequest?: CimeaRequest;
-  savedExpenseBudget?: SavedExpenseBudget;
-  documentsChecklist?: StudentDocumentItem[];
+  cimeaRequest?: CimeaRequest | undefined;
+  savedExpenseBudget?: SavedExpenseBudget | undefined;
+  documentsChecklist?: StudentDocumentItem[] | undefined;
   visaChecklist?: {
     cimeaDov?: boolean;
     universitaly?: boolean;
@@ -284,9 +317,148 @@ export interface PaidStudent {
     dsuScholarship?: boolean;
     notes?: string;
     updatedAt?: string;
-  };
+  } | undefined;
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * Defensive student normalizer ensuring every nested object & array is safely initialized
+ * so partial D1 JSON records never crash student or admin portals.
+ */
+export function normalizeStudentRecord(raw: any): PaidStudent {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const rawAb = src.academicBackground && typeof src.academicBackground === "object" ? src.academicBackground : {};
+  const rawIelts = src.ielts && typeof src.ielts === "object" ? src.ielts : {};
+  const rawNblt = rawAb.ieltsNblt && typeof rawAb.ieltsNblt === "object" ? rawAb.ieltsNblt : {};
+
+  const listening = String(rawIelts.listening ?? rawNblt.listening ?? "");
+  const reading = String(rawIelts.reading ?? rawNblt.reading ?? "");
+  const writing = String(rawIelts.writing ?? rawNblt.writing ?? "");
+  const speaking = String(rawIelts.speaking ?? rawNblt.speaking ?? "");
+  const overall = String(rawIelts.overall ?? rawAb.ieltsOverall ?? "");
+
+  const safeIelts = {
+    overall,
+    listening,
+    reading,
+    writing,
+    speaking,
+    ...rawIelts,
+  };
+
+  const safeAcademicBackground: PaidStudent["academicBackground"] = {
+    resultType: (rawAb.resultType || "BSc") as "HSC" | "BSc" | "A-Levels" | "Diploma",
+    degree: String(rawAb.degree ?? rawAb.resultType ?? ""),
+    mediumOfInstruction: String(rawAb.mediumOfInstruction ?? "English"),
+    institution: String(rawAb.institution ?? ""),
+    resultGpa: String(rawAb.resultGpa ?? ""),
+    passingYear: String(rawAb.passingYear ?? ""),
+    ieltsOverall: overall,
+    ...rawAb,
+    ieltsNblt: {
+      listening,
+      reading,
+      writing,
+      speaking,
+      ...rawNblt,
+    },
+  };
+
+  const rawFin = src.financials && typeof src.financials === "object" ? src.financials : {};
+  const totalServiceFee = Number(rawFin.totalServiceFee ?? src.totalServiceFee ?? 150000) || 0;
+  const totalPaid = Number(rawFin.totalPaid ?? src.totalPaid ?? 0) || 0;
+  const totalDue = Number(rawFin.totalDue ?? src.totalDue ?? Math.max(0, totalServiceFee - totalPaid)) || 0;
+  const currentDue = Number(rawFin.currentDue ?? src.currentDue ?? totalDue) || 0;
+
+  const paymentHistory = Array.isArray(rawFin.paymentHistory) ? rawFin.paymentHistory : [];
+  const paymentReceipts = Array.isArray(src.paymentReceipts) ? src.paymentReceipts : paymentHistory;
+
+  const safeFinancials: PaidStudent["financials"] = {
+    ...rawFin,
+    totalServiceFee,
+    totalPaid,
+    totalDue,
+    currentDue,
+    currency: rawFin.currency === "EUR" ? "EUR" : "BDT",
+    lastPaymentDate: String(rawFin.lastPaymentDate || ""),
+    paymentHistory,
+  };
+
+  const rawCimea = src.cimeaRequest && typeof src.cimeaRequest === "object"
+    ? src.cimeaRequest
+    : (Array.isArray(src.cimeaRequests) && src.cimeaRequests[0] ? src.cimeaRequests[0] : {});
+  const cimeaServiceType: "normal" | "urgent" =
+    rawCimea.serviceType === "urgent" || String(rawCimea.type || "").toLowerCase() === "urgent" ? "urgent" : "normal";
+  const safeCimeaRequest: CimeaRequest = {
+    status: (rawCimea.status || "Not Requested") as CimeaRequest["status"],
+    serviceType: cimeaServiceType,
+    type: String(rawCimea.type || (cimeaServiceType === "urgent" ? "Urgent" : "Normal")),
+    feeEur: Number(rawCimea.feeEur ?? (cimeaServiceType === "urgent" ? 400 : 300)) || 300,
+    requestedAt: String(rawCimea.requestedAt || rawCimea.submittedDate || ""),
+    notes: String(rawCimea.notes || ""),
+    receiptNumber: String(rawCimea.receiptNumber || rawCimea.diplomeReference || ""),
+    ...rawCimea,
+  };
+
+  const rawVisa = src.visaChecklist && typeof src.visaChecklist === "object" && !Array.isArray(src.visaChecklist)
+    ? src.visaChecklist
+    : {};
+  const safeVisaChecklist = {
+    ...DEFAULT_VISA_CHECKLIST,
+    ...rawVisa,
+  };
+
+  const rawProfile = src.profile && typeof src.profile === "object" ? src.profile : {};
+  const safeProfile: StudentProfileDetails = {
+    passportNumber: String(rawProfile.passportNumber || ""),
+    passportExpiry: String(rawProfile.passportExpiry || ""),
+    dateOfBirth: String(rawProfile.dateOfBirth || ""),
+    fatherName: String(rawProfile.fatherName || ""),
+    motherName: String(rawProfile.motherName || ""),
+    presentAddress: String(rawProfile.presentAddress || ""),
+    permanentAddress: String(rawProfile.permanentAddress || ""),
+    emergencyContact: String(rawProfile.emergencyContact || ""),
+    documentsSubmitted: Array.isArray(rawProfile.documentsSubmitted) ? rawProfile.documentsSubmitted : [],
+    notes: String(rawProfile.notes || ""),
+    ...rawProfile,
+  };
+
+  const documentsChecklist =
+    Array.isArray(src.documentsChecklist) && src.documentsChecklist.length > 0
+      ? src.documentsChecklist
+      : (Array.isArray(src.documents) && src.documents.length > 0 ? src.documents : DEFAULT_DOCUMENT_CHECKLIST);
+
+  const activityLogs = Array.isArray(src.activityLogs)
+    ? src.activityLogs
+    : (Array.isArray(src.activityLog) ? src.activityLog : []);
+
+  return {
+    ...src,
+    id: String(src.id || src.studentId || "EB-2026-001"),
+    name: String(src.name || src.full_name || src.fullName || "Student"),
+    email: String(src.email || ""),
+    password: String(src.password || src.portalPassword || ""),
+    phone: String(src.phone || ""),
+    status: String(src.status || "Active"),
+    degreeLevel: src.degreeLevel === "Bachelor" ? "Bachelor" : "Master",
+    targetYear: String(src.targetYear || "2026/2027"),
+    ielts: safeIelts,
+    academicBackground: safeAcademicBackground,
+    financials: safeFinancials,
+    paymentReceipts,
+    applicationEmail: String(src.applicationEmail || ""),
+    applicationEmailPassword: String(src.applicationEmailPassword || ""),
+    selectedUniversities: Array.isArray(src.selectedUniversities) ? src.selectedUniversities : [],
+    universityCredentials: Array.isArray(src.universityCredentials) ? src.universityCredentials : [],
+    activityLogs,
+    profile: safeProfile,
+    cimeaRequest: safeCimeaRequest,
+    documentsChecklist,
+    visaChecklist: safeVisaChecklist,
+    createdAt: String(src.createdAt || ""),
+    updatedAt: String(src.updatedAt || ""),
+  };
 }
 
 export interface CoAdminUser {
@@ -685,12 +857,13 @@ export const StudentStore = {
       if (typeof window !== "undefined") {
         safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(INITIAL_STUDENTS));
       }
-      return INITIAL_STUDENTS;
+      return INITIAL_STUDENTS.map(normalizeStudentRecord);
     }
     try {
-      return JSON.parse(raw) as PaidStudent[];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(normalizeStudentRecord) : INITIAL_STUDENTS.map(normalizeStudentRecord);
     } catch {
-      return INITIAL_STUDENTS;
+      return INITIAL_STUDENTS.map(normalizeStudentRecord);
     }
   },
 
@@ -704,7 +877,7 @@ export const StudentStore = {
       if (res.ok) {
         const data = await res.json() as { ok: boolean; students?: PaidStudent[] };
         if (data.ok && Array.isArray(data.students) && data.students.length > 0) {
-          safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(data.students));
+          safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(data.students.map(normalizeStudentRecord)));
         }
       }
     } catch {
@@ -713,35 +886,37 @@ export const StudentStore = {
   },
 
   saveStudent(student: PaidStudent): void {
+    const normalized = normalizeStudentRecord(student);
     const students = this.getStudents();
-    const idx = students.findIndex((s) => s.id === student.id);
-    student.updatedAt = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    const idx = students.findIndex((s) => s.id === normalized.id);
+    normalized.updatedAt = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
     if (idx >= 0) {
-      students[idx] = student;
-      fetch(`/api/portal/admin/students/${encodeURIComponent(student.id)}`, {
+      students[idx] = normalized;
+      fetch(`/api/portal/admin/students/${encodeURIComponent(normalized.id)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(student),
+        body: JSON.stringify(normalized),
       }).catch(() => {});
     } else {
-      students.unshift(student);
+      students.unshift(normalized);
       fetch("/api/portal/admin/students", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(student),
+        body: JSON.stringify(normalized),
       }).catch(() => {});
     }
     safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
   },
 
   async saveStudentSelf(student: PaidStudent): Promise<{ ok: boolean; student?: PaidStudent; error?: string }> {
+    const normalized = normalizeStudentRecord(student);
     const students = this.getStudents();
-    const idx = students.findIndex((s) => s.id === student.id);
-    student.updatedAt = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    const idx = students.findIndex((s) => s.id === normalized.id);
+    normalized.updatedAt = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
     if (idx >= 0) {
-      students[idx] = student;
+      students[idx] = normalized;
     } else {
-      students.unshift(student);
+      students.unshift(normalized);
     }
     safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
     if (typeof window !== "undefined") {
@@ -753,9 +928,12 @@ export const StudentStore = {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(student),
+        body: JSON.stringify(normalized),
       });
       const data = await res.json() as { ok: boolean; student?: PaidStudent; error?: string };
+      if (data.ok && data.student) {
+        data.student = normalizeStudentRecord(data.student);
+      }
       return data;
     } catch (err: any) {
       return { ok: false, error: err?.message || "Network error saving to portal" };
