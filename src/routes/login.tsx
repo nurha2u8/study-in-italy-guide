@@ -1,7 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { StudentStore } from "@/lib/student-store";
-import { supabase } from "@/integrations/supabase/client";
 import { BRAND } from "@/data/brand";
 import {
   ShieldCheck,
@@ -12,7 +10,6 @@ import {
   EyeOff,
   AlertCircle,
   CheckCircle2,
-  WhatsAppIcon,
   ExternalLink,
 } from "@/components/Icons";
 
@@ -41,43 +38,32 @@ function LoginPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [lockoutUntil, setLockoutUntil] = useState<number | null>(null);
-  const [secondsRemaining, setSecondsRemaining] = useState(0);
+  const [checkingSession, setCheckingSession] = useState(true);
 
   // Auto-detect existing active sessions and redirect accordingly
   useEffect(() => {
-    const studentSession = StudentStore.getStudentSession();
-    if (studentSession) {
-      setSuccessMsg(`Active student session found for ${studentSession.name} (${studentSession.id}). Redirecting to portal...`);
-      const timer = setTimeout(() => navigate({ to: "/student" }), 600);
-      return () => clearTimeout(timer);
-    }
+    let active = true;
+    fetch("/api/portal/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data || !data.ok) {
+          setCheckingSession(false);
+          return;
+        }
+        setSuccessMsg(`Active session found. Redirecting to portal...`);
+        const dest = data.role === "student" ? "/student" : "/admin";
+        setTimeout(() => {
+          navigate({ to: dest });
+        }, 500);
+      })
+      .catch(() => {
+        if (active) setCheckingSession(false);
+      });
 
-    const staffSession = StudentStore.getStaffSession();
-    if (staffSession) {
-      setSuccessMsg(`Active staff session found for ${staffSession.name}. Redirecting to admin center...`);
-      const timer = setTimeout(() => navigate({ to: "/admin" }), 600);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
+    return () => {
+      active = false;
+    };
   }, [navigate]);
-
-  // Lockout countdown timer
-  useEffect(() => {
-    if (!lockoutUntil) return;
-    const interval = setInterval(() => {
-      const diff = Math.ceil((lockoutUntil - Date.now()) / 1000);
-      if (diff <= 0) {
-        setLockoutUntil(null);
-        setSecondsRemaining(0);
-        setFailedAttempts(0);
-      } else {
-        setSecondsRemaining(diff);
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [lockoutUntil]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,12 +74,6 @@ function LoginPage() {
       return;
     }
 
-    // 2. Anti-brute force rate-limiting check
-    if (lockoutUntil && Date.now() < lockoutUntil) {
-      setErrorMsg(`Too many invalid attempts. Security cooldown active. Try again in ${secondsRemaining}s.`);
-      return;
-    }
-
     setErrorMsg("");
     setSuccessMsg("");
     setLoading(true);
@@ -101,73 +81,54 @@ function LoginPage() {
     try {
       const cleanId = identifier.trim();
 
-      // ==============================================================
-      // PATHWAY A: CHECK IF CREDENTIALS BELONG TO AN ENROLLED STUDENT
-      // ==============================================================
-      const studentRes = StudentStore.studentLogin(cleanId, password);
-      if (studentRes.success && studentRes.student) {
-        setFailedAttempts(0);
-        setSuccessMsg(`Welcome back, ${studentRes.student.name}! Access verified. Redirecting to Student Portal...`);
+      const res = await fetch("/api/portal/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: cleanId, password }),
+      });
+
+      const data = await res.json() as { ok: boolean; role?: string; redirectTo?: string; error?: string };
+
+      if (res.ok && data.ok) {
+        setSuccessMsg("Authentication verified. Redirecting...");
+        const target = data.redirectTo || (data.role === "student" ? "/student" : "/admin");
         setTimeout(() => {
-          navigate({ to: "/student" });
-        }, 700);
-        return;
-      }
-
-      // ==============================================================
-      // PATHWAY B: CHECK IF CREDENTIALS BELONG TO AUTHORIZED STAFF/ADMIN
-      // ==============================================================
-      const staffRes = StudentStore.staffLogin(cleanId, password);
-      if (staffRes.success && staffRes.staff) {
-        setFailedAttempts(0);
-        setSuccessMsg(`Staff credentials verified: ${staffRes.staff.name} (${staffRes.staff.role}). Redirecting to Admin Control Center...`);
-        setTimeout(() => {
-          navigate({ to: "/admin" });
-        }, 700);
-        return;
-      }
-
-      // ==============================================================
-      // PATHWAY C: FALLBACK CHECK FOR SUPABASE AUTH ADMIN
-      // ==============================================================
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanId,
-          password: password,
-        });
-        if (!error && data.user) {
-          setFailedAttempts(0);
-          setSuccessMsg("Super Administrator verified. Redirecting to Admin Control Center...");
-          setTimeout(() => {
-            navigate({ to: "/admin" });
-          }, 700);
-          return;
-        }
-      } catch {
-        // Fall through to failure handling
-      }
-
-      // ==============================================================
-      // GENERIC SECURITY FAILURE (PREVENTS USERNAME HARVESTING)
-      // ==============================================================
-      const nextAttempts = failedAttempts + 1;
-      setFailedAttempts(nextAttempts);
-
-      if (nextAttempts >= 5) {
-        const until = Date.now() + 60 * 1000;
-        setLockoutUntil(until);
-        setSecondsRemaining(60);
-        setErrorMsg("Too many invalid login attempts. Security lockout enabled for 60 seconds.");
+          window.location.href = target;
+        }, 400);
       } else {
-        setErrorMsg("Access Denied: Invalid Portal ID/Email or password. Please verify with Euro-Bangla administration.");
+        setErrorMsg(data.error || "Access Denied: Invalid Portal ID/Email or password.");
       }
+    } catch {
+      setErrorMsg("Network error. Please check your internet connection and try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  if (checkingSession) {
+    return (
+      <div className="min-h-[100dvh] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-semibold text-muted-foreground">Checking portal session...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+      {/* Back to Euro-Bangla Website link */}
+      <div className="w-full max-w-md mb-4 text-left">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors group"
+        >
+          <span className="group-hover:-translate-x-0.5 transition-transform">←</span>
+          <span>Back to Euro-Bangla Website</span>
+        </Link>
+      </div>
+
       <div className="w-full max-w-md animate-in fade-in-50 zoom-in-95 duration-200">
         {/* Top Security Branding */}
         <div className="text-center mb-6">
@@ -219,7 +180,7 @@ function LoginPage() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Student ID, Portal Email or Username"
-                  className="w-full rounded-2xl border border-border bg-background pl-10 pr-4 py-2.5 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs transition"
+                  className="w-full rounded-2xl border border-border bg-background pl-10 pr-4 py-2.5 text-[16px] sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs transition"
                 />
               </div>
             </div>
@@ -249,12 +210,12 @@ function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-2xl border border-border bg-background pl-10 pr-10 py-2.5 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs transition font-mono"
+                  className="w-full rounded-2xl border border-border bg-background pl-10 pr-10 py-2.5 text-[16px] sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs transition font-mono"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-muted-foreground hover:text-foreground"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-muted-foreground hover:text-foreground cursor-pointer"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -280,16 +241,14 @@ function LoginPage() {
             {/* Submit button */}
             <button
               type="submit"
-              disabled={loading || Boolean(lockoutUntil && secondsRemaining > 0)}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground py-3 text-sm font-bold shadow-soft transition-all disabled:opacity-50 btn-interactive"
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground py-3 text-sm font-bold shadow-soft transition-all disabled:opacity-50 btn-interactive cursor-pointer"
             >
               {loading ? (
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></span>
                   <span>Verifying credentials...</span>
                 </div>
-              ) : lockoutUntil && secondsRemaining > 0 ? (
-                <span>Cooldown active ({secondsRemaining}s)</span>
               ) : (
                 <>
                   <span>Sign In to Portal</span>

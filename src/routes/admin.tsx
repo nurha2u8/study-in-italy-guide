@@ -8,7 +8,7 @@ import { ScholarshipAdmin, ReviewAdmin } from "@/components/AdminExtras";
 import { ProgramVerificationAdmin } from "@/components/ProgramVerificationAdmin";
 import { ReportsAdmin } from "@/components/ProgramReports";
 import { ConsultationAdmin } from "@/components/Consultation";
-import { MorePlatformTools } from "@/components/MorePlatformTools";
+import logo from "@/assets/euro-bangla-logo.png";
 import { sortCalls, callStatus, STATUS_LABEL, type CallRow } from "@/lib/deadlines";
 import {
   StudentStore,
@@ -80,43 +80,40 @@ function AdminPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check local staff session
-    const staff = StudentStore.getStaffSession();
-    setStaffSession(staff);
+    let active = true;
 
-    // Check supabase
-    supabase.auth.getUser().then(({ data }: { data: { user: SupabaseAuthUser | null } }) => {
-      setSupabaseUser(data.user);
-      setLoading(false);
-    });
+    // Verify Server-Side Session via /api/portal/me
+    fetch("/api/portal/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (!data || !data.ok || data.role === "student") {
+          window.location.replace("/login");
+          return;
+        }
 
-    const { data } = supabase.auth.onAuthStateChange((e: AuthChangeEvent, s: Session | null) => {
-      if (e === "SIGNED_IN" || e === "SIGNED_OUT") {
-        setSupabaseUser(s?.user ?? null);
-      }
-    });
+        setStaffSession({
+          id: data.user.id,
+          name: data.user.name,
+          email: data.user.email,
+          role: data.user.role || "Super Admin",
+          phone: data.user.phone || "",
+          status: "Active",
+          createdAt: "",
+        });
 
-    const handleUpdate = () => {
-      setStaffSession(StudentStore.getStaffSession());
-    };
-    window.addEventListener("eb_store_updated", handleUpdate);
+        // Background sync students from D1
+        StudentStore.syncWithServer().catch(() => {});
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) window.location.replace("/login");
+      });
 
     return () => {
-      data.subscription.unsubscribe();
-      window.removeEventListener("eb_store_updated", handleUpdate);
+      active = false;
     };
   }, []);
-
-  // Automatic redirect to /login if not authenticated
-  useEffect(() => {
-    if (!loading && !staffSession && !supabaseUser) {
-      const timer = setTimeout(() => {
-        navigate({ to: "/login" });
-      }, 700);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
-  }, [loading, staffSession, supabaseUser, navigate]);
 
   if (loading) {
     return (
@@ -129,7 +126,7 @@ function AdminPage() {
     );
   }
 
-  // If not logged in as staff or supabase admin, show secure redirect screen
+  // If not logged in as staff or admin, show secure redirect screen
   if (!staffSession && !supabaseUser) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
@@ -159,12 +156,16 @@ function AdminPage() {
     <AdminDashboard
       staff={staffSession}
       supabaseUser={supabaseUser}
-      onLogout={() => {
+      onLogout={async () => {
+        try {
+          await fetch("/api/portal/logout", { method: "POST" });
+        } catch {
+          // Ignore
+        }
         StudentStore.staffLogout();
-        supabase.auth.signOut();
         setStaffSession(null);
         setSupabaseUser(null);
-        navigate({ to: "/login" });
+        window.location.replace("/login");
       }}
     />
   );
@@ -223,103 +224,119 @@ function AdminDashboard({
   });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-28 lg:pb-16 space-y-6">
-      {/* Top Header */}
-      <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <h1 className="text-2xl font-black text-foreground sm:text-3xl">Admin Control Center</h1>
-              <span className="rounded-full bg-primary/10 text-primary border border-primary/20 px-2.5 py-0.5 text-xs font-bold">
+    <div className="min-h-screen bg-[#F8F7F4] text-slate-900 antialiased">
+      {/* Professional Portal Top Bar */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 shadow-2xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src={logo}
+              alt="Euro-Bangla"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-contain border border-slate-200 shadow-2xs shrink-0 bg-white p-0.5"
+            />
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="font-extrabold text-sm sm:text-base text-slate-900 truncate">
+                Admin Control Center
+              </h1>
+              <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-bold shrink-0">
                 {staff?.role || "Administrator"}
               </span>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Logged in as <strong className="text-foreground">{staff?.name || supabaseUser?.email}</strong> ({staff?.email || "Super Admin"})
-            </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/student"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:bg-muted transition"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
             >
               <span>View Student Portal</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3 w-3" />
             </Link>
             <button
+              type="button"
               onClick={onLogout}
-              className="rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 px-4 py-2 text-xs font-bold transition"
+              className="rounded-xl border border-slate-200 hover:border-red-300 bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 px-3.5 py-1.5 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
-              Sign Out
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
+      </header>
 
-        {/* TOP KPI SUMMARY STRIP */}
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between text-muted-foreground mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider">Paid Students</span>
-              <GraduationCap className="h-3.5 w-3.5 text-primary" />
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-16 space-y-6">
+        {/* KPI & Navigation Shell */}
+        <div className="rounded-3xl border border-border/80 bg-card p-4 sm:p-6 shadow-soft">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p className="text-xs text-muted-foreground">
+                Authorized Session: <strong className="text-foreground">{staff?.name || supabaseUser?.email}</strong> ({staff?.email || "Super Admin"})
+              </p>
             </div>
-            <p className="text-xl font-black text-foreground">{allStudents.length}</p>
-            <p className="text-[10px] text-emerald-600 font-bold mt-0.5">Enrolled Dossiers</p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30 p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-300 mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider">Total Revenue</span>
-              <Coins className="h-3.5 w-3.5" />
+          {/* TOP KPI SUMMARY STRIP */}
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+            <div className="rounded-2xl border border-border/80 bg-background/80 p-3 sm:p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-muted-foreground mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider">Paid Students</span>
+                <GraduationCap className="h-3.5 w-3.5 text-primary" />
+              </div>
+              <p className="text-lg sm:text-xl font-black text-foreground tabular-nums truncate">{allStudents.length}</p>
+              <p className="text-[10px] text-emerald-600 font-bold mt-0.5 truncate">Enrolled Dossiers</p>
             </div>
-            <p className="text-xl font-black text-emerald-700 dark:text-emerald-300">
-              ৳{totalRevenue.toLocaleString()}
-            </p>
-            <p className="text-[10px] text-emerald-700/80 font-bold mt-0.5">Collected Installments</p>
+
+            <div className="rounded-2xl border border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30 p-3 sm:p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-300 mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider">Total Revenue</span>
+                <Coins className="h-3.5 w-3.5" />
+              </div>
+              <p className="text-lg sm:text-xl font-black text-emerald-700 dark:text-emerald-300 tabular-nums truncate">
+                ৳{totalRevenue.toLocaleString()}
+              </p>
+              <p className="text-[10px] text-emerald-700/80 font-bold mt-0.5 truncate">Collected Total</p>
+            </div>
+
+            <div className="rounded-2xl border border-amber-300 bg-amber-50/50 dark:bg-amber-950/30 p-3 sm:p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-amber-900 dark:text-amber-300 mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider">Receivables</span>
+                <Clock className="h-3.5 w-3.5" />
+              </div>
+              <p className="text-lg sm:text-xl font-black text-amber-800 dark:text-amber-300 tabular-nums truncate">
+                ৳{totalReceivable.toLocaleString()}
+              </p>
+              <p className="text-[10px] text-amber-700 font-bold mt-0.5 truncate">Pending Dues</p>
+            </div>
+
+            <div className="rounded-2xl border border-border/80 bg-background/80 p-3 sm:p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-muted-foreground mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider">Portals</span>
+                <Lock className="h-3.5 w-3.5 text-purple-600" />
+              </div>
+              <p className="text-lg sm:text-xl font-black text-foreground tabular-nums truncate">{totalPortals}</p>
+              <p className="text-[10px] text-purple-600 font-bold mt-0.5 truncate">Credentials Vault</p>
+            </div>
+
+            <div className="rounded-2xl border border-border/80 bg-background/80 p-3 sm:p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-muted-foreground mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider">CIMEA Actions</span>
+                <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+              </div>
+              <p className="text-lg sm:text-xl font-black text-foreground tabular-nums truncate">{pendingCimeaCount}</p>
+              <p className="text-[10px] text-amber-600 font-bold mt-0.5 truncate">Pending Review</p>
+            </div>
+
+            <div className="rounded-2xl border border-border/80 bg-background/80 p-3 sm:p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-muted-foreground mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider">Staff Team</span>
+                <User className="h-3.5 w-3.5 text-blue-600" />
+              </div>
+              <p className="text-lg sm:text-xl font-black text-foreground tabular-nums truncate">{allCoAdmins.length}</p>
+              <p className="text-[10px] text-blue-600 font-bold mt-0.5 truncate">Active Counselors</p>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-amber-300 bg-amber-50/50 dark:bg-amber-950/30 p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between text-amber-900 dark:text-amber-300 mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider">Receivables</span>
-              <Clock className="h-3.5 w-3.5" />
-            </div>
-            <p className="text-xl font-black text-amber-800 dark:text-amber-300">
-              ৳{totalReceivable.toLocaleString()}
-            </p>
-            <p className="text-[10px] text-amber-700 font-bold mt-0.5">Pending Installments</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between text-muted-foreground mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider">Active Portals</span>
-              <Lock className="h-3.5 w-3.5 text-purple-600" />
-            </div>
-            <p className="text-xl font-black text-foreground">{totalPortals}</p>
-            <p className="text-[10px] text-purple-600 font-bold mt-0.5">Credentials in Vault</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between text-muted-foreground mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider">CIMEA Actions</span>
-              <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
-            </div>
-            <p className="text-xl font-black text-foreground">{pendingCimeaCount}</p>
-            <p className="text-[10px] text-amber-600 font-bold mt-0.5">Pending Review</p>
-          </div>
-
-          <div className="rounded-2xl border border-border/80 bg-background/80 p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between text-muted-foreground mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider">Staff Team</span>
-              <User className="h-3.5 w-3.5 text-blue-600" />
-            </div>
-            <p className="text-xl font-black text-foreground">{allCoAdmins.length}</p>
-            <p className="text-[10px] text-blue-600 font-bold mt-0.5">Counselors Active</p>
-          </div>
-        </div>
-
-        {/* Tab Switcher */}
-        <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1 pt-4 border-t border-border/60 sm:flex-wrap">
+          {/* Horizontally scrollable single pill bar */}
+          <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1 pt-4 border-t border-border/60">
           <button
             type="button"
             onClick={() => setActiveTab("students")}
@@ -423,11 +440,9 @@ function AdminDashboard({
           </div>
         )}
       </div>
-
-      {/* MORE PLATFORM TOOLS SECTION */}
-      <MorePlatformTools currentPath="/admin" />
     </div>
-  );
+  </div>
+);
 }
 
 // -------------------------------------------------------------
@@ -439,6 +454,18 @@ function PaidStudentsAdminView() {
   const [editingStudent, setEditingStudent] = useState<PaidStudent | null>(null);
   const [isNewStudent, setIsNewStudent] = useState(false);
   const [selectedStudentForDetails, setSelectedStudentForDetails] = useState<PaidStudent | null>(null);
+
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (editingStudent || selectedStudentForDetails) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [editingStudent, selectedStudentForDetails]);
 
   // Password visibility & copy state
   const [visiblePassMap, setVisiblePassMap] = useState<Record<string, boolean>>({});
@@ -774,8 +801,8 @@ function PaidStudentsAdminView() {
 
       {/* Modal / Form: Register or Edit Student */}
       {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-6 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-2xl animate-in zoom-in-95 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <h3 className="text-lg font-bold text-foreground">
                 {isNewStudent ? "Register New Paid Student" : `Edit Student Profile (${editingStudent.id})`}
@@ -1414,8 +1441,8 @@ function StudentCredentialsAndLogModal({
   const verifiedCount = docsList.filter((d) => d.status === "Verified").length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="w-full max-w-5xl rounded-3xl border border-border bg-card p-6 shadow-2xl animate-in zoom-in-95 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+      <div className="w-full max-w-5xl rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-2xl animate-in zoom-in-95 max-h-[90dvh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div>
@@ -2621,7 +2648,7 @@ function CredentialsVaultView() {
         </h3>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+          <table className="w-full min-w-[640px] text-xs text-left">
             <thead className="bg-muted text-muted-foreground">
               <tr>
                 <th className="px-4 py-2.5 rounded-l-xl">Student</th>
@@ -2729,7 +2756,7 @@ function CredentialsVaultView() {
         </h3>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+          <table className="w-full min-w-[640px] text-xs text-left">
             <thead className="bg-muted text-muted-foreground">
               <tr>
                 <th className="px-4 py-2.5 rounded-l-xl">Student</th>
@@ -2816,7 +2843,7 @@ function CredentialsVaultView() {
         </h3>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+          <table className="w-full min-w-[640px] text-xs text-left">
             <thead className="bg-muted text-muted-foreground">
               <tr>
                 <th className="px-4 py-2.5 rounded-l-xl">Staff Name</th>
@@ -2845,7 +2872,7 @@ function CredentialsVaultView() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleCopy(a.password, `cp-${a.id}`)}
+                          onClick={() => handleCopy(a.password || "", `cp-${a.id}`)}
                           className="text-muted-foreground hover:text-foreground"
                         >
                           {copiedKey === `cp-${a.id}` ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
@@ -2888,6 +2915,18 @@ function CoAdminsAdminView() {
   useEffect(() => {
     loadCoAdmins();
   }, []);
+
+  // Lock body scroll when editing admin modal is open
+  useEffect(() => {
+    if (editingAdmin) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [editingAdmin]);
 
   const handleStartNew = () => {
     const empty: CoAdminUser = {
@@ -2982,8 +3021,8 @@ function CoAdminsAdminView() {
       </div>
 
       {editingAdmin && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-2xl animate-in zoom-in-95 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <h3 className="text-base font-bold text-foreground">
                 {isNew ? "Add Staff / Co-Admin" : "Edit Staff Account"}
@@ -3192,7 +3231,7 @@ function DeadlinesAdminView({ callsQuery }: { callsQuery: any }) {
       </form>
 
       <div className="overflow-x-auto rounded-3xl border border-border/80 bg-card shadow-xs">
-        <table className="w-full text-xs text-left">
+        <table className="w-full min-w-[640px] text-xs text-left">
           <thead className="bg-muted text-muted-foreground">
             <tr>
               {["University", "Call Round", "Opens", "Deadline", "Status", "Actions"].map((h) => (

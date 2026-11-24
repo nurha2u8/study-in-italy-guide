@@ -277,7 +277,7 @@ export interface CoAdminUser {
   id: string;
   name: string;
   email: string;
-  password: string;
+  password?: string;
   role: "Super Admin" | "Co-Admin" | "Senior Counselor" | "Visa Specialist";
   phone: string;
   status: "Active" | "Inactive";
@@ -290,7 +290,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
     id: "EB-2026-001",
     name: "Tanvir Ahmed",
     email: "tanvir.student@eurobangla.com",
-    password: "Student@2026",
+    password: "",
     phone: "+8801712345678",
     degreeLevel: "Master",
     targetYear: "2026/2027",
@@ -334,7 +334,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
       ],
     },
     applicationEmail: "tanvir.italy.applications@gmail.com",
-    applicationEmailPassword: "Italystudent2026#",
+    applicationEmailPassword: "",
     selectedUniversities: [
       { slug: "polimi", universityName: "Politecnico di Milano", subjectName: "MSc Computer Science and Engineering" },
       { slug: "padova", universityName: "University of Padua", subjectName: "MSc Artificial Intelligence for Science & Tech" },
@@ -348,7 +348,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
         subjectName: "MSc Computer Science and Engineering",
         portalLink: "https://www.polimi.it/en/international-prospective-students",
         userId: "10984521",
-        password: "PolimiPass2026!",
+        password: "",
         status: "Submitted",
         applicationFeeEur: 50,
         deadline: "01 Dec 2026",
@@ -362,7 +362,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
         subjectName: "MSc Artificial Intelligence for Science & Tech",
         portalLink: "https://apply.unipd.it/",
         userId: "AP-892401",
-        password: "PadovaApply2026#",
+        password: "",
         status: "Under Evaluation",
         applicationFeeEur: 30,
         deadline: "02 Feb 2027",
@@ -376,7 +376,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
         subjectName: "MSc Computer Engineering",
         portalLink: "https://apply.unipv.eu/",
         userId: "PV-554109",
-        password: "PaviaPortal2026*",
+        password: "",
         status: "Draft",
         applicationFeeEur: 35,
         deadline: "15 Jan 2027",
@@ -472,7 +472,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
     id: "EB-2026-002",
     name: "Sumaiya Jahan",
     email: "sumaiya.student@eurobangla.com",
-    password: "Student@2026",
+    password: "",
     phone: "+8801822334455",
     degreeLevel: "Bachelor",
     targetYear: "2026/2027",
@@ -508,7 +508,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
       ],
     },
     applicationEmail: "sumaiya.italy.admissions@gmail.com",
-    applicationEmailPassword: "BolognaDream2026!",
+    applicationEmailPassword: "",
     selectedUniversities: [
       { slug: "bologna", universityName: "University of Bologna", subjectName: "BSc Genomics & Biotechnology" },
       { slug: "sapienza", universityName: "Sapienza University of Rome", subjectName: "BSc Applied Computer Science & AI" },
@@ -521,7 +521,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
         subjectName: "BSc Genomics & Biotechnology",
         portalLink: "https://studenti.unibo.it/",
         userId: "sumaiya.jahan@studio.unibo.it",
-        password: "UniboLogin2026#",
+        password: "",
         status: "Submitted",
         applicationFeeEur: 20,
         deadline: "15 Jan 2027",
@@ -535,7 +535,7 @@ const INITIAL_STUDENTS: PaidStudent[] = [
         subjectName: "BSc Applied Computer Science & AI",
         portalLink: "https://www.uniroma1.it/en/pagina-strutturale/international-students",
         userId: "2198034",
-        password: "SapienzaKey2026$",
+        password: "",
         status: "Draft",
         applicationFeeEur: 30,
         deadline: "28 Feb 2027",
@@ -607,7 +607,7 @@ const INITIAL_CO_ADMINS: CoAdminUser[] = [
     id: "admin-1",
     name: "Md Saiful Islam",
     email: "admin@eurobangla.com",
-    password: "Admin@EuroBangla2026",
+    password: "",
     role: "Super Admin",
     phone: "+39 393 475 4740",
     status: "Active",
@@ -617,7 +617,7 @@ const INITIAL_CO_ADMINS: CoAdminUser[] = [
     id: "admin-2",
     name: "Kazi Nabil",
     email: "nabil.counselor@eurobangla.com",
-    password: "Counselor@2026",
+    password: "",
     role: "Senior Counselor",
     phone: "+880 1410-005623",
     status: "Active",
@@ -627,7 +627,7 @@ const INITIAL_CO_ADMINS: CoAdminUser[] = [
     id: "admin-3",
     name: "Farhan Chowdhury",
     email: "farhan.visa@eurobangla.com",
-    password: "VisaSpecialist@2026",
+    password: "",
     role: "Visa Specialist",
     phone: "+880 1711-223344",
     status: "Active",
@@ -682,9 +682,18 @@ export const StudentStore = {
     return this.getStudents().find((s) => s.id === id);
   },
 
-  getStudentByEmail(email: string): PaidStudent | undefined {
-    const clean = email.trim().toLowerCase();
-    return this.getStudents().find((s) => s.email.toLowerCase() === clean);
+  async syncWithServer(): Promise<void> {
+    try {
+      const res = await fetch("/api/portal/admin/students");
+      if (res.ok) {
+        const data = await res.json() as { ok: boolean; students?: PaidStudent[] };
+        if (data.ok && Array.isArray(data.students) && data.students.length > 0) {
+          safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(data.students));
+        }
+      }
+    } catch {
+      // Fallback to cached state
+    }
   },
 
   saveStudent(student: PaidStudent): void {
@@ -693,14 +702,27 @@ export const StudentStore = {
     student.updatedAt = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
     if (idx >= 0) {
       students[idx] = student;
+      fetch(`/api/portal/admin/students/${encodeURIComponent(student.id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(student),
+      }).catch(() => {});
     } else {
       students.unshift(student);
+      fetch("/api/portal/admin/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(student),
+      }).catch(() => {});
     }
     safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
   },
 
   deleteStudent(id: string): void {
     const students = this.getStudents().filter((s) => s.id !== id);
+    fetch(`/api/portal/admin/students/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }).catch(() => {});
     safeSetItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
   },
 
@@ -923,34 +945,6 @@ export const StudentStore = {
     return updated;
   },
 
-  updateCimeaStatus(studentId: string, status: CimeaRequest["status"], notes?: string): PaidStudent | null {
-    const student = this.getStudentById(studentId);
-    if (!student || !student.cimeaRequest) return null;
-
-    const updatedReq: CimeaRequest = {
-      ...student.cimeaRequest,
-      status,
-      notes: notes || student.cimeaRequest.notes,
-    };
-
-    const newLog: StudentActivityLog = {
-      id: `log-${Date.now()}`,
-      title: `CIMEA Status: ${status}`,
-      description: notes || `CIMEA processing updated to ${status}.`,
-      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
-      category: "cimea",
-    };
-
-    const updated: PaidStudent = {
-      ...student,
-      cimeaRequest: updatedReq,
-      activityLogs: [newLog, ...(student.activityLogs || [])],
-    };
-
-    this.saveStudent(updated);
-    return updated;
-  },
-
   saveExpenseBudget(studentId: string, budget: SavedExpenseBudget): PaidStudent | null {
     const student = this.getStudentById(studentId);
     if (!student) return null;
@@ -996,29 +990,6 @@ export const StudentStore = {
     const updated: PaidStudent = {
       ...student,
       documentsChecklist: updatedList,
-      activityLogs: [newLog, ...(student.activityLogs || [])],
-    };
-
-    this.saveStudent(updated);
-    return updated;
-  },
-
-  updateApplicationGmail(studentId: string, email: string, pass: string): PaidStudent | null {
-    const student = this.getStudentById(studentId);
-    if (!student) return null;
-
-    const newLog: StudentActivityLog = {
-      id: `log-${Date.now()}`,
-      title: "Dedicated Application Gmail Updated",
-      description: `Student provided/updated application Gmail (${email}) for official university portal access.`,
-      timestamp: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
-      category: "system",
-    };
-
-    const updated: PaidStudent = {
-      ...student,
-      applicationEmail: email,
-      applicationEmailPassword: pass,
       activityLogs: [newLog, ...(student.activityLogs || [])],
     };
 

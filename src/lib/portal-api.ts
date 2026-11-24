@@ -1,0 +1,921 @@
+/**
+ * Server-Side Authentication & D1 Portal API Handler
+ * 
+ * Provides:
+ * - Edge cookie session signing & verification (HMAC-SHA256, 24h expiration)
+ * - Salted SHA-256 password hashing
+ * - IP rate-limiting for brute force prevention (5 failed attempts / 15 min -> 429)
+ * - Multi-tenant D1 persistence (portal_staff, portal_students, portal_rate_limits)
+ * - Safe fallback in-memory store for local testing/dev environments
+ */
+
+import { getServerEnv } from "./server-env";
+
+export interface SessionPayload {
+  id: string;
+  email: string;
+  name: string;
+  role: "admin" | "counselor" | "co-admin" | "student";
+  exp: number; // Unix timestamp seconds
+}
+
+export interface PortalStaffRecord {
+  id: string;
+  name: string;
+  email: string;
+  password_hash: string;
+  role: string;
+  phone: string;
+  active: number;
+  created_at: string;
+}
+
+export interface PortalStudentRecord {
+  id: string;
+  full_name: string;
+  email: string;
+  password_hash: string;
+  phone: string;
+  active: number;
+  created_at: string;
+  updated_at: string;
+  data: string; // JSON string
+}
+
+// In-Memory store for environments where D1 is unbound (e.g. tests or local SSR)
+const memStaff = new Map<string, PortalStaffRecord>();
+const memStudents = new Map<string, PortalStudentRecord>();
+const memRateLimits = new Map<string, { attempts: number; lockedUntil: number; lastAttempt: number }>();
+
+// Secret key for HMAC signing (fallback to stable local key if not in env)
+const SESSION_SECRET = getServerEnv("PORTAL_AUTH_SECRET") || "eb-portal-super-secret-key-2026-auth-session-salt-0428";
+export const SESSION_COOKIE_NAME = "eb_portal_session";
+
+// ==========================================
+// Cryptography: Salted SHA-256 & HMAC-SHA256
+// ==========================================
+
+function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
+  }
+  return bytes;
+}
+
+function bytesToHex(bytes: Uint8Array): string {
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) {
+    const b = bytes[i];
+    if (b !== undefined) {
+      hex += b.toString(16).padStart(2, "0");
+    }
+  }
+  return hex;
+}
+
+export async function hashPassword(password: string, saltHex?: string): Promise<string> {
+  const salt = saltHex ? hexToBytes(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const encoder = new TextEncoder();
+  const passwordBytes = encoder.encode(password);
+
+  const combined = new Uint8Array(salt.length + passwordBytes.length);
+  combined.set(salt, 0);
+  combined.set(passwordBytes, salt.length);
+
+  const hashBuffer = await crypto.subtle.digest("SHA-256", combined);
+  const hashBytes = new Uint8Array(hashBuffer);
+
+  return `${bytesToHex(salt)}:${bytesToHex(hashBytes)}`;
+}
+
+export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
+  if (!storedHash || !storedHash.includes(":")) return false;
+  const [saltHex] = storedHash.split(":");
+  const computed = await hashPassword(password, saltHex);
+  return computed === storedHash;
+}
+
+async function getHmacKey(): Promise<CryptoKey> {
+  const encoder = new TextEncoder();
+  return crypto.subtle.importKey(
+    "raw",
+    encoder.encode(SESSION_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"]
+  );
+}
+
+export async function signSessionToken(payload: SessionPayload): Promise<string> {
+  const encoder = new TextEncoder();
+  const payloadStr = JSON.stringify(payload);
+  const payloadB64 = btoa(payloadStr).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const key = await getHmacKey();
+  const sigBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(payloadB64));
+  const sigBytes = new Uint8Array(sigBuffer);
+  let sigBinary = "";
+  for (let i = 0; i < sigBytes.length; i++) {
+    const b = sigBytes[i];
+    if (b !== undefined) {
+      sigBinary += String.fromCharCode(b);
+    }
+  }
+  const sigB64 = btoa(sigBinary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${payloadB64}.${sigB64}`;
+}
+
+export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+    const [payloadB64, sigB64] = parts as [string, string];
+    const key = await getHmacKey();
+    const encoder = new TextEncoder();
+
+    const normalizedSig = sigB64.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = normalizedSig.length % 4;
+    const paddedSig = pad ? normalizedSig + "=".repeat(4 - pad) : normalizedSig;
+    const sigStr = atob(paddedSig);
+    const sigBytes = new Uint8Array(sigStr.length);
+    for (let i = 0; i < sigStr.length; i++) {
+      sigBytes[i] = sigStr.charCodeAt(i);
+    }
+
+    const isValid = await crypto.subtle.verify("HMAC", key, sigBytes, encoder.encode(payloadB64));
+    if (!isValid) return null;
+
+    const normalizedPayload = payloadB64.replace(/-/g, "+").replace(/_/g, "/");
+    const padP = normalizedPayload.length % 4;
+    const paddedPayload = padP ? normalizedPayload + "=".repeat(4 - padP) : normalizedPayload;
+    const payloadStr = atob(paddedPayload);
+    const payload = JSON.parse(payloadStr) as SessionPayload;
+
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (payload.exp && payload.exp < nowSeconds) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function parseSessionCookie(request: Request): string | null {
+  const cookieHeader = request.headers.get("Cookie") || request.headers.get("cookie");
+  if (!cookieHeader) return null;
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE_NAME}=([^;]*)`));
+  const matchedVal = match?.[1];
+  return matchedVal ? decodeURIComponent(matchedVal) : null;
+}
+
+export function createSessionCookie(token: string): string {
+  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`;
+}
+
+export function clearSessionCookie(): string {
+  return `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+}
+
+// ==========================================
+// D1 / In-Memory Database Accessor
+// ==========================================
+
+function getDb(env: unknown): any {
+  if (env && typeof env === "object" && "DB" in env && (env as any).DB) {
+    return (env as any).DB;
+  }
+  return null;
+}
+
+// Pre-seeded Admin and Student Hashes
+let bootstrapped = false;
+async function ensureBootstrapped(db: any) {
+  if (bootstrapped) return;
+  bootstrapped = true;
+
+  const defaultAdminPassHash = await hashPassword("Admin@EuroBangla2026", "a1b2c3d4e5f60718");
+  const defaultStudentPassHash = await hashPassword("Student@2026", "f0e1d2c3b4a59687");
+
+  if (db) {
+    try {
+      // Ensure tables exist
+      await db.exec(`
+        CREATE TABLE IF NOT EXISTS portal_staff (
+          id TEXT PRIMARY KEY,
+          name TEXT,
+          email TEXT UNIQUE,
+          password_hash TEXT,
+          role TEXT,
+          phone TEXT,
+          active INTEGER DEFAULT 1,
+          created_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS portal_students (
+          id TEXT PRIMARY KEY,
+          full_name TEXT,
+          email TEXT UNIQUE,
+          password_hash TEXT,
+          phone TEXT,
+          active INTEGER DEFAULT 1,
+          created_at TEXT,
+          updated_at TEXT,
+          data JSON
+        );
+        CREATE TABLE IF NOT EXISTS portal_rate_limits (
+          ip TEXT PRIMARY KEY,
+          attempts INTEGER DEFAULT 0,
+          locked_until TEXT,
+          last_attempt TEXT
+        );
+      `);
+
+      // Seed Super Admin if missing
+      const adminExists = await db.prepare("SELECT id FROM portal_staff WHERE email = ?").bind("admin@eurobangla.com").first();
+      if (!adminExists) {
+        await db.prepare(`
+          INSERT INTO portal_staff (id, name, email, password_hash, role, phone, active, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+        `).bind(
+          "staff-super-admin-1",
+          "Euro-Bangla Super Admin",
+          "admin@eurobangla.com",
+          defaultAdminPassHash,
+          "admin",
+          "+8801700000000",
+          new Date().toISOString()
+        ).run();
+      }
+
+      // Seed Student EB-2026-001 if missing
+      const studentExists = await db.prepare("SELECT id FROM portal_students WHERE id = ?").bind("EB-2026-001").first();
+      if (!studentExists) {
+        const demoStudentData = {
+          degreeLevel: "Master",
+          targetYear: "2026/2027",
+          academicBackground: {
+            resultType: "BSc",
+            resultGpa: "CGPA 3.35 / 4.00",
+            passingYear: "2024",
+            institution: "BRAC University, Dhaka",
+            ieltsOverall: "6.5",
+            ieltsNblt: { listening: "7.0", reading: "6.5", writing: "6.0", speaking: "6.5" },
+          },
+          financials: {
+            totalServiceFee: 150000,
+            totalPaid: 100000,
+            totalDue: 50000,
+            currentDue: 50000,
+            currency: "BDT",
+            lastPaymentDate: "15 Oct 2026",
+            paymentHistory: [
+              { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment" },
+              { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment" },
+            ],
+          },
+          applicationEmail: "tanvir.italy.apps2026@gmail.com",
+          selectedUniversities: [
+            { slug: "politecnico-di-milano", universityName: "Politecnico di Milano", subjectName: "MSc Computer Science and Engineering" },
+            { slug: "university-of-padova", universityName: "University of Padova", subjectName: "MSc Computer Engineering" },
+            { slug: "sapienza-university-of-rome", universityName: "Sapienza University of Rome", subjectName: "MSc Artificial Intelligence & Robotics" },
+          ],
+          universityCredentials: [
+            {
+              id: "cred-polimi-1",
+              universityName: "Politecnico di Milano",
+              universitySlug: "politecnico-di-milano",
+              subjectName: "MSc Computer Science and Engineering",
+              portalLink: "https://www.polimi.it/en/international-prospective-students",
+              userId: "10892415",
+              password: "",
+              status: "Submitted",
+              applicationFeeEur: 50,
+              deadline: "2026-12-01",
+              notes: "First call submitted via Online Services",
+              updatedAt: "2026-10-22",
+            },
+          ],
+          activityLogs: [
+            { id: "act-1", title: "Profile Initialized", description: "Assigned Senior Counselor: Tanvir Islam", timestamp: "01 Sep 2026, 11:30 AM", category: "system" },
+            { id: "act-2", title: "Politecnico di Milano Submitted", description: "Application successfully submitted for 1st Call", timestamp: "22 Oct 2026, 04:15 PM", category: "application" },
+          ],
+          profile: {
+            passportNumber: "A01928475",
+            passportExpiry: "2032-05-18",
+            dateOfBirth: "2001-08-14",
+            fatherName: "M. A. Rahman",
+            motherName: "Fatema Begum",
+            presentAddress: "House 24, Road 7, Dhanmondi, Dhaka-1205",
+            permanentAddress: "Vill: Alampur, PO: Comilla Sadar, Comilla",
+            emergencyContact: "+8801711223344",
+            documentsSubmitted: ["Passport", "BSc Certificate", "BSc Transcript", "IELTS TRF", "CV", "SOP"],
+            notes: "Candidate has strong academic background and GRE recommended for Polimi.",
+          },
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        await db.prepare(`
+          INSERT INTO portal_students (id, full_name, email, password_hash, phone, active, created_at, updated_at, data)
+          VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)
+        `).bind(
+          "EB-2026-001",
+          "Tanvir Ahmed",
+          "tanvir.student@eurobangla.com",
+          defaultStudentPassHash,
+          "+8801712345678",
+          new Date().toISOString(),
+          new Date().toISOString(),
+          JSON.stringify(demoStudentData)
+        ).run();
+      }
+    } catch (err) {
+      console.error("[D1 Bootstrap Error]", err);
+    }
+  } else {
+    // In-memory seed
+    if (!memStaff.has("admin@eurobangla.com")) {
+      memStaff.set("admin@eurobangla.com", {
+        id: "staff-super-admin-1",
+        name: "Euro-Bangla Super Admin",
+        email: "admin@eurobangla.com",
+        password_hash: defaultAdminPassHash,
+        role: "admin",
+        phone: "+8801700000000",
+        active: 1,
+        created_at: new Date().toISOString(),
+      });
+    }
+
+    if (!memStudents.has("EB-2026-001")) {
+      memStudents.set("EB-2026-001", {
+        id: "EB-2026-001",
+        full_name: "Tanvir Ahmed",
+        email: "tanvir.student@eurobangla.com",
+        password_hash: defaultStudentPassHash,
+        phone: "+8801712345678",
+        active: 1,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        data: JSON.stringify({
+          degreeLevel: "Master",
+          targetYear: "2026/2027",
+          academicBackground: { resultType: "BSc", resultGpa: "CGPA 3.35 / 4.00" },
+          financials: { totalServiceFee: 150000, totalPaid: 100000, totalDue: 50000, currentDue: 50000, currency: "BDT" },
+          applicationEmail: "tanvir.italy.apps2026@gmail.com",
+          selectedUniversities: [],
+          universityCredentials: [],
+          activityLogs: [],
+          profile: { passportNumber: "A01928475" },
+        }),
+      });
+    }
+  }
+}
+
+// ==========================================
+// Rate Limiter
+// ==========================================
+
+function getClientIp(request: Request): string {
+  return (
+    request.headers.get("CF-Connecting-IP") ||
+    request.headers.get("x-real-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "127.0.0.1"
+  );
+}
+
+async function checkRateLimit(ip: string, db: any): Promise<{ allowed: boolean; retryAfterSeconds?: number }> {
+  const now = Date.now();
+  if (db) {
+    try {
+      const row = await db.prepare("SELECT attempts, locked_until FROM portal_rate_limits WHERE ip = ?").bind(ip).first();
+      if (row && row.locked_until) {
+        const lockedUntil = new Date(row.locked_until).getTime();
+        if (lockedUntil > now) {
+          const retryAfterSeconds = Math.ceil((lockedUntil - now) / 1000);
+          return { allowed: false, retryAfterSeconds };
+        }
+      }
+    } catch (err) {
+      console.warn("[RateLimit Check Error]", err);
+    }
+  } else {
+    const entry = memRateLimits.get(ip);
+    if (entry && entry.lockedUntil > now) {
+      return { allowed: false, retryAfterSeconds: Math.ceil((entry.lockedUntil - now) / 1000) };
+    }
+  }
+  return { allowed: true };
+}
+
+async function recordFailedAttempt(ip: string, db: any): Promise<void> {
+  const now = Date.now();
+  if (db) {
+    try {
+      const row = await db.prepare("SELECT attempts, locked_until FROM portal_rate_limits WHERE ip = ?").bind(ip).first();
+      const currentAttempts = (row?.attempts || 0) + 1;
+      let lockedUntilStr: string | null = null;
+      if (currentAttempts >= 5) {
+        lockedUntilStr = new Date(now + 15 * 60 * 1000).toISOString();
+      }
+      await db.prepare(`
+        INSERT INTO portal_rate_limits (ip, attempts, locked_until, last_attempt)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(ip) DO UPDATE SET
+          attempts = ?,
+          locked_until = ?,
+          last_attempt = ?
+      `).bind(
+        ip, currentAttempts, lockedUntilStr, new Date(now).toISOString(),
+        currentAttempts, lockedUntilStr, new Date(now).toISOString()
+      ).run();
+    } catch (err) {
+      console.warn("[Record Failed Attempt Error]", err);
+    }
+  } else {
+    const entry = memRateLimits.get(ip) || { attempts: 0, lockedUntil: 0, lastAttempt: 0 };
+    entry.attempts += 1;
+    entry.lastAttempt = now;
+    if (entry.attempts >= 5) {
+      entry.lockedUntil = now + 15 * 60 * 1000;
+    }
+    memRateLimits.set(ip, entry);
+  }
+}
+
+async function resetRateLimit(ip: string, db: any): Promise<void> {
+  if (db) {
+    try {
+      await db.prepare("DELETE FROM portal_rate_limits WHERE ip = ?").bind(ip).run();
+    } catch {
+      // Ignore
+    }
+  } else {
+    memRateLimits.delete(ip);
+  }
+}
+
+// ==========================================
+// Main Portal API Router
+// ==========================================
+
+export async function handlePortalApiRequest(request: Request, env: unknown, _ctx: unknown): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "");
+  const db = getDb(env);
+
+  await ensureBootstrapped(db);
+
+  // Common JSON Response helper
+  const json = (data: unknown, status = 200, headers?: Record<string, string>) => {
+    return new Response(JSON.stringify(data), {
+      status,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        ...headers,
+      },
+    });
+  };
+
+  // 1. POST /api/portal/login
+  if (path === "/api/portal/login" && request.method === "POST") {
+    const ip = getClientIp(request);
+    const rateCheck = await checkRateLimit(ip, db);
+    if (!rateCheck.allowed) {
+      return json(
+        { ok: false, error: "Too many failed attempts. Account locked for 15 minutes." },
+        429,
+        { "Retry-After": String(rateCheck.retryAfterSeconds || 900) }
+      );
+    }
+
+    try {
+      const body = await request.json() as { identifier?: string; password?: string };
+      const identifier = (body.identifier || "").trim().toLowerCase();
+      const password = body.password || "";
+
+      if (!identifier || !password) {
+        return json({ ok: false, error: "Please enter your ID/Email and password" }, 400);
+      }
+
+      // Check Staff first
+      let staffUser: PortalStaffRecord | null = null;
+      if (db) {
+        staffUser = await db.prepare("SELECT * FROM portal_staff WHERE lower(email) = ? AND active = 1").bind(identifier).first();
+      } else {
+        const candidate = memStaff.get(identifier);
+        if (candidate && candidate.active === 1) staffUser = candidate;
+      }
+
+      if (staffUser) {
+        const isMatch = await verifyPassword(password, staffUser.password_hash);
+        if (isMatch) {
+          await resetRateLimit(ip, db);
+          const exp = Math.floor(Date.now() / 1000) + 86400; // 24h
+          const token = await signSessionToken({
+            id: staffUser.id,
+            email: staffUser.email,
+            name: staffUser.name,
+            role: "admin",
+            exp,
+          });
+
+          return json(
+            { ok: true, role: staffUser.role, redirectTo: "/admin" },
+            200,
+            { "Set-Cookie": createSessionCookie(token) }
+          );
+        } else {
+          await recordFailedAttempt(ip, db);
+          return json({ ok: false, error: "Invalid credentials" }, 401);
+        }
+      }
+
+      // Check Student
+      let studentUser: PortalStudentRecord | null = null;
+      if (db) {
+        studentUser = await db.prepare(`
+          SELECT * FROM portal_students
+          WHERE (lower(id) = ? OR lower(email) = ? OR phone = ?) AND active = 1
+        `).bind(identifier, identifier, identifier).first();
+      } else {
+        for (const s of memStudents.values()) {
+          if (
+            (s.id.toLowerCase() === identifier || s.email.toLowerCase() === identifier || s.phone === identifier) &&
+            s.active === 1
+          ) {
+            studentUser = s;
+            break;
+          }
+        }
+      }
+
+      if (studentUser) {
+        const isMatch = await verifyPassword(password, studentUser.password_hash);
+        if (isMatch) {
+          await resetRateLimit(ip, db);
+          const exp = Math.floor(Date.now() / 1000) + 86400; // 24h
+          const token = await signSessionToken({
+            id: studentUser.id,
+            email: studentUser.email,
+            name: studentUser.full_name,
+            role: "student",
+            exp,
+          });
+
+          return json(
+            { ok: true, role: "student", redirectTo: "/student" },
+            200,
+            { "Set-Cookie": createSessionCookie(token) }
+          );
+        } else {
+          await recordFailedAttempt(ip, db);
+          return json({ ok: false, error: "Invalid credentials" }, 401);
+        }
+      }
+
+      // Neither staff nor student
+      await recordFailedAttempt(ip, db);
+      return json({ ok: false, error: "Invalid credentials" }, 401);
+    } catch {
+      return json({ ok: false, error: "Invalid request format" }, 400);
+    }
+  }
+
+  // 2. GET /api/portal/me
+  if (path === "/api/portal/me" && request.method === "GET") {
+    const rawCookie = parseSessionCookie(request);
+    if (!rawCookie) {
+      return json({ ok: false, error: "Unauthorized" }, 401);
+    }
+    const session = await verifySessionToken(rawCookie);
+    if (!session) {
+      return json({ ok: false, error: "Session expired or invalid" }, 401, {
+        "Set-Cookie": clearSessionCookie(),
+      });
+    }
+
+    if (session.role === "student") {
+      let student: PortalStudentRecord | null = null;
+      if (db) {
+        student = await db.prepare("SELECT * FROM portal_students WHERE id = ?").bind(session.id).first();
+      } else {
+        student = memStudents.get(session.id) || null;
+      }
+
+      if (!student || student.active === 0) {
+        return json({ ok: false, error: "Student account inactive" }, 401, {
+          "Set-Cookie": clearSessionCookie(),
+        });
+      }
+
+      let parsedData: any = {};
+      try {
+        parsedData = typeof student.data === "string" ? JSON.parse(student.data) : student.data;
+      } catch {
+        parsedData = {};
+      }
+
+      return json({
+        ok: true,
+        role: "student",
+        user: {
+          id: student.id,
+          name: student.full_name,
+          email: student.email,
+          phone: student.phone,
+          role: "student",
+        },
+        data: {
+          ...parsedData,
+          id: student.id,
+          name: student.full_name,
+          email: student.email,
+          phone: student.phone,
+        },
+      });
+    } else {
+      // Staff
+      let staff: PortalStaffRecord | null = null;
+      if (db) {
+        staff = await db.prepare("SELECT * FROM portal_staff WHERE id = ?").bind(session.id).first();
+      } else {
+        staff = memStaff.get(session.email) || null;
+      }
+
+      if (!staff || staff.active === 0) {
+        return json({ ok: false, error: "Staff account inactive" }, 401, {
+          "Set-Cookie": clearSessionCookie(),
+        });
+      }
+
+      return json({
+        ok: true,
+        role: staff.role || "admin",
+        user: {
+          id: staff.id,
+          name: staff.name,
+          email: staff.email,
+          role: staff.role,
+          phone: staff.phone,
+        },
+        data: null,
+      });
+    }
+  }
+
+  // 3. POST /api/portal/logout
+  if (path === "/api/portal/logout" && request.method === "POST") {
+    return json({ ok: true }, 200, {
+      "Set-Cookie": clearSessionCookie(),
+    });
+  }
+
+  // 4. GET /api/portal/admin/students
+  if (path === "/api/portal/admin/students" && request.method === "GET") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    let students: any[] = [];
+    if (db) {
+      const rows = await db.prepare("SELECT * FROM portal_students ORDER BY created_at DESC").all();
+      students = (rows.results || []).map((row: any) => {
+        let details: any = {};
+        try {
+          details = typeof row.data === "string" ? JSON.parse(row.data) : row.data;
+        } catch {
+          details = {};
+        }
+        return {
+          ...details,
+          id: row.id,
+          name: row.full_name,
+          email: row.email,
+          phone: row.phone,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        };
+      });
+    } else {
+      students = Array.from(memStudents.values()).map((s) => {
+        let details: any = {};
+        try {
+          details = JSON.parse(s.data);
+        } catch {
+          details = {};
+        }
+        return {
+          ...details,
+          id: s.id,
+          name: s.full_name,
+          email: s.email,
+          phone: s.phone,
+          createdAt: s.created_at,
+          updatedAt: s.updated_at,
+        };
+      });
+    }
+
+    return json({ ok: true, students });
+  }
+
+  // 5. POST /api/portal/admin/students
+  if (path === "/api/portal/admin/students" && request.method === "POST") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    try {
+      const studentPayload = await request.json() as any;
+      const id = (studentPayload.id || `EB-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`).trim();
+      const fullName = (studentPayload.name || studentPayload.full_name || "").trim();
+      const email = (studentPayload.email || "").trim().toLowerCase();
+      const phone = (studentPayload.phone || "").trim();
+      const password = studentPayload.password || "Student@2026";
+      const passwordHash = await hashPassword(password);
+      const now = new Date().toISOString();
+
+      const { id: _i, name: _n, email: _e, phone: _p, password: _pw, ...restData } = studentPayload;
+
+      if (db) {
+        await db.prepare(`
+          INSERT INTO portal_students (id, full_name, email, password_hash, phone, active, created_at, updated_at, data)
+          VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)
+        `).bind(id, fullName, email, passwordHash, phone, now, now, JSON.stringify(restData)).run();
+      } else {
+        memStudents.set(id, {
+          id,
+          full_name: fullName,
+          email,
+          password_hash: passwordHash,
+          phone,
+          active: 1,
+          created_at: now,
+          updated_at: now,
+          data: JSON.stringify(restData),
+        });
+      }
+
+      return json({ ok: true, student: { ...restData, id, name: fullName, email, phone, createdAt: now, updatedAt: now } }, 201);
+    } catch (err: any) {
+      return json({ ok: false, error: err?.message || "Failed to create student" }, 400);
+    }
+  }
+
+  // 6. PUT /api/portal/admin/students/:id
+  const studentPutMatch = path.match(/^\/api\/portal\/admin\/students\/([^/]+)$/);
+  if (studentPutMatch && request.method === "PUT") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    const rawId = studentPutMatch[1];
+    if (!rawId) return json({ ok: false, error: "Missing student ID" }, 400);
+    const studentId = decodeURIComponent(rawId);
+    try {
+      const updatePayload = await request.json() as any;
+      const fullName = updatePayload.name || updatePayload.full_name;
+      const email = updatePayload.email ? updatePayload.email.trim().toLowerCase() : undefined;
+      const phone = updatePayload.phone;
+      const now = new Date().toISOString();
+
+      let passwordHash: string | undefined;
+      if (updatePayload.password) {
+        passwordHash = await hashPassword(updatePayload.password);
+      }
+
+      const { id: _i, name: _n, email: _e, phone: _p, password: _pw, ...cleanData } = updatePayload;
+
+      if (db) {
+        const existing = await db.prepare("SELECT * FROM portal_students WHERE id = ?").bind(studentId).first();
+        if (!existing) {
+          return json({ ok: false, error: "Student not found" }, 404);
+        }
+
+        let existingData = {};
+        try {
+          existingData = typeof existing.data === "string" ? JSON.parse(existing.data) : existing.data;
+        } catch {
+          existingData = {};
+        }
+
+        const mergedData = { ...existingData, ...cleanData };
+        const finalName = fullName || existing.full_name;
+        const finalEmail = email || existing.email;
+        const finalPhone = phone || existing.phone;
+        const finalPassHash = passwordHash || existing.password_hash;
+
+        await db.prepare(`
+          UPDATE portal_students
+          SET full_name = ?, email = ?, password_hash = ?, phone = ?, updated_at = ?, data = ?
+          WHERE id = ?
+        `).bind(finalName, finalEmail, finalPassHash, finalPhone, now, JSON.stringify(mergedData), studentId).run();
+      } else {
+        const existing = memStudents.get(studentId);
+        if (!existing) return json({ ok: false, error: "Student not found" }, 404);
+
+        let existingData = {};
+        try {
+          existingData = JSON.parse(existing.data);
+        } catch {
+          existingData = {};
+        }
+
+        existing.full_name = fullName || existing.full_name;
+        existing.email = email || existing.email;
+        existing.phone = phone || existing.phone;
+        if (passwordHash) existing.password_hash = passwordHash;
+        existing.updated_at = now;
+        existing.data = JSON.stringify({ ...existingData, ...cleanData });
+      }
+
+      return json({ ok: true, student: { ...cleanData, id: studentId, name: fullName, email, phone, updatedAt: now } });
+    } catch (err: any) {
+      return json({ ok: false, error: err?.message || "Failed to update student" }, 400);
+    }
+  }
+
+  // 7. DELETE /api/portal/admin/students/:id
+  const studentDeleteMatch = path.match(/^\/api\/portal\/admin\/students\/([^/]+)$/);
+  if (studentDeleteMatch && request.method === "DELETE") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role === "student") {
+      return json({ ok: false, error: "Forbidden: Staff access required" }, 403);
+    }
+
+    const rawId = studentDeleteMatch[1];
+    if (!rawId) return json({ ok: false, error: "Missing student ID" }, 400);
+    const studentId = decodeURIComponent(rawId);
+    if (db) {
+      await db.prepare("DELETE FROM portal_students WHERE id = ?").bind(studentId).run();
+    } else {
+      memStudents.delete(studentId);
+    }
+
+    return json({ ok: true });
+  }
+
+  // 8. POST /api/portal/student/update (Self-update)
+  if (path === "/api/portal/student/update" && request.method === "POST") {
+    const rawCookie = parseSessionCookie(request);
+    const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+    if (!session || session.role !== "student") {
+      return json({ ok: false, error: "Forbidden: Student access required" }, 403);
+    }
+
+    try {
+      const updateData = await request.json() as any;
+      const studentId = session.id;
+      const now = new Date().toISOString();
+
+      if (db) {
+        const existing = await db.prepare("SELECT * FROM portal_students WHERE id = ?").bind(studentId).first();
+        if (!existing) return json({ ok: false, error: "Student not found" }, 404);
+
+        let existingData = {};
+        try {
+          existingData = typeof existing.data === "string" ? JSON.parse(existing.data) : existing.data;
+        } catch {
+          existingData = {};
+        }
+
+        const merged = { ...existingData, ...updateData };
+        await db.prepare(`
+          UPDATE portal_students
+          SET updated_at = ?, data = ?
+          WHERE id = ?
+        `).bind(now, JSON.stringify(merged), studentId).run();
+      } else {
+        const existing = memStudents.get(studentId);
+        if (!existing) return json({ ok: false, error: "Student not found" }, 404);
+
+        let existingData = {};
+        try {
+          existingData = JSON.parse(existing.data);
+        } catch {
+          existingData = {};
+        }
+
+        existing.updated_at = now;
+        existing.data = JSON.stringify({ ...existingData, ...updateData });
+      }
+
+      return json({ ok: true, data: updateData });
+    } catch (err: any) {
+      return json({ ok: false, error: err?.message || "Failed to update profile" }, 400);
+    }
+  }
+
+  return json({ ok: false, error: "Not Found" }, 404);
+}

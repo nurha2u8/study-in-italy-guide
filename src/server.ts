@@ -5,6 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { handleBotApiRequest } from "./lib/bot-api";
 import { handleDeadlinesApiRequest } from "./lib/deadlines-api";
 import { handleSeatAlertsApiRequest } from "./lib/seat-alerts-api";
+import { handlePortalApiRequest, parseSessionCookie, verifySessionToken } from "./lib/portal-api";
 import { getLiveCallData } from "./lib/aws-sync";
 import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./lib/request-security";
 import { setRuntimeEnv } from "./lib/server-env";
@@ -205,6 +206,38 @@ export default {
     if (url.pathname === "/api/seat-alerts/register" || url.pathname === "/api/seat-alerts/register/") {
       const seatAlertsResponse = await handleSeatAlertsApiRequest(request);
       return applySecurityHeaders(seatAlertsResponse);
+    }
+
+    // Direct High-Speed API Route: /api/portal/* (Server-Side Auth & Persistence)
+    if (url.pathname.startsWith("/api/portal")) {
+      const portalResponse = await handlePortalApiRequest(request, env, ctx);
+      return applySecurityHeaders(portalResponse);
+    }
+
+    // Edge Route Guard: Protection for /admin and /student routes
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+      const rawCookie = parseSessionCookie(request);
+      const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+      if (!session || session.role === "student") {
+        return applySecurityHeaders(Response.redirect(new URL("/login", request.url), 302));
+      }
+    }
+
+    if (url.pathname === "/student" || url.pathname.startsWith("/student/")) {
+      const rawCookie = parseSessionCookie(request);
+      const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+      if (!session || session.role !== "student") {
+        return applySecurityHeaders(Response.redirect(new URL("/login", request.url), 302));
+      }
+    }
+
+    if (url.pathname === "/login" || url.pathname === "/login/") {
+      const rawCookie = parseSessionCookie(request);
+      const session = rawCookie ? await verifySessionToken(rawCookie) : null;
+      if (session) {
+        const dest = session.role === "student" ? "/student" : "/admin";
+        return applySecurityHeaders(Response.redirect(new URL(dest, request.url), 302));
+      }
     }
 
     try {

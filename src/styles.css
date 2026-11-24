@@ -175,21 +175,6 @@
   animation: pulse-ring-wa 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
-.animate-pulse-ring-ai {
-  animation: pulse-ring-primary 2.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-}
-
-.shimmer-badge {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.3) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer-sheen 3s infinite;
-}
-
 /* Smooth Card Hover Elevation & Glow */
 .card-hover-lift {
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
@@ -299,31 +284,6 @@
 @keyframes pulse-subtle {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.02); opacity: 0.95; }
-}
-
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animate-pulse-subtle {
-  animation: pulse-subtle 3s ease-in-out infinite;
-}
-
-.gradient-shift {
-  background-size: 200% 200%;
-  animation: gradient-shift 6s ease infinite;
-}
-
-.glass-panel {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.dark .glass-panel {
-  background: rgba(26, 26, 26, 0.75);
 }
 
 /* Card pulse and radar animation */

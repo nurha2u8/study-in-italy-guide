@@ -17,6 +17,7 @@ import { SubjectDetailModal } from "@/components/SubjectDetailModal";
 import { universities, bySlug } from "@/data/universities";
 import { decodeHtmlEntities, type CallRow } from "@/lib/deadlines";
 import { BRAND } from "@/data/brand";
+import logo from "@/assets/euro-bangla-logo.png";
 import {
   ShieldCheck,
   GraduationCap,
@@ -173,52 +174,98 @@ function StudentPortalPage() {
     unis: string[];
   } | null>(null);
 
-  // Sync session & data
-  const loadStudentSession = () => {
-    const s = StudentStore.getStudentSession();
-    setStudent(s);
-    if (s) {
-      setSelectedDegreeLevel(s.degreeLevel);
-      setAboutMeForm({
-        name: s.name,
-        phone: s.phone,
-        degreeLevel: s.degreeLevel,
-        targetYear: s.targetYear,
-        resultType: s.academicBackground.resultType,
-        resultGpa: s.academicBackground.resultGpa,
-        passingYear: s.academicBackground.passingYear,
-        institution: s.academicBackground.institution,
-        ieltsOverall: s.academicBackground.ieltsOverall,
-        ieltsListening: s.academicBackground.ieltsNblt.listening,
-        ieltsReading: s.academicBackground.ieltsNblt.reading,
-        ieltsWriting: s.academicBackground.ieltsNblt.writing,
-        ieltsSpeaking: s.academicBackground.ieltsNblt.speaking,
-        applicationEmail: s.applicationEmail || "",
-        applicationEmailPassword: s.applicationEmailPassword || "",
-        passportNumber: s.profile?.passportNumber || "",
-        passportExpiry: s.profile?.passportExpiry || "",
-        dateOfBirth: s.profile?.dateOfBirth || "",
-        fatherName: s.profile?.fatherName || "",
-        motherName: s.profile?.motherName || "",
-        presentAddress: s.profile?.presentAddress || "",
-        permanentAddress: s.profile?.permanentAddress || "",
-        emergencyContact: s.profile?.emergencyContact || "",
-        notes: s.profile?.notes || "",
-      });
-
-      // Populate saved budget if available
-      if (s.savedExpenseBudget) {
-        setMonthlyRent(s.savedExpenseBudget.rentEur);
-        setMonthlyFood(s.savedExpenseBudget.foodEur);
-        setMonthlyTransport(s.savedExpenseBudget.transportEur);
-        setMonthlyMisc(s.savedExpenseBudget.miscEur);
-        setOneTimeVisa(s.savedExpenseBudget.oneTimeVisaEur);
-        setOneTimeFlight(s.savedExpenseBudget.oneTimeFlightEur);
-        setOneTimeCimea(s.savedExpenseBudget.oneTimeCimeaEur);
-        setOneTimeAttestation(s.savedExpenseBudget.oneTimeAttestationBdt);
-      }
+  // Lock body scroll when payment modal is open
+  useEffect(() => {
+    if (showPaymentModal) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
     }
-    setLoading(false);
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showPaymentModal]);
+
+  // Sync session & data via server API
+  const loadStudentSession = () => {
+    fetch("/api/portal/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !data.ok || data.role !== "student") {
+          window.location.replace("/login");
+          return;
+        }
+
+        const s: PaidStudent = {
+          ...data.data,
+          ...data.user,
+          academicBackground: data.data?.academicBackground || {
+            resultType: "BSc",
+            resultGpa: "",
+            passingYear: "",
+            institution: "",
+            ieltsOverall: "",
+            ieltsNblt: { listening: "", reading: "", writing: "", speaking: "" },
+          },
+          financials: data.data?.financials || {
+            totalServiceFee: 0,
+            totalPaid: 0,
+            totalDue: 0,
+            currentDue: 0,
+            currency: "BDT",
+            paymentHistory: [],
+          },
+          selectedUniversities: data.data?.selectedUniversities || [],
+          universityCredentials: data.data?.universityCredentials || [],
+          activityLogs: data.data?.activityLogs || [],
+          profile: data.data?.profile || {},
+        };
+
+        setStudent(s);
+        setSelectedDegreeLevel(s.degreeLevel || "Master");
+        setAboutMeForm({
+          name: s.name || "",
+          phone: s.phone || "",
+          degreeLevel: s.degreeLevel || "Master",
+          targetYear: s.targetYear || "2026/2027",
+          resultType: s.academicBackground.resultType,
+          resultGpa: s.academicBackground.resultGpa,
+          passingYear: s.academicBackground.passingYear,
+          institution: s.academicBackground.institution,
+          ieltsOverall: s.academicBackground.ieltsOverall,
+          ieltsListening: s.academicBackground.ieltsNblt?.listening || "",
+          ieltsReading: s.academicBackground.ieltsNblt?.reading || "",
+          ieltsWriting: s.academicBackground.ieltsNblt?.writing || "",
+          ieltsSpeaking: s.academicBackground.ieltsNblt?.speaking || "",
+          applicationEmail: s.applicationEmail || "",
+          applicationEmailPassword: s.applicationEmailPassword || "",
+          passportNumber: s.profile?.passportNumber || "",
+          passportExpiry: s.profile?.passportExpiry || "",
+          dateOfBirth: s.profile?.dateOfBirth || "",
+          fatherName: s.profile?.fatherName || "",
+          motherName: s.profile?.motherName || "",
+          presentAddress: s.profile?.presentAddress || "",
+          permanentAddress: s.profile?.permanentAddress || "",
+          emergencyContact: s.profile?.emergencyContact || "",
+          notes: s.profile?.notes || "",
+        });
+
+        // Populate saved budget if available
+        if (s.savedExpenseBudget) {
+          setMonthlyRent(s.savedExpenseBudget.rentEur);
+          setMonthlyFood(s.savedExpenseBudget.foodEur);
+          setMonthlyTransport(s.savedExpenseBudget.transportEur);
+          setMonthlyMisc(s.savedExpenseBudget.miscEur);
+          setOneTimeVisa(s.savedExpenseBudget.oneTimeVisaEur);
+          setOneTimeFlight(s.savedExpenseBudget.oneTimeFlightEur);
+          setOneTimeCimea(s.savedExpenseBudget.oneTimeCimeaEur);
+          setOneTimeAttestation(s.savedExpenseBudget.oneTimeAttestationBdt);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        window.location.replace("/login");
+      });
   };
 
   useEffect(() => {
@@ -227,17 +274,6 @@ function StudentPortalPage() {
     window.addEventListener("eb_store_updated", handleUpdate);
     return () => window.removeEventListener("eb_store_updated", handleUpdate);
   }, []);
-
-  // Automatic redirect to /login if unauthenticated
-  useEffect(() => {
-    if (!loading && !student) {
-      const timer = setTimeout(() => {
-        navigate({ to: "/login" });
-      }, 700);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
-  }, [loading, student, navigate]);
 
   const handleCopy = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
@@ -249,9 +285,14 @@ function StudentPortalPage() {
     setVisiblePassMap((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/portal/logout", { method: "POST" });
+    } catch {
+      // Ignore
+    }
     StudentStore.studentLogout();
-    navigate({ to: "/login" });
+    window.location.replace("/login");
   };
 
   // University Selection Logic
@@ -530,8 +571,49 @@ function StudentPortalPage() {
 
   // Enrolled Paid Student Logged-in View
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-28 lg:pb-16 space-y-6">
-      {/* Top Student Header Card */}
+    <div className="min-h-screen bg-[#F8F7F4] text-slate-900 antialiased">
+      {/* Professional Portal Top Bar */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 shadow-2xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src={logo}
+              alt="Euro-Bangla"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-contain border border-slate-200 shadow-2xs shrink-0 bg-white p-0.5"
+            />
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="font-extrabold text-sm sm:text-base text-slate-900 truncate">
+                Student Admissions Portal
+              </h1>
+              <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-bold shrink-0">
+                {student.id}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={`${BRAND.whatsappUrl}?text=${encodeURIComponent(`Hi Euro-Bangla Admissions Desk, I am ${student.name} (ID: ${student.id}). I need assistance with my applications.`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-2xs"
+            >
+              <WhatsAppIcon className="h-3.5 w-3.5 fill-current" />
+              <span>Admissions Desk</span>
+            </a>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-xl border border-slate-200 hover:border-red-300 bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 px-3.5 py-1.5 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-16 space-y-6">
+        {/* Top Student Header Card */}
       <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-soft">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-4">
@@ -848,11 +930,11 @@ function StudentPortalPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+          <div className="flex overflow-x-auto snap-x gap-2.5 pb-2 sm:grid sm:grid-cols-5 sm:overflow-visible no-scrollbar pt-1">
             {journeySteps.map((step) => (
               <div
                 key={step.id}
-                className={`rounded-xl border p-2.5 text-xs transition-all ${
+                className={`min-w-[155px] sm:min-w-0 shrink-0 snap-start rounded-xl border p-2.5 text-xs transition-all ${
                   step.done
                     ? "border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200"
                     : "border-border/80 bg-background/80 text-muted-foreground"
@@ -2455,8 +2537,8 @@ function StudentPortalPage() {
 
       {/* Payment Receipt Submission Modal */}
       {showPaymentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-2xl animate-in zoom-in-95 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <div className="flex items-center gap-2">
                 <Wallet className="h-4 w-4 text-primary" />
@@ -2555,5 +2637,6 @@ function StudentPortalPage() {
         </div>
       )}
     </div>
-  );
+  </div>
+);
 }

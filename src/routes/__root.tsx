@@ -408,6 +408,26 @@ function RootComponent() {
     );
   }, [allMobileNavItems, mobileSearch]);
 
+  const isPortalRoute = currentPath === "/login" || currentPath.startsWith("/admin") || currentPath.startsWith("/student");
+
+  if (isPortalRoute) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        {/* Top Loading Progress Bar */}
+        {isPageLoading && (
+          <div className="fixed top-0 left-0 right-0 z-[100] h-1 bg-muted/40 overflow-hidden pointer-events-none">
+            <div className="h-full w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-500 animate-loading-indeterminate" />
+          </div>
+        )}
+        <div className="min-h-screen bg-[#F8F7F4] text-slate-900 antialiased">
+          <main key={currentPath}>
+            <Outlet />
+          </main>
+        </div>
+      </QueryClientProvider>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Top Global Loading Bar Animation */}

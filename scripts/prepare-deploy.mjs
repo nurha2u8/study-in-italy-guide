@@ -17,6 +17,13 @@ if (fs.existsSync(serverWranglerPath)) {
   content.triggers = {
     crons: ['*/30 * * * *']
   };
+  content.d1_databases = [
+    {
+      binding: 'DB',
+      database_name: 'whatsapp-bot-db',
+      database_id: 'ccc0016a-b04b-4de5-a5b5-6866d690454b'
+    }
+  ];
 
   fs.writeFileSync(serverWranglerPath, JSON.stringify(content, null, 2) + '\n', 'utf8');
   console.log(`✓ Configured .output/server/wrangler.json with name: 'study-in-italy-guide', compatibility_date: ${nowUtc}, and crons: ["*/30 * * * *"]`);
