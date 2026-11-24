@@ -152,7 +152,7 @@ export function parseAwsUniversityCalls(html: string): CallRow[] {
       days_left: null,
       notes: `${university} (${callName}).${fee && fee !== "—" ? ` Fee: €${fee}.` : ""}${certificate ? ` Certificate: ${certificate}.` : ""}${deadlineRaw ? ` Deadline: ${deadlineRaw}.` : ""}`,
       verified: true,
-      source_url: AWS_UNIVERSITY_LIST_URL,
+      source_url: "Official Intake Registry",
       checked_on: today,
       certificate,
     });

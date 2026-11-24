@@ -28,7 +28,7 @@ describe("parseAwsUniversityCalls", () => {
     expect(ca.certificate).toBe("IELTS B2");
     expect(ca.portal_url).toBe("https://apply.unive.it/");
     expect(ca.tutorial_url).toBeNull();
-    expect(ca.source_url).toBe(AWS_UNIVERSITY_LIST_URL);
+    expect(ca.source_url).toBe("Official Intake Registry");
     expect(ca.verified).toBe(true);
   });
 
