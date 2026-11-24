@@ -573,7 +573,7 @@ function StudentPortalPage() {
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-slate-900 antialiased">
       {/* Professional Portal Top Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 shadow-2xs">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-3 shadow-2xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
@@ -596,7 +596,7 @@ function StudentPortalPage() {
               href={`${BRAND.whatsappUrl}?text=${encodeURIComponent(`Hi Euro-Bangla Admissions Desk, I am ${student.name} (ID: ${student.id}). I need assistance with my applications.`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-2xs"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 min-h-[40px] text-xs font-bold transition shadow-2xs"
             >
               <WhatsAppIcon className="h-3.5 w-3.5 fill-current" />
               <span>Admissions Desk</span>
@@ -604,7 +604,7 @@ function StudentPortalPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-xl border border-slate-200 hover:border-red-300 bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 px-3.5 py-1.5 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="rounded-xl border border-slate-200 hover:border-red-300 bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 px-3.5 py-1.5 min-h-[40px] text-xs font-bold transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>Sign Out</span>
             </button>
@@ -934,7 +934,7 @@ function StudentPortalPage() {
             {journeySteps.map((step) => (
               <div
                 key={step.id}
-                className={`min-w-[155px] sm:min-w-0 shrink-0 snap-start rounded-xl border p-2.5 text-xs transition-all ${
+                className={`min-w-[160px] sm:min-w-0 shrink-0 snap-start rounded-xl border p-2.5 text-xs transition-all ${
                   step.done
                     ? "border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200"
                     : "border-border/80 bg-background/80 text-muted-foreground"
@@ -1015,11 +1015,11 @@ function StudentPortalPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setCurrency(currency === "BDT" ? "EUR" : "BDT")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted shadow-2xs transition btn-interactive"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 min-h-[44px] text-xs font-bold text-foreground hover:bg-muted shadow-2xs transition btn-interactive"
                 >
                   <Coins className="h-3.5 w-3.5 text-primary" />
                   <span>View in {currency === "BDT" ? "EUR (€)" : "BDT (৳)"}</span>
@@ -1027,7 +1027,7 @@ function StudentPortalPage() {
                 <button
                   type="button"
                   onClick={() => setShowPaymentModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-1.5 text-xs font-bold shadow-2xs transition btn-interactive"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-1.5 min-h-[44px] text-xs font-bold shadow-2xs transition btn-interactive"
                 >
                   <Wallet className="h-3.5 w-3.5" />
                   <span>Submit Payment Receipt</span>

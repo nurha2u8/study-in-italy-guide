@@ -226,7 +226,7 @@ function AdminDashboard({
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-slate-900 antialiased">
       {/* Professional Portal Top Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 shadow-2xs">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-3 shadow-2xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
@@ -247,7 +247,7 @@ function AdminDashboard({
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/student"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 min-h-[40px] text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
             >
               <span>View Student Portal</span>
               <ExternalLink className="h-3 w-3" />
@@ -255,7 +255,7 @@ function AdminDashboard({
             <button
               type="button"
               onClick={onLogout}
-              className="rounded-xl border border-slate-200 hover:border-red-300 bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 px-3.5 py-1.5 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="rounded-xl border border-slate-200 hover:border-red-300 bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 px-3.5 py-1.5 min-h-[40px] text-xs font-bold transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>Sign Out</span>
             </button>
@@ -2642,12 +2642,13 @@ function CredentialsVaultView() {
       </div>
 
       {/* 1. All Student Portal Logins & Application Gmails */}
-      <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs">
+      <div className="rounded-3xl border border-border/80 bg-card p-4 sm:p-6 shadow-xs">
         <h3 className="text-sm font-black uppercase tracking-wider text-primary mb-4">
           1. Paid Students: Portal Logins & Dedicated Application Gmails
         </h3>
 
-        <div className="overflow-x-auto">
+        {/* Desktop / Tablet Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[640px] text-xs text-left">
             <thead className="bg-muted text-muted-foreground">
               <tr>
@@ -2746,6 +2747,110 @@ function CredentialsVaultView() {
               })}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Stacked Card View */}
+        <div className="md:hidden space-y-3">
+          {filteredStudents.map((s) => {
+            const isStudentPassVisible = visibleMap[`sp-${s.id}`];
+            const isGmailPassVisible = visibleMap[`gp-${s.id}`];
+
+            return (
+              <div key={s.id} className="rounded-2xl border border-border/80 bg-background p-4 text-xs space-y-3 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-bold text-foreground text-sm">{s.name}</h4>
+                    <span className="font-mono text-[10px] text-muted-foreground">{s.id}</span>
+                  </div>
+                  <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-black">
+                    {s.degreeLevel}
+                  </span>
+                </div>
+
+                <div className="space-y-2 pt-1 border-t border-border/50">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Portal ID</span>
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold">
+                      <span className="max-w-[170px] truncate">{s.email}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(s.email, `copy-se-${s.id}`)}
+                        className="p-1 text-muted-foreground hover:text-foreground"
+                        aria-label="Copy portal email"
+                      >
+                        {copiedKey === `copy-se-${s.id}` ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Portal Password</span>
+                    <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                      <span>{isStudentPassVisible ? s.password : "••••••••"}</span>
+                      <button
+                        type="button"
+                        onClick={() => toggleVisibility(`sp-${s.id}`)}
+                        className="p-1 text-muted-foreground hover:text-foreground"
+                        aria-label="Toggle student password"
+                      >
+                        {isStudentPassVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(s.password, `copy-sp-${s.id}`)}
+                        className="p-1 text-muted-foreground hover:text-foreground"
+                        aria-label="Copy student password"
+                      >
+                        {copiedKey === `copy-sp-${s.id}` ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Application Gmail</span>
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold">
+                      <span className="max-w-[170px] truncate">{s.applicationEmail || "Pending Creation"}</span>
+                      {s.applicationEmail && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(s.applicationEmail, `copy-ge-${s.id}`)}
+                          className="p-1 text-muted-foreground hover:text-foreground"
+                          aria-label="Copy application email"
+                        >
+                          {copiedKey === `copy-ge-${s.id}` ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {s.applicationEmailPassword && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase">Gmail Password</span>
+                      <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                        <span>{isGmailPassVisible ? s.applicationEmailPassword : "••••••••"}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleVisibility(`gp-${s.id}`)}
+                          className="p-1 text-muted-foreground hover:text-foreground"
+                          aria-label="Toggle gmail password"
+                        >
+                          {isGmailPassVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(s.applicationEmailPassword, `copy-gp-${s.id}`)}
+                          className="p-1 text-muted-foreground hover:text-foreground"
+                          aria-label="Copy gmail password"
+                        >
+                          {copiedKey === `copy-gp-${s.id}` ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
