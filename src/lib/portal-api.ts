@@ -182,18 +182,132 @@ export function clearSessionCookie(): string {
 // D1 / In-Memory Database Accessor
 // ==========================================
 
-function getDb(env: unknown): any {
-  if (env && typeof env === "object" && "DB" in env && (env as any).DB) {
-    return (env as any).DB;
+function getDb(env: unknown, request?: Request): any {
+  const candidates = [
+    env,
+    (request as any)?.runtime?.cloudflare?.env,
+    (globalThis as any).__env__,
+  ];
+  for (const candidate of candidates) {
+    if (candidate && typeof candidate === "object" && "DB" in candidate && (candidate as any).DB) {
+      return (candidate as any).DB;
+    }
   }
   return null;
 }
 
+function createDemoStudentData() {
+  const now = new Date().toISOString();
+  return {
+    degreeLevel: "Master",
+    targetYear: "2026/2027",
+    ielts: {
+      overall: "6.5",
+      listening: "7.0",
+      reading: "6.5",
+      writing: "6.0",
+      speaking: "6.5",
+    },
+    academicBackground: {
+      resultType: "BSc",
+      degree: "BSc in Computer Science",
+      mediumOfInstruction: "English",
+      resultGpa: "CGPA 3.35 / 4.00",
+      passingYear: "2024",
+      institution: "BRAC University, Dhaka",
+      ieltsOverall: "6.5",
+      ieltsNblt: { listening: "7.0", reading: "6.5", writing: "6.0", speaking: "6.5" },
+    },
+    financials: {
+      totalServiceFee: 150000,
+      totalPaid: 100000,
+      totalDue: 50000,
+      currentDue: 50000,
+      currency: "BDT",
+      lastPaymentDate: "15 Oct 2026",
+      paymentHistory: [
+        { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment", status: "Verified" },
+        { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment", status: "Verified" },
+      ],
+    },
+    paymentReceipts: [
+      { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment", status: "Verified" },
+      { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment", status: "Verified" },
+    ],
+    applicationEmail: "tanvir.italy.apps2026@gmail.com",
+    selectedUniversities: [
+      { slug: "politecnico-di-milano", universityName: "Politecnico di Milano", subjectName: "MSc Computer Science and Engineering" },
+      { slug: "university-of-padova", universityName: "University of Padova", subjectName: "MSc Computer Engineering" },
+      { slug: "sapienza-university-of-rome", universityName: "Sapienza University of Rome", subjectName: "MSc Artificial Intelligence & Robotics" },
+    ],
+    universityCredentials: [
+      {
+        id: "cred-polimi-1",
+        universityName: "Politecnico di Milano",
+        universitySlug: "politecnico-di-milano",
+        subjectName: "MSc Computer Science and Engineering",
+        portalLink: "https://www.polimi.it/en/international-prospective-students",
+        userId: "10892415",
+        password: "",
+        status: "Submitted",
+        applicationFeeEur: 50,
+        deadline: "2026-12-01",
+        notes: "First call submitted via Online Services",
+        updatedAt: "2026-10-22",
+      },
+    ],
+    cimeaRequest: {
+      status: "Under Evaluation",
+      serviceType: "normal",
+      type: "Normal",
+      feeEur: 300,
+      requestedAt: "10 Oct 2026",
+      notes: "Statement of Comparability submitted for Politecnico di Milano",
+      receiptNumber: "DIP-IT-89102",
+    },
+    documentsChecklist: DEFAULT_DOCUMENT_CHECKLIST,
+    visaChecklist: {
+      ...DEFAULT_VISA_CHECKLIST,
+      cimeaDov: false,
+      universitaly: false,
+      bankSolvency: false,
+      vfsAppointment: false,
+      dsuScholarship: false,
+      notes: "Preparing CIMEA Statement and Universitaly pre-enrollment dossier.",
+      updatedAt: "22 Oct 2026",
+    },
+    activityLogs: [
+      { id: "act-1", title: "Profile Initialized", description: "Assigned Senior Counselor: Tanvir Islam", timestamp: "01 Sep 2026, 11:30 AM", category: "system" },
+      { id: "act-2", title: "Politecnico di Milano Submitted", description: "Application successfully submitted for 1st Call", timestamp: "22 Oct 2026, 04:15 PM", category: "application" },
+    ],
+    profile: {
+      passportNumber: "A01928475",
+      passportExpiry: "2032-05-18",
+      dateOfBirth: "2001-08-14",
+      fatherName: "M. A. Rahman",
+      motherName: "Fatema Begum",
+      presentAddress: "House 24, Road 7, Dhanmondi, Dhaka-1205",
+      permanentAddress: "Vill: Alampur, PO: Comilla Sadar, Comilla",
+      emergencyContact: "+8801711223344",
+      documentsSubmitted: ["Passport", "BSc Certificate", "BSc Transcript", "IELTS TRF", "CV", "SOP"],
+      notes: "Candidate has strong academic background and GRE recommended for Polimi.",
+    },
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 // Pre-seeded Admin and Student Hashes
-let bootstrapped = false;
+let d1Bootstrapped = false;
+let memBootstrapped = false;
 async function ensureBootstrapped(db: any) {
-  if (bootstrapped) return;
-  bootstrapped = true;
+  if (db) {
+    if (d1Bootstrapped) return;
+    d1Bootstrapped = true;
+  } else {
+    if (memBootstrapped) return;
+    memBootstrapped = true;
+  }
 
   const defaultAdminPassHash = await hashPassword("Admin@EuroBangla2026", "a1b2c3d4e5f60718");
   const defaultStudentPassHash = await hashPassword("Student@2026", "f0e1d2c3b4a59687");
@@ -251,103 +365,7 @@ async function ensureBootstrapped(db: any) {
       // Seed Student EB-2026-001 if missing
       const studentExists = await db.prepare("SELECT id FROM portal_students WHERE id = ?").bind("EB-2026-001").first();
       if (!studentExists) {
-        const demoStudentData = {
-          degreeLevel: "Master",
-          targetYear: "2026/2027",
-          ielts: {
-            overall: "6.5",
-            listening: "7.0",
-            reading: "6.5",
-            writing: "6.0",
-            speaking: "6.5",
-          },
-          academicBackground: {
-            resultType: "BSc",
-            degree: "BSc in Computer Science",
-            mediumOfInstruction: "English",
-            resultGpa: "CGPA 3.35 / 4.00",
-            passingYear: "2024",
-            institution: "BRAC University, Dhaka",
-            ieltsOverall: "6.5",
-            ieltsNblt: { listening: "7.0", reading: "6.5", writing: "6.0", speaking: "6.5" },
-          },
-          financials: {
-            totalServiceFee: 150000,
-            totalPaid: 100000,
-            totalDue: 50000,
-            currentDue: 50000,
-            currency: "BDT",
-            lastPaymentDate: "15 Oct 2026",
-            paymentHistory: [
-              { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment", status: "Verified" },
-              { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment", status: "Verified" },
-            ],
-          },
-          paymentReceipts: [
-            { id: "PAY-001", amount: 50000, date: "01 Sep 2026", method: "Bank Transfer", receiptNumber: "EB-REC-901", notes: "First Installment", status: "Verified" },
-            { id: "PAY-002", amount: 50000, date: "15 Oct 2026", method: "bKash Merchant", receiptNumber: "EB-REC-942", notes: "Second Installment", status: "Verified" },
-          ],
-          applicationEmail: "tanvir.italy.apps2026@gmail.com",
-          selectedUniversities: [
-            { slug: "politecnico-di-milano", universityName: "Politecnico di Milano", subjectName: "MSc Computer Science and Engineering" },
-            { slug: "university-of-padova", universityName: "University of Padova", subjectName: "MSc Computer Engineering" },
-            { slug: "sapienza-university-of-rome", universityName: "Sapienza University of Rome", subjectName: "MSc Artificial Intelligence & Robotics" },
-          ],
-          universityCredentials: [
-            {
-              id: "cred-polimi-1",
-              universityName: "Politecnico di Milano",
-              universitySlug: "politecnico-di-milano",
-              subjectName: "MSc Computer Science and Engineering",
-              portalLink: "https://www.polimi.it/en/international-prospective-students",
-              userId: "10892415",
-              password: "",
-              status: "Submitted",
-              applicationFeeEur: 50,
-              deadline: "2026-12-01",
-              notes: "First call submitted via Online Services",
-              updatedAt: "2026-10-22",
-            },
-          ],
-          cimeaRequest: {
-            status: "In Progress",
-            serviceType: "normal",
-            type: "Normal",
-            feeEur: 300,
-            requestedAt: "10 Oct 2026",
-            notes: "Statement of Comparability submitted for Politecnico di Milano",
-            receiptNumber: "DIP-IT-89102",
-          },
-          documentsChecklist: DEFAULT_DOCUMENT_CHECKLIST,
-          visaChecklist: {
-            ...DEFAULT_VISA_CHECKLIST,
-            cimeaDov: false,
-            universitaly: false,
-            bankSolvency: false,
-            vfsAppointment: false,
-            dsuScholarship: false,
-            notes: "Preparing CIMEA Statement and Universitaly pre-enrollment dossier.",
-            updatedAt: "22 Oct 2026",
-          },
-          activityLogs: [
-            { id: "act-1", title: "Profile Initialized", description: "Assigned Senior Counselor: Tanvir Islam", timestamp: "01 Sep 2026, 11:30 AM", category: "system" },
-            { id: "act-2", title: "Politecnico di Milano Submitted", description: "Application successfully submitted for 1st Call", timestamp: "22 Oct 2026, 04:15 PM", category: "application" },
-          ],
-          profile: {
-            passportNumber: "A01928475",
-            passportExpiry: "2032-05-18",
-            dateOfBirth: "2001-08-14",
-            fatherName: "M. A. Rahman",
-            motherName: "Fatema Begum",
-            presentAddress: "House 24, Road 7, Dhanmondi, Dhaka-1205",
-            permanentAddress: "Vill: Alampur, PO: Comilla Sadar, Comilla",
-            emergencyContact: "+8801711223344",
-            documentsSubmitted: ["Passport", "BSc Certificate", "BSc Transcript", "IELTS TRF", "CV", "SOP"],
-            notes: "Candidate has strong academic background and GRE recommended for Polimi.",
-          },
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
+        const demoStudentData = createDemoStudentData();
 
         await db.prepare(`
           INSERT INTO portal_students (id, full_name, email, password_hash, phone, active, created_at, updated_at, data)
@@ -391,17 +409,7 @@ async function ensureBootstrapped(db: any) {
         active: 1,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-        data: JSON.stringify({
-          degreeLevel: "Master",
-          targetYear: "2026/2027",
-          academicBackground: { resultType: "BSc", resultGpa: "CGPA 3.35 / 4.00" },
-          financials: { totalServiceFee: 150000, totalPaid: 100000, totalDue: 50000, currentDue: 50000, currency: "BDT" },
-          applicationEmail: "tanvir.italy.apps2026@gmail.com",
-          selectedUniversities: [],
-          universityCredentials: [],
-          activityLogs: [],
-          profile: { passportNumber: "A01928475" },
-        }),
+        data: JSON.stringify(createDemoStudentData()),
       });
     }
   }
@@ -498,7 +506,7 @@ async function resetRateLimit(ip: string, db: any): Promise<void> {
 export async function handlePortalApiRequest(request: Request, env: unknown, _ctx: unknown): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
-  const db = getDb(env);
+  const db = getDb(env, request);
 
   await ensureBootstrapped(db);
 

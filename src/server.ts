@@ -77,9 +77,17 @@ function applySecurityHeaders(response: Response): Response {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Nitro's lazyService forwards only `request`; Cloudflare env & context live on
+    // `request.runtime.cloudflare` and `globalThis.__env__`.
+    const resolvedEnv =
+      (env && typeof env === "object" ? env : undefined) ??
+      (request as any)?.runtime?.cloudflare?.env ??
+      (globalThis as any).__env__;
+    const resolvedCtx = ctx ?? (request as any)?.runtime?.cloudflare?.context;
+
     // Populate runtime env bindings from Cloudflare Worker/Pages env
-    if (env && typeof env === "object") {
-      setRuntimeEnv(env);
+    if (resolvedEnv && typeof resolvedEnv === "object") {
+      setRuntimeEnv(resolvedEnv);
     }
 
     // 1. Anti-Hacking & Malicious Bot / Vulnerability Scanner Defense
@@ -198,7 +206,7 @@ export default {
 
     // Direct High-Speed API Route: /api/deadlines (Live synced from intake registry)
     if (url.pathname === "/api/deadlines" || url.pathname === "/api/deadlines/") {
-      const deadlinesResponse = await handleDeadlinesApiRequest(request, env, ctx);
+      const deadlinesResponse = await handleDeadlinesApiRequest(request, resolvedEnv, resolvedCtx);
       return applySecurityHeaders(deadlinesResponse);
     }
 
@@ -210,7 +218,7 @@ export default {
 
     // Direct High-Speed API Route: /api/portal/* (Server-Side Auth & Persistence)
     if (url.pathname.startsWith("/api/portal")) {
-      const portalResponse = await handlePortalApiRequest(request, env, ctx);
+      const portalResponse = await handlePortalApiRequest(request, resolvedEnv, resolvedCtx);
       return applySecurityHeaders(portalResponse);
     }
 
@@ -242,7 +250,7 @@ export default {
 
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const response = await handler.fetch(request, resolvedEnv, resolvedCtx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
       return applySecurityHeaders(normalized);
     } catch (error) {
