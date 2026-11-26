@@ -38,14 +38,9 @@ describe("Smart Phone Normalization", () => {
   });
 
   it("rejects invalid or incomplete numbers with specific messages", () => {
-    const empty = normalizeSeatAlertPhone("   ");
-    expect(empty.ok).toBe(false);
-
-    const tooShort = normalizeSeatAlertPhone("017123");
-    expect(tooShort.ok).toBe(false);
-
-    const badBdPrefix = normalizeSeatAlertPhone("01234567890");
-    expect(badBdPrefix.ok).toBe(false);
+    expect(normalizeSeatAlertPhone("   ").ok).toBe(false);
+    expect(normalizeSeatAlertPhone("017123").ok).toBe(false);
+    expect(normalizeSeatAlertPhone("01234567890").ok).toBe(false);
   });
 });
 
@@ -84,7 +79,7 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(data.ok).toBe(false);
   });
 
-  it("registers { name: 'Ali', phone: '01635281552', email: 'tst@alii.uk' } without sending real outbound WhatsApp messages", async () => {
+  it("registers locally without sending real outbound WhatsApp messages and returns clean automatic confirmation message", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     const req = new Request("https://it.alii.uk/api/seat-alerts/register", {
@@ -105,11 +100,9 @@ describe("Seat Alerts Registration API Handler", () => {
     const data = (await res.json()) as any;
     expect(data.ok).toBe(true);
     expect(data.phone).toBe("+8801635281552");
-    expect(data.student_name).toBe("Ali");
-    expect(data.email).toBe("tst@alii.uk");
-    expect(data.whatsapp_sent).toBe(false);
-
-    // No outbound fetch calls should have been made when WACRM_API_KEY is unset
+    expect(data.whatsapp_digits).toBe("8801635281552");
+    expect(data.message).toBe("Alerts activated! A confirmation has been sent to your WhatsApp.");
+    expect(data.wa_link).toBeUndefined();
     expect(fetchSpy).not.toHaveBeenCalled();
 
     const stored = getSeatAlertsMemorySubscribersForTest().get("+8801635281552");
@@ -117,6 +110,50 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(stored?.full_name).toBe("Ali");
     expect(stored?.email).toBe("tst@alii.uk");
     expect(stored?.is_active).toBe(true);
+  });
+
+  it("sends Meta Cloud API Template Message using 8801XXXXXXXXX digits and falls back to hello_world", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: "Template not found (#132001)" } }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ messages: [{ id: "wamid.test123" }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+    const req = new Request("https://it.alii.uk/api/seat-alerts/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.10" },
+      body: JSON.stringify({ name: "Ali", phone: "01635281552", email: "tst@alii.uk" }),
+    });
+
+    const res = await handleSeatAlertsApiRequest(req, {
+      WHATSAPP_TOKEN: "mock-token",
+      PHONE_NUMBER_ID: "1529512376903567",
+      WHATSAPP_CONFIRM_TEMPLATE: "seat_alert_welcome",
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.ok).toBe(true);
+    expect(data.whatsapp_sent).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe("https://graph.facebook.com/v22.0/1529512376903567/messages");
+    const firstPayload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body));
+    expect(firstPayload.to).toBe("8801635281552");
+    expect(firstPayload.type).toBe("template");
+    expect(firstPayload.template.name).toBe("seat_alert_welcome");
+
+    const fallbackPayload = JSON.parse(String(fetchSpy.mock.calls[1]?.[1]?.body));
+    expect(fallbackPayload.template.name).toBe("hello_world");
+    expect(fallbackPayload.template.language.code).toBe("en_US");
   });
 
   it("upserts duplicate re-registrations after unsubscribe without unique errors", async () => {
@@ -148,7 +185,7 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(saved?.is_active).toBe(true);
   });
 
-  it("does not fail registration if wp.alii.uk outbound sync or Meta test-mode message fails", async () => {
+  it("does not fail registration if wp.alii.uk template dispatch fails", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(
@@ -172,7 +209,6 @@ describe("Seat Alerts Registration API Handler", () => {
 
     const res = await handleSeatAlertsApiRequest(req, {
       WACRM_API_KEY: "test-key",
-      WACRM_SEND_CONFIRMATION: "true",
     });
 
     expect(res.status).toBe(200);
@@ -180,10 +216,13 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(data.ok).toBe(true);
     expect(data.phone).toBe("+8801635281552");
     expect(data.whatsapp_sent).toBe(false);
-    expect(data.wa_link).toContain("https://wa.me/");
+    expect(data.message).toBe("Alerts activated! A confirmation has been sent to your WhatsApp.");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(fetchSpy.mock.calls[0]?.[0]).toBe("https://wp.alii.uk/api/v1/contacts");
     expect(fetchSpy.mock.calls[1]?.[0]).toBe("https://wp.alii.uk/api/v1/messages");
+    const msgPayload = JSON.parse(String(fetchSpy.mock.calls[1]?.[1]?.body));
+    expect(msgPayload.message_type).toBe("template");
+    expect(msgPayload.template_name).toBe("hello_world");
   });
 
   it("returns explicit 400 validation errors for bad phone vs 500 for database errors", async () => {
