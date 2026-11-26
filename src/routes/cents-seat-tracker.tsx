@@ -12,6 +12,7 @@ import {
   filterOpenSessions,
   type SessionItem,
 } from "@/lib/cents";
+import { normalizeSeatAlertPhone, PHONE_FORMAT_HELP_TEXT } from "@/lib/seat-alerts-phone";
 import {
   Building2,
   Calendar,
@@ -260,18 +261,21 @@ function CentsSeatTracker() {
     }
   }
 
-  // Handle Form Submission: Register on D1 via Worker API & Dispatch WhatsApp confirmation message
+  // Handle Form Submission: Normalize phone, register on D1 via API, and activate WhatsApp confirmation flow
   async function handleAlertSubmit(e: React.FormEvent) {
     e.preventDefault();
     setAlertError(null);
-    if (!alertPhone.trim()) {
-      setAlertError("Please enter your WhatsApp Number to activate free seat alerts.");
+
+    const normalized = normalizeSeatAlertPhone(alertPhone);
+    if (!normalized.ok) {
+      setAlertError(normalized.error);
       return;
     }
 
     const studentName = alertName.trim() || "Student";
-    const phone = alertPhone.trim();
+    const phone = normalized.phone;
     const email = alertEmail.trim();
+    setAlertPhone(phone);
 
     setIsSubmittingAlert(true);
     try {
@@ -289,6 +293,7 @@ function CentsSeatTracker() {
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
+        phone?: string;
         message?: string;
         whatsapp_sent?: boolean;
         wa_sent?: boolean;
@@ -296,9 +301,15 @@ function CentsSeatTracker() {
       };
 
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to register for alerts. Please check your number and try again.");
+        const fallbackErr =
+          res.status >= 500
+            ? `Helpline server error (${res.status}). Please try again in a moment.`
+            : "Failed to register for alerts. Please verify your details and try again.";
+        throw new Error(data.error || fallbackErr);
       }
 
+      const savedPhone = data.phone || phone;
+      setAlertPhone(savedPhone);
       const whatsappSent = data.whatsapp_sent ?? data.wa_sent ?? true;
       const waLink = data.wa_link || (whatsappSent ? undefined : "https://wa.me/8801410005623?text=START");
       const message = data.message;
@@ -311,7 +322,7 @@ function CentsSeatTracker() {
           "eb_cents_subscriber",
           JSON.stringify({
             name: studentName,
-            phone,
+            phone: savedPhone,
             email,
             registeredAt: new Date().toISOString(),
             status: "ACTIVE_ALERTS_ARMED",
@@ -336,11 +347,13 @@ function CentsSeatTracker() {
 
   async function handleUnsubscribe() {
     try {
-      if (alertPhone.trim()) {
+      const normalized = normalizeSeatAlertPhone(alertPhone);
+      const phoneToStop = normalized.ok ? normalized.phone : alertPhone.trim();
+      if (phoneToStop) {
         fetch("/api/seat-alerts/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: alertPhone, action: "unsubscribe" }),
+          body: JSON.stringify({ phone: phoneToStop, action: "unsubscribe" }),
         }).catch(() => {});
       }
       localStorage.removeItem("eb_cents_subscriber");
@@ -595,10 +608,13 @@ function CentsSeatTracker() {
                       type="text"
                       value={alertPhone}
                       onChange={(e) => setAlertPhone(e.target.value)}
-                      placeholder="01XXXXXXXXX"
+                      placeholder={PHONE_FORMAT_HELP_TEXT}
                       required
                       className="w-full rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
                     />
+                    <p className="mt-1 text-[10px] text-muted-foreground">
+                      {PHONE_FORMAT_HELP_TEXT}
+                    </p>
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-foreground mb-1">

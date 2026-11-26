@@ -210,9 +210,9 @@ export default {
       return applySecurityHeaders(deadlinesResponse);
     }
 
-    // Direct High-Speed API Route: /api/seat-alerts/register (Same-origin proxy to WhatsApp bot)
+    // Direct High-Speed API Route: /api/seat-alerts/register (D1 persistence + optional wp.alii.uk sync)
     if (url.pathname === "/api/seat-alerts/register" || url.pathname === "/api/seat-alerts/register/") {
-      const seatAlertsResponse = await handleSeatAlertsApiRequest(request);
+      const seatAlertsResponse = await handleSeatAlertsApiRequest(request, resolvedEnv as any, resolvedCtx);
       return applySecurityHeaders(seatAlertsResponse);
     }
 
