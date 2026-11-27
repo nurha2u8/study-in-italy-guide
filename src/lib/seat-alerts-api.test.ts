@@ -48,6 +48,7 @@ describe("Smart Phone Normalization", () => {
 function createRecordingMockDb(initialRows?: {
   cachedSessions?: Array<{ id: string; status: string }>;
   subscribers?: Array<{ phone: string; full_name: string | null; email: string | null }>;
+  recentMessages?: Array<Record<string, unknown>>;
 }) {
   const executed: Array<{ sql: string; args: unknown[] }> = [];
 
@@ -73,6 +74,9 @@ function createRecordingMockDb(initialRows?: {
           if (sql.includes("FROM seat_alert_subscribers")) {
             return { results: (initialRows?.subscribers || []) as unknown as T[] };
           }
+          if (sql.includes("FROM messages")) {
+            return { results: (initialRows?.recentMessages || []) as unknown as T[] };
+          }
           return { results: [] as T[] };
         },
       };
@@ -83,7 +87,7 @@ function createRecordingMockDb(initialRows?: {
   return { db, executed };
 }
 
-describe("Seat Alerts Registration API Handler", () => {
+describe("Seat Alerts Registration & Hook Check API", () => {
   beforeEach(() => {
     resetSeatAlertsMemoryForTest();
   });
@@ -100,7 +104,7 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
   });
 
-  it("rejects non-POST/OPTIONS methods with 405 Method Not Allowed", async () => {
+  it("rejects non-POST/OPTIONS methods on /register with 405 Method Not Allowed", async () => {
     const req = new Request("https://it.alii.uk/api/seat-alerts/register", { method: "GET" });
     const res = await handleSeatAlertsApiRequest(req);
     expect(res.status).toBe(405);
@@ -118,7 +122,7 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(data.ok).toBe(false);
   });
 
-  it("registers locally without sending real outbound WhatsApp messages and returns clean automatic confirmation message", async () => {
+  it("reports honest whatsappSent=false when no WhatsApp credentials are configured locally", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     const req = new Request("https://it.alii.uk/api/seat-alerts/register", {
@@ -140,7 +144,11 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(data.ok).toBe(true);
     expect(data.phone).toBe("+8801635281552");
     expect(data.whatsapp_digits).toBe("8801635281552");
-    expect(data.message).toBe("Alerts activated! A confirmation has been sent to your WhatsApp.");
+    expect(data.whatsappSent).toBe(false);
+    expect(data.deliveryError).toContain("missing");
+    expect(data.message).toBe(
+      "Number saved for seat alerts, but WhatsApp confirmation could not be delivered right now"
+    );
     expect(fetchSpy).not.toHaveBeenCalled();
 
     const stored = getSeatAlertsMemorySubscribersForTest().get("+8801635281552");
@@ -150,7 +158,7 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(stored?.is_active).toBe(true);
   });
 
-  it("sends Meta Cloud API Template Message using 8801XXXXXXXXX digits, discovers/falls back to hello_world, and logs wamid in D1 messages", async () => {
+  it("sends Meta Cloud API Template Message using 8801XXXXXXXXX digits, falls back cleanly, and returns whatsappSent=true + wamid", async () => {
     const { db, executed } = createRecordingMockDb();
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
@@ -183,8 +191,10 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
     expect(data.ok).toBe(true);
-    expect(data.whatsapp_sent).toBe(true);
+    expect(data.whatsappSent).toBe(true);
+    expect(data.deliveryProvider).toBe("meta");
     expect(data.wamid).toBe("wamid.test123");
+    expect(data.message).toBe("Alerts activated! A confirmation has been sent to your WhatsApp.");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(fetchSpy.mock.calls[0]?.[0]).toBe("https://graph.facebook.com/v22.0/1529512376903567/messages");
     const firstPayload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body));
@@ -202,13 +212,59 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(loggedWamid).toBeDefined();
   });
 
-  it("logs exact Meta error into D1 messages without blocking registration on 131047/131030 errors", async () => {
+  it("falls back to 24h session text if hello_world fails with #131058 on LIVE phone and succeeds", async () => {
+    const { db, executed } = createRecordingMockDb();
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: "(#131058) Hello World templates can only be sent from the Public Test Numbers",
+              code: 131058,
+            },
+          }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ messages: [{ id: "wamid.sessiontext1" }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+    const req = new Request("https://it.alii.uk/api/seat-alerts/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.12" },
+      body: JSON.stringify({ name: "Ali", phone: "01567986095", email: "tst@alii.uk" }),
+    });
+
+    const res = await handleSeatAlertsApiRequest(req, {
+      DB: db,
+      WHATSAPP_TOKEN: "mock-token",
+      PHONE_NUMBER_ID: "1529512376903567",
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.whatsappSent).toBe(true);
+    expect(data.deliveryProvider).toBe("meta");
+    expect(data.wamid).toBe("wamid.sessiontext1");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const textPayload = JSON.parse(String(fetchSpy.mock.calls[1]?.[1]?.body));
+    expect(textPayload.type).toBe("text");
+    expect(textPayload.to).toBe("8801567986095");
+    expect(executed.find((e) => e.args.includes("wamid.sessiontext1"))).toBeDefined();
+  });
+
+  it("returns whatsappSent=false with concise deliveryError and logs D1 error row when Meta returns 131047", async () => {
     const { db, executed } = createRecordingMockDb();
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
           error: {
-            message: "Re-engagement message",
+            message: "Re-engagement message (#131047)",
             type: "OAuthException",
             code: 131047,
           },
@@ -232,8 +288,11 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
     expect(data.ok).toBe(true);
-    expect(data.whatsapp_sent).toBe(false);
-    expect(data.delivery_note).toContain("131047");
+    expect(data.whatsappSent).toBe(false);
+    expect(data.deliveryError).toContain("131047");
+    expect(data.message).toBe(
+      "Number saved for seat alerts, but WhatsApp confirmation could not be delivered right now"
+    );
 
     const loggedError = executed.find(
       (e) => e.sql.includes("INSERT INTO messages") && String(e.args[2]).includes("131047")
@@ -271,7 +330,7 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(saved?.is_active).toBe(true);
   });
 
-  it("syncs subscriber with tag 'cents-seat-alert' to wp.alii.uk Bearer v1 API and handles downstream errors gracefully", async () => {
+  it("syncs subscriber with tag 'cents-seat-alert' to wp.alii.uk and delivers fallback via /api/v1/messages", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(
@@ -281,8 +340,14 @@ describe("Seat Alerts Registration API Handler", () => {
         })
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ error: "Recipient phone number not in allowed list (#131030)" }), {
+        new Response(JSON.stringify({ error: "(#131058) Hello World only test numbers" }), {
           status: 400,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { whatsapp_message_id: "wamid.wacrm99" } }), {
+          status: 201,
           headers: { "Content-Type": "application/json" },
         })
       );
@@ -290,7 +355,7 @@ describe("Seat Alerts Registration API Handler", () => {
     const req = new Request("https://it.alii.uk/api/seat-alerts/register", {
       method: "POST",
       headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.3" },
-      body: JSON.stringify({ name: "Ali", phone: "01635281552", email: "tst@alii.uk" }),
+      body: JSON.stringify({ name: "Ali", phone: "01567986095", email: "tst@alii.uk" }),
     });
 
     const res = await handleSeatAlertsApiRequest(req, {
@@ -301,24 +366,82 @@ describe("Seat Alerts Registration API Handler", () => {
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
     expect(data.ok).toBe(true);
-    expect(data.phone).toBe("+8801635281552");
     expect(data.crm_synced).toBe(true);
-    expect(data.whatsapp_sent).toBe(false);
-    expect(data.message).toBe("Alerts activated! A confirmation has been sent to your WhatsApp.");
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(data.whatsappSent).toBe(true);
+    expect(data.deliveryProvider).toBe("wacrm");
+    expect(data.wamid).toBe("wamid.wacrm99");
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
     expect(fetchSpy.mock.calls[0]?.[0]).toBe("https://wp.alii.uk/api/v1/contacts");
-    expect((fetchSpy.mock.calls[0]?.[1]?.headers as Record<string, string>)["Authorization"]).toBe(
-      "Bearer wacrm_live_testkey"
-    );
     const contactPayload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body));
     expect(contactPayload.tags).toEqual(["cents-seat-alert"]);
-
-    expect(fetchSpy.mock.calls[1]?.[0]).toBe("https://wp.alii.uk/api/v1/messages");
     const msgPayload = JSON.parse(String(fetchSpy.mock.calls[1]?.[1]?.body));
-    expect(msgPayload.to).toBe("+8801635281552");
-    expect(msgPayload.type).toBe("template");
     expect(msgPayload.template.name).toBe("hello_world");
     expect(msgPayload.template.language).toBe("en_US");
+    const textPayload = JSON.parse(String(fetchSpy.mock.calls[2]?.[1]?.body));
+    expect(textPayload.type).toBe("text");
+    expect(textPayload.to).toBe("+8801567986095");
+  });
+
+  it("handles GET /api/seat-alerts/hook-check read-only without sending any WhatsApp messages", async () => {
+    const { db } = createRecordingMockDb({
+      recentMessages: [
+        {
+          phone: "8801567986095",
+          sender: "ai",
+          msg_type: "text",
+          wa_message_id: "wamid.recent1",
+          body: "[Template: hello_world] delivered",
+          timestamp: 1795792500000,
+        },
+      ],
+    });
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            verified_name: "Euro-Bangla Students Helpline",
+            display_phone_number: "+880 1410-005623",
+            account_mode: "LIVE",
+            status: "CONNECTED",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [{ name: "hello_world", language: "en_US", status: "APPROVED", category: "UTILITY" }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { account: { id: "acc-1", name: "Ali" } } }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+    const req = new Request("https://it.alii.uk/api/seat-alerts/hook-check", { method: "GET" });
+    const res = await handleSeatAlertsApiRequest(req, {
+      DB: db,
+      PHONE_NUMBER_ID: "1529512376903567",
+      WABA_ID: "1197015016338776",
+      WHATSAPP_TOKEN: "mock-token",
+      WACRM_API_URL: "https://wp.alii.uk",
+      WACRM_API_KEY: "wacrm_live_testkey",
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.metaConnected).toBe(true);
+    expect(data.wacrmHookConnected).toBe(true);
+    expect(data.meta.approvedTemplates).toHaveLength(1);
+    expect(data.recentDeliveryLogs).toHaveLength(1);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(fetchSpy.mock.calls.every((c) => !c[1]?.method || c[1]?.method === "GET")).toBe(true);
   });
 
   it("scheduled seat checker detects newly open CISIA @CASA seats and sends Meta template alerts to normalized subscribers", async () => {

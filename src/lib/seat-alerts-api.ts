@@ -1,16 +1,14 @@
 /**
- * CEnT-S Seat Alerts Registration & Cron Notifier Handler
+ * CEnT-S Seat Alerts Registration, Hook Diagnostic & Cron Notifier Handler
  *
- * Handles POST /api/seat-alerts/register & scheduled @CASA seat alerts directly on https://it.alii.uk:
- * 1. Normalizes & validates Bangladeshi (`01[3-9]XXXXXXXX` / `8801...`) and E.164 numbers:
- *    - `phone` (e.g. "+8801635281552") for D1 / Supabase / wp.alii.uk CRM storage
- *    - `digits` (e.g. "8801635281552") for Meta WhatsApp Cloud API `to` field
- * 2. Upserts subscriber in Cloudflare D1 (`seat_alert_subscribers`) + optional Supabase upsert,
- *    and syncs subscriber contact + tag `"cents-seat-alert"` to wp.alii.uk (`wacrm` v1 API).
- * 3. Sends both instant confirmation and scheduled @CASA seat-opening alerts via Meta Cloud API
- *    Template Message (`type: "template"`, selecting approved WABA custom template with graceful
- *    fallback to `hello_world` `en_US`), logging exact `wamid` or Meta/CRM error responses into
- *    D1 `messages` and server logs.
+ * Handles:
+ * - POST /api/seat-alerts/register
+ * - GET  /api/seat-alerts/hook-check (read-only health check, sends zero messages)
+ * - Scheduled cron check (`syncCisiaSeatsAndNotify`)
+ *
+ * Phone normalization:
+ * - `phone` (e.g. "+8801567986095") for D1 / Supabase / wp.alii.uk CRM storage
+ * - `digits` (e.g. "8801567986095") for Meta WhatsApp Cloud API `to` field
  */
 
 import {
@@ -72,21 +70,20 @@ interface MetaTemplateSendResult {
   sent: boolean;
   messageId?: string;
   templateUsed: string;
+  sendKind: "template" | "text";
   httpStatus?: number;
   responseBody?: string;
+  errorCode?: number;
   error?: string;
 }
 
-// In-memory store fallback when D1 is absent (local dev / Vitest unit tests)
 const MEM_SUBSCRIBERS = new Map<string, StoredSeatAlertSubscriber>();
 
-// In-memory sliding-window IP rate limiter: max 10 requests per 10 minutes
 type RateLimitEntry = { count: number; windowStart: number };
 const IP_RATE_LIMITS = new Map<string, RateLimitEntry>();
 const MAX_REQUESTS_PER_WINDOW = 10;
 const WINDOW_DURATION_MS = 10 * 60 * 1000;
 
-// Short-lived cache for approved WABA templates (5 min)
 let WABA_TEMPLATE_CACHE: {
   wabaId: string;
   expiresAt: number;
@@ -112,6 +109,24 @@ function readConfigValue(env: SeatAlertsEnv | undefined, key: string): string {
   }
   const fromRuntime = getServerEnv(key);
   return typeof fromRuntime === "string" ? fromRuntime.trim() : "";
+}
+
+function summarizeMetaError(rawText: string, httpStatus: number): { errorCode?: number; concise: string } {
+  try {
+    const parsed = JSON.parse(rawText) as {
+      error?: { message?: string; code?: number; error_subcode?: number; fbtrace_id?: string };
+    };
+    const err = parsed?.error;
+    if (err?.message) {
+      return {
+        ...(typeof err.code === "number" ? { errorCode: err.code } : {}),
+        concise: err.message,
+      };
+    }
+  } catch {
+    // Non-JSON error body
+  }
+  return { concise: `Meta HTTP ${httpStatus}${rawText ? `: ${rawText.slice(0, 180)}` : ""}` };
 }
 
 function checkProxyIpRateLimit(ip: string): { allowed: boolean; resetMinutes: number } {
@@ -140,65 +155,74 @@ function checkProxyIpRateLimit(ip: string): { allowed: boolean; resetMinutes: nu
   return { allowed: true, resetMinutes: 10 };
 }
 
-async function discoverApprovedWabaTemplate(
+async function fetchWabaTemplates(
   wabaId: string,
   token: string,
-  purpose: "confirm" | "alert"
-): Promise<ResolvedTemplateConfig | null> {
-  if (!wabaId || !token) return null;
+  forceRefresh = false
+): Promise<{
+  ok: boolean;
+  status?: number;
+  templates: Array<{ name: string; language: string; status: string; category: string }>;
+  error?: string;
+}> {
+  if (!wabaId || !token) {
+    return { ok: false, templates: [], error: "WABA_ID or WHATSAPP_TOKEN missing" };
+  }
 
   const now = Date.now();
-  if (!WABA_TEMPLATE_CACHE || WABA_TEMPLATE_CACHE.wabaId !== wabaId || WABA_TEMPLATE_CACHE.expiresAt <= now) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4000);
-      const res = await fetch(
-        `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${wabaId}/message_templates?fields=name,language,status,category&limit=50`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
-        }
-      ).finally(() => clearTimeout(timer));
+  if (!forceRefresh && WABA_TEMPLATE_CACHE && WABA_TEMPLATE_CACHE.wabaId === wabaId && WABA_TEMPLATE_CACHE.expiresAt > now) {
+    return { ok: true, status: 200, templates: WABA_TEMPLATE_CACHE.templates };
+  }
 
-      if (!res.ok) return null;
-      const json = (await res.json().catch(() => ({}))) as {
-        data?: Array<{ name?: string; language?: string; status?: string; category?: string }>;
-      };
-      const approved = (json.data || [])
-        .filter((t) => t.status === "APPROVED" && t.name)
-        .map((t) => ({
-          name: String(t.name),
-          language: String(t.language || DEFAULT_WHATSAPP_TEMPLATE_LANG),
-          status: String(t.status || ""),
-          category: String(t.category || ""),
-        }));
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(
+      `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${wabaId}/message_templates?fields=name,language,status,category&limit=50`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
+      }
+    ).finally(() => clearTimeout(timer));
 
-      WABA_TEMPLATE_CACHE = {
-        wabaId,
-        expiresAt: now + 5 * 60 * 1000,
-        templates: approved,
-      };
-    } catch {
-      return null;
+    const text = await res.text().catch(() => "");
+    if (!res.ok) {
+      return { ok: false, status: res.status, templates: [], error: text.slice(0, 300) };
     }
-  }
 
-  const approved = WABA_TEMPLATE_CACHE?.templates || [];
-  const preferredPattern =
-    purpose === "alert"
-      ? /(cents|seat|alert)/i
-      : /(cents.*confirm|seat.*confirm|seat_alert|cents)/i;
-  const customMatch = approved.find(
-    (t) => t.name !== DEFAULT_WHATSAPP_TEMPLATE && preferredPattern.test(t.name)
-  );
-  if (customMatch) {
-    return { templateName: customMatch.name, templateLang: customMatch.language };
+    const json = (() => {
+      try {
+        return JSON.parse(text) as {
+          data?: Array<{ name?: string; language?: string; status?: string; category?: string }>;
+        };
+      } catch {
+        return {};
+      }
+    })();
+
+    const templates = (json.data || [])
+      .filter((t) => t.name)
+      .map((t) => ({
+        name: String(t.name),
+        language: String(t.language || DEFAULT_WHATSAPP_TEMPLATE_LANG),
+        status: String(t.status || ""),
+        category: String(t.category || ""),
+      }));
+
+    WABA_TEMPLATE_CACHE = {
+      wabaId,
+      expiresAt: now + 5 * 60 * 1000,
+      templates,
+    };
+
+    return { ok: true, status: res.status, templates };
+  } catch (err) {
+    return {
+      ok: false,
+      templates: [],
+      error: err instanceof Error ? err.message : "Failed to fetch WABA templates",
+    };
   }
-  const anyHello = approved.find((t) => t.name === DEFAULT_WHATSAPP_TEMPLATE);
-  if (anyHello) {
-    return { templateName: anyHello.name, templateLang: anyHello.language };
-  }
-  return null;
 }
 
 async function resolveConfirmationTemplateConfig(
@@ -241,12 +265,27 @@ async function resolveConfirmationTemplateConfig(
     };
   }
 
-  // Optional WABA dynamic template discovery when WABA_ID is configured
   const wabaId = readConfigValue(env, "WABA_ID");
   const waToken = readConfigValue(env, "WHATSAPP_TOKEN");
   if (wabaId && waToken) {
-    const discovered = await discoverApprovedWabaTemplate(wabaId, waToken, purpose);
-    if (discovered) return discovered;
+    const wabaRes = await fetchWabaTemplates(wabaId, waToken);
+    if (wabaRes.ok) {
+      const approved = wabaRes.templates.filter((t) => t.status === "APPROVED");
+      const preferredPattern =
+        purpose === "alert"
+          ? /(cents|seat|alert)/i
+          : /(cents.*confirm|seat.*confirm|seat_alert|cents)/i;
+      const customMatch = approved.find(
+        (t) => t.name !== DEFAULT_WHATSAPP_TEMPLATE && preferredPattern.test(t.name)
+      );
+      if (customMatch) {
+        return { templateName: customMatch.name, templateLang: customMatch.language };
+      }
+      const anyApproved = approved.find((t) => t.name !== DEFAULT_WHATSAPP_TEMPLATE && t.category === "UTILITY");
+      if (anyApproved) {
+        return { templateName: anyApproved.name, templateLang: anyApproved.language };
+      }
+    }
   }
 
   return {
@@ -311,7 +350,6 @@ async function upsertSubscriberInD1(
     .bind(normalizedPhone, fullName, email, now)
     .run();
 
-  // Remove any legacy digit-only duplicate (e.g. "8801635281552" alongside "+8801635281552")
   if (digitsOnly && digitsOnly !== normalizedPhone) {
     await db
       .prepare("DELETE FROM seat_alert_subscribers WHERE phone = ?1")
@@ -320,7 +358,6 @@ async function upsertSubscriberInD1(
       .catch(() => {});
   }
 
-  // Upsert conversation row and log registration event
   try {
     await db
       .prepare(
@@ -393,18 +430,27 @@ async function upsertSubscriberInSupabase(
   }
 }
 
-async function sendMetaTemplateConfirmation(
+function buildConfirmationText(studentName: string, normalizedPhone: string): string {
+  return (
+    `✅ Thank you for registering for CEnT-S Seat Alerts!\n\n` +
+    `Hi ${studentName}, your WhatsApp number (${normalizedPhone}) is now subscribed with Euro-Bangla Student Helpline (https://it.alii.uk/cents-seat-tracker). We will alert you here as soon as at-home (@CASA) seats open.\n\n` +
+    `Reply /stop anytime to unsubscribe.`
+  );
+}
+
+async function sendMetaConfirmationWithFallback(
   phoneNumberId: string,
   token: string,
   recipientDigits: string,
   templateName: string,
-  templateLang: string
+  templateLang: string,
+  fallbackTextBody: string
 ): Promise<MetaTemplateSendResult> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const sendAttempt = async (name: string, lang: string) => {
+    const postToMeta = async (payload: Record<string, unknown>, label: string, sendKind: "template" | "text") => {
       const res = await fetch(
         `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${phoneNumberId}/messages`,
         {
@@ -413,31 +459,71 @@ async function sendMetaTemplateConfirmation(
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            messaging_product: "whatsapp",
-            recipient_type: "individual",
-            to: recipientDigits,
-            type: "template",
-            template: {
-              name,
-              language: { code: lang },
-            },
-          }),
+          body: JSON.stringify(payload),
           signal: controller.signal,
         }
       );
       const rawText = await res.text().catch(() => "");
-      return { ok: res.ok, status: res.status, rawText, templateUsed: name };
+      const summary = summarizeMetaError(rawText, res.status);
+      return {
+        ok: res.ok,
+        status: res.status,
+        rawText,
+        label,
+        sendKind,
+        ...(typeof summary.errorCode === "number" ? { errorCode: summary.errorCode } : {}),
+        concise: summary.concise,
+      };
     };
 
-    let attempt = await sendAttempt(templateName, templateLang);
+    const sendTemplateAttempt = (name: string, lang: string) =>
+      postToMeta(
+        {
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: recipientDigits,
+          type: "template",
+          template: {
+            name,
+            language: { code: lang },
+          },
+        },
+        name,
+        "template"
+      );
 
-    // Gracefully fall back to Meta's approved `hello_world` utility template if custom template fails/is pending
+    let attempt = await sendTemplateAttempt(templateName, templateLang);
+
+    // 1. If a custom template fails/is pending, try hello_world template
     if (!attempt.ok && templateName !== DEFAULT_WHATSAPP_TEMPLATE) {
       console.error(
         `[seat-alerts] Meta template '${templateName}' (${templateLang}) failed (${attempt.status}): ${attempt.rawText}`
       );
-      attempt = await sendAttempt(DEFAULT_WHATSAPP_TEMPLATE, DEFAULT_WHATSAPP_TEMPLATE_LANG);
+      attempt = await sendTemplateAttempt(DEFAULT_WHATSAPP_TEMPLATE, DEFAULT_WHATSAPP_TEMPLATE_LANG);
+    }
+
+    // 2. Live production numbers cannot send hello_world (#131058); try free-form text for 24h-active users
+    if (!attempt.ok && attempt.errorCode === 131058) {
+      console.warn(
+        `[seat-alerts] Meta rejected hello_world (#131058 on live phone), trying session text fallback for ${recipientDigits}`
+      );
+      const textAttempt = await postToMeta(
+        {
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: recipientDigits,
+          type: "text",
+          text: { body: fallbackTextBody },
+        },
+        "session_text",
+        "text"
+      );
+      if (textAttempt.ok) {
+        attempt = textAttempt;
+      } else {
+        // Keep clearest reason (if text failed due to 24h window #131047, surface it; else keep #131058)
+        attempt = textAttempt.errorCode === 131047 ? textAttempt : attempt;
+      }
     }
 
     if (!attempt.ok) {
@@ -446,10 +532,12 @@ async function sendMetaTemplateConfirmation(
       );
       return {
         sent: false,
-        templateUsed: attempt.templateUsed,
+        templateUsed: attempt.label,
+        sendKind: attempt.sendKind,
         httpStatus: attempt.status,
         responseBody: attempt.rawText,
-        error: `Meta HTTP ${attempt.status}: ${attempt.rawText.slice(0, 400)}`,
+        ...(typeof attempt.errorCode === "number" ? { errorCode: attempt.errorCode } : {}),
+        error: attempt.concise,
       };
     }
 
@@ -463,20 +551,21 @@ async function sendMetaTemplateConfirmation(
     const messageId = parsed?.messages?.[0]?.id;
 
     console.log(
-      `[seat-alerts] Meta WhatsApp Cloud API delivered template '${attempt.templateUsed}' to ${recipientDigits}: wamid=${messageId || "none"}`
+      `[seat-alerts] Meta WhatsApp Cloud API delivered ${attempt.sendKind} '${attempt.label}' to ${recipientDigits}: wamid=${messageId || "none"}`
     );
 
     return {
       sent: true,
       ...(messageId ? { messageId } : {}),
-      templateUsed: attempt.templateUsed,
+      templateUsed: attempt.label,
+      sendKind: attempt.sendKind,
       httpStatus: attempt.status,
       responseBody: attempt.rawText,
     };
   } catch (err) {
     const errMsg = err instanceof Error ? err.message : String(err);
     console.error(`[seat-alerts] Meta WhatsApp Cloud API request error for ${recipientDigits}:`, err);
-    return { sent: false, templateUsed: templateName, error: errMsg };
+    return { sent: false, templateUsed: templateName, sendKind: "template", error: errMsg };
   } finally {
     clearTimeout(timeoutId);
   }
@@ -487,9 +576,10 @@ async function syncToWpAliiCrm(
   normalizedPhone: string,
   studentName: string,
   email: string | null,
-  shouldSendTemplateViaCrm: boolean,
+  shouldSendViaCrm: boolean,
   templateName: string,
-  templateLang: string
+  templateLang: string,
+  fallbackTextBody: string
 ): Promise<{
   synced: boolean;
   whatsappSent: boolean;
@@ -512,7 +602,7 @@ async function syncToWpAliiCrm(
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
-    // 1. Create or find contact + assign "cents-seat-alert" tag via wp.alii.uk Bearer v1 API
+    // 1. Upsert contact + assign "cents-seat-alert" tag via wp.alii.uk /api/v1/contacts
     const contactRes = await fetch(`${baseUrl}/api/v1/contacts`, {
       method: "POST",
       headers: {
@@ -536,7 +626,7 @@ async function syncToWpAliiCrm(
       return {
         synced: false,
         whatsappSent: false,
-        reason: `wp.alii.uk contact sync HTTP ${contactRes.status}: ${contactText.slice(0, 200)}`,
+        reason: `wp.alii.uk contact sync HTTP ${contactRes.status}`,
       };
     }
 
@@ -549,7 +639,6 @@ async function syncToWpAliiCrm(
     })();
     const contactId = contactJson?.data?.id;
 
-    // If contact already existed (HTTP 200), ensure name/email stay fresh
     if (contactId && contactRes.status === 200) {
       await fetch(`${baseUrl}/api/v1/contacts/${contactId}`, {
         method: "PATCH",
@@ -565,42 +654,68 @@ async function syncToWpAliiCrm(
       }).catch(() => {});
     }
 
-    // 2. If direct Meta Cloud API did not already deliver, dispatch template via wp.alii.uk /api/v1/messages
-    if (shouldSendTemplateViaCrm) {
-      const msgRes = await fetch(`${baseUrl}/api/v1/messages`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          to: normalizedPhone,
-          type: "template",
-          name: studentName,
-          template: {
-            name: templateName,
-            language: templateLang,
+    // 2. Fallback dispatch via wp.alii.uk /api/v1/messages (matches route.ts exact schema: template.language as string)
+    if (shouldSendViaCrm) {
+      const sendViaCrm = async (body: Record<string, unknown>) => {
+        const res = await fetch(`${baseUrl}/api/v1/messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
           },
-        }),
-        signal: controller.signal,
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+        const text = await res.text().catch(() => "");
+        return { ok: res.ok, status: res.status, text };
+      };
+
+      let msgRes = await sendViaCrm({
+        to: normalizedPhone,
+        type: "template",
+        name: studentName,
+        template: {
+          name: templateName,
+          language: templateLang,
+        },
       });
 
-      const msgText = await msgRes.text().catch(() => "");
+      // If hello_world fails on live number (#131058), fall back to v1 text send (succeeds inside 24h window & persists in wacrm inbox)
+      if (!msgRes.ok && (msgRes.text.includes("131058") || templateName === DEFAULT_WHATSAPP_TEMPLATE)) {
+        const textAttempt = await sendViaCrm({
+          to: normalizedPhone,
+          type: "text",
+          name: studentName,
+          text: fallbackTextBody,
+        });
+        if (textAttempt.ok) {
+          msgRes = textAttempt;
+        }
+      }
+
       if (!msgRes.ok) {
+        const parsedErr = (() => {
+          try {
+            const j = JSON.parse(msgRes.text) as { error?: { message?: string } | string };
+            return typeof j.error === "string" ? j.error : j.error?.message || msgRes.text.slice(0, 220);
+          } catch {
+            return msgRes.text.slice(0, 220);
+          }
+        })();
         console.error(
-          `[seat-alerts] wp.alii.uk template dispatch failed (${msgRes.status}): ${msgText.slice(0, 400)}`
+          `[seat-alerts] wp.alii.uk message dispatch failed (${msgRes.status}): ${msgRes.text.slice(0, 400)}`
         );
         return {
           synced: true,
           ...(contactId ? { contactId } : {}),
           whatsappSent: false,
-          reason: `wp.alii.uk template HTTP ${msgRes.status}: ${msgText.slice(0, 200)}`,
+          reason: `wp.alii.uk (${msgRes.status}): ${parsedErr}`,
         };
       }
 
       const msgJson = (() => {
         try {
-          return JSON.parse(msgText) as { data?: { whatsapp_message_id?: string } };
+          return JSON.parse(msgRes.text) as { data?: { whatsapp_message_id?: string } };
         } catch {
           return {};
         }
@@ -633,8 +748,169 @@ async function syncToWpAliiCrm(
 }
 
 /**
+ * Read-only health check for /api/seat-alerts/hook-check.
+ * Never sends outbound WhatsApp messages.
+ */
+async function handleHookCheck(
+  env: SeatAlertsEnv | undefined,
+  corsHeaders: Record<string, string>
+): Promise<Response> {
+  const phoneNumberId = readConfigValue(env, "PHONE_NUMBER_ID");
+  const wabaId = readConfigValue(env, "WABA_ID");
+  const waToken = readConfigValue(env, "WHATSAPP_TOKEN");
+  const wacrmApiUrl = (
+    readConfigValue(env, "WACRM_API_URL") ||
+    readConfigValue(env, "WACRM_BASE_URL") ||
+    WP_CRM_BASE_URL
+  ).replace(/\/+$/, "");
+  const wacrmApiKey = readConfigValue(env, "WACRM_API_KEY");
+  const configuredConfirmTemplate = readConfigValue(env, "WHATSAPP_CONFIRM_TEMPLATE") || null;
+
+  // 1 & 2. Meta Phone + WABA Templates (read-only GETs)
+  let metaPhoneInfo: Record<string, unknown> | null = null;
+  let metaPhoneError: string | null = null;
+  if (phoneNumberId && waToken) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const r = await fetch(
+        `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${phoneNumberId}?fields=verified_name,display_phone_number,quality_rating,account_mode,status`,
+        {
+          headers: { Authorization: `Bearer ${waToken}` },
+          signal: controller.signal,
+        }
+      ).finally(() => clearTimeout(timer));
+      const body = await r.json().catch(() => ({})) as Record<string, unknown>;
+      if (r.ok) {
+        metaPhoneInfo = body;
+      } else {
+        metaPhoneError = JSON.stringify(body).slice(0, 300);
+      }
+    } catch (err) {
+      metaPhoneError = err instanceof Error ? err.message : "Meta phone lookup failed";
+    }
+  } else {
+    metaPhoneError = "PHONE_NUMBER_ID or WHATSAPP_TOKEN missing";
+  }
+
+  const wabaTemplatesRes =
+    wabaId && waToken
+      ? await fetchWabaTemplates(wabaId, waToken, true)
+      : { ok: false, templates: [], error: "WABA_ID or WHATSAPP_TOKEN missing" };
+
+  const approvedTemplates = wabaTemplatesRes.templates.filter((t) => t.status === "APPROVED");
+  const customApprovedTemplates = approvedTemplates.filter((t) => t.name !== DEFAULT_WHATSAPP_TEMPLATE);
+
+  // 3. wp.alii.uk Hook Auth Check (GET /api/v1/me)
+  let wacrmHookConnected = false;
+  let wacrmDetails: Record<string, unknown> | null = null;
+  let wacrmError: string | null = null;
+  if (wacrmApiKey) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const r = await fetch(`${wacrmApiUrl}/api/v1/me`, {
+        headers: { Authorization: `Bearer ${wacrmApiKey}` },
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timer));
+      const body = await r.json().catch(() => ({})) as Record<string, unknown>;
+      if (r.ok) {
+        wacrmHookConnected = true;
+        wacrmDetails = body;
+      } else {
+        wacrmError = `HTTP ${r.status}: ${JSON.stringify(body).slice(0, 250)}`;
+      }
+    } catch (err) {
+      wacrmError = err instanceof Error ? err.message : "wp.alii.uk /api/v1/me failed";
+    }
+  } else {
+    wacrmError = "WACRM_API_KEY missing";
+  }
+
+  // 4. Latest 3 D1 delivery logs for seat-alerts
+  let recentDeliveryLogs: Array<Record<string, unknown>> = [];
+  if (env?.DB) {
+    try {
+      const stmt = env.DB.prepare(
+        `SELECT phone, sender, msg_type, wa_message_id, body, timestamp
+         FROM messages
+         WHERE sender = 'ai'
+           AND (
+             body LIKE '%Template%'
+             OR body LIKE '%Seat Alert%'
+             OR body LIKE '%CRM %'
+             OR msg_type = 'error'
+           )
+         ORDER BY timestamp DESC
+         LIMIT 3`
+      );
+      if (typeof stmt.all === "function") {
+        const rows = (await stmt.all<Record<string, unknown>>()).results || [];
+        recentDeliveryLogs = rows.map((row) => ({
+          ...row,
+          timestampIso:
+            typeof row["timestamp"] === "number"
+              ? new Date(row["timestamp"] as number).toISOString()
+              : null,
+        }));
+      }
+    } catch {
+      // ignore if messages table not yet created
+    }
+  }
+
+  const metaConnected = Boolean(metaPhoneInfo && wabaTemplatesRes.ok);
+
+  return new Response(
+    JSON.stringify({
+      ok: metaConnected && wacrmHookConnected,
+      checkedAt: new Date().toISOString(),
+      metaConnected,
+      wacrmHookConnected,
+      env: {
+        hasDb: Boolean(env?.DB),
+        hasPhoneNumberId: Boolean(phoneNumberId),
+        phoneNumberId: phoneNumberId || null,
+        hasWabaId: Boolean(wabaId),
+        wabaId: wabaId || null,
+        hasWhatsappToken: Boolean(waToken),
+        wacrmApiUrl,
+        hasWacrmApiKey: Boolean(wacrmApiKey),
+        configuredConfirmTemplate,
+      },
+      meta: {
+        phone: metaPhoneInfo,
+        phoneError: metaPhoneError,
+        approvedTemplates,
+        allTemplates: wabaTemplatesRes.templates,
+        templatesError: wabaTemplatesRes.error || null,
+        customUtilityTemplateReady: customApprovedTemplates.length > 0,
+        templateNote:
+          customApprovedTemplates.length === 0 && metaPhoneInfo?.["account_mode"] === "LIVE"
+            ? "Only 'hello_world' is approved in WABA; Meta rejects 'hello_world' (#131058) from LIVE numbers outside a 24h window. Add/approve a custom UTILITY template in Meta Business Manager for cold first-time outreach."
+            : null,
+      },
+      wacrm: {
+        url: wacrmApiUrl,
+        connected: wacrmHookConnected,
+        account: wacrmDetails,
+        error: wacrmError,
+      },
+      recentDeliveryLogs,
+    }),
+    {
+      status: 200,
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
+    }
+  );
+}
+
+/**
  * Scheduled CEnT-S @CASA seat-checker and template alert broadcaster.
- * Invoked every 30 minutes by Cloudflare Worker `scheduled()` trigger.
  */
 export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
   ok: boolean;
@@ -734,17 +1010,24 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
       .map((s) => `${s.university} (${s.testDate}${s.seats != null ? `, ${s.seats} seats` : ""})`)
       .join("; ");
 
+    const alertTextBody =
+      `🚨 *URGENT CEnT-S SEAT ALERT!*\n\n` +
+      `Open @CASA sessions: ${summaryText}\n` +
+      `🔗 Book on CISIA: ${OFFICIAL_CISIA_CALENDAR_URL}\n\n` +
+      `Reply /stop anytime to unsubscribe.`;
+
     for (const sub of subscribers) {
       const norm = normalizeSeatAlertPhone(sub.phone);
       if (!norm.ok) continue;
 
       if (waToken && waPhoneId) {
-        const sendRes = await sendMetaTemplateConfirmation(
+        const sendRes = await sendMetaConfirmationWithFallback(
           waPhoneId,
           waToken,
           norm.digits,
           templateName,
-          templateLang
+          templateLang,
+          alertTextBody
         );
         if (sendRes.sent) {
           subscribersAlerted++;
@@ -752,7 +1035,7 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
             env.DB,
             norm.digits,
             "ai",
-            `[Seat Alert Template: ${sendRes.templateUsed}] Open @CASA sessions: ${summaryText}`,
+            `[Seat Alert ${sendRes.sendKind}: ${sendRes.templateUsed}] Open @CASA sessions: ${summaryText}`,
             "text",
             sendRes.messageId || null
           );
@@ -775,7 +1058,8 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
           sub.email,
           true,
           templateName,
-          templateLang
+          templateLang,
+          alertTextBody
         );
         if (crmRes.whatsappSent) {
           subscribersAlerted++;
@@ -783,7 +1067,7 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
             env.DB,
             norm.digits,
             "ai",
-            `[CRM Seat Alert Template: ${templateName}] Open @CASA sessions: ${summaryText}`,
+            `[CRM Seat Alert: ${templateName}] Open @CASA sessions: ${summaryText}`,
             "text",
             crmRes.messageId || null
           );
@@ -821,8 +1105,33 @@ export async function handleSeatAlertsApiRequest(
 ): Promise<Response> {
   const origin = request.headers.get("origin") || "";
   const referer = request.headers.get("referer") || "";
+  const url = new URL(request.url);
 
-  // 1. Same-Origin & Referer Protection
+  const corsHeaders: Record<string, string> = {
+    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  };
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  // Read-only diagnostic endpoint: GET /api/seat-alerts/hook-check
+  if (url.pathname === "/api/seat-alerts/hook-check" || url.pathname === "/api/seat-alerts/hook-check/") {
+    if (request.method !== "GET") {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Method Not Allowed" }),
+        {
+          status: 405,
+          headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "GET, OPTIONS" },
+        }
+      );
+    }
+    return handleHookCheck(env, corsHeaders);
+  }
+
+  // Same-Origin & Referer Protection for POST /api/seat-alerts/register
   const isAllowedOrigin =
     (!origin && !referer) ||
     origin.startsWith("https://it.alii.uk") ||
@@ -835,24 +1144,8 @@ export async function handleSeatAlertsApiRequest(
   if (!isAllowedOrigin) {
     return new Response(
       JSON.stringify({ ok: false, error: "Forbidden: Request origin not allowed." }),
-      {
-        status: 403,
-        headers: { "Content-Type": "application/json" },
-      }
+      { status: 403, headers: { "Content-Type": "application/json" } }
     );
-  }
-
-  const corsHeaders: Record<string, string> = {
-    "Access-Control-Allow-Origin": origin || "*",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-  };
-
-  if (request.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers: corsHeaders,
-    });
   }
 
   if (request.method !== "POST") {
@@ -865,19 +1158,14 @@ export async function handleSeatAlertsApiRequest(
     );
   }
 
-  // 2. Enforce request size (< 2KB)
   const contentLength = parseInt(request.headers.get("content-length") || "0", 10);
   if (contentLength > 2048) {
     return new Response(
       JSON.stringify({ ok: false, error: "Payload Too Large: Maximum allowed body size is 2KB." }),
-      {
-        status: 413,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 
-  // 3. Enforce client IP rate limiting
   const clientIp =
     request.headers.get("cf-connecting-ip") ||
     request.headers.get("x-real-ip") ||
@@ -906,10 +1194,7 @@ export async function handleSeatAlertsApiRequest(
     if (rawBody.length > 2048) {
       return new Response(
         JSON.stringify({ ok: false, error: "Payload Too Large: Maximum allowed body size is 2KB." }),
-        {
-          status: 413,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -920,10 +1205,7 @@ export async function handleSeatAlertsApiRequest(
       } catch {
         return new Response(
           JSON.stringify({ ok: false, error: "Invalid JSON payload." }),
-          {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
     }
@@ -935,17 +1217,13 @@ export async function handleSeatAlertsApiRequest(
     if (!normalizedResult.ok) {
       return new Response(
         JSON.stringify({ ok: false, code: "INVALID_PHONE", error: normalizedResult.error }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     const normalizedPhone = normalizedResult.phone;
     const digitsOnly = normalizedResult.digits;
 
-    // Handle unsubscribe action cleanly
     if (rawAction === "unsubscribe" || rawAction === "stop") {
       if (env?.DB) {
         await unsubscribeInD1(env.DB, normalizedPhone, digitsOnly);
@@ -966,14 +1244,10 @@ export async function handleSeatAlertsApiRequest(
           is_active: false,
           message: "Unsubscribed from seat alerts.",
         }),
-        {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Validate optional email address explicitly
     const rawEmail = String(parsedBody["email"] ?? "").trim();
     let cleanEmail: string | null = null;
     if (rawEmail) {
@@ -985,10 +1259,7 @@ export async function handleSeatAlertsApiRequest(
             code: "INVALID_EMAIL",
             error: "Please enter a valid email address.",
           }),
-          {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
       cleanEmail = candidate;
@@ -1028,53 +1299,56 @@ export async function handleSeatAlertsApiRequest(
       }
     }
 
-    // Dispatch automatic Meta Cloud API Template confirmation (`to: "8801XXXXXXXXX"`)
+    // Dispatch automatic Meta Cloud API confirmation (`to: "8801XXXXXXXXX"`)
     const { templateName, templateLang } = await resolveConfirmationTemplateConfig(env, "confirm");
+    const confirmationText = buildConfirmationText(studentName, normalizedPhone);
+
     let whatsappSent = false;
+    let deliveryProvider: "meta" | "wacrm" | undefined;
     let metaMessageId: string | undefined;
-    let metaError: string | undefined;
+    let deliveryError: string | undefined;
 
     const waToken = readConfigValue(env, "WHATSAPP_TOKEN");
     const waPhoneId = readConfigValue(env, "PHONE_NUMBER_ID");
 
     if (waToken && waPhoneId) {
-      const metaRes = await sendMetaTemplateConfirmation(
+      const metaRes = await sendMetaConfirmationWithFallback(
         waPhoneId,
         waToken,
         digitsOnly,
         templateName,
-        templateLang
+        templateLang,
+        confirmationText
       );
-      whatsappSent = metaRes.sent;
-      metaMessageId = metaRes.messageId;
-      metaError = metaRes.error;
-
       if (metaRes.sent) {
+        whatsappSent = true;
+        deliveryProvider = "meta";
+        metaMessageId = metaRes.messageId;
         await logSeatAlertMessage(
           env?.DB,
           digitsOnly,
           "ai",
-          `[Template: ${metaRes.templateUsed}] CEnT-S Seat Alerts confirmation delivered.`,
+          `[${metaRes.sendKind === "text" ? "Session Text" : "Template"}: ${metaRes.templateUsed}] CEnT-S Seat Alerts confirmation delivered.`,
           "text",
           metaRes.messageId || null
         );
       } else {
+        deliveryError = metaRes.error;
         await logSeatAlertMessage(
           env?.DB,
           digitsOnly,
           "ai",
-          `[Meta Template Error (${metaRes.templateUsed})]: ${metaRes.error || "Unknown Meta error"}`,
+          `[Meta Error (${metaRes.templateUsed})]: ${metaRes.responseBody || metaRes.error || "Unknown Meta error"}`,
           "error",
           null
         );
       }
     } else {
-      console.warn(
-        `[seat-alerts] Direct Meta Cloud API skipped for ${digitsOnly}: WHATSAPP_TOKEN or PHONE_NUMBER_ID missing`
-      );
+      deliveryError = "WHATSAPP_TOKEN or PHONE_NUMBER_ID missing";
+      console.warn(`[seat-alerts] Direct Meta Cloud API skipped for ${digitsOnly}: ${deliveryError}`);
     }
 
-    // Sync contact + "cents-seat-alert" tag to wp.alii.uk CRM (and fallback template send if Meta didn't run)
+    // Sync contact + "cents-seat-alert" tag to wp.alii.uk CRM (and fallback send if Meta didn't deliver)
     const crmResult = await syncToWpAliiCrm(
       env,
       normalizedPhone,
@@ -1082,29 +1356,37 @@ export async function handleSeatAlertsApiRequest(
       cleanEmail,
       !whatsappSent,
       templateName,
-      templateLang
+      templateLang,
+      confirmationText
     );
-    if (crmResult.whatsappSent) {
+    if (!whatsappSent && crmResult.whatsappSent) {
       whatsappSent = true;
+      deliveryProvider = "wacrm";
       metaMessageId = crmResult.messageId || metaMessageId;
+      deliveryError = undefined;
       await logSeatAlertMessage(
         env?.DB,
         digitsOnly,
         "ai",
-        `[CRM Template: ${templateName}] CEnT-S Seat Alerts confirmation delivered via wp.alii.uk.`,
+        `[CRM Delivery: ${templateName}] CEnT-S Seat Alerts confirmation delivered via wp.alii.uk.`,
         "text",
         crmResult.messageId || null
       );
-    } else if (!waToken && crmResult.reason) {
+    } else if (!whatsappSent && !deliveryError && crmResult.reason) {
+      deliveryError = crmResult.reason;
       await logSeatAlertMessage(
         env?.DB,
         digitsOnly,
         "ai",
-        `[CRM Template Error]: ${crmResult.reason}`,
+        `[CRM Error]: ${crmResult.reason}`,
         "error",
         null
       );
     }
+
+    const responseMessage = whatsappSent
+      ? "Alerts activated! A confirmation has been sent to your WhatsApp."
+      : "Number saved for seat alerts, but WhatsApp confirmation could not be delivered right now";
 
     return new Response(
       JSON.stringify({
@@ -1114,17 +1396,16 @@ export async function handleSeatAlertsApiRequest(
         student_name: studentName,
         email: cleanEmail,
         is_active: true,
+        whatsappSent,
         whatsapp_sent: whatsappSent,
         wa_sent: whatsappSent,
         crm_synced: crmResult.synced,
         ...(metaMessageId ? { wamid: metaMessageId } : {}),
-        ...(metaError && !whatsappSent ? { delivery_note: metaError } : {}),
-        message: "Alerts activated! A confirmation has been sent to your WhatsApp.",
+        ...(deliveryProvider ? { deliveryProvider } : {}),
+        ...(deliveryError && !whatsappSent ? { deliveryError } : {}),
+        message: responseMessage,
       }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
     console.error("[seat-alerts] Registration server error:", err);
@@ -1134,10 +1415,7 @@ export async function handleSeatAlertsApiRequest(
         code: "SERVER_ERROR",
         error: "Server error while saving your alert subscription. Please try again shortly.",
       }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 }

@@ -144,6 +144,32 @@ function CentsSeatTracker() {
     }
     return "Alerts activated! A confirmation has been sent to your WhatsApp.";
   });
+  const [alertDeliveryOk, setAlertDeliveryOk] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("eb_cents_subscriber");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.whatsappSent === "boolean") {
+            return parsed.whatsappSent;
+          }
+        }
+      } catch {}
+    }
+    return true;
+  });
+  const [alertDeliveryError, setAlertDeliveryError] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("eb_cents_subscriber");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return typeof parsed.deliveryError === "string" ? parsed.deliveryError : null;
+        }
+      } catch {}
+    }
+    return null;
+  });
   const [isSubmittingAlert, setIsSubmittingAlert] = useState(false);
   const [alertError, setAlertError] = useState<string | null>(null);
   const [isAlertSending, setIsAlertSending] = useState(false);
@@ -289,6 +315,10 @@ function CentsSeatTracker() {
         error?: string;
         phone?: string;
         message?: string;
+        whatsappSent?: boolean;
+        whatsapp_sent?: boolean;
+        deliveryError?: string;
+        delivery_note?: string;
       };
 
       if (!res.ok || !data.ok) {
@@ -300,9 +330,14 @@ function CentsSeatTracker() {
       }
 
       const savedPhone = data.phone || phone;
-      const confirmationMsg =
-        data.message || "Alerts activated! A confirmation has been sent to your WhatsApp.";
+      const delivered = data.whatsappSent ?? data.whatsapp_sent ?? false;
+      const errReason = !delivered ? (data.deliveryError || data.delivery_note || null) : null;
+      const confirmationMsg = delivered
+        ? (data.message || "Alerts activated! A confirmation has been sent to your WhatsApp.")
+        : "Number saved for seat alerts, but WhatsApp confirmation could not be delivered right now";
       setAlertPhone(savedPhone);
+      setAlertDeliveryOk(delivered);
+      setAlertDeliveryError(errReason);
       setAlertConfirmationMsg(confirmationMsg);
 
       try {
@@ -314,6 +349,8 @@ function CentsSeatTracker() {
             email,
             registeredAt: new Date().toISOString(),
             status: "ACTIVE_ALERTS_ARMED",
+            whatsappSent: delivered,
+            deliveryError: errReason,
             message: confirmationMsg,
           })
         );
@@ -345,6 +382,8 @@ function CentsSeatTracker() {
       localStorage.removeItem("eb_cents_subscriber");
     } catch {}
     setAlertConfirmationMsg("Alerts activated! A confirmation has been sent to your WhatsApp.");
+    setAlertDeliveryOk(true);
+    setAlertDeliveryError(null);
     setAlertSubmitted(false);
   }
 
@@ -480,28 +519,59 @@ function CentsSeatTracker() {
 
           <div>
             {alertSubmitted ? (
-              <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-5 text-emerald-950 dark:text-emerald-100 text-xs space-y-3 shadow-2xs">
+              <div
+                className={`rounded-2xl border p-5 text-xs space-y-3 shadow-2xs ${
+                  alertDeliveryOk
+                    ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-950 dark:text-emerald-100"
+                    : "bg-amber-500/15 border-amber-500/30 text-amber-950 dark:text-amber-100"
+                }`}
+              >
                 <div className="flex items-start gap-2.5">
-                  <span className="text-lg">🔔</span>
+                  <span className="text-lg">{alertDeliveryOk ? "🔔" : "⚠️"}</span>
                   <div>
-                    <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    <p
+                      className={`font-extrabold text-sm ${
+                        alertDeliveryOk
+                          ? "text-emerald-800 dark:text-emerald-300"
+                          : "text-amber-800 dark:text-amber-300"
+                      }`}
+                    >
                       {alertConfirmationMsg}
                     </p>
+                    {!alertDeliveryOk && alertDeliveryError && (
+                      <p className="mt-1 text-[11px] font-medium text-amber-800/90 dark:text-amber-200/90">
+                        Reason: {alertDeliveryError}
+                      </p>
+                    )}
                     <p className="mt-1 text-[11px] text-muted-foreground">
                       Registered Member: <strong>{alertName || "Student"}</strong> • WhatsApp:{" "}
                       <strong>{alertPhone || "01410005623"}</strong>
                     </p>
-                    <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-400">
+                    <p
+                      className={`mt-0.5 text-[10px] ${
+                        alertDeliveryOk
+                          ? "text-emerald-700 dark:text-emerald-400"
+                          : "text-amber-700 dark:text-amber-400"
+                      }`}
+                    >
                       ✓ Connected to official helpline (+880 1410-005623). Send <code>/stop</code> on WhatsApp anytime to cancel.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
+                <div
+                  className={`flex items-center gap-2 pt-1 border-t text-[11px] ${
+                    alertDeliveryOk ? "border-emerald-500/20" : "border-amber-500/20"
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => setAlertSubmitted(false)}
-                    className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
+                    className={`font-bold hover:underline ${
+                      alertDeliveryOk
+                        ? "text-emerald-700 dark:text-emerald-300"
+                        : "text-amber-800 dark:text-amber-300"
+                    }`}
                   >
                     Edit details / Update number
                   </button>
