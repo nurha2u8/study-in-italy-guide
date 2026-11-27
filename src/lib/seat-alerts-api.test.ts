@@ -444,6 +444,44 @@ describe("Seat Alerts Registration & Hook Check API", () => {
     expect(fetchSpy.mock.calls.every((c) => !c[1]?.method || c[1]?.method === "GET")).toBe(true);
   });
 
+  it("uses Cloudflare Service Binding env.WACRM when available on GET /api/seat-alerts/hook-check", async () => {
+    const wacrmBindingFetch = vi.fn(async () =>
+      new Response(JSON.stringify({ data: { account: { id: "acc-sb", name: "Ali" } } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ display_phone_number: "+880 1410-005623", account_mode: "LIVE" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ data: [{ name: "hello_world", language: "en_US", status: "APPROVED", category: "UTILITY" }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+    const req = new Request("https://it.alii.uk/api/seat-alerts/hook-check", { method: "GET" });
+    const res = await handleSeatAlertsApiRequest(req, {
+      WACRM: { fetch: wacrmBindingFetch },
+      PHONE_NUMBER_ID: "1529512376903567",
+      WABA_ID: "1197015016338776",
+      WHATSAPP_TOKEN: "mock-token",
+      WACRM_API_URL: "https://wp.alii.uk",
+      WACRM_API_KEY: "wacrm_live_testkey",
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.wacrmHookConnected).toBe(true);
+    expect(wacrmBindingFetch).toHaveBeenCalledTimes(1);
+  });
+
   it("scheduled seat checker detects newly open CISIA @CASA seats and sends Meta template alerts to normalized subscribers", async () => {
     const sampleCisiaHtml = `
       <table id="calendario">

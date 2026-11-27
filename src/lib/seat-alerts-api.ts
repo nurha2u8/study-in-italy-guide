@@ -37,6 +37,9 @@ export interface D1DatabaseLike {
 
 export interface SeatAlertsEnv {
   DB?: D1DatabaseLike;
+  WACRM?: {
+    fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+  };
   WHATSAPP_TOKEN?: string;
   PHONE_NUMBER_ID?: string;
   WABA_ID?: string;
@@ -109,6 +112,19 @@ function readConfigValue(env: SeatAlertsEnv | undefined, key: string): string {
   }
   const fromRuntime = getServerEnv(key);
   return typeof fromRuntime === "string" ? fromRuntime.trim() : "";
+}
+
+async function wacrmFetch(
+  env: SeatAlertsEnv | undefined,
+  baseUrl: string,
+  path: string,
+  init?: RequestInit
+): Promise<Response> {
+  const targetUrl = `${baseUrl.replace(/\/+$/, "")}${path}`;
+  if (env?.WACRM && typeof env.WACRM.fetch === "function") {
+    return env.WACRM.fetch(new Request(targetUrl, init));
+  }
+  return fetch(targetUrl, init);
 }
 
 function summarizeMetaError(rawText: string, httpStatus: number): { errorCode?: number; concise: string } {
@@ -603,7 +619,7 @@ async function syncToWpAliiCrm(
 
   try {
     // 1. Upsert contact + assign "cents-seat-alert" tag via wp.alii.uk /api/v1/contacts
-    const contactRes = await fetch(`${baseUrl}/api/v1/contacts`, {
+    const contactRes = await wacrmFetch(env, baseUrl, "/api/v1/contacts", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -640,7 +656,7 @@ async function syncToWpAliiCrm(
     const contactId = contactJson?.data?.id;
 
     if (contactId && contactRes.status === 200) {
-      await fetch(`${baseUrl}/api/v1/contacts/${contactId}`, {
+      await wacrmFetch(env, baseUrl, `/api/v1/contacts/${contactId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -657,7 +673,7 @@ async function syncToWpAliiCrm(
     // 2. Fallback dispatch via wp.alii.uk /api/v1/messages (matches route.ts exact schema: template.language as string)
     if (shouldSendViaCrm) {
       const sendViaCrm = async (body: Record<string, unknown>) => {
-        const res = await fetch(`${baseUrl}/api/v1/messages`, {
+        const res = await wacrmFetch(env, baseUrl, "/api/v1/messages", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -809,16 +825,26 @@ async function handleHookCheck(
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
-      const r = await fetch(`${wacrmApiUrl}/api/v1/me`, {
-        headers: { Authorization: `Bearer ${wacrmApiKey}` },
+      const r = await wacrmFetch(env, wacrmApiUrl, "/api/v1/me", {
+        headers: {
+          Authorization: `Bearer ${wacrmApiKey}`,
+          Accept: "application/json",
+        },
         signal: controller.signal,
       }).finally(() => clearTimeout(timer));
-      const body = await r.json().catch(() => ({})) as Record<string, unknown>;
-      if (r.ok) {
+      const rawText = await r.text().catch(() => "");
+      const body = (() => {
+        try {
+          return JSON.parse(rawText) as Record<string, unknown>;
+        } catch {
+          return null;
+        }
+      })();
+      if (r.ok && body) {
         wacrmHookConnected = true;
         wacrmDetails = body;
       } else {
-        wacrmError = `HTTP ${r.status}: ${JSON.stringify(body).slice(0, 250)}`;
+        wacrmError = `HTTP ${r.status}: ${rawText.slice(0, 250)}`;
       }
     } catch (err) {
       wacrmError = err instanceof Error ? err.message : "wp.alii.uk /api/v1/me failed";
