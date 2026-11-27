@@ -4,7 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleBotApiRequest } from "./lib/bot-api";
 import { handleDeadlinesApiRequest } from "./lib/deadlines-api";
-import { handleSeatAlertsApiRequest } from "./lib/seat-alerts-api";
+import { handleSeatAlertsApiRequest, syncCisiaSeatsAndNotify, type SeatAlertsEnv } from "./lib/seat-alerts-api";
 import { handlePortalApiRequest, parseSessionCookie, verifySessionToken } from "./lib/portal-api";
 import { getLiveCallData } from "./lib/aws-sync";
 import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./lib/request-security";
@@ -75,20 +75,33 @@ function applySecurityHeaders(response: Response): Response {
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
+function mergeWorkerEnv(env: unknown, request?: Request): Record<string, unknown> {
+  const merged: Record<string, unknown> = {};
+  const sources = [
+    (globalThis as any).__env__,
+    (request as any)?.runtime?.cloudflare?.env,
+    env,
+  ];
+  for (const src of sources) {
+    if (src && typeof src === "object") {
+      for (const [key, val] of Object.entries(src as Record<string, unknown>)) {
+        if (val !== undefined) {
+          merged[key] = val;
+        }
+      }
+    }
+  }
+  return merged;
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    // Nitro's lazyService forwards only `request`; Cloudflare env & context live on
-    // `request.runtime.cloudflare` and `globalThis.__env__`.
-    const resolvedEnv =
-      (env && typeof env === "object" ? env : undefined) ??
-      (request as any)?.runtime?.cloudflare?.env ??
-      (globalThis as any).__env__;
+    // Nitro's lazyService forwards only `request` or an empty `{}`; merge all Cloudflare env sources.
+    const resolvedEnv = mergeWorkerEnv(env, request);
     const resolvedCtx = ctx ?? (request as any)?.runtime?.cloudflare?.context;
 
     // Populate runtime env bindings from Cloudflare Worker/Pages env
-    if (resolvedEnv && typeof resolvedEnv === "object") {
-      setRuntimeEnv(resolvedEnv);
-    }
+    setRuntimeEnv(resolvedEnv);
 
     // 1. Anti-Hacking & Malicious Bot / Vulnerability Scanner Defense
     const userAgent = (request.headers.get("user-agent") || "").toLowerCase();
@@ -264,12 +277,26 @@ export default {
   },
 
   // Cloudflare Cron Trigger: runs every 30 minutes
-  async scheduled(_controller: unknown, _env: unknown, ctx: any) {
-    console.log("[Cron Trigger] Automatically syncing deadlines exclusively from official intake registry...");
+  async scheduled(_controller: unknown, env: unknown, ctx: any) {
+    const resolvedEnv = mergeWorkerEnv(env);
+    setRuntimeEnv(resolvedEnv);
+    console.log("[Cron Trigger] Syncing deadlines & checking live CISIA CEnT-S @CASA seats...");
+    const job = Promise.allSettled([
+      getLiveCallData(true),
+      syncCisiaSeatsAndNotify(resolvedEnv as SeatAlertsEnv),
+    ]).then((results) => {
+      const seatRes = results[1];
+      if (seatRes?.status === "fulfilled") {
+        console.log("[Cron Trigger] CEnT-S seat sync result:", JSON.stringify(seatRes.value));
+      } else if (seatRes?.status === "rejected") {
+        console.error("[Cron Trigger] CEnT-S seat sync error:", seatRes.reason);
+      }
+    });
+
     if (ctx && typeof ctx.waitUntil === "function") {
-      ctx.waitUntil(getLiveCallData(true));
+      ctx.waitUntil(job);
     } else {
-      await getLiveCallData(true);
+      await job;
     }
   },
 };
