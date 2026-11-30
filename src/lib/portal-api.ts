@@ -243,6 +243,7 @@ async function saveCmsConfig(db: any, payload: unknown): Promise<CmsConfig> {
     ["studentPortalNotice", normalized.studentPortalNotice],
     ["feePackages", normalized.feePackages],
     ["customDeadlines", normalized.customDeadlines],
+    ["showPublicVisitorCounter", normalized.showPublicVisitorCounter],
   ];
 
   if (db) {

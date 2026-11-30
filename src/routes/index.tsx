@@ -1,5 +1,6 @@
 import { ConsultationForm } from "@/components/Consultation";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { buildFaqPageJsonLd } from "@/data/faq";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import hero from "@/assets/hero-italy.jpg";
 import { universities, byCity, byRegion, allSubjects } from "@/data/universities";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Official guide to study in Italy: compare 47 public universities, live admission deadlines, 100% DSU scholarships, and visa requirements.",
+          "Official guide to study in Italy: compare 47 public universities, live admission deadlines, up to 100% DSU tuition waiver & annual stipend (based on regional ISEE eligibility), and visa requirements.",
       },
       { property: "og:title", content: "Study in Italy Admissions Guide | Euro-Bangla" },
       {
@@ -35,6 +36,12 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(buildFaqPageJsonLd()),
+      },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(callsQuery),

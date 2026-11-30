@@ -7,6 +7,8 @@ import { BRAND } from "@/data/brand";
 import { cmsConfigQuery, DEFAULT_CMS_CONFIG, buildWhatsappUrl } from "@/lib/cms-store";
 import { HelpMeBot } from "@/components/HelpMeBot";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { VisitorTracker } from "@/components/VisitorTracker";
+import { VisitorCounterBadge } from "@/components/VisitorCounterBadge";
 import {
   Building2,
   Calendar,
@@ -1134,6 +1136,7 @@ function RootComponent() {
                 <li><Link to="/cents-seat-tracker" className="hover:text-white transition">CEnT-S Live Seat Tracker</Link></li>
                 <li><Link to="/finder" className="hover:text-white transition">AI Course Finder</Link></li>
                 <li><Link to="/checklist" className="hover:text-white transition">Step-by-Step Checklist</Link></li>
+                <li><Link to="/visitors" className="hover:text-white transition">Live Visitor Report</Link></li>
                 <li><Link to="/login" className="hover:text-white text-stone-400 transition flex items-center gap-1.5"><Lock className="h-3 w-3 text-primary inline" /> Portal Login Gateway</Link></li>
               </ul>
             </div>
@@ -1165,9 +1168,12 @@ function RootComponent() {
           <div className="mt-12 border-t border-stone-800 pt-6 text-center text-xs text-stone-500 flex flex-wrap items-center justify-between gap-3">
             <p>© {new Date().getFullYear()} Euro-Bangla Student Helpline. Independent informational resource.</p>
             <p>Always verify official intake calls and consular requirements on universitaly.it and university portals.</p>
+            <VisitorCounterBadge enabled={cms.showPublicVisitorCounter} />
           </div>
         </div>
       </footer>
+
+      <VisitorTracker />
 
       {/* Movable Floating Quick WhatsApp Counselor Button */}
       <FloatingWhatsApp />

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { checkEligibility, type EligibilityMatch, type Fit } from "@/lib/eligibility.functions";
+import { ReadinessChecker } from "@/components/ReadinessChecker";
 
 export const Route = createFileRoute("/eligibility")({
   head: () => ({
@@ -49,6 +50,9 @@ function Eligibility() {
       <h1 className="text-4xl font-bold">Eligibility Checker</h1>
       <p className="mt-2 text-muted-foreground">Enter your grades and English proof. AI compares them with the entry requirements each university has published and explains where you may fit.</p>
 
+      <ReadinessChecker />
+
+      <h2 className="mt-12 text-2xl font-bold">Compare with published university requirements</h2>
       <form onSubmit={submit} className="mt-8 grid gap-4 rounded-2xl border bg-card p-6 md:grid-cols-2">
         <label className="text-sm font-medium">Target degree
           <select className={input} value={f.level} onChange={set("level")}>

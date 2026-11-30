@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { universities, bySlug } from "@/data/universities";
 import logo from "@/assets/euro-bangla-logo.png";
 import { sortCalls, callStatus, STATUS_LABEL, type CallRow } from "@/lib/deadlines";
+import { VisitorReport } from "@/components/VisitorReport";
 import {
   cmsConfigQuery,
   DEFAULT_CMS_CONFIG,
@@ -67,7 +68,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type AdminTab = "students" | "vault" | "coadmins" | "deadlines" | "cms";
+type AdminTab = "students" | "vault" | "coadmins" | "deadlines" | "cms" | "analytics";
 
 const emptyCall = {
   university_slug: universities[0]?.slug ?? "",
@@ -388,6 +389,19 @@ function AdminDashboard({
 
           <button
             type="button"
+            onClick={() => setActiveTab("analytics")}
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
+              activeTab === "analytics"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <Eye className="h-4 w-4" />
+            <span>Visitors & Traffic</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("coadmins")}
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition shrink-0 whitespace-nowrap btn-interactive ${
               activeTab === "coadmins"
@@ -424,6 +438,22 @@ function AdminDashboard({
             onPublished={(updatedConfig) => {
               qc.setQueryData(cmsConfigQuery.queryKey, updatedConfig);
             }}
+          />
+        )}
+        {activeTab === "analytics" && (
+          <VisitorReport
+            title="Visitors & Traffic"
+            description={
+              <>
+                Cookie-free counts from D1. Days follow Asia/Dhaka time (UTC+6). Public footer badge:{" "}
+                <strong className="text-foreground">{cms.showPublicVisitorCounter ? "shown" : "hidden"}</strong>, set in Site &amp;
+                Portal CMS → General &amp; Branding. Public report:{" "}
+                <a href="/visitors" target="_blank" rel="noopener noreferrer" className="underline">
+                  /visitors
+                </a>
+                .
+              </>
+            }
           />
         )}
         {activeTab === "coadmins" && <CoAdminsAdminView currentStaff={staff} />}
@@ -4414,6 +4444,33 @@ function CmsAdminView({
                     className="w-full px-3 py-2.5 rounded-xl border border-input bg-background text-sm font-mono"
                   />
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-foreground">Show public visitor counter</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Footer badge: “Today: X visitors • Total: Y visitors”. Applies after Publish Changes.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={draft.showPublicVisitorCounter}
+                  aria-label="Show public visitor counter"
+                  onClick={() =>
+                    setDraft((prev) => ({ ...prev, showPublicVisitorCounter: !prev.showPublicVisitorCounter }))
+                  }
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
+                    draft.showPublicVisitorCounter ? "bg-primary" : "bg-muted-foreground/30"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${
+                      draft.showPublicVisitorCounter ? "translate-x-5" : "translate-x-0.5"
+                    }`}
+                  />
+                </button>
               </div>
             </div>
           )}

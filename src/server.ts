@@ -6,6 +6,8 @@ import { handleBotApiRequest } from "./lib/bot-api";
 import { handleDeadlinesApiRequest } from "./lib/deadlines-api";
 import { handleSeatAlertsApiRequest, syncCisiaSeatsAndNotify, type SeatAlertsEnv } from "./lib/seat-alerts-api";
 import { handlePortalApiRequest, parseSessionCookie, verifySessionToken } from "./lib/portal-api";
+import { handleAnalyticsApiRequest } from "./lib/analytics-api";
+import { handleReadinessLeadRequest } from "./lib/readiness-api";
 import { getLiveCallData } from "./lib/aws-sync";
 import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./lib/request-security";
 import { setRuntimeEnv } from "./lib/server-env";
@@ -232,6 +234,18 @@ export default {
     ) {
       const seatAlertsResponse = await handleSeatAlertsApiRequest(request, resolvedEnv as any, resolvedCtx);
       return applySecurityHeaders(seatAlertsResponse);
+    }
+
+    // Direct High-Speed API Route: /api/eligibility/lead (readiness check -> wp.alii.uk contact; never messages)
+    if (url.pathname === "/api/eligibility/lead" || url.pathname === "/api/eligibility/lead/") {
+      const leadResponse = await handleReadinessLeadRequest(request, resolvedEnv as SeatAlertsEnv);
+      return applySecurityHeaders(leadResponse);
+    }
+
+    // Direct High-Speed API Routes: /api/analytics/visit & /api/analytics/summary (cookie-free D1 visitor stats)
+    if (url.pathname.startsWith("/api/analytics/")) {
+      const analyticsResponse = await handleAnalyticsApiRequest(request, resolvedEnv, resolvedCtx);
+      return applySecurityHeaders(analyticsResponse);
     }
 
     // Direct High-Speed API Route: /api/portal/* & /api/cms/config (Server-Side Auth, CMS & Persistence)

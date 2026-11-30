@@ -28,6 +28,7 @@ import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ScholarshipsRouteImport } from './routes/scholarships'
 import { Route as StudentRouteImport } from './routes/student'
 import { Route as SubjectsRouteImport } from './routes/subjects'
+import { Route as VisitorsRouteImport } from './routes/visitors'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
@@ -130,6 +131,11 @@ const SubjectsRoute = SubjectsRouteImport.update({
   path: '/subjects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VisitorsRoute = VisitorsRouteImport.update({
+  id: '/visitors',
+  path: '/visitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/scholarships': typeof ScholarshipsRoute
   '/student': typeof StudentRoute
   '/subjects': typeof SubjectsRoute
+  '/visitors': typeof VisitorsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/universities/$slug': typeof UniversitiesSlugRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/scholarships': typeof ScholarshipsRoute
   '/student': typeof StudentRoute
   '/subjects': typeof SubjectsRoute
+  '/visitors': typeof VisitorsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/universities/$slug': typeof UniversitiesSlugRoute
@@ -236,6 +244,7 @@ export interface FileRoutesById {
   '/scholarships': typeof ScholarshipsRoute
   '/student': typeof StudentRoute
   '/subjects': typeof SubjectsRoute
+  '/visitors': typeof VisitorsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/universities/$slug': typeof UniversitiesSlugRoute
@@ -265,6 +274,7 @@ export interface FileRouteTypes {
     | '/scholarships'
     | '/student'
     | '/subjects'
+    | '/visitors'
     | '/blog/$slug'
     | '/guides/$slug'
     | '/universities/$slug'
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/scholarships'
     | '/student'
     | '/subjects'
+    | '/visitors'
     | '/blog/$slug'
     | '/guides/$slug'
     | '/universities/$slug'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/scholarships'
     | '/student'
     | '/subjects'
+    | '/visitors'
     | '/blog/$slug'
     | '/guides/$slug'
     | '/universities/$slug'
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   ScholarshipsRoute: typeof ScholarshipsRoute
   StudentRoute: typeof StudentRoute
   SubjectsRoute: typeof SubjectsRoute
+  VisitorsRoute: typeof VisitorsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   UniversitiesSlugRoute: typeof UniversitiesSlugRoute
@@ -490,6 +503,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/visitors': {
+      id: '/visitors'
+      path: '/visitors'
+      fullPath: '/visitors'
+      preLoaderRoute: typeof VisitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -555,6 +575,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScholarshipsRoute: ScholarshipsRoute,
   StudentRoute: StudentRoute,
   SubjectsRoute: SubjectsRoute,
+  VisitorsRoute: VisitorsRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   UniversitiesSlugRoute: UniversitiesSlugRoute,

@@ -70,6 +70,7 @@ export interface CmsConfig {
   studentPortalNotice: CmsStudentPortalNotice;
   feePackages: CmsFeePackage[];
   customDeadlines: CmsCustomDeadline[];
+  showPublicVisitorCounter: boolean;
 }
 
 export const DEFAULT_CMS_CONFIG: CmsConfig = {
@@ -92,7 +93,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
     badgeText: "Official Admissions Portal · A.Y. 2026/27 – 2027/28",
     headline: "Your Trusted Pathway to Study in Italy, Step by Step.",
     subheadline:
-      "Explore 47 public universities, verified English-taught programmes, live admission deadlines, 100% DSU regional scholarships, CIMEA and DOV equivalence, and mandatory consular visa guidance — all in one unified portal.",
+      "Explore 47 public universities, verified English-taught programmes, live admission deadlines, up to 100% DSU tuition waiver & annual stipend (based on regional ISEE eligibility), CIMEA and DOV equivalence, and mandatory consular visa guidance — all in one unified portal.",
     primaryCtaText: "Book Free Consultation",
     secondaryCtaText: "Chat on WhatsApp",
     stats: [
@@ -136,6 +137,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
     },
   ],
   customDeadlines: [],
+  showPublicVisitorCounter: true,
 };
 
 export function normalizeCmsConfig(raw: any): CmsConfig {
@@ -218,6 +220,10 @@ export function normalizeCmsConfig(raw: any): CmsConfig {
     studentPortalNotice,
     feePackages,
     customDeadlines,
+    showPublicVisitorCounter:
+      typeof src.showPublicVisitorCounter === "boolean"
+        ? src.showPublicVisitorCounter
+        : DEFAULT_CMS_CONFIG.showPublicVisitorCounter,
   };
 }
 

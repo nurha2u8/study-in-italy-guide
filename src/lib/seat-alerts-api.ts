@@ -105,7 +105,7 @@ export function getSeatAlertsMemorySubscribersForTest(): Map<string, StoredSeatA
 
 export { normalizeSeatAlertPhone, type PhoneNormalizationResult };
 
-function readConfigValue(env: SeatAlertsEnv | undefined, key: string): string {
+export function readConfigValue(env: SeatAlertsEnv | undefined, key: string): string {
   const fromEnv = env?.[key];
   if (typeof fromEnv === "string" && fromEnv.trim()) {
     return fromEnv.trim();
@@ -114,7 +114,7 @@ function readConfigValue(env: SeatAlertsEnv | undefined, key: string): string {
   return typeof fromRuntime === "string" ? fromRuntime.trim() : "";
 }
 
-async function wacrmFetch(
+export async function wacrmFetch(
   env: SeatAlertsEnv | undefined,
   baseUrl: string,
   path: string,
@@ -145,7 +145,7 @@ function summarizeMetaError(rawText: string, httpStatus: number): { errorCode?: 
   return { concise: `Meta HTTP ${httpStatus}${rawText ? `: ${rawText.slice(0, 180)}` : ""}` };
 }
 
-function checkProxyIpRateLimit(ip: string): { allowed: boolean; resetMinutes: number } {
+export function checkProxyIpRateLimit(ip: string): { allowed: boolean; resetMinutes: number } {
   const now = Date.now();
   const entry = IP_RATE_LIMITS.get(ip);
 
