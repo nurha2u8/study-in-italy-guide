@@ -74,7 +74,7 @@ export const guides: Guide[] = [
       { h: "Step by step", steps: [
         "Open the university's international application portal (direct links verified on each university page) and register with your full name exactly as shown in your passport.",
         "Verify your email and log in to the application portal dashboard.",
-        "Choose the degree level and intake: Bachelor's (Laurea Triennale) or Master's (Laurea Magistrale) for A.Y. 2026/27.",
+        "Choose the degree level and intake: Bachelor's (Laurea Triennale) or Master's (Laurea Magistrale) for A.Y. 2027/28.",
         "Fill in personal data, permanent contact address, and passport number (passport must have at least 6 months validity).",
         "Enter your education history: For Bachelor's, enter High School GPA (12-Year SSC + HSC / A-Levels) — do not enter CGPA. For Master's, enter your university Bachelor's degree CGPA (out of 4.00) and curricular ECTS credits.",
         "Enter English proficiency: For Bachelor's, enter official IELTS Academic score (minimum 5.5–6.0). For Master's, enter IELTS or select 'English Medium of Instruction' if your university curriculum was taught in English.",
@@ -132,8 +132,8 @@ export const guides: Guide[] = [
           "☐ 1–2 Academic recommendation letters (on institutional letterhead with official stamps)",
           "☐ Entrance test report (CISIA English TOLC, SAT, GRE) where required by the Bando",
           "☐ Validated Universitaly pre-enrolment summary (Riepilogo)",
-          "☐ Legalized academic qualification: Declaration of Value (DOV) from the Italian Embassy OR CIMEA Statement of Comparability + Verification",
-          "☐ Financial solvency documents (6-month bank statement showing €6,000–€8,500/year, sponsor affidavit, tax clearance, FRC)",
+          "☐ Legalized academic qualification: Declaration of Value (DOV) from the Italian Embassy OR CIMEA Statement of Comparability + Verification (note: CIMEA DiploMe submission pause runs December 21, 2026 – January 17, 2027)",
+          "☐ Financial solvency documents (6-month bank statement showing €10,179.85/year plus return travel; no blocked account required; relatives up to 4th degree allowed as sponsors, plus sponsor affidavit, tax clearance, FRC; AY 2027/28 visa deadline: 31 October 2027)",
           "☐ Valid Schengen travel health insurance (€30,000 emergency medical coverage)",
           "☐ Confirmed accommodation proof in Italy (residence contract, tenancy agreement, or host declaration)",
           "☐ Verifiable flight itinerary / dummy ticket with active PNR"
@@ -167,8 +167,15 @@ export const guides: Guide[] = [
     slug: "apply-cimea", title: "How to apply for CIMEA (step by step)", category: "Applying",
     summary: "Create a Diplome account, upload documents and order the comparability & verification statements.",
     sections: [
-      { h: "Steps", steps: ["Register on cimea-diplome.it and verify your email.", "Fill in your personal data exactly as in your passport.", "Add your qualification: SSC/HSC for bachelor, Bachelor's degree for master.", "Upload clear colour scans: degree certificate, transcripts, passport. Add English translations if originals are not in English.", "If your university has a CIMEA agreement, select it and enter the code given by the university (often reduced or free).", "Choose services: Statement of Comparability + Statement of Verification.", "Pay online by card (fees depend on service and urgency – check the current price list).", "Track the request; the statements arrive in your Diplome wallet as PDFs with QR verification.", "Upload them to your university portal / Universitaly and bring them to the visa appointment."] },
-      { h: "Timing", p: ["Standard processing can take several weeks. Apply as soon as you have your final documents – do not wait for the offer letter."] },
+      { h: "Steps", steps: ["Register on cimea-diplome.it and verify your email.", "Fill in your personal data exactly as in your passport.", "Add your qualification: SSC/HSC for bachelor, Bachelor's degree for master.", "Upload clear colour scans: degree certificate, transcripts, passport. Add English translations if originals are not in English.", "If your university has a CIMEA agreement, select it and enter the code given by the university (often reduced or free).", "Choose services: Statement of Comparability + Statement of Verification.", "Pay online by card – see current pricing below.", "Track the request; the statements arrive in your Diplome wallet as PDFs with QR verification.", "Upload them to your university portal / Universitaly and bring them to the visa appointment."] },
+      { h: "Current CIMEA DiploMe Pricing (2025–2026 rates)", list: [
+        "Standard (60 working days): €300 VAT included for Statement of Comparability + Statement of Verification (required for non-Lisbon Convention countries like Bangladesh).",
+        "Urgent Comparability (30 working days): +€100 surcharge (total €400).",
+        "Comparability only (where accepted): €150 VAT included.",
+        "University partner discount codes may reduce or waive fees – check with your university's international office before paying.",
+        "Payment by international credit/debit card on the Diplome portal."
+      ] },
+      { h: "Timing", p: ["Standard processing can take several weeks. Apply as soon as you have your final documents – do not wait for the offer letter. Note: CIMEA DiploMe observes a scheduled submission pause from December 21, 2026 – January 17, 2027, so plan your submission before or after those dates."] },
     ],
     links: [{ label: "CIMEA Diplome", url: "https://www.cimea-diplome.it/" }, { label: "CIMEA services & fees", url: "https://www.cimea.it/EN/" }],
   },
@@ -242,7 +249,7 @@ export const guides: Guide[] = [
         "4. University admission / offer letter from an Italian public university.",
         "5. Mandatory English proficiency: Official IELTS TRF (minimum 6.0 overall) or TOEFL iBT.",
         "6. Legalized academic qualification: Declaration of Value (DOV) from the Italian Embassy OR CIMEA Statement of Comparability + Statement of Verification.",
-        "7. Personal and family financial solvency: 6-month active bank statements showing living support (at least €6,000–€8,500/year), sponsor affidavit of support, proof of family income/business, tax clearance (TIN/ITR), and Family Registration Certificate (FRC).",
+        "7. Personal and family financial solvency: 6-month active bank statements showing the Italian Ministry threshold of €10,179.85/year (plus return travel; no blocked account required; relatives up to 4th degree allowed), sponsor affidavit of support, proof of family income/business, tax clearance (TIN/ITR), and Family Registration Certificate (FRC). Submit your AY 2027/28 study visa file before the 31 October 2027 deadline.",
         "8. Accommodation proof in Italy: Confirmed university residence contract, private tenancy agreement, or registered Host Declaration (Dichiarazione di Ospitalità).",
         "9. Valid travel health insurance: Minimum €30,000 Schengen medical coverage covering emergency hospitalization and repatriation for the initial stay.",
         "10. Flight itinerary / reservation: Verifiable booking with active PNR matching course start dates."
@@ -292,13 +299,14 @@ export const guides: Guide[] = [
             ["Format", "Physical paper with consular stamps & seals", "100% digital PDF with cryptographic blockchain QR code"],
             ["Required Attestations", "Board + Ministry of Education + MOFA + Italian translation", "Clear colour scans of original certificates uploaded online"],
             ["Processing Time", "4–12+ weeks (subject to VFS legalisation slots)", "15–30 working days (or 7 days express)"],
-            ["Consular Fees", "€0 (Free) for study purposes (only local attestation/translation costs)", "~€150–€300 (depending on university discount code)"],
+            ["Consular Fees", "€0 (Free) for study purposes (only local attestation/translation costs apply separately)", "€300 VAT incl. for Comparability + Verification (60 days); +€100 for urgent 30-day Comparability"],
             ["Acceptance", "Accepted by the Embassy and all public universities", "Accepted by the Embassy in Dhaka and all 47 public universities"],
           ]
         },
         list: [
           "Acceptance: The Embassy of Italy in Dhaka accepts BOTH DOV and CIMEA for study visa applications.",
-          "Recommendation: Almost all 47 Italian public universities accept CIMEA; if time before pre-enrolment cutoffs is short, CIMEA is strongly recommended."
+          "Recommendation: Almost all 47 Italian public universities accept CIMEA; if time before pre-enrolment cutoffs is short, CIMEA is strongly recommended.",
+          "Note: While the DOV itself has no consular fee, Bangladesh-side costs (Board, Ministry of Education, MOFA attestation, notary, and sworn Italian translation) typically total €200–€400+."
         ]
       },
       {
@@ -420,7 +428,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "scholarship-dsu", title: "How to apply for the regional scholarship (DSU)", category: "Applying",
-    summary: "Complete guide to Italy's regional scholarships: 100% tuition waiver, up to €7,000–€8,500/year cash stipend, free meals, and student housing.",
+    summary: "Complete guide to Italy's regional scholarships: 100% tuition waiver, up to €7,171/year cash stipend, free meals, and student housing.",
     sections: [
       {
         h: "What is the Regional DSU Scholarship?",
@@ -430,18 +438,18 @@ export const guides: Guide[] = [
         ]
       },
       {
-        h: "What Does the Scholarship Provide?",
+        h: "What Does the Scholarship Provide? (AY 2027/28 national tiers)",
         list: [
           "1. 100% University Tuition Fee Waiver (Esonero Totale Tasse): You pay €0 tuition fees (only ~€140–€160 regional tax, which is frequently refunded).",
           "2. Free Daily Meals: 1 or 2 free nutritious meals per day at campus cafeterias (Mensa) via an app or student electronic badge.",
           "3. Free University Accommodation: A reserved single or double room in university student dormitories (or €200–€350/month rent contribution if dormitories are full).",
-          "4. Annual Cash Stipend: International students classified as 'Fuori Sede' (non-resident students living away from family) receive between €6,500 and €8,500+ per year deposited directly into their Italian bank account in two instalments."
+          "4. Annual Cash Stipend (national reference amounts, subject to regional ISEE): International students classified as 'Fuori Sede' (non-resident students living away from family) receive up to €7,171.11/year (out-of-town tier), €4,190.71/year (commuter tier), or €2,890.16/year (in-town tier), deposited directly into their Italian bank account in two instalments."
         ]
       },
       {
         h: "Step-by-Step Application Timeline",
         steps: [
-          "Step 1 – Check Agency & Call: Identify your region's agency (e.g. ER.GO for Emilia-Romagna, ESU for Veneto, DSU Toscana for Tuscany, DiSCo for Lazio, EDISU for Piedmont). Regional calls (Bandi) publish between June and July.",
+          "Step 1 – Check Agency & Call: Identify your region's agency (e.g. ER.GO for Emilia-Romagna, ESU for Veneto, DSU Toscana for Tuscany, DiSCo for Lazio, EDISU for Piedmont). Regional calls (Bandi) publish between June and July for A.Y. 2027/28.",
           "Step 2 – Collect Family Documents: Gather official documents from the previous calendar year: Family Composition Certificate (FRC), Income Certificate of each earning family member, Real Estate / Property Certificate (with area in square meters, or a No-Property certificate), and Bank Balance Certificate showing movable assets as of December 31.",
           "Step 3 – Attestation & Translation: Attest the family documents at the issuing government offices and the Ministry of Foreign Affairs (MOFA, Dhaka). Translate all documents into Italian through an embassy-recognized certified translator.",
           "Step 4 – Obtain ISEE Parificato: Submit your legalized Italian-translated family dossier to an authorized Italian tax assistance center (CAF) online or in Italy to calculate your ISEE Parificato certificate (threshold is typically under €25,000–€27,000).",
@@ -530,7 +538,7 @@ export const guides: Guide[] = [
       {
         h: "Scholarship & Financial Support",
         list: [
-          "Base MUR Monthly Stipend: Minimum gross €16,243/year under Ministerial Decree 247/2022, translating to approximately €1,195 to €1,250 net per month deposited tax-free into your Italian bank account.",
+          "Base MUR Monthly Stipend: Minimum gross €16,243/year under Ministerial Decree 247/2022, translating to approximately €1,195 to €1,250 net per month deposited tax-free into your Italian bank account. Universities like PoliMi, PoliTo, Sapienza, and Bologna often top this up to €1,400–€1,650+ net/month.",
           "PNRR & Departmental Fellowships: Grants funded by the National Recovery and Resilience Plan (PNRR) or industry partners frequently provide €1,400 to €1,650+ net/month.",
           "50% Increase for Research Abroad: When you travel abroad for research, archival work, or lab experiments (up to 12 months, or 18 for co-tutelle), your monthly scholarship legally increases by 50% (approx. +€600/month extra).",
           "Dedicated Research Budget: Every PhD fellow receives an annual research budget of at least 10% of the scholarship (approx. €1,624/year) dedicated to conference travel, registration fees, hardware, and open-access publication costs.",
@@ -548,7 +556,7 @@ export const guides: Guide[] = [
       {
         h: "How to Find Supervisors & Calls",
         steps: [
-          "Check Bandi di Dottorato (Official Calls): Public calls are published between March and July each year for the academic cycle starting in November (e.g., Cycle 40, Cycle 41, Cycle 42).",
+          "Check Bandi di Dottorato (Official Calls): Public calls are published between March and July each year for the academic cycle starting in November (e.g., Cycle 42, Cycle 43 for A.Y. 2027/28).",
           "Browse Target University Departments: Visit university websites (e.g. PoliMi, UniBo, UniPd, Sapienza, PoliTo), navigate to 'Dipartimenti', and inspect professors' research groups and recent publications.",
           "Reach out to Prospective Supervisors: Send a concise academic email 4–6 weeks before the call. Introduce your background, attach an academic CV and a 1-page summary of your proposed research idea, and ask if their group is recruiting under the upcoming cycle.",
           "Explore National PhD Programmes (Dottorati Nazionali): Italy offers inter-university nationwide PhDs in key strategic fields: AI (PhD-AI.it), Sustainable Development & Climate Change (PhD-SDC), Robotics, and Space Science.",
@@ -590,6 +598,69 @@ export const guides: Guide[] = [
       { label: "MUR – Ministry of University and Research", url: "https://www.mur.gov.it/" },
     ],
   },
+  {
+    slug: "post-arrival-health-permesso",
+    title: "Post-Arrival: Health Insurance (SSN vs Private), Codice Fiscale & Permesso di Soggiorno",
+    category: "Arriving",
+    summary: "Step-by-step guide for your first 30 days in Italy: register with SSN (€700/year), get your Codice Fiscale, and file your Permesso di Soggiorno within 8 working days.",
+    sections: [
+      {
+        h: "Immediate Priorities (First 8 Working Days)",
+        warning: "You must file your Permesso di Soggiorno application within 8 working days of arrival in Italy. This is a strict legal requirement – do not delay.",
+        list: [
+          "1. Collect Kit Giallo from any Poste Italiane with Sportello Amico desk.",
+          "2. Fill Modulo 1, attach photocopies (passport, visa, entry stamp, admission letter, health insurance proof, financial means).",
+          "3. Buy €16 Marca da Bollo (tobacco shop) + pay €70.46 permit fee + €30 postal fee.",
+          "4. Keep the Ricevuta (postal receipt) – it is your legal temporary residence document.",
+          "5. Attend Questura fingerprinting appointment when scheduled."
+        ]
+      },
+      {
+        h: "Health Insurance: SSN (Public) vs Private (WAI/INA Assitalia)",
+        p: [
+          "After receiving your Ricevuta, you have two main options for health coverage during your studies:",
+          "A) Voluntary SSN Registration (Servizio Sanitario Nazionale) – €700 per calendar year (Jan 1–Dec 31). Gives you full public healthcare identical to Italian citizens: assigned family doctor (Medico di Base), free GP visits, subsidized specialist appointments, hospital emergency care, and discounted prescriptions. Pay via F24 form (tax code 8846) at Poste Italiane.",
+          "B) Private Insurance (WAI – Welcome Association Italy / Generali / INA Assitalia) – €120–€150/year. Covers emergency hospitalization and urgent surgery; sufficient for initial visa and first Permesso kit. Does NOT give you a family doctor or subsidized routine care."
+        ]
+      },
+      {
+        h: "Which to Choose?",
+        list: [
+          "SSN (€700/year): Recommended if you plan to stay the full academic year or longer. Best value for comprehensive care.",
+          "Private (€120–150/year): Suitable for short stays or if you only need emergency coverage. Many students start with private, then switch to SSN once settled.",
+          "Important: You MUST have valid health coverage (either SSN receipt or private policy) to submit your Permesso di Soggiorno kit and for renewal."
+        ]
+      },
+      {
+        h: "Codice Fiscale (Tax Code)",
+        p: [
+          "You need this for: university enrolment, rent contract, SIM card, bank account, SSN registration, and Permesso di Soggiorno.",
+          "Get it at any Agenzia delle Entrate office (bring passport + visa + AA4/8 form). Free, issued same day.",
+          "Some universities generate it during enrolment – check with your Welcome Office first."
+        ]
+      },
+      {
+        h: "First-Week Checklist",
+        list: [
+          "☐ File Permesso di Soggiorno kit at Poste Italiane (within 8 working days)",
+          "☐ Get Codice Fiscale at Agenzia delle Entrate",
+          "☐ Choose health insurance: SSN (€700) or Private (€120–150)",
+          "☐ If SSN: pay F24 (€700) at Poste Italiane → get tessera sanitaria → choose Medico di Base",
+          "☐ If Private: buy policy online (WAI/Generali/INA) → keep certificate for Permesso kit",
+          "☐ Buy SIM card (Iliad recommended: €7.99–9.99/mo, 150–200GB 5G, instant at Simbox)",
+          "☐ Open bank account (online: N26/Revolut/Hype; or traditional with Ricevuta + enrolment proof)",
+          "☐ Apply for student transit pass (varies by city – check local operator)",
+          "☐ Register at university Welcome Office for enrolment completion"
+        ]
+      }
+    ],
+    links: [
+      { label: "Agenzia delle Entrate – Codice Fiscale", url: "https://www.agenziaentrate.gov.it/portale/web/english" },
+      { label: "Portale Immigrazione – Permesso Status", url: "https://www.portaleimmigrazione.it/" },
+      { label: "SSN Registration – Ministry of Health", url: "https://www.salute.gov.it/portale/temi/p2_6.jsp?area=Assistenza%20sanitaria&id=1149" },
+      { label: "WAI – Welcome Association Italy", url: "https://www.welcomeassociationitaly.com/" }
+    ]
+  }
 ];
 
 export const guideBySlug = (s: string) => guides.find((g) => g.slug === s);

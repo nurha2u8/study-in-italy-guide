@@ -16,6 +16,13 @@ export interface University {
   phd?: string[];
   source_url?: string;
   verified?: string;
+  /** Normalized structured fields for programmatic use */
+  normalized?: {
+    minCgpa?: number;
+    englishRequirementType: "IELTS" | "MOI" | "Proficiency" | "Mixed";
+    normalizedFeeEur: number | null; // 0 = free, null = check portal
+    phdProgrammes: string[];
+  };
 }
 
 export const universities = raw as University[];
@@ -29,9 +36,70 @@ const group = (key: (u: University) => string) => {
 export const byCity = () => group((u) => u.city);
 export const byRegion = () => group((u) => u.region);
 
+/**
+ * Deduplicate programme arrays while preserving order
+ */
+function dedupe<T>(arr: T[]): T[] {
+  const seen = new Set<T>();
+  return arr.filter((x) => (seen.has(x) ? false : seen.add(x), true));
+}
+
+/**
+ * Parse and normalize CGPA requirement to a numeric minimum
+ */
+function parseMinCgpa(cgpaStr: string): number | undefined {
+  if (!cgpaStr) return undefined;
+  const s = cgpaStr.toLowerCase().trim();
+  if (s.includes("no cgpa") || s.includes("no requirement")) return undefined;
+  const match = s.match(/(\d+\.?\d*)/);
+  if (match?.[1]) return parseFloat(match[1]);
+  return undefined;
+}
+
+/**
+ * Normalize English requirement type
+ */
+function parseEnglishType(englishStr: string): "IELTS" | "MOI" | "Proficiency" | "Mixed" {
+  if (!englishStr) return "Mixed";
+  const s = englishStr.toLowerCase().trim();
+  if (s.includes("ielts required") && !s.includes("moi") && !s.includes("proficiency")) return "IELTS";
+  if (s.includes("moi") || s.includes("medium of instruction")) return "MOI";
+  if (s.includes("proficiency") && !s.includes("ielts")) return "Proficiency";
+  return "Mixed";
+}
+
+/**
+ * Normalize fee to EUR amount (0 = free, null = check portal)
+ */
+function parseFeeEur(feeStr: string): number | null {
+  if (!feeStr) return null;
+  const s = feeStr.toLowerCase().trim();
+  if (s.includes("no fee") || s === "0" || s === "free") return 0;
+  if (s.includes("check portal") || s.includes("check")) return null;
+  const match = s.match(/(\d+)/);
+  if (match?.[1]) return parseInt(match[1], 10);
+  return null;
+}
+
+/**
+ * Add normalized structured fields to each university
+ */
+export const universitiesNormalized = universities.map((u) => ({
+  ...u,
+  bachelors: dedupe(u.bachelors),
+  masters: dedupe(u.masters),
+  phd: dedupe(u.phd ?? []),
+  normalized: {
+    minCgpa: parseMinCgpa(u.cgpa),
+    englishRequirementType: parseEnglishType(u.english),
+    normalizedFeeEur: parseFeeEur(u.fee),
+    phdProgrammes: dedupe(u.phd ?? []),
+  },
+}));
+
 export function allSubjects() {
   const m = new Map<string, { level: "Bachelor" | "Master" | "PhD"; unis: Set<string> }>();
-  for (const u of universities) {
+  for (const u of universitiesNormalized) {
     for (const [list, level] of [[u.bachelors, "Bachelor"], [u.masters, "Master"], [u.phd ?? [], "PhD"]] as const)
       for (const s of list) {
         const k = level + "|" + s;

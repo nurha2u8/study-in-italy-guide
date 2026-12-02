@@ -7,6 +7,7 @@ import { universities, bySlug } from "@/data/universities";
 import logo from "@/assets/euro-bangla-logo.png";
 import { sortCalls, callStatus, STATUS_LABEL, type CallRow } from "@/lib/deadlines";
 import { VisitorReport } from "@/components/VisitorReport";
+import { callsSyncMetaQuery } from "@/lib/calls";
 import {
   cmsConfigQuery,
   DEFAULT_CMS_CONFIG,
@@ -3941,6 +3942,61 @@ function CoAdminsAdminView({ currentStaff }: { currentStaff: CoAdminUser | null 
   );
 }
 
+// Sync status and the manual trigger for the intake registry (D1-backed).
+function DeadlineSyncPanel() {
+  const qc = useQueryClient();
+  const { data: meta } = useQuery(callsSyncMetaQuery);
+  const [status, setStatus] = useState<{ kind: "idle" } | { kind: "running" } | { kind: "done"; ok: boolean; message: string }>({ kind: "idle" });
+
+  const runSync = async () => {
+    setStatus({ kind: "running" });
+    try {
+      const res = await fetch("/api/deadlines/sync", { method: "POST", credentials: "include" });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; universities?: number; calls?: number; error?: string };
+      if (res.ok && data.ok) {
+        setStatus({ kind: "done", ok: true, message: `Synced ${data.universities} universities and ${data.calls} admission calls.` });
+        qc.invalidateQueries({ queryKey: ["calls"] });
+        qc.invalidateQueries({ queryKey: ["calls-sync-meta"] });
+      } else {
+        setStatus({ kind: "done", ok: false, message: data.error ?? `Sync failed (HTTP ${res.status}). The last good data is still live.` });
+      }
+    } catch {
+      setStatus({ kind: "done", ok: false, message: "Network error. The last good data is still live." });
+    }
+  };
+
+  return (
+    <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="min-w-0 text-xs">
+        <p className="text-sm font-extrabold text-foreground">Intake registry sync</p>
+        <p className="mt-1 text-muted-foreground">
+          Last synced{" "}
+          <strong className="text-foreground">
+            {meta?.fetchedAt
+              ? new Date(meta.fetchedAt).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" }) + " (Dhaka)"
+              : "never"}
+          </strong>
+          {meta?.universities ? ` · ${meta.universities} universities` : ""} · {meta?.count ?? 0} admission calls
+          {meta?.lastAttemptStatus === "error" && (
+            <span className="ml-1 font-bold text-amber-700">· latest attempt failed: {meta.lastAttemptError ?? "see logs"}</span>
+          )}
+        </p>
+        {status.kind === "done" && (
+          <p className={`mt-1 font-semibold ${status.ok ? "text-emerald-700" : "text-red-700"}`} role="status">{status.message}</p>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={runSync}
+        disabled={status.kind === "running"}
+        className="min-h-[40px] shrink-0 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 disabled:opacity-60"
+      >
+        {status.kind === "running" ? "Syncing..." : "Sync Deadlines Now"}
+      </button>
+    </div>
+  );
+}
+
 // -------------------------------------------------------------
 // 4. DEADLINES & CALLS ADMIN VIEW (Keeps existing deadline CRUD)
 // -------------------------------------------------------------
@@ -3986,6 +4042,7 @@ function DeadlinesAdminView({ callsQuery }: { callsQuery: any }) {
 
   return (
     <div className="space-y-6">
+      <DeadlineSyncPanel />
       <form onSubmit={save} className="grid gap-3 rounded-3xl border border-border/80 bg-card p-6 shadow-xs md:grid-cols-4">
         <label className="grid gap-1 text-xs font-bold text-foreground md:col-span-2">
           University

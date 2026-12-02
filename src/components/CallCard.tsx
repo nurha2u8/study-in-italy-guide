@@ -1,4 +1,4 @@
-import { callStatus, daysLeft, STATUS_LABEL, parseFee, decodeHtmlEntities, type CallRow, type CallStatus } from "@/lib/deadlines";
+import { callStatus, daysLeft, deadlineStatus, STATUS_LABEL, parseFee, decodeHtmlEntities, type CallRow, type CallStatus, type DeadlineStatus } from "@/lib/deadlines";
 import { bySlug } from "@/data/universities";
 import { Link } from "@tanstack/react-router";
 import { ShieldCheck, HelpCircle, ExternalLink, ArrowRight, Check, Sparkles } from "@/components/Icons";
@@ -27,8 +27,26 @@ const fmtDate = (iso: string | null, str?: string | null) => {
   return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 };
 
+const DEADLINE_BADGE: Record<DeadlineStatus, { label: string; cls: string }> = {
+  open: { label: "Open Now", cls: "bg-emerald-600 text-white shadow-xs" },
+  closing_soon: { label: "Closing Soon", cls: "bg-red-600 text-white shadow-xs" },
+  upcoming: { label: "Upcoming", cls: "bg-blue-600/90 text-white" },
+  closed: { label: "Closed", cls: "bg-stone-500 text-white" },
+  rolling: { label: "Rolling / TBA", cls: "bg-muted text-muted-foreground" },
+};
+
+export function DeadlineStatusBadge({ status }: { status: DeadlineStatus }) {
+  const badge = DEADLINE_BADGE[status];
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${badge.cls}`}>
+      {badge.label}
+    </span>
+  );
+}
+
 export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: boolean }) {
   const s = callStatus(call);
+  const dl = deadlineStatus(call.open_date, call.close_date);
   const u = bySlug(call.university_slug);
   const left = daysLeft(call.close_date);
 
@@ -60,7 +78,7 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
               {decodeHtmlEntities(call.call_name)}{u ? ` · ${u.city}` : ""}
             </p>
           </div>
-          <StatusBadge status={s} />
+          <DeadlineStatusBadge status={dl} />
         </div>
 
         {/* Level & Requirement Badges */}
@@ -132,7 +150,17 @@ export function CallCard({ call, showUni = true }: { call: CallRow; showUni?: bo
           </div>
           <div>
             <p className="text-[11px] text-muted-foreground font-semibold">Status</p>
-            <p className="font-bold text-foreground">{s === "open" ? (left !== null && left > 0 ? `${left}d left` : "Open Now") : STATUS_LABEL[s]}</p>
+            <p className="font-bold text-foreground">
+              {dl === "open" || dl === "closing_soon"
+                ? left !== null && left >= 0
+                  ? `Closes in ${left} ${left === 1 ? "day" : "days"}`
+                  : "Open Now"
+                : dl === "upcoming"
+                  ? "Not open yet"
+                  : dl === "closed"
+                    ? "Closed"
+                    : "Rolling / TBA"}
+            </p>
           </div>
         </div>
 

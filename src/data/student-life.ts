@@ -73,7 +73,7 @@ export const uniFacts = (slug: string) => (facts as UniFacts[]).find((f) => f.sl
 export const cityLife = (city: string) => (cities as CityLife[]).find((c) => c.city.toLowerCase() === city.toLowerCase() || city.toLowerCase().includes(c.city.toLowerCase()));
 
 /** Date the student-life research was last checked against official sources. */
-export const FACTS_CHECKED_ON = "2026-11-08";
+export const FACTS_CHECKED_ON = "2026-12-02";
 
 /** Nationwide facts that apply in every city (official sources linked). */
 export const NATIONAL = {

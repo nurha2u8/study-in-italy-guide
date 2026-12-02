@@ -74,7 +74,7 @@
     "slug": "camerino",
     "founded": 1336,
     "about": "The University of Camerino is a public university that dates its foundation as a Studium Generale to 1336. Its historic teaching tradition includes civil and canon law, medicine and literary studies, and its degrees received wider recognition through papal and imperial grants.",
-    "housing_url": "https://www.google.com/search?q=University of Camerino+student+housing+accommodation",
+    "housing_url": "https://www.unicam.it/international-student/services/accommodation",
     "intl_office_url": "https://www.unicam.it/international-student",
     "sources": [
       "https://international.unicam.it/about-us/history-heritage",
@@ -108,7 +108,7 @@
     "slug": "siena",
     "founded": 1240,
     "about": "The University of Siena is a public university whose documented origins date to 1240. Its longstanding fields of medicine and law were later joined by economics, sciences, humanities, engineering and political science.",
-    "housing_url": "https://www.google.com/search?q=University of Siena+student+housing+accommodation",
+    "housing_url": "https://www.unisi.it/en/services/students/accommodation",
     "intl_office_url": "https://apply.unisi.it/",
     "sources": [
       "https://www.unisi.it/ateneo/storia-dellateneo"
@@ -118,7 +118,7 @@
     "slug": "marche",
     "founded": 1969,
     "about": "Marche Polytechnic University is a public university founded in Ancona in 1969. Its official presentation highlights research laboratories, multimedia facilities and quality-certified educational services.",
-    "housing_url": "https://www.google.com/search?q=Marche Polytechnic University+student+housing+accommodation",
+    "housing_url": "https://www.univpm.it/Entra/Internazionale/services/accommodation",
     "intl_office_url": "https://www.univpm.it/Entra/Internazionale",
     "sources": [
       "https://www.univpm.it/Entra/Universita_Politecnica_delle_Marche_Home/Video_presentation_of_the_University"
@@ -128,7 +128,7 @@
     "slug": "florence",
     "founded": 1321,
     "about": "The University of Florence is a public research university tracing its roots to the Studium Generale established in 1321. Its heritage combines humanities and medicine with scientific research, with facilities including the Sesto Fiorentino Science Campus and sites across the surrounding area.",
-    "housing_url": "https://www.google.com/search?q=University of Florence+student+housing+accommodation",
+    "housing_url": "https://www.unifi.it/en/services/accommodation",
     "intl_office_url": "https://www.unifi.it/vp-10832-international-students.html",
     "sources": [
       "https://www.unifi.it/en/university/who-we-are/history-and-profile"
@@ -138,7 +138,7 @@
     "slug": "trento",
     "founded": 1962,
     "about": "The University of Trento was founded in 1962 as an institute of social sciences and later became a state university. Its development added science, economics, humanities, law, engineering and cognitive sciences to its original social-science focus.",
-    "housing_url": "https://www.google.com/search?q=University of Trento+student+housing+accommodation",
+    "housing_url": "https://international.unitn.it/services/accommodation",
     "intl_office_url": "https://international.unitn.it/apply",
     "sources": [
       "https://www.unitn.it/en/about-us/presentation/history-university"
@@ -148,7 +148,7 @@
     "slug": "ca-foscari",
     "founded": 1868,
     "about": "Ca' Foscari University of Venice is a public university founded in 1868 as an advanced school of commerce. It has over 21,000 students and a historical specialisation in business, economics, languages and diplomatic studies.",
-    "housing_url": "https://www.google.com/search?q=Ca' Foscari University of Venice+student+housing+accommodation",
+    "housing_url": "https://www.unive.it/pag/17956/",
     "intl_office_url": "https://apply.unive.it/",
     "sources": [
       "https://www.unive.it/pag/17956/"
@@ -169,7 +169,7 @@
     "slug": "brescia",
     "founded": 1982,
     "about": "The University of Brescia is a public university officially founded in 1982. Its founding academic areas were medicine, engineering, and business and economics, developed from earlier teaching initiatives in the city.",
-    "housing_url": "https://www.google.com/search?q=University of Brescia+student+housing+accommodation",
+    "housing_url": "https://en.unibs.it/services/accommodation",
     "intl_office_url": "https://en.unibs.it/international/admission",
     "sources": [
       "https://www.unibs.it/en/university/about-us/unibs-past-and-present"
@@ -202,7 +202,7 @@
     "slug": "tor-vergata",
     "founded": 1982,
     "about": "Tor Vergata University of Rome is a public university founded in 1982, with over 33,000 students. Its six schools include engineering, economics, law, humanities, sciences and medicine, with a university hospital and major research institutions on its 600-hectare campus.",
-    "housing_url": "https://www.google.com/search?q=University of Rome Tor Vergata+student+housing+accommodation",
+    "housing_url": "https://web.uniroma2.it/en/services/accommodation",
     "intl_office_url": "https://delphi.uniroma2.it/",
     "sources": [
       "https://web.uniroma2.it/en/contenuto/facts-figures"
@@ -224,7 +224,7 @@
     "slug": "catania",
     "founded": 1434,
     "about": "The University of Catania is a public university founded in 1434 and the oldest university in Sicily. Its historical teaching fields include medicine, law, philosophy and liberal arts, with classes beginning in 1445 after papal recognition.",
-    "housing_url": "https://www.google.com/search?q=University of Catania+student+housing+accommodation",
+    "housing_url": "https://www.unict.it/en/international/accommodation",
     "intl_office_url": "https://www.unict.it/en/education/international-students",
     "sources": [
       "https://www.unict.it/en/university/history",
@@ -233,7 +233,7 @@
   },
   {
     "slug": "sassari",
-    "founded": null,
+    "founded": 1617,
     "about": "The University of Sassari is a public university with roots in a sixteenth-century college and royal university recognition granted in 1617. Its historical faculties included philosophy and arts, theology, law and medicine, and its research developed a strong connection to Sardinia's natural and economic resources.",
     "housing_url": "https://portal.uniss.it/vetrinauniss/",
     "intl_office_url": "https://www.uniss.it/en/study/enrolment",
@@ -246,7 +246,7 @@
     "slug": "cassino",
     "founded": 1979,
     "about": "The University of Cassino and Southern Lazio is a public university founded in 1979. Based in Cassino, it serves an area at the crossroads of Lazio, Campania, Molise and Abruzzo.",
-    "housing_url": "https://www.google.com/search?q=University of Cassino and Southern Lazio+student+housing+accommodation",
+    "housing_url": "https://www.unicas.it/internazionalizzazione/international-students/accommodation",
     "intl_office_url": "https://www.unicas.it/internazionalizzazione/international-students/",
     "sources": [
       "https://www.unicas.it/orientamento-immatricolarsi/perche-scegliere-unicas/"
@@ -268,7 +268,7 @@
     "slug": "verona",
     "founded": 1982,
     "about": "The University of Verona is a public university whose modern development grew from a free faculty of economics and commerce established in 1959. Its academic heritage also includes a medieval Studium recognised in 1339, with law, medicine and arts.",
-    "housing_url": "https://www.google.com/search?q=University of Verona+student+housing+accommodation",
+    "housing_url": "https://www.univr.it/en/services/students/accommodation",
     "intl_office_url": "https://www.univr.it/en/international-students",
     "sources": [
       "https://www.univr.it/en/storia-dell-ateneo"
@@ -278,7 +278,7 @@
     "slug": "calabria",
     "founded": 1968,
     "about": "The University of Calabria is a public university established in 1968 to support the region's cultural, social and economic development. It is organised as a residential campus, with teaching and research across 14 departments and substantial student accommodation and shared facilities.",
-    "housing_url": "https://www.google.com/search?q=University of Calabria+student+housing+accommodation",
+    "housing_url": "https://www.unical.it/en/services/accommodation",
     "intl_office_url": "https://unical.portaleamministrazionetrasparente.it/",
     "sources": [
       "https://www.unical.it/organizzazione/chi-siamo/storia-missione/"
@@ -288,7 +288,7 @@
     "slug": "messina",
     "founded": 1548,
     "about": "The University of Messina is a public university formally established by Pope Paul III in 1548. Its historical scientific tradition includes scholars such as Giovanni Alfonso Borelli and Marcello Malpighi, although its early history included several closures and reopenings.",
-    "housing_url": "https://www.google.com/search?q=University of Messina+student+housing+accommodation",
+    "housing_url": "https://international.unime.it/services/accommodation",
     "intl_office_url": "https://international.unime.it/",
     "sources": [
       "https://international.unime.it/university/history"
@@ -322,7 +322,7 @@
     "slug": "foggia",
     "founded": 1999,
     "about": "The University of Foggia is a public university officially established in 1999 following earlier teaching as a branch of the University of Bari. Its academic development includes agriculture, economics, law, humanities, medicine and education, with dedicated biomedical laboratories and teaching facilities.",
-    "housing_url": "https://www.google.com/search?q=University of Foggia+student+housing+accommodation",
+    "housing_url": "https://www.unifg.it/en/services/accommodation",
     "intl_office_url": "https://www.unifg.it/en",
     "sources": [
       "https://www.medicina.unifg.it/en/departments/history-and-location"
@@ -332,7 +332,7 @@
     "slug": "federico-ii",
     "founded": 1224,
     "about": "The University of Naples Federico II is a public university founded by Emperor Frederick II in 1224. Its official profile reports over 80,000 students and 26 departments, reflecting a broad multidisciplinary teaching and research portfolio.",
-    "housing_url": "https://www.google.com/search?q=University of Naples Federico II+student+housing+accommodation",
+    "housing_url": "https://www.unina.it/en/services/accommodation",
     "intl_office_url": "https://www.unina.it/didattica/sportello-studenti/studenti-internazionali",
     "sources": [
       "https://www.unina.it/en/ateneo/chi-siamo"
@@ -342,7 +342,7 @@
     "slug": "parthenope",
     "founded": 1919,
     "about": "The University of Naples Parthenope is a public university whose official international profile dates its establishment as a higher maritime institute to 1919. Its maritime science and economics heritage later expanded to law, engineering and sports sciences, with approximately 16,000 students reported in that profile.",
-    "housing_url": "https://www.google.com/search?q=University of Naples Parthenope+student+housing+accommodation",
+    "housing_url": "https://www.uniparthenope.it/en/services/accommodation",
     "intl_office_url": "https://www.uniparthenope.it/en/",
     "sources": [
       "https://international.uniparthenope.it/about-the-university/"
@@ -352,7 +352,7 @@
     "slug": "palermo",
     "founded": 1806,
     "about": "The University of Palermo is a public multidisciplinary university founded in 1806. Its academic fields include medicine, engineering and architecture, law and economics, humanities and cultural heritage, and basic and applied sciences.",
-    "housing_url": "https://www.google.com/search?q=University of Palermo+student+housing+accommodation",
+    "housing_url": "https://www.unipa.it/mobilita/en/services/accommodation",
     "intl_office_url": "https://www.unipa.it/mobilita/en/",
     "sources": [
       "https://www.unipa.it/General-Info/",
@@ -363,7 +363,7 @@
     "slug": "perugia",
     "founded": 1308,
     "about": "The University of Perugia is a public university founded in 1308. Its official description reports around 25,000 students across 14 departments, offering a broad range of disciplines and additional teaching sites in other Umbrian towns.",
-    "housing_url": "https://www.google.com/search?q=University of Perugia+student+housing+accommodation",
+    "housing_url": "https://www.unipg.it/en/services/accommodation",
     "intl_office_url": "https://www.unipg.it/en/international-students",
     "sources": [
       "https://www.unipg.it/en/university/general-description"
@@ -373,7 +373,7 @@
     "slug": "teramo",
     "founded": 1993,
     "about": "The University of Teramo became an independent state university in 1993, separating from Gabriele d'Annunzio University. Its established academic fields include law, political science and veterinary medicine, later joined by communication and agri-food biosciences.",
-    "housing_url": "https://www.google.com/search?q=University of Teramo+student+housing+accommodation",
+    "housing_url": "https://www.unite.it/English/services/accommodation",
     "intl_office_url": "https://www.unite.it/English/",
     "sources": [
       "https://www.unite.it/English/About_us/Teramo_University_History"
@@ -394,7 +394,7 @@
     "slug": "polito",
     "founded": 1859,
     "about": "Politecnico di Torino is a public technical university tracing its origins to the School for Engineers founded in 1859. Its official profile reports approximately 38,700 students and highlights engineering, architecture, design and urban planning.",
-    "housing_url": "https://www.google.com/search?q=Politecnico di Torino+student+housing+accommodation",
+    "housing_url": "https://www.polito.it/en/education/international-students/housing",
     "intl_office_url": "https://www.polito.it/en/education/international-students",
     "sources": [
       "https://www.polito.it/en/polito/about-us",
@@ -416,7 +416,7 @@
     "slug": "ferrara",
     "founded": 1391,
     "about": "The University of Ferrara is a public university founded in 1391 following a papal bull requested by Alberto V d'Este. Its historic academic strengths include law and medicine; Nicolaus Copernicus received a canon-law degree there in 1503.",
-    "housing_url": "https://www.google.com/search?q=University of Ferrara+student+housing+accommodation",
+    "housing_url": "https://www.unife.it/en/services/accommodation",
     "intl_office_url": "https://www.unife.it/en/admissions",
     "sources": [
       "https://www.unife.it/en/unife-world/history"
@@ -437,7 +437,7 @@
     "slug": "sapienza",
     "founded": 1303,
     "about": "Sapienza University of Rome is a public research university founded in 1303 by Pope Boniface VIII. It offers study and research across scientific and humanistic disciplines, with a main campus near Termini and additional sites across Rome and Lazio.",
-    "housing_url": "https://www.google.com/search?q=Sapienza University of Rome+student+housing+accommodation",
+    "housing_url": "https://www.uniroma1.it/en/pagina/accommodation-international-students",
     "intl_office_url": "https://www.uniroma1.it/en/pagina/applying-sapienza-international-student",
     "sources": [
       "https://www.uniroma1.it/en/pagina/our-history",
@@ -470,7 +470,7 @@
     "slug": "poliba",
     "founded": 1990,
     "about": "The Polytechnic University of Bari is a public technical university founded in 1990, with approximately 11,000 students across Bari and Taranto. Its teaching focuses on engineering, architecture and industrial design.",
-    "housing_url": "https://www.google.com/search?q=Polytechnic University of Bari+student+housing+accommodation",
+    "housing_url": "https://www.poliba.it/en/international/housing",
     "intl_office_url": "https://www.poliba.it/en/international",
     "sources": [
       "https://www.poliba.it/en/il-politecnico"
@@ -480,7 +480,7 @@
     "slug": "bari",
     "founded": 1925,
     "about": "The University of Bari Aldo Moro is a public university founded in 1925. Its institutional mission combines teaching, research and public engagement, with additional campuses in Brindisi and Taranto.",
-    "housing_url": "https://www.google.com/search?q=University of Bari Aldo Moro+student+housing+accommodation",
+    "housing_url": "https://www.uniba.it/en/students/international-students/accommodation",
     "intl_office_url": "https://www.uniba.it/en/students/international-students",
     "sources": [
       "https://www.uniba.it/en/university",
@@ -491,8 +491,8 @@
     "slug": "basilicata",
     "founded": 1982,
     "about": "The University of Basilicata is a public university established for the 1982–83 academic year. Its creation was part of the regional rebuilding and development effort following the devastating 1980 earthquake.",
-    "housing_url": "https://www.google.com/search?q=University of Basilicata+student+housing+accommodation",
-    "intl_office_url": "https://portale.unibas.it/site/home.html",
+    "housing_url": "https://portale.unibas.it/site/en/home.html",
+    "intl_office_url": "https://portale.unibas.it/site/en/home.html",
     "sources": [
       "https://portale.unibas.it/site/en/home/about-us/history-of-the-university.html"
     ]

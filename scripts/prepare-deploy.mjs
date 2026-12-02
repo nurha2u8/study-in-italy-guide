@@ -15,7 +15,8 @@ if (fs.existsSync(serverWranglerPath)) {
   content.compatibility_date = nowUtc;
   content.name = 'study-in-italy-guide';
   content.triggers = {
-    crons: ['*/30 * * * *']
+    // */30: CEnT-S seat sync. 0 */6: university deadlines sync into D1.
+    crons: ['*/30 * * * *', '0 */6 * * *']
   };
   content.d1_databases = [
     {

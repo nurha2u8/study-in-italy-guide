@@ -1,6 +1,6 @@
 /**
  * Subject Intelligence & Educational Guidance Knowledge Base
- * 
+ *
  * Authoritative educational intelligence for all English-taught programmes across
  * Italian public universities, officially aligned with:
  * - Italian Ministry of Universities and Research (MUR) Degree Classifications (Laurea L & Laurea Magistrale LM)

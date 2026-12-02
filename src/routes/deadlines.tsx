@@ -43,7 +43,13 @@ export const Route = createFileRoute("/deadlines")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(callsQuery),
+  loader: async ({ context }) => {
+    // Prefetch both so the server-rendered page carries the "Last updated" line.
+    await Promise.all([
+      context.queryClient.ensureQueryData(callsQuery),
+      context.queryClient.ensureQueryData(callsSyncMetaQuery),
+    ]);
+  },
   component: Page,
 });
 
@@ -357,13 +363,28 @@ export function Page() {
               Auto-synced
             </span>
             <span>
-              {syncMeta?.count ?? allCalls.length} calls ·{" "}
-              {syncMeta?.source === "live" ? "live source" : "last-good snapshot"}
-              {syncMeta?.fetchedAt
-                ? ` · checked ${new Date(syncMeta.fetchedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
-                : ""}
+              {syncMeta?.count ?? allCalls.length} calls
+              {syncMeta?.universities ? ` · ${syncMeta.universities} universities` : ""}
+              {syncMeta?.source === "live" ? " · synced from source" : " · last-good snapshot"}
             </span>
-            <span className="text-muted-foreground/70">· refreshes every 5 minutes</span>
+            {syncMeta?.fetchedAt && (
+              <span className="font-bold text-foreground">
+                Last updated{" "}
+                {new Date(syncMeta.fetchedAt).toLocaleString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "Asia/Dhaka",
+                })}{" "}
+                (Dhaka)
+              </span>
+            )}
+            {syncMeta?.lastAttemptStatus === "error" && (
+              <span className="text-amber-700">· latest sync failed, showing the last good data</span>
+            )}
+            <span className="text-muted-foreground/70">· re-synced every 6 hours</span>
           </p>
         </div>
 
@@ -555,6 +576,30 @@ export function Page() {
 
       {/* Filter and Search Controls */}
       <div className="rounded-3xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
+        {/* Quick filter pills: these set the same states as the dropdowns below */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick filters">
+          {[
+            { label: "All calls", active: statusFilter === "all" && certFilter === "all" && feeFilter === "all", onClick: () => { setStatusFilter("all"); setCertFilter("all"); setFeeFilter("all"); } },
+            { label: "Open Now", active: statusFilter === "open", onClick: () => setStatusFilter(statusFilter === "open" ? "all" : "open") },
+            { label: "Upcoming", active: statusFilter === "upcoming", onClick: () => setStatusFilter(statusFilter === "upcoming" ? "all" : "upcoming") },
+            { label: "MOI Accepted", active: certFilter === "moi", onClick: () => setCertFilter(certFilter === "moi" ? "all" : "moi") },
+            { label: "Free Application", active: feeFilter === "free", onClick: () => setFeeFilter(feeFilter === "free" ? "all" : "free") },
+          ].map((pill) => (
+            <button
+              key={pill.label}
+              type="button"
+              aria-pressed={pill.active}
+              onClick={pill.onClick}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all ${
+                pill.active
+                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                  : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-3 md:grid-cols-12">
           {/* Search Box */}
           <div className="relative md:col-span-4">

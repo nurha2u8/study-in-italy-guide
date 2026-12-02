@@ -71,7 +71,7 @@ export function HeroCtas({
         {[
           "Verified University Intakes",
           "CIMEA & DOV Assistance",
-          "100% DSU Scholarships",
+          "up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility)",
           "Mandatory IELTS 6.0 Visa Guidance",
           "Landing & Permesso Support",
         ].map((t) => (
@@ -124,7 +124,7 @@ const TOOLS = [
   {
     t: "Cost & Budget Calculator",
     icon: Coins,
-    d: "Calculate city living expenses, university fees, pre-departure visa costs in Bangladesh, and 100% DSU scholarship financial offsets.",
+    d: "Calculate city living expenses, university fees, pre-departure visa costs in Bangladesh, and up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility).",
     to: "/cost-calculator",
   },
   {
@@ -172,7 +172,7 @@ const STEPS = [
   ],
   [
     "Embassy Visa File Preparation",
-    "Complete consular visa file assembly: sponsor bank solvency (~€6,000), mandatory IELTS 6.0, medical insurance, and VFS Dhaka submission.",
+    "Complete consular visa file assembly: Italian Ministry proof of funds (€10,179.85/year plus return travel; no blocked account; relatives up to 4th degree allowed), mandatory IELTS 6.0, medical insurance, and VFS Dhaka submission before 31 October 2027.",
   ],
   [
     "Post-Arrival Settlement in Italy",
@@ -203,7 +203,7 @@ const FAQ = [
   ],
   [
     "What is the total financial budget required to study in Italy?",
-    "Italian public universities charge income-based nominal fees (or only €156/year regional tax under the DSU scholarship). Regional DSU scholarships provide full tuition waivers, up to €7,500–€8,500/year in direct cash grants, and free daily canteen meals. For the visa application at the Embassy in Dhaka, you must show personal/sponsor financial proof of subsistence of approximately €6,000 (~8–10 Lakh BDT) kept securely in your own bank account.",
+    "Italian public universities charge income-based nominal fees (or only €156/year regional tax under the DSU scholarship). Regional DSU scholarships provide up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility) up to €7,500–€8,500/year, plus free daily canteen meals. For the AY 2027/28 visa application at the Embassy in Dhaka (deadline: 31 October 2027), you must show personal/sponsor financial proof of subsistence meeting the Italian Ministry threshold of €10,179.85/year (plus return travel; no blocked account required; relatives up to 4th degree allowed) kept securely in your or your sponsor's bank account.",
   ],
 ] as const;
 

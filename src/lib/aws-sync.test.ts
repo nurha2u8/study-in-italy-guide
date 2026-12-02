@@ -24,7 +24,7 @@ describe("parseAwsUniversityCalls", () => {
     expect(ca.close_date).toBe("2026-01-14");
     expect(ca.open_date_str).toBe("17-Dec-2025");
     expect(ca.deadline_str).toBe("14-Jan-2026");
-    expect(ca.fee).toBe("30");
+    expect(ca.fee).toBe("€30");
     expect(ca.certificate).toBe("IELTS B2");
     expect(ca.portal_url).toBe("https://apply.unive.it/");
     expect(ca.tutorial_url).toBeNull();
@@ -39,8 +39,8 @@ describe("parseAwsUniversityCalls", () => {
   it("handles missing deadlines, free fees and tutorial links", () => {
     const udine = calls.find((c) => c.university_name?.includes("Udine"))!;
     expect(udine.close_date).toBeNull();
-    expect(udine.deadline_str).toBe("—");
-    expect(udine.fee).toBe("00");
+    expect(udine.deadline_str).toBeNull();
+    expect(udine.fee).toBe("Free");
     expect(udine.tutorial_url).toBeNull();
 
     const padua = calls.find((c) => c.university_name?.includes("Padua"))!;

@@ -1,154 +1,206 @@
 import { getLiveCallData } from "./aws-sync";
-import { callStatus, daysLeft, type CallRow } from "./deadlines";
+import { dhakaNow, daysLeft, deadlineStatus, type CallRow, type DeadlineStatus } from "./deadlines";
+import { readDeadlinesSnapshot, rowToCallRow, type DeadlineRow, type DeadlinesD1 } from "./deadlines-store";
+import { DEADLINE_SOURCE_URL, syncDeadlinesFromSource } from "./deadlines-sync";
+import { getRuntimeDb, setRuntimeDb } from "./d1-runtime";
+import { getServerEnv } from "./server-env";
+import { parseSessionCookie, verifySessionToken } from "./portal-api";
 
-export interface DeadlinesApiResponse {
-  success: boolean;
-  source: string;
-  last_synced_at: string;
-  total_calls: number;
-  open_count: number;
-  upcoming_count: number;
-  closed_count: number;
-  total_universities: number;
-  open_universities: number;
-  upcoming_universities: number;
-  closed_universities: number;
-  calls: Array<{
-    num?: number | undefined;
-    university_name: string;
-    university_slug: string;
-    call_name: string;
-    level: string;
-    open_date: string | null;
-    close_date: string | null;
-    open_date_str: string | null;
-    deadline_str: string | null;
-    fee: string | null;
-    certificate: string | null;
-    portal_url: string | null;
-    tutorial_url?: string | null | undefined;
-    status: string;
-    days_left: number | null;
-  }>;
+const CORS = { "Access-Control-Allow-Origin": "*" };
+
+export interface DeadlineApiItem {
+  id: string;
+  university_slug: string;
+  university_name: string;
+  call_label: string;
+  call_name: string;
+  level: string;
+  degree_level: string;
+  open_date: string | null;
+  close_date: string | null;
+  raw_date_text: string;
+  open_date_str: string | null;
+  deadline_str: string | null;
+  fee: string | null;
+  application_fee: string | null;
+  english_requirement: string | null;
+  certificate: string | null;
+  moi_accepted: boolean;
+  status: DeadlineStatus;
+  days_left: number | null;
+  portal_url: string | null;
+  source_url: string;
 }
 
-export async function handleDeadlinesApiRequest(
-  request: Request,
-  _env?: unknown,
-  ctx?: any
-): Promise<Response> {
-  const url = new URL(request.url);
+function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS, ...headers },
+  });
+}
 
-  // 1. Handle CORS preflight
+function toItem(call: CallRow & { status?: DeadlineStatus | string | null }, now: Date): DeadlineApiItem {
+  const status = deadlineStatus(call.open_date, call.close_date, now);
+  return {
+    id: call.id,
+    university_slug: call.university_slug,
+    university_name: call.university_name ?? call.university_slug,
+    call_label: call.call_name.toLowerCase(),
+    call_name: call.call_name,
+    level: call.level,
+    degree_level: call.level,
+    open_date: call.open_date,
+    close_date: call.close_date,
+    raw_date_text: [call.open_date_str, call.deadline_str].filter(Boolean).join(" → ") || "TBA",
+    open_date_str: call.open_date_str ?? null,
+    deadline_str: call.deadline_str ?? null,
+    fee: call.fee,
+    application_fee: call.fee,
+    english_requirement: call.certificate ?? null,
+    certificate: call.certificate ?? null,
+    moi_accepted: /\bMOI\b/i.test(call.certificate ?? ""),
+    status,
+    days_left: daysLeft(call.close_date, now),
+    portal_url: call.portal_url ?? null,
+    source_url: call.source_url ?? DEADLINE_SOURCE_URL,
+  };
+}
+
+function rowsToItems(rows: DeadlineRow[], now: Date): DeadlineApiItem[] {
+  return rows.map((row) => toItem(rowToCallRow(row, now), now));
+}
+
+/** Used only while D1 has no synced rows yet: the legacy live read. */
+async function legacyItems(now: Date): Promise<{ items: DeadlineApiItem[]; source: string; fetchedAt: string }> {
+  const live = await getLiveCallData(false);
+  return {
+    items: live.calls.map((call) => toItem(call, now)),
+    source: live.source === "live" ? "Official Intake Registry (live read, not yet synced to D1)" : "Official Intake Registry (bundled snapshot)",
+    fetchedAt: live.fetchedAt,
+  };
+}
+
+export async function buildDeadlinesPayload(db: DeadlinesD1 | null, now: Date = dhakaNow()) {
+  if (db) {
+    const snapshot = await readDeadlinesSnapshot(db);
+    if (snapshot.rows.length > 0) {
+      const items = rowsToItems(snapshot.rows, now);
+      return payloadFor(items, {
+        source: "Official Intake Registry (synced to D1)",
+        lastSyncedAt: snapshot.lastSuccess?.synced_at ?? null,
+        lastAttempt: snapshot.lastAttempt,
+      });
+    }
+  }
+  const legacy = await legacyItems(now);
+  return payloadFor(legacy.items, {
+    source: legacy.source,
+    lastSyncedAt: legacy.fetchedAt,
+    lastAttempt: null,
+  });
+}
+
+function payloadFor(
+  items: DeadlineApiItem[],
+  meta: { source: string; lastSyncedAt: string | null; lastAttempt: { status: string; error_message: string | null; synced_at: string } | null },
+) {
+  const count = (statuses: DeadlineStatus[]) => items.filter((i) => statuses.includes(i.status)).length;
+  const universities = new Set(items.map((i) => i.university_name)).size;
+  const openCallsCount = count(["open", "closing_soon"]);
+  const upcomingCallsCount = count(["upcoming"]);
+  const closedCallsCount = count(["closed"]);
+  const rollingCallsCount = count(["rolling"]);
+  const lastAttemptFailed = meta.lastAttempt?.status === "error";
+
+  return {
+    ok: true,
+    success: true,
+    source: meta.source,
+    lastSyncedAt: meta.lastSyncedAt,
+    last_synced_at: meta.lastSyncedAt,
+    lastSyncStatus: lastAttemptFailed ? "error" : meta.lastAttempt ? "ok" : null,
+    lastSyncError: lastAttemptFailed ? meta.lastAttempt?.error_message ?? null : null,
+    totalUniversities: universities,
+    total_universities: universities,
+    totalCalls: items.length,
+    total_calls: items.length,
+    openCallsCount,
+    open_count: openCallsCount,
+    upcomingCallsCount,
+    upcoming_count: upcomingCallsCount,
+    closedCallsCount,
+    closed_count: closedCallsCount,
+    rollingCallsCount,
+    deadlines: items,
+    calls: items,
+  };
+}
+
+function envValue(env: unknown, key: string): string | undefined {
+  const fromEnv = env && typeof env === "object" ? (env as Record<string, unknown>)[key] : undefined;
+  if (typeof fromEnv === "string" && fromEnv) return fromEnv;
+  return getServerEnv(key) || undefined;
+}
+
+async function constantTimeEqual(a: string, b: string): Promise<boolean> {
+  const [da, db] = await Promise.all([
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(a)),
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(b)),
+  ]);
+  const x = new Uint8Array(da);
+  const y = new Uint8Array(db);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i]! ^ y[i]!;
+  return diff === 0;
+}
+
+/** Admin session, or a shared token from ADMIN_TOKEN / CRON_SECRET. */
+export async function isSyncAuthorized(request: Request, env: unknown): Promise<boolean> {
+  const bearer = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() || request.headers.get("x-sync-token")?.trim() || "";
+  if (bearer) {
+    for (const key of ["ADMIN_TOKEN", "CRON_SECRET"]) {
+      const secret = envValue(env, key);
+      if (secret && (await constantTimeEqual(bearer, secret))) return true;
+    }
+  }
+  const cookie = parseSessionCookie(request);
+  const session = cookie ? await verifySessionToken(cookie) : null;
+  return Boolean(session && session.role !== "student");
+}
+
+export async function handleDeadlinesApiRequest(request: Request, env?: unknown, _ctx?: unknown): Promise<Response> {
+  const path = new URL(request.url).pathname.replace(/\/+$/, "");
+  setRuntimeDb(env);
+
   if (request.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
-      headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
-      },
+      headers: { ...CORS, "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization" },
     });
+  }
+
+  if (path === "/api/deadlines/sync") {
+    if (request.method !== "POST") {
+      return json({ ok: false, error: "Method Not Allowed" }, 405, { Allow: "POST, OPTIONS" });
+    }
+    if (!(await isSyncAuthorized(request, env))) {
+      return json({ ok: false, error: "Unauthorized" }, 401, { "Cache-Control": "no-store" });
+    }
+    const db = getRuntimeDb();
+    if (!db) return json({ ok: false, error: "Deadline storage unavailable" }, 503, { "Cache-Control": "no-store" });
+
+    const outcome = await syncDeadlinesFromSource(db);
+    const body = outcome.ok
+      ? { ok: true, universities: outcome.universities, calls: outcome.calls, syncedAt: outcome.syncedAt }
+      : { ok: false, reason: outcome.reason, universities: outcome.universities, calls: outcome.calls, syncedAt: outcome.syncedAt, error: outcome.error };
+    const status = outcome.ok ? 200 : outcome.reason === "fetch_failed" ? 502 : 422;
+    return json(body, status, { "Cache-Control": "no-store" });
   }
 
   if (request.method !== "GET" && request.method !== "HEAD") {
-    return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
-      status: 405,
-      headers: {
-        "Content-Type": "application/json",
-        Allow: "GET, HEAD, OPTIONS",
-        "Access-Control-Allow-Origin": "*",
-      },
-    });
+    return json({ error: "Method Not Allowed" }, 405, { Allow: "GET, HEAD, OPTIONS, POST" });
   }
 
-  // 2. Fetch live or cached data
-  const force = url.searchParams.get("force") === "true";
-  const syncResult = await getLiveCallData(force);
-
-  // If data is older than 15 minutes, trigger background sync via ctx.waitUntil
-  const lastFetched = new Date(syncResult.fetchedAt).getTime();
-  const isStale = Date.now() - lastFetched > 15 * 60 * 1000;
-  if (isStale && ctx && typeof ctx.waitUntil === "function") {
-    ctx.waitUntil(getLiveCallData(true));
-  }
-
-  const callsWithComputed = syncResult.calls.map((c) => {
-    const st = callStatus(c);
-    const left = daysLeft(c.close_date);
-    return {
-      num: c.num,
-      university_name: c.university_name || c.university_slug,
-      university_slug: c.university_slug,
-      call_name: c.call_name,
-      level: c.level || "Bachelor & Master",
-      open_date: c.open_date,
-      close_date: c.close_date,
-      open_date_str: c.open_date_str || null,
-      deadline_str: c.deadline_str || null,
-      fee: c.fee || null,
-      certificate: c.certificate || null,
-      portal_url: c.portal_url || null,
-      tutorial_url: c.tutorial_url || null,
-      status:
-        st === "open"
-          ? "Open"
-          : st === "soon"
-            ? "Opening Soon"
-            : st === "upcoming"
-              ? "Upcoming"
-              : st === "closed"
-                ? "Closed"
-                : "TBA",
-      days_left: left,
-    };
-  });
-
-  const openCount = callsWithComputed.filter((c) => c.status === "Open").length;
-  const upcomingCount = callsWithComputed.filter(
-    (c) => c.status === "Upcoming" || c.status === "Opening Soon"
-  ).length;
-  const closedCount = callsWithComputed.filter((c) => c.status === "Closed").length;
-
-  // University-level status aggregation (57 unique universities)
-  const uniMap = new Map<string, typeof callsWithComputed>();
-  for (const c of callsWithComputed) {
-    const u = c.university_name || c.university_slug;
-    if (!uniMap.has(u)) uniMap.set(u, []);
-    uniMap.get(u)!.push(c);
-  }
-  let openUnis = 0;
-  let upUnis = 0;
-  let closedUnis = 0;
-  for (const [, calls] of uniMap.entries()) {
-    const hasOpen = calls.some((c) => c.status === "Open");
-    const hasUpcoming = calls.some((c) => c.status === "Opening Soon" || c.status === "Upcoming");
-    if (hasOpen) openUnis++;
-    else if (hasUpcoming) upUnis++;
-    else closedUnis++;
-  }
-
-  const responsePayload: DeadlinesApiResponse = {
-    success: true,
-    source: "Official Intake Registry",
-    last_synced_at: syncResult.fetchedAt,
-    total_calls: callsWithComputed.length,
-    open_count: openCount,
-    upcoming_count: upcomingCount,
-    closed_count: closedCount,
-    total_universities: uniMap.size,
-    open_universities: openUnis,
-    upcoming_universities: upUnis,
-    closed_universities: closedUnis,
-    calls: callsWithComputed,
-  };
-
-  return new Response(JSON.stringify(responsePayload), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "public, max-age=300, s-maxage=900, stale-while-revalidate=1800",
-    },
-  });
+  const payload = await buildDeadlinesPayload(getRuntimeDb());
+  return json(payload, 200, { "Cache-Control": "public, max-age=60, s-maxage=60" });
 }

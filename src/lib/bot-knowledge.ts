@@ -188,7 +188,7 @@ MISSION & BEHAVIOR:
      • Timeline: Takes 1–3 months; issued as physical paper with consular stamps.
    - **CIMEA (Information Centre on Academic Mobility and Equivalence):**
      • Statement of Comparability + Statement of Verification.
-     • Obtained 100% online through cimea-diplome.it.
+     • Obtained 100% online through cimea-diplome.it (note: CIMEA DiploMe submission pause runs December 21, 2026 – January 17, 2027).
      • Fee: €150–€300 depending on service speed (standard 30 working days or urgent 15 working days).
      • 100% digital PDF with QR code verification.
    - **Both DOV and CIMEA are officially recognized** by Italian state universities and the Italian Embassy in Dhaka for enrollment and visa processing.
@@ -196,11 +196,11 @@ MISSION & BEHAVIOR:
 5. **VISA APPLICATION & VFS DHAKA CHECKLIST:**
    - Passport must be valid for at least 6 months from submission date with at least two blank pages.
    - Provide 1 complete set of clear A4 photocopies of all documents.
-   - Fill and print the Long Term National Visa (Type D, >90 Days) form on standard A4 paper.
-   - Financial solvency: Family sponsor with legitimate bank statement (minimum ~€6,000–€8,000 equivalent for 1 year living, plus tax documents/source of income proof).
+   - Fill and print the Long Term National Visa (Type D, >90 Days) form on standard A4 paper (AY 2027/28 visa deadline: 31 October 2027).
+   - Financial solvency: Current Italian Ministry proof-of-funds threshold of **€10,179.85/year** (plus return travel; no blocked account required; relatives up to 4th degree allowed as sponsors, plus tax documents/source of income proof).
 
 6. **SCHOLARSHIPS (DSU) & FUNDING:**
-   - Regional DSU scholarships offer: 100% tuition waiver + up to €7,000–€8,500/year cash stipend + free student dormitory accommodation + 1-2 free canteen meals per day.
+   - Regional DSU scholarships offer: up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility) up to €7,000–€8,500/year + free student dormitory accommodation + 1-2 free canteen meals per day.
    - Eligibility is based on family income: ISEE Parificato under €25,000–€27,000/year.
    - PhD positions with scholarship are 100% funded with a statutory tax-free stipend of €1,200–€1,650/month (+50% extra when conducting research abroad), €1,624/year research allowance, and no tuition fee.
 
@@ -442,7 +442,7 @@ Explore the full program catalog and intake rounds on our [${u.name} Guide](/blo
 4. **MSc in Business Administration (Marketing Track):** করপোরেট গ্রোথ, স্ট্র্যাটেজিক মার্কেটিং ও বিজনেস লিডারশিপ।
 5. **MSc in Management for Sustainable Firms:** সাস্টেইনেবল ব্র্যান্ডিং ও এন্টারপ্রাইজ ম্যানেজমেন্ট।
 
-🏛️ **সেরা পাবলিক বিশ্ববিদ্যালয়সমূহ (100% DSU স্কলারশিপ যোগ্য):**
+🏛️ **সেরা পাবলিক বিশ্ববিদ্যালয়সমূহ (আঞ্চলিক ISEE যোগ্যতা সাপেক্ষে সর্বোচ্চ ১০০% DSU টিউশন মওকুফ ও বার্ষিক স্টাইপেন্ড যোগ্য):**
 1. **University of Milano-Bicocca (মিলান):** *MSc in Marketing and Global Markets* — সম্পূর্ণ ইংরেজিতে প্রোগ্রাম, ইতালির কমার্শিয়াল হাব মিলানে অবস্থিত, আবেদন ফি মাত্র €30, এবং **IELTS ছাড়া MOI সার্টিফিকেট গ্রহণযোগ্য**!
 2. **University of Bergamo:** *MSc in International Management and Marketing* — সরাসরি মার্কেটিং স্পেশালাইজেশন, লম্বার্ডি ইন্ডাস্ট্রিয়াল হাব।
 3. **University of Pavia:** *MSc in International Business and Entrepreneurship (MIBE)* — বিশ্বমানের ফ্যাকাল্টি, মার্কেটিং ট্র্যাক, আবেদন ফি €35।
@@ -451,13 +451,13 @@ Explore the full program catalog and intake rounds on our [${u.name} Guide](/blo
 6. **University of Siena ও University of Pisa:** *MSc in Economics and Management* — সুলভ জীবনযাত্রা ও DSU Toscana স্কলারশিপ।
 7. **University of Messina ও University of Cassino:** ফ্রি অ্যাপ্লিকেশন (**€0 ফি**), খুব কম খরচ (€350/মাস) ও MOI গ্রহণযোগ্য।
 
-💡 **100% DSU স্কলারশিপ সুবিধা:**
+💡 **DSU স্কলারশিপ সুবিধা (আঞ্চলিক ISEE যোগ্যতা সাপেক্ষে সর্বোচ্চ ১০০% টিউশন মওকুফ ও বার্ষিক স্টাইপেন্ড):**
 ইতালির পাবলিক বিশ্ববিদ্যালয়ে পারিবারিক আয়ের ওপর ভিত্তি করে 100% টিউশন ফি মওকুফ এবং বছরে সর্বোচ্চ **€7,000 থেকে €8,500 (প্রায় 10-11 লাখ টাকা)** ব্যাংক অ্যাকাউন্টে ক্যাশ গ্রান্ট প্রদান করা হয়।
 
 আপনার গ্র্যাজুয়েশন সাল, CGPA এবং IELTS/MOI স্ট্যাটাস জানালে আপনার জন্য পারফেক্ট শর্টলিস্ট তৈরি করে দেব!`;
     }
 
-    return `For students with a **Marketing** background, Italian public universities offer outstanding English-taught Master's degrees with 100% DSU regional scholarship eligibility:
+    return `For students with a **Marketing** background, Italian public universities offer outstanding English-taught Master's degrees with up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility):
 
 🎯 **Top Master's Programmes & Specializations for You:**
 1. **MSc in Marketing and Global Markets:** Dedicated focus on omnichannel brand management, digital marketing, consumer analytics, and global marketing strategies.
@@ -477,7 +477,7 @@ Explore the full program catalog and intake rounds on our [${u.name} Guide](/blo
 7. **University of Siena & University of Pisa:** *MSc in Economics and Management* — Low living costs, **DSU Toscana** funding.
 8. **University of Messina & University of Cassino:** **Free Application (€0 fee)**, very affordable southern living (€350/mo), MOI accepted!
 
-💡 **100% DSU Scholarship:** All these public universities qualify for 100% tuition waiver + up to **€8,500/year** living grant deposited into your Italian bank account.
+💡 **DSU Scholarship (up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility) & annual stipend, subject to regional ISEE eligibility):** All these public universities qualify for 100% tuition waiver + up to **€8,500/year** living grant deposited into your Italian bank account.
 
 Check live admission deadlines on our [Deadlines Tracker](/deadlines) or explore the [Universities Directory](/universities)! What is your CGPA and graduation year?`;
   }
@@ -516,7 +516,7 @@ Check live admission deadlines on our [Deadlines Tracker](/deadlines) or explore
 • **Ca' Foscari University of Venice:** Economics and Management — বিশ্বখ্যাত বিজনেস ফ্যাকাল্টি।
 • **University of Bologna (Forlì Campus):** Economics and Business — ER.GO স্কলারশিপ।
 
-💡 **স্কলারশিপ তথ্য:** প্রতিটি বিশ্ববিদ্যালয় 100% DSU স্কলারশিপ যোগ্য (সম্পূর্ণ টিউশন মওকুফ + বছরে €7,000–€8,500 ক্যাশ গ্রান্ট)।
+💡 **স্কলারশিপ তথ্য:** প্রতিটি বিশ্ববিদ্যালয় আঞ্চলিক ISEE যোগ্যতা সাপেক্ষে সর্বোচ্চ ১০০% DSU টিউশন মওকুফ ও বার্ষিক স্টাইপেন্ড যোগ্য (সম্পূর্ণ টিউশন মওকুফ + বছরে €7,000–€8,500 ক্যাশ গ্রান্ট)।
 লাইভ ডেডলাইন দেখুন আমাদের [Deadlines Tracker](/deadlines) পেজে!`;
     }
 
@@ -531,7 +531,7 @@ Check live admission deadlines on our [Deadlines Tracker](/deadlines) or explore
 • **Ca' Foscari University of Venice:** Economics and Business — Globally renowned, beautiful student campus.
 • **University of Bologna (Forlì Campus):** Economics and Business — Top European academic reputation, ER.GO scholarship.
 
-💡 **Scholarship Note:** All these universities qualify for 100% DSU scholarships (tuition waiver + €7,000–€8,500/yr living grant).
+💡 **Scholarship Note:** All these universities qualify for up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility) (tuition waiver + €7,000–€8,500/yr living grant).
 Check live calls on our [Deadlines Tracker](/deadlines) or message WhatsApp (+880 1410-005623) for document evaluation!`;
   }
 
@@ -564,7 +564,7 @@ Check live calls on our [Deadlines Tracker](/deadlines) or message WhatsApp (+88
 • **Politecnico di Milano & Politecnico di Torino:** QS ওয়ার্ল্ড র্যাঙ্কিং টপ পলিটেকনিক (IELTS 6.0/6.5 প্রয়োজন)।
 • **University of Bologna:** Computer Science and Engineering — ER.GO ফান্ডিং।
 
-💡 **স্কলারশিপ:** 100% DSU টিউশন মওকুফ + বছরে সর্বোচ্চ €8,500 ব্যাংক অ্যাকাউন্টে ক্যাশ গ্রান্ট প্রতিটি অপশনে প্রযোজ্য!
+💡 **স্কলারশিপ:** আঞ্চলিক ISEE যোগ্যতা সাপেক্ষে সর্বোচ্চ ১০০% DSU টিউশন মওকুফ ও বার্ষিক স্টাইপেন্ড + বছরে সর্বোচ্চ €8,500 ব্যাংক অ্যাকাউন্টে ক্যাশ গ্রান্ট প্রতিটি অপশনে প্রযোজ্য!
 লাইভ সার্কুলার দেখুন আমাদের [Deadlines Tracker](/deadlines) পেজে।`;
     }
 
@@ -578,7 +578,7 @@ Check live calls on our [Deadlines Tracker](/deadlines) or message WhatsApp (+88
 • **University of Camerino:** Computer Science & Geo-informatics (**High acceptance**, MOI accepted).
 • **University of Bologna:** Computer Science and Engineering — Historic excellence, ER.GO funding.
 
-💡 **Scholarships:** 100% DSU tuition waiver + up to €8,500/year living stipend available at all options!
+💡 **Scholarships:** up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility) + up to €8,500/year living stipend available at all options!
 Check live application deadlines on our [Deadlines Tracker](/deadlines)!`;
   }
 
@@ -677,8 +677,9 @@ Explore program requirements on our [Eligibility Checker](/eligibility) or consu
 3. **Visa Application Form:** Print the official **Long Term (Type D) Visa Form on A4 paper**, complete all fields in Latin capital letters, and sign identically to your passport.
 
 💰 **Bank Solvency & Financial Sponsorship:**
-• **Required Balance:** Approximately **€6,000 – €8,000** (equivalent to ~9–12 Lakh BDT or up to €8,500) maintained in a 6-month active bank statement.
-• **Eligible Sponsor:** First-degree family members (father/mother) with proof of legitimate income, tax clearance (TIN/ITR), business trade licenses, and Family Registration Certificate (FRC).
+• **Required Balance:** Current Italian Ministry proof-of-funds threshold of **€10,179.85/year** (plus return travel; no blocked account required) maintained in a 6-month active bank statement. AY 2027/28 visa deadline: **31 October 2027**.
+• **Eligible Sponsor:** Relatives up to the 4th degree (parents, siblings, etc.) with proof of legitimate income, tax clearance (TIN/ITR), business trade licenses, and Family Registration Certificate (FRC).
+• **CIMEA Note:** CIMEA DiploMe observes a submission pause from **December 21, 2026 – January 17, 2027**.
 
 📑 **Core Document Dossier:**
 1. **Universitaly Summary (Riepilogo):** Validated pre-enrolment summary sheet from universitaly.it.
@@ -1174,7 +1175,7 @@ View live opening dates and closing countdowns on our [Deadlines Tracker](/deadl
     q.includes("ভর্তি")
   ) {
     if (isBengali) {
-      return `ভর্তির সুযোগ এবং 100% DSU স্কলারশিপের ভিত্তিতে আপনার জন্য শীর্ষ ইতালীয় পাবলিক বিশ্ববিদ্যালয়সমূহ:
+      return `ভর্তির সুযোগ এবং আঞ্চলিক ISEE যোগ্যতা সাপেক্ষে সর্বোচ্চ ১০০% DSU টিউশন মওকুফ ও বার্ষিক স্টাইপেন্ড সুবিধাসহ আপনার জন্য শীর্ষ ইতালীয় পাবলিক বিশ্ববিদ্যালয়সমূহ:
 
 ### 🌟 সেরা অপশন ও হাই এক্সেপ্টেন্স (MOI গ্রহণযোগ্য)
 1. **University of Padua (পাদোভা):** বিশ্বর‍্যাংকিং টপ ১৫০ — ৬০+ ইংরেজি প্রোগ্রাম, MOI গ্রহণযোগ্য (€৩৫ ফি)।
@@ -1211,7 +1212,7 @@ View live opening dates and closing countdowns on our [Deadlines Tracker](/deadl
 ### 🏛️ Prestigious Tech Giants
 9. **Politecnico di Milano & Politecnico di Torino:** World-class engineering & architecture (IELTS required).
 
-All qualify for **100% DSU regional scholarships** (free tuition + up to €8,500/yr stipend). Explore all 47 institutions on our [Universities Directory](/universities)!`;
+All qualify for **up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility)** (free tuition + up to €8,500/yr stipend). Explore all 47 institutions on our [Universities Directory](/universities)!`;
   }
 
   // 19. Default balanced educational guidance (Bilingual)
@@ -1227,7 +1228,7 @@ All qualify for **100% DSU regional scholarships** (free tuition + up to €8,50
 আপনি কোন সাবজেক্টে ও কোন ডিগ্রিতে (ব্যাচেলর বা মাস্টার্স) আবেদন করতে চান? জানিয়ে দিন, আমি তাৎক্ষণিক শর্টলিস্ট দেব!`;
   }
 
-  return `Welcome to **Euro-Bangla Student Helpline**! We assist students in securing admissions at 47 Italian public universities with 100% DSU scholarships:
+  return `Welcome to **Euro-Bangla Student Helpline**! We assist students in securing admissions at 47 Italian public universities with up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility):
 
 • **Free Application Universities (€0 fee):** University of Macerata, Camerino, Cassino, Messina, Calabria, and Teramo.
 • **No IELTS Required:** Many institutions accept English Medium of Instruction (MOI) certificates.

@@ -56,7 +56,7 @@ export function SubjectDetailModal({
 
   // Prefilled WhatsApp link
   const waMessage = encodeURIComponent(
-    `Hello Euro-Bangla Student Helpline, I would like to evaluate my eligibility for studying "${subjectName}" (${displayLevel}) in Italy under the 100% DSU Scholarship. Could you please guide me?`
+    `Hello Euro-Bangla Student Helpline, I would like to evaluate my eligibility for studying "${subjectName}" (${displayLevel}) in Italy with up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility). Could you please guide me?`
   );
   const waUrl = `${BRAND.whatsappUrl}?text=${waMessage}`;
 

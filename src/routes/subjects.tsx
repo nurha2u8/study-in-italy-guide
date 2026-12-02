@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
-import { allSubjects, bySlug } from "@/data/universities";
+import { allSubjects, bySlug, universitiesNormalized } from "@/data/universities";
 import { SubjectDetailModal } from "@/components/SubjectDetailModal";
 import { z } from "zod";
 
@@ -16,9 +16,9 @@ export const Route = createFileRoute("/subjects")({
   head: () => ({
     meta: [
       { title: "English-Taught Subjects in Italy – Curriculum, Scope & European Salaries" },
-      { name: "description", content: "Explore 720+ English-taught Bachelor's, Master's, and PhD degree courses across 47 Italian public universities. Full curriculum overview, admission criteria, DSU scholarship eligibility, and European salary benchmarks." },
+      { name: "description", content: "Explore English-taught Bachelor's, Master's, and PhD degree courses across 47 Italian public universities. Full curriculum overview, admission criteria, DSU scholarship eligibility, and European salary benchmarks." },
       { property: "og:title", content: "English-Taught Subjects in Italy – Curriculum, Scope & Salaries" },
-      { property: "og:description", content: "Explore 720+ English-taught Bachelor's, Master's, and PhD courses across 47 Italian public universities with curriculum details, DSU scholarship, and career scope." },
+      { property: "og:description", content: "Explore English-taught Bachelor's, Master's, and PhD courses across 47 Italian public universities with curriculum details, DSU scholarship, and career scope." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -26,16 +26,20 @@ export const Route = createFileRoute("/subjects")({
   component: Page,
 });
 
-const QUICK_TAGS = [
-  "Computer Science",
-  "Economics",
-  "Artificial Intelligence",
-  "Data Science",
-  "Mechanical Engineering",
-  "Management",
-  "Biotechnology",
-  "Medicine",
-  "Architecture",
+// Map quick tags to cluster IDs for direct linking
+const QUICK_TAGS: { label: string; clusterId: string }[] = [
+  { label: "Computer Science", clusterId: "computer-science" },
+  { label: "Economics", clusterId: "economics-finance" },
+  { label: "Artificial Intelligence", clusterId: "ai-robotics" },
+  { label: "Data Science", clusterId: "data-science" },
+  { label: "Mechanical Engineering", clusterId: "mechanical-aerospace" },
+  { label: "Management", clusterId: "business-management" },
+  { label: "Biotechnology", clusterId: "biomedical-biotech" },
+  { label: "Medicine", clusterId: "medicine-pharmacy" },
+  { label: "Architecture", clusterId: "architecture-design" },
+  { label: "Cybersecurity", clusterId: "cybersecurity" },
+  { label: "Civil Engineering", clusterId: "civil-environmental" },
+  { label: "International Relations", clusterId: "international-relations" },
 ];
 
 const PAGE_SIZE = 24;
@@ -125,6 +129,9 @@ function Page() {
     navigate({ to: "/blog/$slug", params: { slug } });
   };
 
+  // Compute unique universities count
+  const uniCount = universitiesNormalized.length;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12">
       {/* Header Banner */}
@@ -137,7 +144,7 @@ function Page() {
           English-Taught Subjects & Career Scope
         </h1>
         <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-          Explore <strong>{all.length.toLocaleString()}</strong> English-taught Bachelor&apos;s, Master&apos;s, and PhD degree courses across all 47 Italian public universities. Click any subject card to inspect full curriculum overviews, entry eligibility invariants, 100% DSU scholarship coverage, and European starting salaries.
+          Explore <strong>{all.length.toLocaleString()}</strong> English-taught Bachelor&apos;s, Master&apos;s, and PhD degree courses across all {uniCount} Italian public universities. Click any subject card to inspect full curriculum overviews, entry eligibility invariants, 100% DSU scholarship coverage, and European starting salaries.
         </p>
       </div>
 
@@ -187,16 +194,16 @@ function Page() {
           <span className="font-semibold text-foreground/80 mr-1">Popular Fields:</span>
           {QUICK_TAGS.map((tag) => (
             <button
-              key={tag}
+              key={tag.clusterId}
               type="button"
-              onClick={() => setQ(tag)}
+              onClick={() => setQ(tag.label)}
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border transition ${
-                q.toLowerCase() === tag.toLowerCase()
+                q.toLowerCase() === tag.label.toLowerCase()
                   ? "bg-primary text-primary-foreground border-primary font-bold"
                   : "bg-muted/70 text-muted-foreground hover:text-foreground border-border/60 hover:bg-muted"
               }`}
             >
-              {tag}
+              {tag.label}
             </button>
           ))}
           {q && (

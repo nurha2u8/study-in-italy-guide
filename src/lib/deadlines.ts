@@ -118,3 +118,41 @@ export function parseFee(fee: unknown): { isFree: boolean; numFee: number; label
   const label = isFree ? "Free Application (€0)" : (/\d/.test(s) ? `€${s.replace(/[^\d]/g, "")}` : s);
   return { isFree, numFee, label };
 }
+
+/** Lifecycle of a call from its dates alone. Source-side status text is never used. */
+export type DeadlineStatus = "open" | "closing_soon" | "upcoming" | "closed" | "rolling";
+
+/** A call whose application window closes within this many days is "closing soon". */
+export const CLOSING_SOON_DAYS = 14;
+
+/**
+ * Status from the open and close dates, evaluated against `now`.
+ * - opens in the future -> upcoming
+ * - no fixed close date (TBA or rolling) -> rolling
+ * - close date already passed -> closed
+ * - closes within CLOSING_SOON_DAYS -> closing_soon
+ * - otherwise -> open
+ */
+export function deadlineStatus(
+  openDate: string | null | undefined,
+  closeDate: string | null | undefined,
+  now: Date = dhakaNow(),
+): DeadlineStatus {
+  const t = today(now);
+  const o = openDate ? day(openDate) : null;
+  const d = closeDate ? day(closeDate) : null;
+
+  if (o !== null && o > t) return "upcoming";
+  if (d === null) return "rolling";
+  if (d < t) return "closed";
+  if (d - t <= CLOSING_SOON_DAYS * 86400000) return "closing_soon";
+  return "open";
+}
+
+/**
+ * The Dhaka calendar day as a Date whose UTC fields carry the local date.
+ * Deadlines are compared on the site's own calendar, not the server's UTC day.
+ */
+export function dhakaNow(ms: number = Date.now()): Date {
+  return new Date(ms + 6 * 60 * 60 * 1000);
+}

@@ -8,6 +8,10 @@ import { handleSeatAlertsApiRequest, syncCisiaSeatsAndNotify, type SeatAlertsEnv
 import { handlePortalApiRequest, parseSessionCookie, verifySessionToken } from "./lib/portal-api";
 import { handleAnalyticsApiRequest } from "./lib/analytics-api";
 import { handleReadinessLeadRequest } from "./lib/readiness-api";
+import { getRuntimeDb, setRuntimeDb } from "./lib/d1-runtime";
+import { syncDeadlinesFromSource } from "./lib/deadlines-sync";
+
+const DEADLINES_SYNC_CRON = "0 */6 * * *";
 import { getLiveCallData } from "./lib/aws-sync";
 import { isAllowedRequestOrigin, readLimitedBody, RequestBodyError } from "./lib/request-security";
 import { setRuntimeEnv } from "./lib/server-env";
@@ -104,6 +108,7 @@ export default {
 
     // Populate runtime env bindings from Cloudflare Worker/Pages env
     setRuntimeEnv(resolvedEnv);
+    setRuntimeDb(resolvedEnv);
 
     // 1. Anti-Hacking & Malicious Bot / Vulnerability Scanner Defense
     const userAgent = (request.headers.get("user-agent") || "").toLowerCase();
@@ -219,8 +224,8 @@ export default {
       return applySecurityHeaders(botResponse);
     }
 
-    // Direct High-Speed API Route: /api/deadlines (Live synced from intake registry)
-    if (url.pathname === "/api/deadlines" || url.pathname === "/api/deadlines/") {
+    // Direct High-Speed API Routes: /api/deadlines (D1-synced intake registry) and /api/deadlines/sync (admin or cron token)
+    if (url.pathname === "/api/deadlines" || url.pathname.startsWith("/api/deadlines/")) {
       const deadlinesResponse = await handleDeadlinesApiRequest(request, resolvedEnv, resolvedCtx);
       return applySecurityHeaders(deadlinesResponse);
     }
@@ -296,9 +301,22 @@ export default {
   },
 
   // Cloudflare Cron Trigger: runs every 30 minutes
-  async scheduled(_controller: unknown, env: unknown, ctx: any) {
+  async scheduled(controller: unknown, env: unknown, ctx: any) {
     const resolvedEnv = mergeWorkerEnv(env);
     setRuntimeEnv(resolvedEnv);
+    setRuntimeDb(resolvedEnv);
+
+    if ((controller as { cron?: string })?.cron === DEADLINES_SYNC_CRON) {
+      const db = getRuntimeDb();
+      const sync = db
+        ? syncDeadlinesFromSource(db).then((outcome) => {
+            console.log("[Cron Trigger] Deadlines sync:", outcome.ok ? "ok" : outcome.reason, JSON.stringify({ universities: outcome.universities, calls: outcome.calls }));
+          }).catch((error) => console.error("[Cron Trigger] Deadlines sync crashed:", error instanceof Error ? error.name : "unknown"))
+        : Promise.resolve().then(() => console.error("[Cron Trigger] Deadlines sync skipped: D1 binding missing"));
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(sync);
+      else await sync;
+      return;
+    }
     console.log("[Cron Trigger] Syncing deadlines & checking live CISIA CEnT-S @CASA seats...");
     const job = Promise.allSettled([
       getLiveCallData(true),

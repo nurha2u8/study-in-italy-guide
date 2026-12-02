@@ -105,7 +105,7 @@ describe("Bot API Endpoint Handler", () => {
     const res = generateSmartEducationalFallback("help me to find best university for me");
     expect(res).toContain("University of Padua");
     expect(res).toContain("University of Siena");
-    expect(res).toContain("DSU regional scholarships");
+    expect(res).toContain("up to 100% DSU tuition waiver & annual stipend (subject to regional ISEE eligibility)");
   });
 
   it("immediately returns matching universities for complex student profile in 1 command", () => {
@@ -164,7 +164,7 @@ describe("Bot API Endpoint Handler", () => {
 
   it("answers student visa and bank balance queries with exact figures and IELTS 6 mandate", () => {
     const resEng = generateSmartEducationalFallback("how much bank balance is required for Italy student visa?");
-    expect(resEng).toContain("€6,000 – €8,000");
+    expect(resEng).toContain("€10,179.85/year");
     expect(resEng).toContain("Universitaly Summary");
     expect(resEng).toContain("IELTS 6.0 Mandatory");
 

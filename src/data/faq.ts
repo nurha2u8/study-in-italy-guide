@@ -24,6 +24,11 @@ export const HOME_FAQ: readonly FaqItem[] = [
       "DSU regional scholarships (borse di studio DSU) are run by Italian regions. Eligibility depends on the region and on your ISEE income and wealth declaration. The scholarships page lists the current details.",
   },
   {
+    question: "How much financial solvency and what visa/CIMEA deadlines apply for AY 2027/28?",
+    answer:
+      "The current Italian Ministry proof-of-funds threshold is €10,179.85/year (plus return travel; no blocked account required; relatives up to 4th degree allowed). For AY 2027/28, the visa deadline is 31 October 2027, and CIMEA DiploMe observes a submission pause from December 21, 2026 – January 17, 2027.",
+  },
+  {
     question: "How can I get a free profile evaluation?",
     answer:
       "Use the readiness check on the eligibility page, then tap Get Free Profile Evaluation on WhatsApp to reach a Euro-Bangla counsellor on +880 1410-005623.",

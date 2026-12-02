@@ -326,7 +326,7 @@ function CostCalculator() {
 
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Estimate your complete financial budget across all <strong>47 Italian public universities</strong>: verified tuition fees,
-              living expenses, initial landing costs, pre-departure visa expenses in Bangladesh, and <strong>100% DSU regional scholarship offsets</strong>.
+              living expenses, initial landing costs, pre-departure visa expenses in Bangladesh, and <strong>up to 100% DSU tuition waiver &amp; annual stipend (subject to regional ISEE eligibility)</strong>.
             </p>
 
             {/* Quick Feature Metric Badges */}
@@ -877,8 +877,8 @@ function CostCalculator() {
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
                   <p className="font-bold">⚠️ Embassy Bank Solvency Invariant:</p>
                   <p className="mt-1 leading-relaxed">
-                    The Italian Embassy in Dhaka requires proof of personal financial means showing approximately <strong>€6,000 (approx. 8–10 Lakh BDT)</strong> in
-                    a personal or sponsor bank account with 6-month history. This is <em>not</em> an expense paid to anyone; it remains your personal money.
+                    The Italian Embassy in Dhaka follows the current Italian Ministry proof-of-funds threshold of <strong>€10,179.85/year</strong> (plus return travel; no blocked account required; relatives up to 4th degree allowed) in
+                    a personal or sponsor bank account with 6-month history. For AY 2027/28, the study visa deadline is <strong>31 October 2027</strong>, and CIMEA DiploMe pauses submissions from <strong>December 21, 2026 – January 17, 2027</strong>. This is <em>not</em> an expense paid to anyone; it remains your personal money.
                   </p>
                 </div>
               </div>
