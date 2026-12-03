@@ -15,8 +15,8 @@ if (fs.existsSync(serverWranglerPath)) {
   content.compatibility_date = nowUtc;
   content.name = 'study-in-italy-guide';
   content.triggers = {
-    // */30: CEnT-S seat sync. 0 */6: university deadlines sync into D1.
-    crons: ['*/30 * * * *', '0 */6 * * *']
+    // */15: CEnT-S seat sync. 0 */6: university deadlines sync into D1.
+    crons: ['*/15 * * * *', '0 */6 * * *']
   };
   content.d1_databases = [
     {
@@ -33,7 +33,7 @@ if (fs.existsSync(serverWranglerPath)) {
   ];
 
   fs.writeFileSync(serverWranglerPath, JSON.stringify(content, null, 2) + '\n', 'utf8');
-  console.log(`✓ Configured .output/server/wrangler.json with name: 'study-in-italy-guide', compatibility_date: ${nowUtc}, and crons: ["*/30 * * * *"]`);
+  console.log(`✓ Configured .output/server/wrangler.json with name: 'study-in-italy-guide', compatibility_date: ${nowUtc}, and crons: ["*/15 * * * *", "0 */6 * * *"]`);
 } else {
   console.warn('⚠️ .output/server/wrangler.json not found yet.');
 }

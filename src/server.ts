@@ -230,12 +230,14 @@ export default {
       return applySecurityHeaders(deadlinesResponse);
     }
 
-    // Direct High-Speed API Routes: /api/seat-alerts/register & /api/seat-alerts/hook-check
+    // Direct High-Speed API Routes: /api/seat-alerts/register, /hook-check, & protected /cron
     if (
       url.pathname === "/api/seat-alerts/register" ||
       url.pathname === "/api/seat-alerts/register/" ||
       url.pathname === "/api/seat-alerts/hook-check" ||
-      url.pathname === "/api/seat-alerts/hook-check/"
+      url.pathname === "/api/seat-alerts/hook-check/" ||
+      url.pathname === "/api/seat-alerts/cron" ||
+      url.pathname === "/api/seat-alerts/cron/"
     ) {
       const seatAlertsResponse = await handleSeatAlertsApiRequest(request, resolvedEnv as any, resolvedCtx);
       return applySecurityHeaders(seatAlertsResponse);

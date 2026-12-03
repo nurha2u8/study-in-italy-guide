@@ -22,6 +22,8 @@ export const WP_CRM_BASE_URL = "https://wp.alii.uk";
 export const META_GRAPH_API_VERSION = "v22.0";
 export const DEFAULT_WHATSAPP_TEMPLATE = "hello_world";
 export const DEFAULT_WHATSAPP_TEMPLATE_LANG = "en_US";
+export const FALLBACK_UTILITY_TEMPLATE = "eurobangla_followup";
+export const FALLBACK_UTILITY_TEMPLATE_LANG = "en";
 export const CENTS_CRM_TAG = "cents-seat-alert";
 
 export interface D1PreparedStatementLike {
@@ -47,6 +49,8 @@ export interface SeatAlertsEnv {
   WHATSAPP_CONFIRM_TEMPLATE_LANG?: string;
   WHATSAPP_ALERT_TEMPLATE?: string;
   WHATSAPP_ALERT_TEMPLATE_LANG?: string;
+  CRON_SECRET?: string;
+  ADMIN_TOKEN?: string;
   WACRM_API_URL?: string;
   WACRM_BASE_URL?: string;
   WACRM_API_KEY?: string;
@@ -60,6 +64,8 @@ export interface StoredSeatAlertSubscriber {
   full_name: string | null;
   email: string | null;
   is_active: boolean;
+  preferred_lang?: "bn" | "en";
+  notified_sessions?: string[];
   created_at: number;
   updated_at: number;
 }
@@ -67,6 +73,7 @@ export interface StoredSeatAlertSubscriber {
 interface ResolvedTemplateConfig {
   templateName: string;
   templateLang: string;
+  fallbackUtilityTemplate?: { name: string; lang: string };
 }
 
 interface MetaTemplateSendResult {
@@ -289,13 +296,23 @@ async function resolveConfirmationTemplateConfig(
       const approved = wabaRes.templates.filter((t) => t.status === "APPROVED");
       const preferredPattern =
         purpose === "alert"
-          ? /(cents|seat|alert)/i
+          ? /seat_alerts_alert|(cents|seat).*alert/i
           : /(cents.*confirm|seat.*confirm|seat_alert|cents)/i;
       const customMatch = approved.find(
         (t) => t.name !== DEFAULT_WHATSAPP_TEMPLATE && preferredPattern.test(t.name)
       );
+      const followupApproved = approved.find((t) => t.name === FALLBACK_UTILITY_TEMPLATE);
       if (customMatch) {
-        return { templateName: customMatch.name, templateLang: customMatch.language };
+        return {
+          templateName: customMatch.name,
+          templateLang: customMatch.language,
+          ...(followupApproved && customMatch.name !== followupApproved.name
+            ? { fallbackUtilityTemplate: { name: followupApproved.name, lang: followupApproved.language } }
+            : {}),
+        };
+      }
+      if (followupApproved) {
+        return { templateName: followupApproved.name, templateLang: followupApproved.language };
       }
       const anyApproved = approved.find((t) => t.name !== DEFAULT_WHATSAPP_TEMPLATE && t.category === "UTILITY");
       if (anyApproved) {
@@ -332,15 +349,30 @@ async function logSeatAlertMessage(
   }
 }
 
-async function upsertSubscriberInD1(
-  db: D1DatabaseLike,
-  normalizedPhone: string,
-  digitsOnly: string,
-  fullName: string | null,
-  email: string | null
-): Promise<void> {
-  const now = Date.now();
+function parseNotifiedSessions(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((x) => String(x)).filter(Boolean);
+  }
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map((x) => String(x)).filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
 
+function mergeNotifiedSessions(existingRaw: unknown, newlySentIds: string[]): string[] {
+  const merged = new Set(parseNotifiedSessions(existingRaw));
+  for (const id of newlySentIds) {
+    if (id) merged.add(id);
+  }
+  return Array.from(merged);
+}
+
+async function ensureSeatAlertColumns(db: D1DatabaseLike): Promise<void> {
   await db
     .prepare(
       `CREATE TABLE IF NOT EXISTS seat_alert_subscribers (
@@ -348,22 +380,92 @@ async function upsertSubscriberInD1(
         full_name TEXT,
         email TEXT,
         active INTEGER NOT NULL DEFAULT 1,
-        created_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+        created_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+        notified_sessions TEXT NOT NULL DEFAULT '[]',
+        preferred_lang TEXT NOT NULL DEFAULT 'bn'
       )`
     )
     .run();
 
+  try {
+    const infoStmt = db.prepare("PRAGMA table_info(seat_alert_subscribers)");
+    if (typeof infoStmt.all === "function") {
+      const cols = (await infoStmt.all<{ name?: string }>()).results || [];
+      if (cols.length > 0) {
+        const colNames = new Set(cols.map((c) => String(c.name || "")));
+        if (!colNames.has("notified_sessions")) {
+          await db
+            .prepare("ALTER TABLE seat_alert_subscribers ADD COLUMN notified_sessions TEXT NOT NULL DEFAULT '[]'")
+            .run()
+            .catch((e) => {
+              if (!/duplicate column/i.test(String(e))) throw e;
+            });
+        }
+        if (!colNames.has("preferred_lang")) {
+          await db
+            .prepare("ALTER TABLE seat_alert_subscribers ADD COLUMN preferred_lang TEXT NOT NULL DEFAULT 'bn'")
+            .run()
+            .catch((e) => {
+              if (!/duplicate column/i.test(String(e))) throw e;
+            });
+        }
+      }
+    }
+  } catch {
+    // non-fatal on mock DBs without PRAGMA support
+  }
+}
+
+async function hasRecent24hInboundInD1(
+  db: D1DatabaseLike | undefined,
+  digitsOnly: string,
+  normalizedPhone: string
+): Promise<boolean> {
+  if (!db) return false;
+  try {
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const stmt = db
+      .prepare(
+        `SELECT timestamp FROM messages
+         WHERE (phone = ?1 OR phone = ?2)
+           AND sender = 'student'
+           AND timestamp >= ?3
+         LIMIT 1`
+      )
+      .bind(digitsOnly, normalizedPhone, cutoff);
+    if (typeof stmt.first === "function") {
+      const row = await stmt.first<{ timestamp?: number }>();
+      return typeof row?.timestamp === "number";
+    }
+  } catch {
+    // non-fatal if messages table is unavailable
+  }
+  return false;
+}
+
+async function upsertSubscriberInD1(
+  db: D1DatabaseLike,
+  normalizedPhone: string,
+  digitsOnly: string,
+  fullName: string | null,
+  email: string | null,
+  preferredLang: "bn" | "en" = "bn"
+): Promise<void> {
+  const now = Date.now();
+  await ensureSeatAlertColumns(db);
+
   await db
     .prepare(
-      `INSERT INTO seat_alert_subscribers (phone, full_name, email, active, created_at)
-       VALUES (?1, ?2, ?3, 1, ?4)
+      `INSERT INTO seat_alert_subscribers (phone, full_name, email, active, created_at, notified_sessions, preferred_lang)
+       VALUES (?1, ?2, ?3, 1, ?4, '[]', ?5)
        ON CONFLICT(phone) DO UPDATE SET
          full_name = COALESCE(?2, seat_alert_subscribers.full_name),
          email = COALESCE(?3, seat_alert_subscribers.email),
          active = 1,
-         created_at = ?4`
+         created_at = ?4,
+         preferred_lang = COALESCE(?5, seat_alert_subscribers.preferred_lang)`
     )
-    .bind(normalizedPhone, fullName, email, now)
+    .bind(normalizedPhone, fullName, email, now, preferredLang)
     .run();
 
   if (digitsOnly && digitsOnly !== normalizedPhone) {
@@ -400,8 +502,9 @@ async function unsubscribeInD1(
   digitsOnly: string
 ): Promise<boolean> {
   try {
+    await ensureSeatAlertColumns(db);
     const res = await db
-      .prepare("UPDATE seat_alert_subscribers SET active = 0 WHERE phone = ?1 OR phone = ?2")
+      .prepare("UPDATE seat_alert_subscribers SET active = 0, notified_sessions = '[]' WHERE phone = ?1 OR phone = ?2")
       .bind(normalizedPhone, digitsOnly)
       .run();
     await db
@@ -446,6 +549,62 @@ async function upsertSubscriberInSupabase(
   }
 }
 
+function sanitizeMetaTemplateParam(input: string, maxLen = 160): string {
+  const cleaned = input
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  if (!cleaned) return "CEnT-S seat alert update";
+  return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen - 3).trimEnd()}...` : cleaned;
+}
+
+function buildConfirmTemplateParam(studentName: string, normalizedPhone: string): string {
+  return sanitizeMetaTemplateParam(
+    `CEnT-S seat alerts active for ${studentName} (${normalizedPhone}) on it.alii.uk/cents-seat-tracker`
+  );
+}
+
+function buildSeatAlertTemplateParam(
+  sessions: Array<{ university: string; testDate: string; seats?: number | null }>
+): string {
+  const summary = sessions
+    .slice(0, 2)
+    .map((s) => `${s.university} (${s.testDate}${s.seats != null ? `, ${s.seats} seats` : ""})`)
+    .join("; ");
+  return sanitizeMetaTemplateParam(`CEnT-S @CASA seat OPEN: ${summary} - book on it.alii.uk/cents-seat-tracker`);
+}
+
+function buildSeatAlertSessionText(
+  sessions: Array<{ university: string; testDate: string; seats?: number | null }>,
+  preferredLang: "bn" | "en" = "bn"
+): string {
+  const lines = sessions
+    .slice(0, 4)
+    .map(
+      (s) =>
+        `• ${s.university} — ${s.testDate}${s.seats != null ? ` (${s.seats} seats)` : ""}`
+    )
+    .join("\n");
+
+  if (preferredLang === "en") {
+    return (
+      `🚨 *URGENT CEnT-S (@CASA) SEAT ALERT!*\n\n` +
+      `Open @CASA sessions detected:\n${lines}\n\n` +
+      `🔗 Book immediately on CISIA: ${OFFICIAL_CISIA_CALENDAR_URL}\n` +
+      `📍 Live tracker: https://it.alii.uk/cents-seat-tracker\n\n` +
+      `Reply /stop anytime to unsubscribe.`
+    );
+  }
+
+  return (
+    `🚨 *জরুরি CEnT-S (@CASA) সিট অ্যালার্ট! / SEATS OPEN!*\n\n` +
+    `CISIA CEnT-S (@CASA) পরীক্ষায় নতুন সিট খালি হয়েছে:\n${lines}\n\n` +
+    `🔗 দেরি না করে এখনই CISIA-তে বুক করুন: ${OFFICIAL_CISIA_CALENDAR_URL}\n` +
+    `📍 লাইভ ট্র্যাকার: https://it.alii.uk/cents-seat-tracker\n\n` +
+    `অ্যালার্ট বন্ধ করতে চাইলে যেকোনো সময় */stop* লিখুন।`
+  );
+}
+
 function buildConfirmationText(studentName: string, normalizedPhone: string): string {
   return (
     `✅ Thank you for registering for CEnT-S Seat Alerts!\n\n` +
@@ -460,7 +619,12 @@ async function sendMetaConfirmationWithFallback(
   recipientDigits: string,
   templateName: string,
   templateLang: string,
-  fallbackTextBody: string
+  fallbackTextBody: string,
+  options?: {
+    bodyParamText?: string | undefined;
+    preferSessionTextFirst?: boolean | undefined;
+    fallbackUtilityTemplate?: { name: string; lang: string } | undefined;
+  }
 ): Promise<MetaTemplateSendResult> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -492,38 +656,39 @@ async function sendMetaConfirmationWithFallback(
       };
     };
 
-    const sendTemplateAttempt = (name: string, lang: string) =>
-      postToMeta(
+    const sendTemplateAttempt = (name: string, lang: string) => {
+      const templateObj: Record<string, unknown> = {
+        name,
+        language: { code: lang },
+      };
+      if (name === FALLBACK_UTILITY_TEMPLATE) {
+        templateObj["components"] = [
+          {
+            type: "body",
+            parameters: [
+              {
+                type: "text",
+                text: sanitizeMetaTemplateParam(options?.bodyParamText || fallbackTextBody),
+              },
+            ],
+          },
+        ];
+      }
+      return postToMeta(
         {
           messaging_product: "whatsapp",
           recipient_type: "individual",
           to: recipientDigits,
           type: "template",
-          template: {
-            name,
-            language: { code: lang },
-          },
+          template: templateObj,
         },
         name,
         "template"
       );
+    };
 
-    let attempt = await sendTemplateAttempt(templateName, templateLang);
-
-    // 1. If a custom template fails/is pending, try hello_world template
-    if (!attempt.ok && templateName !== DEFAULT_WHATSAPP_TEMPLATE) {
-      console.error(
-        `[seat-alerts] Meta template '${templateName}' (${templateLang}) failed (${attempt.status}): ${attempt.rawText}`
-      );
-      attempt = await sendTemplateAttempt(DEFAULT_WHATSAPP_TEMPLATE, DEFAULT_WHATSAPP_TEMPLATE_LANG);
-    }
-
-    // 2. Live production numbers cannot send hello_world (#131058); try free-form text for 24h-active users
-    if (!attempt.ok && attempt.errorCode === 131058) {
-      console.warn(
-        `[seat-alerts] Meta rejected hello_world (#131058 on live phone), trying session text fallback for ${recipientDigits}`
-      );
-      const textAttempt = await postToMeta(
+    const sendSessionTextAttempt = () =>
+      postToMeta(
         {
           messaging_product: "whatsapp",
           recipient_type: "individual",
@@ -534,6 +699,63 @@ async function sendMetaConfirmationWithFallback(
         "session_text",
         "text"
       );
+
+    // Inside active 24h window for seat alerts: send rich bilingual text first; fall back to template on #131047.
+    if (options?.preferSessionTextFirst) {
+      const directTextAttempt = await sendSessionTextAttempt();
+      if (directTextAttempt.ok) {
+        console.log(
+          `[seat-alerts] Meta WhatsApp Cloud API delivered 24h session_text to ${recipientDigits}`
+        );
+        return {
+          sent: true,
+          ...((): { messageId?: string } => {
+            try {
+              const p = JSON.parse(directTextAttempt.rawText) as { messages?: Array<{ id?: string }> };
+              return p?.messages?.[0]?.id ? { messageId: p.messages[0].id } : {};
+            } catch {
+              return {};
+            }
+          })(),
+          templateUsed: directTextAttempt.label,
+          sendKind: directTextAttempt.sendKind,
+          httpStatus: directTextAttempt.status,
+          responseBody: directTextAttempt.rawText,
+        };
+      }
+    }
+
+    let attempt = await sendTemplateAttempt(templateName, templateLang);
+
+    // 1. If a primary custom template fails and eurobangla_followup is approved in WABA, try it before hello_world
+    if (
+      !attempt.ok &&
+      options?.fallbackUtilityTemplate &&
+      options.fallbackUtilityTemplate.name !== templateName
+    ) {
+      console.warn(
+        `[seat-alerts] Primary template '${templateName}' failed (${attempt.status}); trying '${options.fallbackUtilityTemplate.name}'`
+      );
+      attempt = await sendTemplateAttempt(
+        options.fallbackUtilityTemplate.name,
+        options.fallbackUtilityTemplate.lang
+      );
+    }
+
+    // 2. If a custom template fails/is pending, try hello_world template
+    if (!attempt.ok && templateName !== DEFAULT_WHATSAPP_TEMPLATE) {
+      console.error(
+        `[seat-alerts] Meta template '${templateName}' (${templateLang}) failed (${attempt.status}): ${attempt.rawText}`
+      );
+      attempt = await sendTemplateAttempt(DEFAULT_WHATSAPP_TEMPLATE, DEFAULT_WHATSAPP_TEMPLATE_LANG);
+    }
+
+    // 3. Live production numbers cannot send hello_world (#131058); try free-form text for 24h-active users
+    if (!attempt.ok && attempt.errorCode === 131058 && !options?.preferSessionTextFirst) {
+      console.warn(
+        `[seat-alerts] Meta rejected hello_world (#131058 on live phone), trying session text fallback for ${recipientDigits}`
+      );
+      const textAttempt = await sendSessionTextAttempt();
       if (textAttempt.ok) {
         attempt = textAttempt;
       } else {
@@ -769,7 +991,8 @@ async function syncToWpAliiCrm(
  */
 async function handleHookCheck(
   env: SeatAlertsEnv | undefined,
-  corsHeaders: Record<string, string>
+  corsHeaders: Record<string, string>,
+  requestUrl?: URL
 ): Promise<Response> {
   const phoneNumberId = readConfigValue(env, "PHONE_NUMBER_ID");
   const wabaId = readConfigValue(env, "WABA_ID");
@@ -885,6 +1108,84 @@ async function handleHookCheck(
     }
   }
 
+  // 5. Read-only CEnT-S @CASA seat availability snapshot (from D1 cache, or live CISIA when ?live=1)
+  let centsSnapshot: {
+    openCount: number | null;
+    totalSessions: number | null;
+    openSessions: Array<{ id?: string; university: string; test_date: string; seats: number | null }>;
+    source: string;
+  } = {
+    openCount: null,
+    totalSessions: null,
+    openSessions: [],
+    source: "none",
+  };
+
+  if (requestUrl?.searchParams.get("live") === "1") {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const r = await fetch(OFFICIAL_CISIA_CALENDAR_URL, {
+        headers: {
+          "User-Agent": "EuroBangla-CEnTS-Tracker/2.0",
+          Accept: "text/html,application/xhtml+xml",
+        },
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timer));
+      if (r.ok) {
+        const html = await r.text();
+        const sessions = parseCisiaAtHomeSessions(html);
+        const open = sessions.filter((s) => s.status === "available");
+        centsSnapshot = {
+          openCount: open.length,
+          totalSessions: sessions.length,
+          openSessions: open.slice(0, 6).map((s) => ({
+            id: s.id,
+            university: s.university,
+            test_date: s.testDate,
+            seats: s.seats ?? null,
+          })),
+          source: "cisia-live",
+        };
+      }
+    } catch {
+      // fall through to D1 cache
+    }
+  }
+
+  if (centsSnapshot.openCount === null && env?.DB) {
+    try {
+      const stmt = env.DB.prepare(
+        "SELECT id, university, test_date, seats, status FROM cents_sessions_cache"
+      );
+      if (typeof stmt.all === "function") {
+        const cached = (await stmt.all<{
+          id: string;
+          university: string;
+          test_date: string;
+          seats: number | null;
+          status: string;
+        }>()).results || [];
+        if (cached.length > 0) {
+          const open = cached.filter((s) => s.status === "available");
+          centsSnapshot = {
+            openCount: open.length,
+            totalSessions: cached.length,
+            openSessions: open.slice(0, 6).map((s) => ({
+              id: s.id,
+              university: s.university,
+              test_date: s.test_date,
+              seats: s.seats ?? null,
+            })),
+            source: "d1-cache",
+          };
+        }
+      }
+    } catch {
+      // ignore if cents_sessions_cache not yet created
+    }
+  }
+
   const metaConnected = Boolean(metaPhoneInfo && wabaTemplatesRes.ok);
 
   return new Response(
@@ -893,6 +1194,7 @@ async function handleHookCheck(
       checkedAt: new Date().toISOString(),
       metaConnected,
       wacrmHookConnected,
+      cents: centsSnapshot,
       env: {
         hasDb: Boolean(env?.DB),
         hasPhoneNumberId: Boolean(phoneNumberId),
@@ -972,6 +1274,8 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
       return { ok: true, totalSessions: 0, newlyAvailableCount: 0, subscribersAlerted: 0, errors: 0 };
     }
 
+    await ensureSeatAlertColumns(env.DB);
+
     await env.DB
       .prepare(
         `CREATE TABLE IF NOT EXISTS cents_sessions_cache (
@@ -992,11 +1296,15 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
     const cachedMap = new Map(cachedRows.map((r) => [r.id, r.status]));
 
     const newlyAvailable = [];
+    const closedSinceLastSync = new Set<string>();
+    const allOpen = sessions.filter((s) => s.status === "available");
     const now = Date.now();
     for (const s of sessions) {
       const prevStatus = cachedMap.get(s.id);
       if (s.status === "available" && prevStatus !== "available") {
         newlyAvailable.push(s);
+      } else if (prevStatus === "available" && s.status !== "available") {
+        closedSinceLastSync.add(s.id);
       }
       await env.DB
         .prepare(
@@ -1013,49 +1321,84 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
         .run();
     }
 
-    if (newlyAvailable.length === 0) {
+    const subStmt = env.DB.prepare(
+      "SELECT phone, full_name, email, notified_sessions, preferred_lang FROM seat_alert_subscribers WHERE active = 1"
+    );
+    const subscribers = typeof subStmt.all === "function"
+      ? (await subStmt.all<{
+          phone: string;
+          full_name: string | null;
+          email: string | null;
+          notified_sessions?: string | null;
+          preferred_lang?: string | null;
+        }>()).results || []
+      : [];
+
+    // Reopen reset: strip any session IDs that closed since last sync so they alert again if they reopen later
+    if (closedSinceLastSync.size > 0 && subscribers.length > 0) {
+      for (const sub of subscribers) {
+        const prevNotified = parseNotifiedSessions(sub.notified_sessions);
+        const remaining = prevNotified.filter((id) => !closedSinceLastSync.has(id));
+        if (remaining.length !== prevNotified.length) {
+          sub.notified_sessions = JSON.stringify(remaining);
+          await env.DB
+            .prepare("UPDATE seat_alert_subscribers SET notified_sessions = ?1 WHERE phone = ?2")
+            .bind(JSON.stringify(remaining), sub.phone)
+            .run()
+            .catch(() => {});
+        }
+      }
+    }
+
+    if (allOpen.length === 0) {
       return { ok: true, totalSessions: sessions.length, newlyAvailableCount: 0, subscribersAlerted: 0, errors: 0 };
     }
 
-    const subStmt = env.DB.prepare(
-      "SELECT phone, full_name, email FROM seat_alert_subscribers WHERE active = 1"
-    );
-    const subscribers = typeof subStmt.all === "function"
-      ? (await subStmt.all<{ phone: string; full_name: string | null; email: string | null }>()).results || []
-      : [];
-
     const waToken = readConfigValue(env, "WHATSAPP_TOKEN");
     const waPhoneId = readConfigValue(env, "PHONE_NUMBER_ID");
-    const { templateName, templateLang } = await resolveConfirmationTemplateConfig(env, "alert");
+    const templateCfg = await resolveConfirmationTemplateConfig(env, "alert");
 
     let subscribersAlerted = 0;
     let errors = 0;
-
-    const summaryText = newlyAvailable
-      .slice(0, 3)
-      .map((s) => `${s.university} (${s.testDate}${s.seats != null ? `, ${s.seats} seats` : ""})`)
-      .join("; ");
-
-    const alertTextBody =
-      `🚨 *URGENT CEnT-S SEAT ALERT!*\n\n` +
-      `Open @CASA sessions: ${summaryText}\n` +
-      `🔗 Book on CISIA: ${OFFICIAL_CISIA_CALENDAR_URL}\n\n` +
-      `Reply /stop anytime to unsubscribe.`;
 
     for (const sub of subscribers) {
       const norm = normalizeSeatAlertPhone(sub.phone);
       if (!norm.ok) continue;
 
+      const notifiedList = parseNotifiedSessions(sub.notified_sessions);
+      const notifiedSet = new Set(notifiedList);
+      const unnotifiedForSub = allOpen.filter((s) => !notifiedSet.has(s.id));
+      if (unnotifiedForSub.length === 0) {
+        continue;
+      }
+
+      const prefLang: "bn" | "en" = sub.preferred_lang === "en" ? "en" : "bn";
+      const summaryText = unnotifiedForSub
+        .slice(0, 3)
+        .map((s) => `${s.university} (${s.testDate}${s.seats != null ? `, ${s.seats} seats` : ""})`)
+        .join("; ");
+
+      const alertTextBody = buildSeatAlertSessionText(unnotifiedForSub, prefLang);
+      const alertParam = buildSeatAlertTemplateParam(unnotifiedForSub);
+      const is24hActive = await hasRecent24hInboundInD1(env.DB, norm.digits, norm.phone);
+
+      let dispatched = false;
       if (waToken && waPhoneId) {
         const sendRes = await sendMetaConfirmationWithFallback(
           waPhoneId,
           waToken,
           norm.digits,
-          templateName,
-          templateLang,
-          alertTextBody
+          templateCfg.templateName,
+          templateCfg.templateLang,
+          alertTextBody,
+          {
+            bodyParamText: alertParam,
+            preferSessionTextFirst: is24hActive,
+            fallbackUtilityTemplate: templateCfg.fallbackUtilityTemplate,
+          }
         );
         if (sendRes.sent) {
+          dispatched = true;
           subscribersAlerted++;
           await logSeatAlertMessage(
             env.DB,
@@ -1083,17 +1426,18 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
           sub.full_name || "Student",
           sub.email,
           true,
-          templateName,
-          templateLang,
+          templateCfg.templateName,
+          templateCfg.templateLang,
           alertTextBody
         );
         if (crmRes.whatsappSent) {
+          dispatched = true;
           subscribersAlerted++;
           await logSeatAlertMessage(
             env.DB,
             norm.digits,
             "ai",
-            `[CRM Seat Alert: ${templateName}] Open @CASA sessions: ${summaryText}`,
+            `[CRM Seat Alert: ${templateCfg.templateName}] Open @CASA sessions: ${summaryText}`,
             "text",
             crmRes.messageId || null
           );
@@ -1108,6 +1452,18 @@ export async function syncCisiaSeatsAndNotify(env?: SeatAlertsEnv): Promise<{
             null
           );
         }
+      }
+
+      if (dispatched) {
+        const updatedNotified = mergeNotifiedSessions(
+          notifiedList,
+          unnotifiedForSub.map((s) => s.id)
+        );
+        await env.DB
+          .prepare("UPDATE seat_alert_subscribers SET notified_sessions = ?1 WHERE phone = ?2")
+          .bind(JSON.stringify(updatedNotified), sub.phone)
+          .run()
+          .catch(() => {});
       }
     }
 
@@ -1154,7 +1510,48 @@ export async function handleSeatAlertsApiRequest(
         }
       );
     }
-    return handleHookCheck(env, corsHeaders);
+    return handleHookCheck(env, corsHeaders, url);
+  }
+
+  // Protected manual cron trigger: GET or POST /api/seat-alerts/cron
+  if (url.pathname === "/api/seat-alerts/cron" || url.pathname === "/api/seat-alerts/cron/") {
+    if (request.method !== "GET" && request.method !== "POST") {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Method Not Allowed" }),
+        {
+          status: 405,
+          headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "GET, POST, OPTIONS" },
+        }
+      );
+    }
+    const cronSecret = readConfigValue(env, "CRON_SECRET");
+    const adminToken = readConfigValue(env, "ADMIN_TOKEN");
+    const authHeader = request.headers.get("authorization") || "";
+    const bearer = authHeader.toLowerCase().startsWith("bearer ")
+      ? authHeader.slice(7).trim()
+      : "";
+    const headerSecret =
+      request.headers.get("x-cron-secret")?.trim() ||
+      request.headers.get("x-admin-token")?.trim() ||
+      "";
+    const provided = bearer || headerSecret;
+    const isAuthorized =
+      Boolean(provided) &&
+      ((Boolean(cronSecret) && provided === cronSecret) ||
+        (Boolean(adminToken) && provided === adminToken));
+
+    if (!isAuthorized) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const summary = await syncCisiaSeatsAndNotify(env);
+    return new Response(JSON.stringify(summary), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   // Same-Origin & Referer Protection for POST /api/seat-alerts/register
@@ -1259,6 +1656,7 @@ export async function handleSeatAlertsApiRequest(
           MEM_SUBSCRIBERS.set(normalizedPhone, {
             ...existing,
             is_active: false,
+            notified_sessions: [],
             updated_at: Date.now(),
           });
         }
@@ -1297,9 +1695,14 @@ export async function handleSeatAlertsApiRequest(
     const cleanName = rawName.replace(/<[^>]*>/g, "").trim().slice(0, 80);
     const studentName = cleanName || "Student";
 
+    const rawLang = String(parsedBody["preferred_lang"] || parsedBody["preferredLang"] || parsedBody["lang"] || "")
+      .trim()
+      .toLowerCase();
+    const preferredLang: "bn" | "en" = rawLang === "en" ? "en" : "bn";
+
     // Persist subscriber using upsert on normalized E.164 phone
     if (env?.DB) {
-      await upsertSubscriberInD1(env.DB, normalizedPhone, digitsOnly, studentName, cleanEmail);
+      await upsertSubscriberInD1(env.DB, normalizedPhone, digitsOnly, studentName, cleanEmail, preferredLang);
     } else {
       const supabaseUrl = readConfigValue(env, "SEAT_ALERTS_SUPABASE_URL");
       const supabaseServiceKey = readConfigValue(env, "SEAT_ALERTS_SUPABASE_SERVICE_KEY");
@@ -1319,6 +1722,8 @@ export async function handleSeatAlertsApiRequest(
           full_name: studentName || prev?.full_name || null,
           email: cleanEmail ?? prev?.email ?? null,
           is_active: true,
+          preferred_lang: preferredLang,
+          notified_sessions: prev?.notified_sessions ?? [],
           created_at: prev?.created_at ?? now,
           updated_at: now,
         });
@@ -1326,25 +1731,34 @@ export async function handleSeatAlertsApiRequest(
     }
 
     // Dispatch automatic Meta Cloud API confirmation (`to: "8801XXXXXXXXX"`)
-    const { templateName, templateLang } = await resolveConfirmationTemplateConfig(env, "confirm");
+    const confirmTemplateCfg = await resolveConfirmationTemplateConfig(env, "confirm");
+    const { templateName, templateLang } = confirmTemplateCfg;
     const confirmationText = buildConfirmationText(studentName, normalizedPhone);
+    const confirmParam = buildConfirmTemplateParam(studentName, normalizedPhone);
 
     let whatsappSent = false;
     let deliveryProvider: "meta" | "wacrm" | undefined;
     let metaMessageId: string | undefined;
     let deliveryError: string | undefined;
+    let immediateSeatAlertSent = false;
 
     const waToken = readConfigValue(env, "WHATSAPP_TOKEN");
     const waPhoneId = readConfigValue(env, "PHONE_NUMBER_ID");
 
     if (waToken && waPhoneId) {
+      const is24hActive = await hasRecent24hInboundInD1(env?.DB, digitsOnly, normalizedPhone);
       const metaRes = await sendMetaConfirmationWithFallback(
         waPhoneId,
         waToken,
         digitsOnly,
         templateName,
         templateLang,
-        confirmationText
+        confirmationText,
+        {
+          bodyParamText: confirmParam,
+          preferSessionTextFirst: is24hActive,
+          fallbackUtilityTemplate: confirmTemplateCfg.fallbackUtilityTemplate,
+        }
       );
       if (metaRes.sent) {
         whatsappSent = true;
@@ -1410,6 +1824,74 @@ export async function handleSeatAlertsApiRequest(
       );
     }
 
+    // Immediate open-seat alert on subscribe if any @CASA session is currently available in D1 cache
+    if (env?.DB && whatsappSent) {
+      try {
+        const openStmt = env.DB.prepare(
+          "SELECT id, university, test_date, seats FROM cents_sessions_cache WHERE status = 'available'"
+        );
+        if (typeof openStmt.all === "function") {
+          const cachedOpen = (await openStmt.all<{
+            id: string;
+            university: string;
+            test_date: string;
+            seats: number | null;
+          }>()).results || [];
+
+          if (cachedOpen.length > 0 && waToken && waPhoneId) {
+            const subRowStmt = env.DB
+              .prepare("SELECT notified_sessions FROM seat_alert_subscribers WHERE phone = ?1")
+              .bind(normalizedPhone);
+            const subRow =
+              typeof subRowStmt.first === "function"
+                ? await subRowStmt.first<{ notified_sessions?: string | null }>()
+                : null;
+            const alreadyNotified = new Set(parseNotifiedSessions(subRow?.notified_sessions));
+            const openSessionsFormatted = cachedOpen
+              .filter((r) => !alreadyNotified.has(r.id))
+              .map((r) => ({
+                id: r.id,
+                university: r.university,
+                testDate: r.test_date,
+                seats: r.seats,
+              }));
+
+            if (openSessionsFormatted.length > 0) {
+              const alertCfg = await resolveConfirmationTemplateConfig(env, "alert");
+              const is24h = await hasRecent24hInboundInD1(env.DB, digitsOnly, normalizedPhone);
+              const immRes = await sendMetaConfirmationWithFallback(
+                waPhoneId,
+                waToken,
+                digitsOnly,
+                alertCfg.templateName,
+                alertCfg.templateLang,
+                buildSeatAlertSessionText(openSessionsFormatted, preferredLang),
+                {
+                  bodyParamText: buildSeatAlertTemplateParam(openSessionsFormatted),
+                  preferSessionTextFirst: is24h,
+                  fallbackUtilityTemplate: alertCfg.fallbackUtilityTemplate,
+                }
+              );
+              if (immRes.sent) {
+                immediateSeatAlertSent = true;
+                const updatedIds = mergeNotifiedSessions(
+                  subRow?.notified_sessions,
+                  openSessionsFormatted.map((s) => s.id)
+                );
+                await env.DB
+                  .prepare("UPDATE seat_alert_subscribers SET notified_sessions = ?1 WHERE phone = ?2")
+                  .bind(JSON.stringify(updatedIds), normalizedPhone)
+                  .run()
+                  .catch(() => {});
+              }
+            }
+          }
+        }
+      } catch {
+        // non-fatal
+      }
+    }
+
     const responseMessage = whatsappSent
       ? "Alerts activated! A confirmation has been sent to your WhatsApp."
       : "Number saved for seat alerts, but WhatsApp confirmation could not be delivered right now";
@@ -1422,9 +1904,11 @@ export async function handleSeatAlertsApiRequest(
         student_name: studentName,
         email: cleanEmail,
         is_active: true,
+        preferred_lang: preferredLang,
         whatsappSent,
         whatsapp_sent: whatsappSent,
         wa_sent: whatsappSent,
+        immediateSeatAlertSent,
         crm_synced: crmResult.synced,
         ...(metaMessageId ? { wamid: metaMessageId } : {}),
         ...(deliveryProvider ? { deliveryProvider } : {}),

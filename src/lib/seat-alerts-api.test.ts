@@ -7,6 +7,7 @@ import {
   syncCisiaSeatsAndNotify,
   type D1DatabaseLike,
 } from "./seat-alerts-api";
+import { parseCisiaAtHomeSessions } from "./cents";
 
 describe("Smart Phone Normalization", () => {
   it("normalizes Bangladeshi local numbers (01[3-9]XXXXXXXX) to +880...", () => {
@@ -46,8 +47,14 @@ describe("Smart Phone Normalization", () => {
 });
 
 function createRecordingMockDb(initialRows?: {
-  cachedSessions?: Array<{ id: string; status: string }>;
-  subscribers?: Array<{ phone: string; full_name: string | null; email: string | null }>;
+  cachedSessions?: Array<{ id: string; status: string; university?: string; test_date?: string; seats?: number | null }>;
+  subscribers?: Array<{
+    phone: string;
+    full_name: string | null;
+    email: string | null;
+    notified_sessions?: string;
+    preferred_lang?: string;
+  }>;
   recentMessages?: Array<Record<string, unknown>>;
 }) {
   const executed: Array<{ sql: string; args: unknown[] }> = [];
@@ -65,6 +72,9 @@ function createRecordingMockDb(initialRows?: {
           return { meta: { changes: 1 } };
         },
         async first<T>() {
+          if (sql.includes("FROM messages") && (initialRows?.recentMessages?.length || 0) > 0) {
+            return initialRows!.recentMessages![0] as unknown as T;
+          }
           return null as T | null;
         },
         async all<T>() {
@@ -559,5 +569,176 @@ describe("Seat Alerts Registration & Hook Check API", () => {
     expect(dbErrRes.status).toBe(500);
     const dbErrData = (await dbErrRes.json()) as any;
     expect(dbErrData.code).toBe("SERVER_ERROR");
+  });
+
+  it("enforces per-subscriber notified_sessions idempotency and sends eurobangla_followup with body parameter", async () => {
+    const sampleCisiaHtml = `
+      <table id="calendario">
+        <tr><th>MODALITA</th><th>UNIVERSITA</th><th>REGIONE</th><th>CITTA</th><th>FINE</th><th>POSTI</th><th>STATO</th><th>DATA</th></tr>
+        <tr><td>CENT@CASA</td><td>Sapienza University of Rome</td><td>Lazio</td><td>Roma</td><td>10/12/2026</td><td>15</td><td>POSTI DISPONIBILI</td><td>17/12/2026</td></tr>
+      </table>
+    `;
+    const sessionId = parseCisiaAtHomeSessions(sampleCisiaHtml)[0]!.id;
+    const { db, executed } = createRecordingMockDb({
+      cachedSessions: [{ id: sessionId, status: "available" }],
+      subscribers: [
+        {
+          phone: "+8801635281552",
+          full_name: "Already Notified",
+          email: null,
+          notified_sessions: JSON.stringify([sessionId]),
+          preferred_lang: "bn",
+        },
+        {
+          phone: "+8801711000099",
+          full_name: "New Subscriber",
+          email: null,
+          notified_sessions: "[]",
+          preferred_lang: "bn",
+        },
+      ],
+    });
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(sampleCisiaHtml, { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [
+              { name: "hello_world", language: "en_US", status: "APPROVED", category: "UTILITY" },
+              { name: "eurobangla_followup", language: "en", status: "APPROVED", category: "UTILITY" },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ messages: [{ id: "wamid.followup1" }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+    const summary = await syncCisiaSeatsAndNotify({
+      DB: db,
+      WHATSAPP_TOKEN: "mock-token",
+      PHONE_NUMBER_ID: "1529512376903567",
+      WABA_ID: "1197015016338776",
+    });
+
+    expect(summary.ok).toBe(true);
+    expect(summary.subscribersAlerted).toBe(1);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    const metaPayload = JSON.parse(String(fetchSpy.mock.calls[2]?.[1]?.body));
+    expect(metaPayload.to).toBe("8801711000099");
+    expect(metaPayload.template.name).toBe("eurobangla_followup");
+    expect(metaPayload.template.language.code).toBe("en");
+    expect(metaPayload.template.components[0].parameters[0].text).toContain("Sapienza University of Rome");
+
+    const updated = executed.find(
+      (e) => e.sql.includes("UPDATE seat_alert_subscribers SET notified_sessions") && e.args.includes("+8801711000099")
+    );
+    expect(updated).toBeDefined();
+    expect(String(updated?.args[0])).toContain(sessionId);
+  });
+
+  it("resets closed session IDs in notified_sessions so reopening re-alerts subscribers", async () => {
+    const soldOutHtml = `
+      <table id="calendario">
+        <tr><th>MODALITA</th><th>UNIVERSITA</th><th>REGIONE</th><th>CITTA</th><th>FINE</th><th>POSTI</th><th>STATO</th><th>DATA</th></tr>
+        <tr><td>CENT@CASA</td><td>Sapienza University of Rome</td><td>Lazio</td><td>Roma</td><td>10/12/2026</td><td>0</td><td>ESAURITO</td><td>17/12/2026</td></tr>
+      </table>
+    `;
+    const sessionId = parseCisiaAtHomeSessions(soldOutHtml)[0]!.id;
+    const { db, executed } = createRecordingMockDb({
+      cachedSessions: [{ id: sessionId, status: "available" }],
+      subscribers: [
+        {
+          phone: "+8801635281552",
+          full_name: "Ali",
+          email: null,
+          notified_sessions: JSON.stringify([sessionId]),
+        },
+      ],
+    });
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(soldOutHtml, { status: 200 }));
+    const summary = await syncCisiaSeatsAndNotify({ DB: db });
+    expect(summary.ok).toBe(true);
+    expect(summary.subscribersAlerted).toBe(0);
+
+    const cleared = executed.find(
+      (e) => e.sql.includes("UPDATE seat_alert_subscribers SET notified_sessions") && e.args[0] === "[]"
+    );
+    expect(cleared).toBeDefined();
+  });
+
+  it("requires CRON_SECRET on /api/seat-alerts/cron and clears notified_sessions on unsubscribe", async () => {
+    const unauthReq = new Request("https://it.alii.uk/api/seat-alerts/cron", { method: "POST" });
+    const unauthRes = await handleSeatAlertsApiRequest(unauthReq, { CRON_SECRET: "secret-123" });
+    expect(unauthRes.status).toBe(401);
+
+    const { db, executed } = createRecordingMockDb();
+    const unsubReq = new Request("https://it.alii.uk/api/seat-alerts/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.44" },
+      body: JSON.stringify({ phone: "01567986095", action: "unsubscribe" }),
+    });
+    const unsubRes = await handleSeatAlertsApiRequest(unsubReq, { DB: db });
+    expect(unsubRes.status).toBe(200);
+    const unsubSql = executed.find((e) => e.sql.includes("SET active = 0, notified_sessions = '[]'"));
+    expect(unsubSql).toBeDefined();
+  });
+
+  it("dispatches immediate open-seat alert on subscribe when @CASA seats are open in cache", async () => {
+    const { db, executed } = createRecordingMockDb({
+      cachedSessions: [
+        {
+          id: "sapienza-university-of-rome|17/12/2026",
+          status: "available",
+          university: "Sapienza University of Rome",
+          test_date: "17/12/2026",
+          seats: 9,
+        },
+      ],
+    });
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ messages: [{ id: "wamid.confirm1" }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ messages: [{ id: "wamid.imm1" }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+    const req = new Request("https://it.alii.uk/api/seat-alerts/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.55" },
+      body: JSON.stringify({ name: "Ali", phone: "01567986095" }),
+    });
+
+    const res = await handleSeatAlertsApiRequest(req, {
+      DB: db,
+      WHATSAPP_TOKEN: "mock-token",
+      PHONE_NUMBER_ID: "1529512376903567",
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.whatsappSent).toBe(true);
+    expect(data.immediateSeatAlertSent).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const updated = executed.find(
+      (e) => e.sql.includes("UPDATE seat_alert_subscribers SET notified_sessions")
+    );
+    expect(updated).toBeDefined();
   });
 });
