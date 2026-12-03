@@ -985,6 +985,40 @@ async function syncToWpAliiCrm(
   }
 }
 
+const CENTS_CACHE_MAX_AGE_MS = 15 * 60 * 1000;
+
+function getTodayIsoInDhaka(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+function parseExamDateToIso(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2]!.padStart(2, "0")}-${isoMatch[3]!.padStart(2, "0")}`;
+  }
+  const dmyMatch = trimmed.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/);
+  if (dmyMatch) {
+    return `${dmyMatch[3]}-${dmyMatch[2]!.padStart(2, "0")}-${dmyMatch[1]!.padStart(2, "0")}`;
+  }
+  return null;
+}
+
+function isSessionDateOnOrAfterDhakaToday(
+  testDate: string | null | undefined,
+  now = new Date()
+): boolean {
+  const iso = parseExamDateToIso(testDate);
+  if (!iso) return true;
+  return iso >= getTodayIsoInDhaka(now);
+}
+
 /**
  * Read-only health check for /api/seat-alerts/hook-check.
  * Never sends outbound WhatsApp messages.
@@ -1108,20 +1142,66 @@ async function handleHookCheck(
     }
   }
 
-  // 5. Read-only CEnT-S @CASA seat availability snapshot (from D1 cache, or live CISIA when ?live=1)
+  // 5. Read-only CEnT-S @CASA seat availability snapshot
+  // Filters out any cached row whose test_date < today in Asia/Dhaka and refreshes automatically
+  // when cached data is older than 15 minutes (or when ?live=1 is requested).
   let centsSnapshot: {
     openCount: number | null;
     totalSessions: number | null;
     openSessions: Array<{ id?: string; university: string; test_date: string; seats: number | null }>;
+    lastChecked?: string | null;
     source: string;
   } = {
     openCount: null,
     totalSessions: null,
     openSessions: [],
+    lastChecked: null,
     source: "none",
   };
 
-  if (requestUrl?.searchParams.get("live") === "1") {
+  let cachedRows: Array<{
+    id: string;
+    university: string;
+    test_date: string;
+    seats: number | null;
+    status: string;
+    last_seen?: number | null;
+  }> = [];
+  let maxLastSeenMs = 0;
+
+  if (env?.DB) {
+    try {
+      const stmt = env.DB.prepare(
+        "SELECT id, university, test_date, seats, status, last_seen FROM cents_sessions_cache"
+      );
+      if (typeof stmt.all === "function") {
+        cachedRows =
+          (await stmt.all<{
+            id: string;
+            university: string;
+            test_date: string;
+            seats: number | null;
+            status: string;
+            last_seen?: number | null;
+          }>()).results || [];
+        for (const r of cachedRows) {
+          if (typeof r.last_seen === "number" && r.last_seen > maxLastSeenMs) {
+            maxLastSeenMs = r.last_seen;
+          }
+        }
+      }
+    } catch {
+      // ignore if cents_sessions_cache not yet created
+    }
+  }
+
+  const nowMs = Date.now();
+  const forceLive = requestUrl?.searchParams.get("live") === "1";
+  const cacheIsStale =
+    cachedRows.length > 0 &&
+    (maxLastSeenMs === 0 || nowMs - maxLastSeenMs > CENTS_CACHE_MAX_AGE_MS);
+
+  if (forceLive || cacheIsStale) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
@@ -1135,55 +1215,64 @@ async function handleHookCheck(
       if (r.ok) {
         const html = await r.text();
         const sessions = parseCisiaAtHomeSessions(html);
-        const open = sessions.filter((s) => s.status === "available");
+        const refNow = new Date();
+        const validSessions = sessions.filter((s) => isSessionDateOnOrAfterDhakaToday(s.testDate, refNow));
+        const open = validSessions.filter((s) => s.status === "available");
+        const checkedAtMs = Date.now();
+
+        if (env?.DB && sessions.length > 0) {
+          for (const s of sessions) {
+            await env.DB
+              .prepare(
+                `INSERT INTO cents_sessions_cache (id, university, test_date, seats, status, last_seen)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                 ON CONFLICT(id) DO UPDATE SET
+                   university = ?2,
+                   test_date = ?3,
+                   seats = ?4,
+                   status = ?5,
+                   last_seen = ?6`
+              )
+              .bind(s.id, s.university, s.testDate, s.seats, s.status, checkedAtMs)
+              .run()
+              .catch(() => {});
+          }
+        }
+
         centsSnapshot = {
           openCount: open.length,
-          totalSessions: sessions.length,
+          totalSessions: validSessions.length,
           openSessions: open.slice(0, 6).map((s) => ({
             id: s.id,
             university: s.university,
             test_date: s.testDate,
             seats: s.seats ?? null,
           })),
+          lastChecked: new Date(checkedAtMs).toISOString(),
           source: "cisia-live",
         };
       }
     } catch {
-      // fall through to D1 cache
+      // fall through to filtered D1 cache below
     }
   }
 
-  if (centsSnapshot.openCount === null && env?.DB) {
-    try {
-      const stmt = env.DB.prepare(
-        "SELECT id, university, test_date, seats, status FROM cents_sessions_cache"
-      );
-      if (typeof stmt.all === "function") {
-        const cached = (await stmt.all<{
-          id: string;
-          university: string;
-          test_date: string;
-          seats: number | null;
-          status: string;
-        }>()).results || [];
-        if (cached.length > 0) {
-          const open = cached.filter((s) => s.status === "available");
-          centsSnapshot = {
-            openCount: open.length,
-            totalSessions: cached.length,
-            openSessions: open.slice(0, 6).map((s) => ({
-              id: s.id,
-              university: s.university,
-              test_date: s.test_date,
-              seats: s.seats ?? null,
-            })),
-            source: "d1-cache",
-          };
-        }
-      }
-    } catch {
-      // ignore if cents_sessions_cache not yet created
-    }
+  if (centsSnapshot.openCount === null && cachedRows.length > 0) {
+    const refNow = new Date();
+    const validCached = cachedRows.filter((s) => isSessionDateOnOrAfterDhakaToday(s.test_date, refNow));
+    const open = validCached.filter((s) => s.status === "available");
+    centsSnapshot = {
+      openCount: open.length,
+      totalSessions: validCached.length,
+      openSessions: open.slice(0, 6).map((s) => ({
+        id: s.id,
+        university: s.university,
+        test_date: s.test_date,
+        seats: s.seats ?? null,
+      })),
+      lastChecked: maxLastSeenMs > 0 ? new Date(maxLastSeenMs).toISOString() : null,
+      source: "d1-cache",
+    };
   }
 
   const metaConnected = Boolean(metaPhoneInfo && wabaTemplatesRes.ok);

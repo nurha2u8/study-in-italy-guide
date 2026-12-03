@@ -47,7 +47,14 @@ describe("Smart Phone Normalization", () => {
 });
 
 function createRecordingMockDb(initialRows?: {
-  cachedSessions?: Array<{ id: string; status: string; university?: string; test_date?: string; seats?: number | null }>;
+  cachedSessions?: Array<{
+    id: string;
+    status: string;
+    university?: string;
+    test_date?: string;
+    seats?: number | null;
+    last_seen?: number | null;
+  }>;
   subscribers?: Array<{
     phone: string;
     full_name: string | null;
@@ -740,5 +747,130 @@ describe("Seat Alerts Registration & Hook Check API", () => {
       (e) => e.sql.includes("UPDATE seat_alert_subscribers SET notified_sessions")
     );
     expect(updated).toBeDefined();
+  });
+
+  it("filters out past-date D1 cache rows (< today Asia/Dhaka) in hook-check", async () => {
+    const { db } = createRecordingMockDb({
+      cachedSessions: [
+        {
+          id: "past-session-1",
+          status: "available",
+          university: "Past University",
+          test_date: "26/11/2026",
+          seats: 5,
+          last_seen: Date.now() - 2 * 60 * 1000,
+        },
+        {
+          id: "future-session-1",
+          status: "full",
+          university: "Sapienza University of Rome",
+          test_date: "17/12/2027",
+          seats: 0,
+          last_seen: Date.now() - 2 * 60 * 1000,
+        },
+      ],
+    });
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ display_phone_number: "+880 1410-005623", account_mode: "LIVE" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ data: [{ name: "eurobangla_followup", language: "en", status: "APPROVED", category: "UTILITY" }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { account: { id: "acc-1" } } }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+    const req = new Request("https://it.alii.uk/api/seat-alerts/hook-check", { method: "GET" });
+    const res = await handleSeatAlertsApiRequest(req, {
+      DB: db,
+      PHONE_NUMBER_ID: "1529512376903567",
+      WABA_ID: "1197015016338776",
+      WHATSAPP_TOKEN: "mock-token",
+      WACRM_API_URL: "https://wp.alii.uk",
+      WACRM_API_KEY: "wacrm_live_testkey",
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.cents.openCount).toBe(0);
+    expect(data.cents.totalSessions).toBe(1);
+    expect(data.cents.openSessions).toEqual([]);
+    expect(data.cents.source).toBe("d1-cache");
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it("refreshes stale D1 cache (> 15 minutes) automatically on hook-check even when ?live=1 is omitted", async () => {
+    const staleTimestamp = Date.now() - 20 * 60 * 1000;
+    const { db } = createRecordingMockDb({
+      cachedSessions: [
+        {
+          id: "stale-past-1",
+          status: "available",
+          university: "Old Cached Uni",
+          test_date: "26/11/2026",
+          seats: 4,
+          last_seen: staleTimestamp,
+        },
+      ],
+    });
+
+    const freshCisiaHtml = `
+      <table id="calendario">
+        <tr><th>MODALITA</th><th>UNIVERSITA</th><th>REGIONE</th><th>CITTA</th><th>FINE</th><th>POSTI</th><th>STATO</th><th>DATA</th></tr>
+        <tr><td>CENT@CASA</td><td>Sapienza University of Rome</td><td>Lazio</td><td>Roma</td><td>10/12/2027</td><td>0</td><td>ESAURITO</td><td>17/12/2027</td></tr>
+      </table>
+    `;
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ display_phone_number: "+880 1410-005623", account_mode: "LIVE" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ data: [{ name: "eurobangla_followup", language: "en", status: "APPROVED", category: "UTILITY" }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { account: { id: "acc-1" } } }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(new Response(freshCisiaHtml, { status: 200 }));
+
+    const req = new Request("https://it.alii.uk/api/seat-alerts/hook-check", { method: "GET" });
+    const res = await handleSeatAlertsApiRequest(req, {
+      DB: db,
+      PHONE_NUMBER_ID: "1529512376903567",
+      WABA_ID: "1197015016338776",
+      WHATSAPP_TOKEN: "mock-token",
+      WACRM_API_URL: "https://wp.alii.uk",
+      WACRM_API_KEY: "wacrm_live_testkey",
+    });
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.cents.source).toBe("cisia-live");
+    expect(data.cents.openCount).toBe(0);
+    expect(data.cents.totalSessions).toBe(1);
+    expect(data.cents.lastChecked).toBeTruthy();
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
   });
 });
