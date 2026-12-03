@@ -95,4 +95,31 @@ describe("transport resource limits", () => {
     const init = fetcher.mock.calls[0]?.[1] as RequestInit;
     expect(JSON.parse(String(init.body))).toMatchObject({ max_output_tokens: 2048, store: false });
   });
+
+  it("supports XingchiAPI gpt-6.1-sol via AI_API_KEY, AI_BASE_URL, and AI_MODEL env vars", async () => {
+    vi.stubEnv("AI_API_KEY", "test-only-xingchi-credential");
+    vi.stubEnv("AI_BASE_URL", "https://api.xingchiapi.com/v1");
+    vi.stubEnv("AI_MODEL", "gpt-6.1-sol");
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ output_text: "Italian admissions ready" }), {
+        headers: { "content-type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetcher);
+
+    expect(await callAgentRouter({ prompt: "DSU scholarship info" })).toBe("Italian admissions ready");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://api.xingchiapi.com/v1/responses");
+    const init = fetcher.mock.calls[0]?.[1] as RequestInit;
+    const headers = init.headers as Record<string, string>;
+    expect(headers["User-Agent"]).toBe("codex_cli_rs/0.39.0");
+    expect(headers["x-openai-actor-authorization"]).toBe("local-image-extension");
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      model: "gpt-6.1-sol",
+      stream: true,
+      store: false,
+      tool_choice: "none",
+      reasoning: { effort: "minimal" },
+    });
+  });
 });

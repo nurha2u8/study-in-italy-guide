@@ -142,12 +142,12 @@ export async function handleBotApiRequest(request: Request): Promise<Response> {
     content: m.content,
   }));
 
-  // 5. Query AgentRouter with Advanced gpt-6-astra & Fallbacks
+  // 5. Query configured AI Responses provider (XingchiAPI gpt-6.1-sol or AgentRouter) & Fallbacks
   try {
     const aiReply = await callAgentRouter({
       messages: messagesInput,
       instructions: contextualInstructions,
-      model: getServerEnv("AGENTROUTER_MODEL") || "gpt-6-astra",
+      model: getServerEnv("AI_MODEL") || getServerEnv("AGENTROUTER_MODEL") || "gpt-6.1-sol",
     });
 
     if (aiReply && aiReply.trim()) {

@@ -62,9 +62,34 @@ export const callAgentRouter = createServerOnlyFn(async ({
   if (activeRequests >= MAX_CONCURRENT_REQUESTS) return null;
   activeRequests++;
   try {
-  let selectedModel = model || getServerEnv("AGENTROUTER_MODEL") || "gpt-6.1-sol";
-  const reasoningEffort = getServerEnv("AGENTROUTER_REASONING_EFFORT") || (selectedModel.includes("astra") ? "medium" : "low");
-  const keys = (getServerEnv("AGENTROUTER_API_KEYS") || getServerEnv("AGENTROUTER_API_KEY") || "")
+  let selectedModel =
+    model ||
+    getServerEnv("AI_MODEL")?.trim() ||
+    getServerEnv("AGENTROUTER_MODEL")?.trim() ||
+    "gpt-6.1-sol";
+  const directAiKey =
+    getServerEnv("AI_API_KEY")?.trim() || getServerEnv("OPENAI_API_KEY")?.trim() || "";
+  const explicitBaseUrl = (
+    getServerEnv("AI_BASE_URL") ||
+    getServerEnv("OPENAI_BASE_URL") ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  const baseUrl =
+    explicitBaseUrl ||
+    (directAiKey ? "https://api.xingchiapi.com/v1" : "https://agentrouter.org/v1");
+  const responsesUrl = baseUrl.endsWith("/responses") ? baseUrl : `${baseUrl}/responses`;
+  const isXingchi = /xingchiapi\.com/i.test(responsesUrl);
+  const reasoningEffort =
+    getServerEnv("AGENTROUTER_REASONING_EFFORT") ||
+    (isXingchi ? "minimal" : selectedModel.includes("astra") ? "medium" : "low");
+  const keys = (
+    directAiKey ||
+    getServerEnv("AGENTROUTER_API_KEYS") ||
+    getServerEnv("AGENTROUTER_API_KEY") ||
+    ""
+  )
     .split(",").map(key => key.trim()).filter(Boolean);
   if (!keys.length) {
     console.warn("AgentRouter unavailable: configure a secure connection.");
@@ -79,13 +104,14 @@ export const callAgentRouter = createServerOnlyFn(async ({
     const remaining = 45000 - (Date.now() - started);
     if (remaining <= 0) break;
     try {
-      const response = await fetch("https://agentrouter.org/v1/responses", {
+      const response = await fetch(responsesUrl, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${key}`,
           "Content-Type": "application/json",
           Accept: "application/json, text/event-stream",
-          "User-Agent": "RooCode/3.54.0",
+          "User-Agent": isXingchi ? "codex_cli_rs/0.39.0" : "RooCode/3.54.0",
+          ...(isXingchi ? { "x-openai-actor-authorization": "local-image-extension" } : {}),
         },
         body: JSON.stringify({
           model: selectedModel,
@@ -94,6 +120,7 @@ export const callAgentRouter = createServerOnlyFn(async ({
           reasoning: { effort: reasoningEffort },
           stream: true,
           store: false,
+          ...(isXingchi ? { tool_choice: "none" } : {}),
           max_output_tokens: 2048,
         }),
         signal: AbortSignal.timeout(remaining),
